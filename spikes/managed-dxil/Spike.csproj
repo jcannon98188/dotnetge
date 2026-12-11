@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <NoWarn>$(NoWarn);CS8981;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Host-side D3D12 only (create device, PSO, dispatch, readback). The thing under test is the managed DXIL emitter, not these bindings. -->
+    <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.26100.3" />
+  </ItemGroup>
+</Project>
