@@ -4,7 +4,7 @@ using System.Text;
 namespace Spike;
 
 /// <summary>Builds the signed DXIL container for a module: bitcode + the parts derived from its dx.* metadata (SFI0, ISG1, OSG1, PSV0).</summary>
-public static class DxilEmitter
+public static partial class DxilEmitter
 {
     // ---- metadata accessors ----
     internal static long I(MD m) => ((Const)((MVal)m).Value).Int;
@@ -14,10 +14,41 @@ public static class DxilEmitter
 
     public static byte[] Build(Module m, Action<string> log = null)
     {
-        var bc = BitcodeWriter.Write(m);
         var sm = Named(m, "dx.shaderModel");
         string stage = S(sm.Ops[0]); int major = (int)I(sm.Ops[1]), minor = (int)I(sm.Ops[2]);
         int kind = Array.IndexOf(new[] { "ps", "vs", "gs", "hs", "ds", "cs" }, stage);
+
+        var ep = Named(m, "dx.entryPoints");
+        var sigs = ep.Ops[2] as MNode;
+        var ins = Sig.Read(sigs?.Ops[0] as MNode);
+        var outs = Sig.Read(sigs?.Ops[1] as MNode);
+
+        // Derived data: compute from the IR and overwrite whatever the frontend supplied (dxc's values, in this spike).
+        if (kind != 5 && Environment.GetEnvironmentVariable("SPIKE_COPY_DERIVED") != "1")
+        {
+            var fn = (Fn)((MVal)ep.Ops[0]).Value;
+            var r = Analysis.Run(fn, ins, outs);
+            foreach (var (els, usage) in new[] { (ins, r.InUsage), (outs, r.OutUsage) })
+                foreach (var e in els)
+                {
+                    int u = usage.GetValueOrDefault(e.Id);
+                    if (e.UsageIdx >= 0)
+                    {
+                        if (u != e.Usage) log?.Invoke($"usage differs for {e.Name}: dxc {e.Usage} computed {u}");
+                        e.Extra.Ops[e.UsageIdx] = m.Val(m.MkInt(((Const)((MVal)e.Extra.Ops[e.UsageIdx]).Value).Type, u)); e.Usage = u;
+                    }
+                    else if (u != 0) log?.Invoke($"usage missing in metadata for {e.Name}: computed {u}");
+                }
+            var vs = Named(m, "dx.viewIdState");
+            if (vs != null)
+            {
+                var old = ((Const)((MVal)N(vs).Ops[0]).Value);
+                var state = r.State();
+                if (!state.SequenceEqual(old.Data)) log?.Invoke($"viewIdState differs: dxc [{string.Join(",", old.Data)}] computed [{string.Join(",", state)}]");
+                N(vs).Ops[0] = m.Val(m.MkData(m.Ty.Arr(state.Count, old.Type.Elem), state));
+            }
+        }
+        var bc = BitcodeWriter.Write(m);
 
         var dxil = new byte[24 + bc.Length];
         BinaryPrimitives.WriteUInt32LittleEndian(dxil.AsSpan(0), (uint)((kind << 16) | (major << 4) | minor));
@@ -27,11 +58,6 @@ public static class DxilEmitter
         BinaryPrimitives.WriteUInt32LittleEndian(dxil.AsSpan(16), 16);
         BinaryPrimitives.WriteUInt32LittleEndian(dxil.AsSpan(20), (uint)bc.Length);
         bc.CopyTo(dxil, 24);
-
-        var ep = Named(m, "dx.entryPoints");
-        var sigs = ep.Ops[2] as MNode;
-        var ins = Sig.Read(sigs?.Ops[0] as MNode);
-        var outs = Sig.Read(sigs?.Ops[1] as MNode);
 
         var c = new Container();
         c.Parts.Add(("SFI0", new byte[8]));
@@ -45,7 +71,8 @@ public static class DxilEmitter
     /// <summary>One entry of a dx.entryPoints signature list (input/output), decoded from metadata.</summary>
     sealed class SigElt
     {
-        public string Name; public int Comp, Kind, Interp, Rows, Cols, StartRow, StartCol, Usage, DynIdx, Stream;
+        public string Name; public int Id, Comp, Kind, Interp, Rows, Cols, StartRow, StartCol, Usage, DynIdx, Stream;
+        public MNode Extra; public int UsageIdx = -1;
         public List<uint> Idx = new();
         public bool Allocated => StartRow >= 0;
     }
@@ -60,7 +87,7 @@ public static class DxilEmitter
             {
                 var e = new SigElt
                 {
-                    Name = S(n.Ops[1]), Comp = (int)I(n.Ops[2]), Kind = (int)I(n.Ops[3]), Interp = (int)I(n.Ops[5]),
+                    Id = (int)I(n.Ops[0]), Name = S(n.Ops[1]), Comp = (int)I(n.Ops[2]), Kind = (int)I(n.Ops[3]), Interp = (int)I(n.Ops[5]),
                     Rows = (int)I(n.Ops[6]), Cols = (int)I(n.Ops[7]), StartRow = (int)I(n.Ops[8]), StartCol = (int)I(n.Ops[9]),
                 };
                 foreach (var ix in N(n.Ops[4]).Ops) e.Idx.Add((uint)I(ix));
@@ -68,7 +95,7 @@ public static class DxilEmitter
                     for (int i = 0; i + 1 < extra.Ops.Count; i += 2)
                     {
                         long tag = I(extra.Ops[i]), v = I(extra.Ops[i + 1]);
-                        if (tag == 0) e.Stream = (int)v; else if (tag == 2) e.DynIdx = (int)v; else if (tag == 3) e.Usage = (int)v;
+                        if (tag == 0) e.Stream = (int)v; else if (tag == 2) e.DynIdx = (int)v; else if (tag == 3) { e.Usage = (int)v; e.Extra = extra; e.UsageIdx = i + 1; }
                     }
                 r.Add(e);
             }

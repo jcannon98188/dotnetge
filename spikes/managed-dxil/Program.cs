@@ -36,7 +36,7 @@ switch (cmd)
         {
             string name = args[1]; Directory.CreateDirectory("out");
             var mod = TextIr.Parse(File.ReadAllText($"ref/{name}.ll"));
-            var mine = DxilEmitter.Build(mod);
+            var mine = DxilEmitter.Build(mod, s => Console.WriteLine("  [analysis] " + s));
             File.WriteAllBytes($"out/{name}.dxil", mine);
             var (ok, msg, _) = DxcValidator.Validate(mine);
             Console.WriteLine($"{name}: {(ok ? "VALID" : "INVALID")}  ({mine.Length} bytes)"); if (msg.Length > 0) Console.WriteLine(msg.Trim());
@@ -48,7 +48,18 @@ switch (cmd)
             }
             break;
         }
+    case "gpu": // gpu hw|warp : run the corpus on a real D3D12 device, ours vs dxc's DXIL
+        {
+            bool warp = args.Length > 1 && args[1] == "warp";
+            var g = Gpu.Create(warp);
+            Console.WriteLine($"adapter: {g.AdapterName}");
+            bool ok = ComputeTests.All(g);
+            Console.WriteLine(ok ? "COMPUTE OK" : "COMPUTE FAILED");
+            bool gok = GraphicsTests.All(g, warp ? "warp" : "hw");
+            Console.WriteLine(gok ? "GRAPHICS OK" : "GRAPHICS FAILED");
+            break;
+        }
     default:
-        Console.WriteLine("commands: parts|hash|validate|bcdump|emit");
+        Console.WriteLine("commands: parts|hash|validate|bcdump|emit|gpu");
         break;
 }
