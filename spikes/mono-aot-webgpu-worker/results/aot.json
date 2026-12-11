@@ -1,0 +1,1550 @@
+{
+  "label": "aot",
+  "browser": "158.0.4370.61",
+  "headed": false,
+  "n": 10000,
+  "runs": {
+    "worker:raf": {
+      "key": "worker:raf",
+      "bootMs": 685,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "worker",
+        "scope": "DedicatedWorkerGlobalScope",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "OffscreenCanvas",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3343
+      },
+      "mouseEventsSent": 322,
+      "dump": {
+        "frames": 655,
+        "hopPostMessageMs": {
+          "n": 530,
+          "mean": 0.6426932856721698,
+          "p50": 0.60009765625,
+          "p95": 0.800048828125,
+          "p99": 0.900146484375,
+          "max": 1.2001953125
+        },
+        "rafIntervalMs": {
+          "n": 530,
+          "mean": 17.618113207547168,
+          "p50": 17.600000000000364,
+          "p95": 18.199999999999818,
+          "p99": 18.30000000000109,
+          "max": 18.799999999999272
+        },
+        "jsFrameMs": {
+          "n": 530,
+          "mean": 0.6894339621629355,
+          "p50": 0.7000000029802322,
+          "p95": 0.800000011920929,
+          "p99": 0.9000000059604645,
+          "max": 1.1000000089406967
+        },
+        "recvToConsumeMs": {
+          "n": 322,
+          "mean": 16.749074236946818,
+          "p50": 16.699951171875,
+          "p95": 17.39990234375,
+          "p99": 17.5,
+          "max": 17.89990234375
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 322,
+          "mean": 25.98047936480978,
+          "p50": 25.89990234375,
+          "p95": 33.89990234375,
+          "p99": 35.199951171875,
+          "max": 35.699951171875
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 322,
+          "mean": 17.432660404939828,
+          "p50": 17.400146484375,
+          "p95": 18.000244140625,
+          "p99": 18.2001953125,
+          "max": 18.5
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.2,
+          1.2
+        ]
+      },
+      "mainRaf": {
+        "n": 531,
+        "p50": 17.600000000000364,
+        "p99": 18.30000000000109,
+        "max": 18.800000000000182,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.4477083333333333,
+        "events": 304,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[error] Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 53 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=OffscreenCanvas 800x600 gpu=object"
+      ]
+    },
+    "worker:event": {
+      "key": "worker:event",
+      "bootMs": 453,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "worker",
+        "scope": "DedicatedWorkerGlobalScope",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "OffscreenCanvas",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3347
+      },
+      "mouseEventsSent": 326,
+      "dump": {
+        "frames": 656,
+        "hopPostMessageMs": {
+          "n": 326,
+          "mean": 0.6731728395801381,
+          "p50": 0.69970703125,
+          "p95": 0.7998046875,
+          "p99": 0.89990234375,
+          "max": 1
+        },
+        "rafIntervalMs": {
+          "n": 530,
+          "mean": 17.624716981132075,
+          "p50": 17.59999999999991,
+          "p95": 18.200000000000728,
+          "p99": 18.5,
+          "max": 19.09999999999991
+        },
+        "jsFrameMs": {
+          "n": 530,
+          "mean": 0.6866037735118056,
+          "p50": 0.7000000029802322,
+          "p95": 0.800000011920929,
+          "p99": 0.9000000059604645,
+          "max": 1.0999999940395355
+        },
+        "recvToConsumeMs": {
+          "n": 326,
+          "mean": 16.78159374400882,
+          "p50": 16.7998046875,
+          "p95": 17.400146484375,
+          "p99": 17.5,
+          "max": 18.300048828125
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 326,
+          "mean": 25.998941058761503,
+          "p50": 25.599853515625,
+          "p95": 34.099853515625,
+          "p99": 34.7998046875,
+          "max": 35.39990234375
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 326,
+          "mean": 17.472252594181366,
+          "p50": 17.39990234375,
+          "p95": 18.099853515625,
+          "p99": 18.199951171875,
+          "max": 18.7998046875
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.2,
+          1.1
+        ]
+      },
+      "mainRaf": {
+        "n": 531,
+        "p50": 17.59999999999991,
+        "p99": 18.5,
+        "max": 19,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.44083333333333335,
+        "events": 306,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 54 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=OffscreenCanvas 800x600 gpu=object"
+      ]
+    },
+    "channel:raf": {
+      "key": "channel:raf",
+      "bootMs": 451,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "channel",
+        "scope": "Window",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "HTMLCanvasElement",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3344
+      },
+      "mouseEventsSent": 325,
+      "dump": {
+        "frames": 660,
+        "hopPostMessageMs": {
+          "n": 533,
+          "mean": 0.8120048480007036,
+          "p50": 0.800048828125,
+          "p95": 1,
+          "p99": 1.10009765625,
+          "max": 1.300048828125
+        },
+        "rafIntervalMs": {
+          "n": 533,
+          "mean": 17.505628517823638,
+          "p50": 17.399999999999636,
+          "p95": 18.100000000000364,
+          "p99": 18.5,
+          "max": 18.90000000000009
+        },
+        "jsFrameMs": {
+          "n": 533,
+          "mean": 0.6315196997452855,
+          "p50": 0.6000000089406967,
+          "p95": 0.7000000029802322,
+          "p99": 0.800000011920929,
+          "max": 1
+        },
+        "recvToConsumeMs": {
+          "n": 325,
+          "mean": 16.68892127403846,
+          "p50": 16.60009765625,
+          "p95": 17.39990234375,
+          "p99": 17.60009765625,
+          "max": 17.900146484375
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 325,
+          "mean": 25.86830303485577,
+          "p50": 25.60009765625,
+          "p95": 33.400146484375,
+          "p99": 35,
+          "max": 35.800048828125
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 325,
+          "mean": 17.5421484375,
+          "p50": 17.400146484375,
+          "p95": 18.10009765625,
+          "p99": 18.5,
+          "max": 18.800048828125
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.2,
+          1.1
+        ]
+      },
+      "mainRaf": {
+        "n": 535,
+        "p50": 17.399999999999636,
+        "p99": 18.5,
+        "max": 18.90000000000009,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.40270833333333333,
+        "events": 302,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 54 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=HTMLCanvasElement 800x600 gpu=object"
+      ]
+    },
+    "direct:raf": {
+      "key": "direct:raf",
+      "bootMs": 452,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "direct",
+        "scope": "Window",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "HTMLCanvasElement",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3343
+      },
+      "mouseEventsSent": 312,
+      "dump": {
+        "frames": 661,
+        "hopPostMessageMs": {
+          "n": 534,
+          "mean": 0.006179866719335206,
+          "p50": 0,
+          "p95": 0.099853515625,
+          "p99": 0.10009765625,
+          "max": 0.10009765625
+        },
+        "rafIntervalMs": {
+          "n": 534,
+          "mean": 17.493445692883896,
+          "p50": 17.399999999999636,
+          "p95": 18.09999999999991,
+          "p99": 18.30000000000109,
+          "max": 18.699999999999818
+        },
+        "jsFrameMs": {
+          "n": 534,
+          "mean": 0.6342696635408348,
+          "p50": 0.6000000089406967,
+          "p95": 0.7000000029802322,
+          "p99": 0.800000011920929,
+          "max": 1.0999999940395355
+        },
+        "recvToConsumeMs": {
+          "n": 312,
+          "mean": 0.005126953125,
+          "p50": 0,
+          "p95": 0.099853515625,
+          "p99": 0.10009765625,
+          "max": 0.10009765625
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 312,
+          "mean": 8.904815673828125,
+          "p50": 8.599853515625,
+          "p95": 16.89990234375,
+          "p99": 17.60009765625,
+          "max": 17.900146484375
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 312,
+          "mean": 0.06314791165865384,
+          "p50": 0.099853515625,
+          "p95": 0.199951171875,
+          "p99": 0.2001953125,
+          "max": 0.2001953125
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.2,
+          1.1
+        ]
+      },
+      "mainRaf": {
+        "n": 535,
+        "p50": 17.399999999999636,
+        "p99": 18.30000000000109,
+        "max": 18.699999999999818,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.4095833333333333,
+        "events": 292,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 55 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=HTMLCanvasElement 800x600 gpu=object"
+      ]
+    },
+    "worker:raf:raw=1": {
+      "key": "worker:raf:raw=1",
+      "bootMs": 456,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "worker",
+        "scope": "DedicatedWorkerGlobalScope",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "OffscreenCanvas",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3354
+      },
+      "mouseEventsSent": 313,
+      "dump": {
+        "frames": 652,
+        "hopPostMessageMs": {
+          "n": 528,
+          "mean": 0.8660509514086174,
+          "p50": 0.900146484375,
+          "p95": 1.000244140625,
+          "p99": 1.000244140625,
+          "max": 1.300048828125
+        },
+        "rafIntervalMs": {
+          "n": 528,
+          "mean": 17.640151515151516,
+          "p50": 17.600000000000364,
+          "p95": 18.200000000000728,
+          "p99": 18.399999999999636,
+          "max": 18.800000000000182
+        },
+        "jsFrameMs": {
+          "n": 528,
+          "mean": 0.6839015148862293,
+          "p50": 0.7000000029802322,
+          "p95": 0.7999999970197678,
+          "p99": 0.8999999910593033,
+          "max": 1.0999999940395355
+        },
+        "recvToConsumeMs": {
+          "n": 313,
+          "mean": 16.78179210138778,
+          "p50": 16.7998046875,
+          "p95": 17.400146484375,
+          "p99": 17.60009765625,
+          "max": 17.800048828125
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 313,
+          "mean": 26.438802603334665,
+          "p50": 26.300048828125,
+          "p95": 34.30029296875,
+          "p99": 35.400146484375,
+          "max": 36.300048828125
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 313,
+          "mean": 26.272673098043132,
+          "p50": 26.10009765625,
+          "p95": 34.199951171875,
+          "p99": 35.2001953125,
+          "max": 36.10009765625
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.2,
+          1.2
+        ]
+      },
+      "mainRaf": {
+        "n": 529,
+        "p50": 17.600000000000364,
+        "p99": 18.400000000001455,
+        "max": 18.800000000000182,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.4418750000000001,
+        "events": 296,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 54 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=OffscreenCanvas 800x600 gpu=object"
+      ]
+    },
+    "worker:event:raw=1": {
+      "key": "worker:event:raw=1",
+      "bootMs": 506,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "worker",
+        "scope": "DedicatedWorkerGlobalScope",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "OffscreenCanvas",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3351
+      },
+      "mouseEventsSent": 317,
+      "dump": {
+        "frames": 654,
+        "hopPostMessageMs": {
+          "n": 317,
+          "mean": -0.023428258083596214,
+          "p50": -0.000244140625,
+          "p95": 0.099853515625,
+          "p99": 0.2998046875,
+          "max": 0.39990234375
+        },
+        "rafIntervalMs": {
+          "n": 530,
+          "mean": 17.612075471698112,
+          "p50": 17.599999999999454,
+          "p95": 18.200000000000728,
+          "p99": 18.399999999999636,
+          "max": 18.699999999999818
+        },
+        "jsFrameMs": {
+          "n": 530,
+          "mean": 0.6818867921829224,
+          "p50": 0.7000000029802322,
+          "p95": 0.7999999970197678,
+          "p99": 0.9000000059604645,
+          "max": 1.1000000089406967
+        },
+        "recvToConsumeMs": {
+          "n": 317,
+          "mean": 8.317654678874211,
+          "p50": 7.60009765625,
+          "p95": 16.099853515625,
+          "p99": 16.699951171875,
+          "max": 16.89990234375
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 317,
+          "mean": 8.483806622141167,
+          "p50": 7.7998046875,
+          "p95": 16.199951171875,
+          "p99": 17.099853515625,
+          "max": 17.2998046875
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 317,
+          "mean": 8.310629282087934,
+          "p50": 7.599853515625,
+          "p95": 16,
+          "p99": 16.800048828125,
+          "max": 17.199951171875
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.3,
+          1.1
+        ]
+      },
+      "mainRaf": {
+        "n": 532,
+        "p50": 17.599999999999454,
+        "p99": 18.5,
+        "max": 18.800000000000182,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.4470833333333334,
+        "events": 298,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 53 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=OffscreenCanvas 800x600 gpu=object"
+      ]
+    },
+    "channel:raf:raw=1": {
+      "key": "channel:raf:raw=1",
+      "bootMs": 451,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "channel",
+        "scope": "Window",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "HTMLCanvasElement",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3347
+      },
+      "mouseEventsSent": 328,
+      "dump": {
+        "frames": 660,
+        "hopPostMessageMs": {
+          "n": 534,
+          "mean": 0.833146798923221,
+          "p50": 0.800048828125,
+          "p95": 1,
+          "p99": 1.10009765625,
+          "max": 1.199951171875
+        },
+        "rafIntervalMs": {
+          "n": 534,
+          "mean": 17.49176029962547,
+          "p50": 17.399999999999636,
+          "p95": 18.09999999999991,
+          "p99": 18.399999999999636,
+          "max": 18.799999999999272
+        },
+        "jsFrameMs": {
+          "n": 534,
+          "mean": 0.6350187269991703,
+          "p50": 0.6000000089406967,
+          "p95": 0.7000000029802322,
+          "p99": 0.7999999970197678,
+          "max": 1.0999999940395355
+        },
+        "recvToConsumeMs": {
+          "n": 328,
+          "mean": 16.679880281774007,
+          "p50": 16.599853515625,
+          "p95": 17.300048828125,
+          "p99": 17.699951171875,
+          "max": 17.89990234375
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 328,
+          "mean": 26.150313214557926,
+          "p50": 25.7001953125,
+          "p95": 33.7998046875,
+          "p99": 34.699951171875,
+          "max": 35.699951171875
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 328,
+          "mean": 25.976529749428355,
+          "p50": 25.60009765625,
+          "p95": 33.599853515625,
+          "p99": 34.39990234375,
+          "max": 35.10009765625
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.3,
+          1.3,
+          1.2
+        ]
+      },
+      "mainRaf": {
+        "n": 535,
+        "p50": 17.399999999999636,
+        "p99": 18.399999999999636,
+        "max": 18.799999999999272,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.4077083333333334,
+        "events": 304,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 54 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=HTMLCanvasElement 800x600 gpu=object"
+      ]
+    },
+    "direct:raf:raw=1": {
+      "key": "direct:raf:raw=1",
+      "bootMs": 452,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "direct",
+        "scope": "Window",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "HTMLCanvasElement",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3347
+      },
+      "mouseEventsSent": 321,
+      "dump": {
+        "frames": 659,
+        "hopPostMessageMs": {
+          "n": 532,
+          "mean": 0.0058272512335526315,
+          "p50": 0,
+          "p95": 0.099853515625,
+          "p99": 0.10009765625,
+          "max": 0.10009765625
+        },
+        "rafIntervalMs": {
+          "n": 532,
+          "mean": 17.527067669172936,
+          "p50": 17.400000000001455,
+          "p95": 18.100000000000364,
+          "p99": 18.300000000000182,
+          "max": 19.399999999999636
+        },
+        "jsFrameMs": {
+          "n": 532,
+          "mean": 0.699624060240007,
+          "p50": 0.7000000029802322,
+          "p95": 1.0999999940395355,
+          "p99": 1.199999988079071,
+          "max": 1.2000000029802322
+        },
+        "recvToConsumeMs": {
+          "n": 321,
+          "mean": 0.008417147342289719,
+          "p50": 0,
+          "p95": 0.10009765625,
+          "p99": 0.10009765625,
+          "max": 0.10009765625
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 321,
+          "mean": 8.51432671948014,
+          "p50": 8,
+          "p95": 16.5,
+          "p99": 17.5,
+          "max": 17.800048828125
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 321,
+          "mean": 8.304680654935748,
+          "p50": 7.800048828125,
+          "p95": 16.300048828125,
+          "p99": 16.89990234375,
+          "max": 16.900146484375
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.2,
+          1.1
+        ]
+      },
+      "mainRaf": {
+        "n": 533,
+        "p50": 17.400000000001455,
+        "p99": 18.300000000000182,
+        "max": 19.399999999999636,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 0.4397916666666667,
+        "events": 301,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 65 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=HTMLCanvasElement 800x600 gpu=object"
+      ]
+    },
+    "worker:raf:stall=150": {
+      "key": "worker:raf:stall=150",
+      "bootMs": 452,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "worker",
+        "scope": "DedicatedWorkerGlobalScope",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "OffscreenCanvas",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3353
+      },
+      "mouseEventsSent": 323,
+      "dump": {
+        "frames": 596,
+        "hopPostMessageMs": {
+          "n": 529,
+          "mean": 10.680148551955341,
+          "p50": 0.89990234375,
+          "p95": 98.300048828125,
+          "p99": 150.89990234375,
+          "max": 151.10009765625
+        },
+        "rafIntervalMs": {
+          "n": 480,
+          "mean": 19.423958333333335,
+          "p50": 17.600000000000364,
+          "p95": 18.300000000000182,
+          "p99": 139.70000000000073,
+          "max": 141.70000000000073
+        },
+        "jsFrameMs": {
+          "n": 480,
+          "mean": 3.200624999962747,
+          "p50": 0.7000000029802322,
+          "p95": 0.8999999910593033,
+          "p99": 150.70000000298023,
+          "max": 150.90000000596046
+        },
+        "recvToConsumeMs": {
+          "n": 323,
+          "mean": 14.776469983552632,
+          "p50": 16.699951171875,
+          "p95": 17.400146484375,
+          "p99": 17.699951171875,
+          "max": 17.800048828125
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 323,
+          "mean": 33.997209389512385,
+          "p50": 27.099853515625,
+          "p95": 107.89990234375,
+          "p99": 142.60009765625,
+          "max": 157.800048828125
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 323,
+          "mean": 25.230652422358745,
+          "p50": 17.7998046875,
+          "p95": 98.800048828125,
+          "p99": 134,
+          "max": 151.199951171875
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.2,
+          1.2
+        ]
+      },
+      "mainRaf": {
+        "n": 538,
+        "p50": 17.600000000000364,
+        "p99": 18.59999999999991,
+        "max": 18.799999999999272,
+        "over50ms": 0,
+        "over100ms": 0
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 2.9568749999999997,
+        "events": 323,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 54 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=OffscreenCanvas 800x600 gpu=object"
+      ]
+    },
+    "direct:raf:stall=150": {
+      "key": "direct:raf:stall=150",
+      "bootMs": 449,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "direct",
+        "scope": "Window",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "HTMLCanvasElement",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3346
+      },
+      "mouseEventsSent": 293,
+      "dump": {
+        "frames": 602,
+        "hopPostMessageMs": {
+          "n": 481,
+          "mean": 0.006236498668139293,
+          "p50": 0,
+          "p95": 0.099853515625,
+          "p99": 0.10009765625,
+          "max": 0.10009765625
+        },
+        "rafIntervalMs": {
+          "n": 481,
+          "mean": 19.563617463617465,
+          "p50": 17.40000000000009,
+          "p95": 18.199999999999818,
+          "p99": 139.59999999999945,
+          "max": 140.79999999999927
+        },
+        "jsFrameMs": {
+          "n": 481,
+          "mean": 3.180457380544123,
+          "p50": 0.7000000029802322,
+          "p95": 0.9000000059604645,
+          "p99": 150.79999999701977,
+          "max": 150.80000001192093
+        },
+        "recvToConsumeMs": {
+          "n": 293,
+          "mean": 0.009216516904863482,
+          "p50": 0,
+          "p95": 0.10009765625,
+          "p99": 0.10009765625,
+          "max": 0.10009765625
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 293,
+          "mean": 12.108204291542236,
+          "p50": 8.900146484375,
+          "p95": 17.699951171875,
+          "p99": 137.89990234375,
+          "max": 147.699951171875
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 293,
+          "mean": 0.07680264105162116,
+          "p50": 0.099853515625,
+          "p95": 0.199951171875,
+          "p99": 0.2001953125,
+          "max": 0.2998046875
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.3,
+          1.2
+        ]
+      },
+      "mainRaf": {
+        "n": 483,
+        "p50": 17.400000000000546,
+        "p99": 139.59999999999945,
+        "max": 140.79999999999927,
+        "over50ms": 9,
+        "over100ms": 9
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 2.9375,
+        "events": 293,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 60 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=HTMLCanvasElement 800x600 gpu=object"
+      ]
+    },
+    "channel:raf:stall=150": {
+      "key": "channel:raf:stall=150",
+      "bootMs": 435,
+      "ready": true,
+      "error": null,
+      "info": {
+        "placement": "channel",
+        "scope": "Window",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "hasRaf": true,
+        "canvasType": "HTMLCanvasElement",
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "turing",
+          "device": "",
+          "description": ""
+        },
+        "runtime": {
+          "mainAssemblyName": "Spike",
+          "buildInfo": {
+            "productVersion": "11.0.1",
+            "gitHash": "d203efbcc95e6e682202de9bfe890a1bfd20a3f9",
+            "buildConfiguration": "Release",
+            "wasmEnableThreads": false,
+            "wasmEnableSIMD": true,
+            "wasmEnableExceptionHandling": true
+          },
+          "assemblyResourceNames": [
+            "System.Console.wasm",
+            "System.Runtime.InteropServices.JavaScript.wasm",
+            "System.Private.CoreLib.wasm",
+            "Spike.wasm"
+          ],
+          "assemblyCount": 4,
+          "aotRelatedConfig": {
+            "keys": []
+          },
+          "resourceKinds": [
+            "assembly",
+            "jsModuleNative",
+            "jsModuleRuntime",
+            "wasmNative",
+            "hash",
+            "coreAssembly"
+          ]
+        },
+        "heapAccess": "Module.HEAPU8"
+      },
+      "pixelCheck": {
+        "litFraction": 0.3348
+      },
+      "mouseEventsSent": 280,
+      "dump": {
+        "frames": 602,
+        "hopPostMessageMs": {
+          "n": 481,
+          "mean": 3.353843006919179,
+          "p50": 0.800048828125,
+          "p95": 1.10009765625,
+          "p99": 151,
+          "max": 151.39990234375
+        },
+        "rafIntervalMs": {
+          "n": 481,
+          "mean": 19.551351351351354,
+          "p50": 17.400000000000546,
+          "p95": 18.100000000000364,
+          "p99": 139.10000000000036,
+          "max": 141.5
+        },
+        "jsFrameMs": {
+          "n": 481,
+          "mean": 3.1661122660936782,
+          "p50": 0.7000000029802322,
+          "p95": 0.800000011920929,
+          "p99": 150.70000000298023,
+          "max": 150.90000000596046
+        },
+        "recvToConsumeMs": {
+          "n": 280,
+          "mean": 16.158575439453124,
+          "p50": 16.5,
+          "p95": 17.300048828125,
+          "p99": 17.699951171875,
+          "max": 18
+        },
+        "eventTimestampToCsFrameMs": {
+          "n": 280,
+          "mean": 30.893567766462052,
+          "p50": 26.39990234375,
+          "p95": 35,
+          "p99": 158.800048828125,
+          "max": 166.699951171875
+        },
+        "mainHandlerToCsFrameMs": {
+          "n": 280,
+          "mean": 18.692501395089284,
+          "p50": 17.5,
+          "p95": 18.199951171875,
+          "p99": 151.400146484375,
+          "max": 151.7998046875
+        },
+        "lockEventsSeenByGame": 0,
+        "yaw": 0,
+        "computeProbeMs": [
+          0.2,
+          1.3,
+          1.1
+        ]
+      },
+      "mainRaf": {
+        "n": 483,
+        "p50": 17.400000000000546,
+        "p99": 139.20000000000073,
+        "max": 141.5,
+        "over50ms": 9,
+        "over100ms": 9
+      },
+      "finalStats": {
+        "type": "stats",
+        "frames": 480,
+        "csMs": 2.9445833333333336,
+        "events": 280,
+        "lockEvents": 0,
+        "yaw": 0
+      },
+      "consoleLogs": [
+        "[log] [cs] Main start. RID=browser-wasm IsDynamicCodeCompiled=False IsDynamicCodeSupported=True",
+        "[log] [cs] Task.Delay(50) took 54 ms",
+        "[log] [cs] System.Threading.Timer(10ms) ticked 10 times in ~105 ms",
+        "[log] [host] main-done",
+        "[log] [host] canvas proxy: width=800 height=600 info=HTMLCanvasElement 800x600 gpu=object"
+      ]
+    }
+  },
+  "pointerLock": {
+    "worker": {
+      "before": {
+        "lockEl": false
+      },
+      "afterClick": {
+        "requests": 1,
+        "changes": 1,
+        "errors": 0,
+        "locked": true,
+        "lockedMoves": 0,
+        "nonZeroMovement": 0,
+        "lockEl": true
+      },
+      "afterMoves": {
+        "requests": 1,
+        "changes": 1,
+        "errors": 0,
+        "locked": true,
+        "lockedMoves": 40,
+        "nonZeroMovement": 40
+      },
+      "gameSawLockedDeltas": 40,
+      "gameYaw": 0.33999910950660706,
+      "afterEsc": {
+        "locked": true
+      }
+    },
+    "direct": {
+      "before": {
+        "lockEl": false
+      },
+      "afterClick": {
+        "requests": 1,
+        "changes": 1,
+        "errors": 0,
+        "locked": true,
+        "lockedMoves": 0,
+        "nonZeroMovement": 0,
+        "lockEl": true
+      },
+      "afterMoves": {
+        "requests": 1,
+        "changes": 1,
+        "errors": 0,
+        "locked": true,
+        "lockedMoves": 40,
+        "nonZeroMovement": 40
+      },
+      "gameSawLockedDeltas": 40,
+      "gameYaw": 0.33999910950660706,
+      "afterEsc": {
+        "locked": true
+      }
+    }
+  }
+}
