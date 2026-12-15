@@ -21,7 +21,8 @@
 //   body <type> <flags> <px> <py> <cos> <sin> <vx> <vy> <w> <linearDamping> <angularDamping> <gravityScale> <sleepThreshold>
 //        type: 0 static, 1 kinematic, 2 dynamic. flags: BodyFlags bits (1 Awake, 2 DisableSleep, 4 FixedRotation, 8 Bullet, 16 ContactEvents, 32 SensorEvents,
 //        64 AllowFastRotation, 128 Disabled). The pose is given as the cos and sin floats exactly as the engine passes them (b2Rot is built from them, never
-//        recomputed). This harness reads the body-level ContactEvents and SensorEvents bits as nothing: the shape flags alone decide which events Box2D reports.
+//        recomputed). Box2D has no body-level event switch: the shape flags alone decide which events it reports, and
+//        the harness derives the body's ContactEvents and SensorEvents bits from the flags of the body's shapes.
 //   shapes <n>
 //   shape <body> <kind> <flags> <count> <radius> <density> <friction> <restitution> <rollingResistance> <categories> <mask> <group> <npoints> <x y>...
 //        kind: 0 circle (1 point: centre), 1 capsule (2 points), 2 polygon (count points, a point cloud: the harness runs b2ComputeHull then
@@ -209,6 +210,19 @@ static void std_samples( void )
 
 static void finish_samples( void )
 {
+	// Box2D has no body-level event switch, only the shape ones; the body bits are derived from the shapes so that a recording reads the same
+	// whether an engine gates events on the body, on the shape, or on both.
+	for ( int i = 0; i < G.nshapes; ++i )
+	{
+		if ( G.shapes[i].flags & SF_CONTACT_EVENTS )
+		{
+			G.bodies[G.shapes[i].body].flags |= BF_CONTACT_EVENTS;
+		}
+		if ( G.shapes[i].flags & SF_SENSOR_EVENTS )
+		{
+			G.bodies[G.shapes[i].body].flags |= BF_SENSOR_EVENTS;
+		}
+	}
 	qsort( G.samples, G.nsamples, sizeof( int ), cmp_int );
 	qsort( G.manifolds, G.nmanifolds, sizeof( int ), cmp_int );
 }
