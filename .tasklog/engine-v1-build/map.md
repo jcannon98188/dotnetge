@@ -20,6 +20,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Components, World and Entities](tickets/04-components-world-and-entities.md): Components, World and Entities landed with model-based random Cases on all three runtimes.
 - [Packaging, versioning and release pipeline](tickets/53-packaging-versioning-and-release-pipeline.md): Packaging, lockstep versioning, API-tier and fragment gates, trusted-publishing release workflow landed (publish unverified).
 - [RHI and null Backend](tickets/15-rhi-and-null-backend.md): RHI, validation layer and null Backend landed with 46-case conformance suite on all three runtimes.
+- [Systems and deterministic scheduler](tickets/05-systems-and-deterministic-scheduler.md): Systems with declared access and deterministic scheduler landed with an Equivalence Harness.
 
 ## Not yet specified
 
