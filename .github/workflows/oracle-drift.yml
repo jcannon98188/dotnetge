@@ -1,0 +1,42 @@
+# The Oracle drift check (ADRs 0020 and 0027). Nightly, never blocking a merge: reruns each live native Oracle over its recorded input and
+# fails when a Recorded Oracle Output has drifted. A thin wrapper: it reproduces locally with the same two commands.
+#   Windows: build.cmd oracles fetch; build.cmd oracles drift      Linux: ./build.sh oracles fetch; ./build.sh oracles drift
+name: Oracle drift
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  drift:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            build: ./build.sh
+          - name: win-x64
+            os: windows-latest
+            build: build.cmd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Fetch the pinned Oracles
+        run: ${{ matrix.build }} oracles fetch
+      - name: Check recorded outputs against the live Oracles
+        run: ${{ matrix.build }} oracles drift

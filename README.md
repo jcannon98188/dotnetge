@@ -15,11 +15,13 @@ build.cmd ci        # Windows
 
 Lanes (`eng/Build`, the managed build program that both shims run):
 
-- `check`: repo checks only, no compile. The dependency allow-list (`eng/dependencies.json`, deny by default), dependency cycles, per-project READMEs and the "no iOS or Android" guard, reported as `DNGE0001` to `DNGE0007`.
+- `check`: repo checks only, no compile. The dependency allow-list (`eng/dependencies.json`, deny by default), dependency cycles, per-project READMEs and the "no iOS or Android" guard, reported as `DNGE0001` to `DNGE0007` and `DNGE0020` to `DNGE0024` (Oracle manifest, recordings, size budget, Git LFS, tolerances).
 - `build` (default): `check`, then build `DotNetGE.slnx` with the analyzers. Warnings are errors.
 - `test`: `build`, then every test project.
 - `cases`: `build`, then every Case suite in `eng/case-counts.json` on CoreCLR, as a NativeAOT executable and on Mono WASM under Node (`--hosts coreclr,aot,wasm` picks a subset). Each host is told the expected Case count, so a silently missed Case fails the run. NDJSON, TRX and JUnit reports land in `artifacts/cases`.
-- `ci`: `test`, then `cases`. This is the lane the Merge Gate runs on x64 Windows, x64 Linux and arm64 Linux (`.github/workflows/merge-gate.yml`).
+- `ci`: fetch the pinned Oracles, then `test`, then `cases`. This is the lane the Merge Gate runs on x64 Windows, x64 Linux and arm64 Linux (`.github/workflows/merge-gate.yml`).
+
+`build oracles fetch|record|drift|check-tolerances` is the Oracle tooling of ADR 0020 (manifest, fetch script, Recorded Oracle Outputs, drift check, tolerances); see `eng/oracles/README.md`. `build cases --case <name> --seed <n>` reruns one Case with a fixed seed, which is the one-line command a failed random Case prints.
 
 `build convert-cases <ndjson> [--trx <file>] [--junit <file>]` converts a Case run's NDJSON to TRX and JUnit XML.
 

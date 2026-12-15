@@ -30,6 +30,18 @@ public static class SmokeCases
         Assert.Equal("x", e.ParamName);
     }
 
+    [Case]
+    public static void Seeded_inputs_are_reproducible()
+    {
+        var seed = CaseSeed.Use();
+        var first = new SeededRandom(seed);
+        var second = new SeededRandom(seed);
+        for (var i = 0; i < 64; i++)
+        {
+            Assert.Equal(first.NextUInt64(), second.NextUInt64());
+        }
+    }
+
     [Case("smoke.never-advertised", Name = "DotNetGE.Testing.Cases.Smoke.Skipped_without_its_capability")]
     public static void Skipped_without_its_capability()
     {
