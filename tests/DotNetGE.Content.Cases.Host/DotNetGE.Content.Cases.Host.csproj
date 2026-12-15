@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A thin executable host for the Content Pack Cases: `dotnet run` runs them on CoreCLR; the cases lane of eng/Build also publishes it with NativeAOT (see DotNetGE.Testing.Cases.Host). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(PublishNativeAot)' == 'true'">true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\DotNetGE.Content.Cases\DotNetGE.Content.Cases.csproj" />
+  </ItemGroup>
+</Project>

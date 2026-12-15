@@ -46,4 +46,19 @@ public sealed class GameOptions
 
     /// <summary>The executor every World's Schedule runs with; null means <see cref="SystemExecutors.Default"/>. The result is the serial result whichever runs.</summary>
     public ISystemExecutor? Executor { get; set; }
+
+    /// <summary>
+    /// Where the Game's Content Packs live (ADR 0017). When it is set the Game creates an <see cref="DotNetGE.Assets.AssetService"/> over it, mounts it and pumps it at the
+    /// start of every Frame; when it is null the Game has no Asset Service. A Platform Layer or a test supplies the area; the engine never opens a content path itself.
+    /// </summary>
+    [UnstableApi]
+    public DotNetGE.Assets.IContentArea? ContentArea { get; set; }
+
+    /// <summary>How much loading work one Frame's pump may do; null means the defaults. Used only with <see cref="ContentArea"/>.</summary>
+    [UnstableApi]
+    public DotNetGE.Assets.AssetBudget? AssetBudget { get; set; }
+
+    /// <summary>The build id the Game was built for. Content Packs of another build are refused; null accepts whichever build the area holds. Used only with <see cref="ContentArea"/>.</summary>
+    [UnstableApi]
+    public ulong? ExpectedContentBuildId { get; set; }
 }
