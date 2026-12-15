@@ -1,0 +1,8 @@
+{
+  "tolerances": {
+    "layout-px": {
+      "value": 0.05,
+      "reason": "Chromium lays out in LayoutUnits of 1/64 px and snaps every size and offset to them; the engine computes in single precision and does not snap, so a rectangle can differ by a few 1/64 px after several nested divisions (percentages, flex shares)."
+    }
+  }
+}
