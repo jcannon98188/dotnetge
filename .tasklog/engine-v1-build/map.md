@@ -23,6 +23,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Systems and deterministic scheduler](tickets/05-systems-and-deterministic-scheduler.md): Systems with declared access and deterministic scheduler landed with an Equivalence Harness.
 - [Bidi, line breaking and graphemes](tickets/32-bidi-line-breaking-and-graphemes.md): Unicode segmentation and bidi landed, exact on conformance corpora (CoreCLR host shows 4 skips to investigate).
 - [GUI layout engine](tickets/35-gui-layout-engine.md): GUI flexbox layout engine landed, matching recorded Chromium output on non-text fixtures.
+- [Headless Game host](tickets/06-headless-game-host.md): Headless Game host with virtual clock, catch-up cap and multi-World support landed.
 
 ## Not yet specified
 
