@@ -1,0 +1,18 @@
+<Project>
+  <!-- Shared by every project in the repo (ADR 0029): net11.0, nullable, warnings as errors. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <RootNamespace>$(MSBuildProjectName)</RootNamespace>
+  </PropertyGroup>
+
+  <!-- V1 declares no iOS or Android runtime identifiers or native packs (ADR 0033). Do not add RuntimeIdentifier(s) for them. -->
+</Project>

@@ -1,0 +1,61 @@
+<Solution>
+  <Folder Name="/eng/">
+    <Project Path="eng/Build/DotNetGE.Build.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Sdk/DotNetGE.Sdk.csproj" />
+    <Project Path="src/Core/DotNetGE.Core.csproj" />
+    <Project Path="src/Core.Generators/DotNetGE.Core.Generators.csproj" />
+    <Project Path="src/Sampling/DotNetGE.Sampling.csproj" />
+    <Project Path="src/Text/DotNetGE.Text.csproj" />
+    <Project Path="src/Text.Generators/DotNetGE.Text.Generators.csproj" />
+    <Project Path="src/Rhi/DotNetGE.Rhi.csproj" />
+    <Project Path="src/Rhi.CommandStream/DotNetGE.Rhi.CommandStream.csproj" />
+    <Project Path="src/Bindings.Sdl3/DotNetGE.Bindings.Sdl3.csproj" />
+    <Project Path="src/Bindings.Vulkan/DotNetGE.Bindings.Vulkan.csproj" />
+    <Project Path="src/Bindings.D3D12/DotNetGE.Bindings.D3D12.csproj" />
+    <Project Path="src/Platform.Desktop/DotNetGE.Platform.Desktop.csproj" />
+    <Project Path="src/Platform.Desktop.Native.win-x64/DotNetGE.Platform.Desktop.Native.win-x64.csproj" />
+    <Project Path="src/Platform.Desktop.Native.linux-x64/DotNetGE.Platform.Desktop.Native.linux-x64.csproj" />
+    <Project Path="src/Platform.Headless/DotNetGE.Platform.Headless.csproj" />
+    <Project Path="src/Platform.Browser/DotNetGE.Platform.Browser.csproj" />
+    <Project Path="src/Rhi.Vulkan/DotNetGE.Rhi.Vulkan.csproj" />
+    <Project Path="src/Rhi.D3D12/DotNetGE.Rhi.D3D12.csproj" />
+    <Project Path="src/Rhi.WebGpu/DotNetGE.Rhi.WebGpu.csproj" />
+    <Project Path="src/Rhi.Null/DotNetGE.Rhi.Null.csproj" />
+    <Project Path="src/Graphics/DotNetGE.Graphics.csproj" />
+    <Project Path="src/Renderer2D/DotNetGE.Renderer2D.csproj" />
+    <Project Path="src/Renderer3D/DotNetGE.Renderer3D.csproj" />
+    <Project Path="src/Gui/DotNetGE.Gui.csproj" />
+    <Project Path="src/Gui.Renderer/DotNetGE.Gui.Renderer.csproj" />
+    <Project Path="src/DebugUi/DotNetGE.DebugUi.csproj" />
+    <Project Path="src/Particles/DotNetGE.Particles.csproj" />
+    <Project Path="src/Animation/DotNetGE.Animation.csproj" />
+    <Project Path="src/Physics.Common/DotNetGE.Physics.Common.csproj" />
+    <Project Path="src/Physics2D/DotNetGE.Physics2D.csproj" />
+    <Project Path="src/Physics3D/DotNetGE.Physics3D.csproj" />
+    <Project Path="src/Audio/DotNetGE.Audio.csproj" />
+    <Project Path="src/Net/DotNetGE.Net.csproj" />
+    <Project Path="src/Audio.Browser/DotNetGE.Audio.Browser.csproj" />
+    <Project Path="src/Net.Browser/DotNetGE.Net.Browser.csproj" />
+    <Project Path="src/Testing.Cases/DotNetGE.Testing.Cases.csproj" />
+    <Project Path="src/Conformance.Rhi/DotNetGE.Conformance.Rhi.csproj" />
+    <Project Path="src/Conformance.Platform/DotNetGE.Conformance.Platform.csproj" />
+    <Project Path="src/Conformance.Net/DotNetGE.Conformance.Net.csproj" />
+    <Project Path="src/Conformance.Audio/DotNetGE.Conformance.Audio.csproj" />
+    <Project Path="src/Launcher.Generators/DotNetGE.Launcher.Generators.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Tools.Bindgen/DotNetGE.Tools.Bindgen.csproj" />
+    <Project Path="tools/Shaders.Compiler/DotNetGE.Shaders.Compiler.csproj" />
+    <Project Path="tools/Shaders.Build/DotNetGE.Shaders.Build.csproj" />
+    <Project Path="tools/Content.Build/DotNetGE.Content.Build.csproj" />
+    <Project Path="tools/Content.Importers/DotNetGE.Content.Importers.csproj" />
+    <Project Path="tools/Content.Processors/DotNetGE.Content.Processors.csproj" />
+    <Project Path="tools/Tools.JsonSchema/DotNetGE.Tools.JsonSchema.csproj" />
+    <Project Path="tools/Tools.DevLauncher/DotNetGE.Tools.DevLauncher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
+  </Folder>
+</Solution>

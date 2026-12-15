@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The one repo build script (ADR 0029): a managed program run by build.cmd and build.sh. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotNetGE.Build</AssemblyName>
+  </PropertyGroup>
+</Project>

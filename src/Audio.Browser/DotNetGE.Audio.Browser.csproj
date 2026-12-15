@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DotNetGEBrowserFamily>true</DotNetGEBrowserFamily>
+    <DotNetGEExemptionReason>Browser family: the only assemblies allowed to use JSImport and JSExport (ADR 0029).</DotNetGEExemptionReason>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Audio\DotNetGE.Audio.csproj" />
+  </ItemGroup>
+</Project>

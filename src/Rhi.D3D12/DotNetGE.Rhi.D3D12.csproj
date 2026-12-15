@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\Bindings.D3D12\DotNetGE.Bindings.D3D12.csproj" />
+  </ItemGroup>
+</Project>

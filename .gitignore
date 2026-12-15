@@ -1,1 +1,10 @@
 .claude/worktrees/
+
+# Build output
+bin/
+obj/
+*.user
+TestResults/
+
+# Oracle cache (ADR 0029)
+eng/oracles/.cache/

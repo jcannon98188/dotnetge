@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\Graphics\DotNetGE.Graphics.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Stub of the DotNetGE.Sdk package (ADR 0029): the MSBuild props and targets every Game Module and Launcher references.
+    It carries no assembly. Later tickets add the shader and bake task wiring and the Release symbol switches.
+  -->
+  <PropertyGroup>
+    <PackageId>DotNetGE.Sdk</PackageId>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>false</DevelopmentDependency>
+    <SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Flows to consumers as a package dependency, so a Game Module gets the analyzer with the Sdk. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="none" />
+    <None Include="build\**" Pack="true" PackagePath="build\" />
+  </ItemGroup>
+</Project>

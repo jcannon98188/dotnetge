@@ -1,0 +1,1 @@
+T:System.Runtime.InteropServices.NativeLibrary;NativeLibrary (Load, TryLoad, GetExport) is banned outside the Platform Layers (ADR 0033).

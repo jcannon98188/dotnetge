@@ -1,0 +1,10 @@
+<Project>
+  <!-- Central package versions (ADR 0029). Every package a project references must also be on its allow-list in eng/dependencies.json. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+    <PackageVersion Include="MSTest" Version="4.4.1" />
+  </ItemGroup>
+</Project>
