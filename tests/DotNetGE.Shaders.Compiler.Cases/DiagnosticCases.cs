@@ -26,6 +26,9 @@ public static class DiagnosticCases
         "WGSL5001:InvalidAttribute", "WGSL5002:InvalidAddressSpace", "WGSL5003:InvalidAccessMode", "WGSL5004:MissingBinding", "WGSL5005:BindingConflict",
         "WGSL5006:InvalidEntryPoint", "WGSL5007:InvalidBuiltinIO", "WGSL5008:InvalidLocation", "WGSL5009:InvalidInterpolation", "WGSL5010:InvalidLayout",
         "WGSL5011:UnknownExtension", "WGSL5012:ExtensionNotEnabled", "WGSL5013:DuplicateOverrideId", "WGSL5014:StageMismatch",
+        "WGSL6001:UnknownDirective", "WGSL6002:MalformedDirective", "WGSL6003:ImportNotFound", "WGSL6004:ImportCycle", "WGSL6005:UnknownFeature",
+        "WGSL6006:DuplicateToggle", "WGSL6007:UnbalancedConditional", "WGSL6008:UnknownToggle", "WGSL6009:MissingFallbackVariant", "WGSL6010:DuplicateVariant",
+        "WGSL6011:FeatureNotAvailable", "WGSL6012:FeatureNotDeclared", "WGSL6013:ShadowedVariant", "WGSL6014:InconsistentVariantLayout",
     ];
 
     [Case]

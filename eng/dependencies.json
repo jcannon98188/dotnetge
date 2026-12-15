@@ -78,7 +78,7 @@
     "DotNetGE.Sdk": { "projects": [], "packages": ["Microsoft.CodeAnalysis.BannedApiAnalyzers"] },
     "DotNetGE.Shaders.Build": { "projects": [], "packages": [] },
     "DotNetGE.Shaders.Compiler": { "projects": [], "packages": [] },
-    "DotNetGE.Shaders.Compiler.Cases": { "projects": ["DotNetGE.Shaders.Compiler", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
+    "DotNetGE.Shaders.Compiler.Cases": { "projects": ["DotNetGE.Rhi", "DotNetGE.Shaders.Compiler", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
     "DotNetGE.Shaders.Compiler.Cases.Host": { "projects": ["DotNetGE.Shaders.Compiler.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Testing.Cases": { "projects": [], "packages": [] },
     "DotNetGE.Testing.Cases.Generators": { "projects": [], "packages": ["Microsoft.CodeAnalysis.CSharp"] },

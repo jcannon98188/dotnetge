@@ -10,4 +10,4 @@ The Shader Compiler suite: the WGSL front-end Cases and the corpus gate, run on 
 - Ships: no, repo-only.
 - Adding a project edge means editing `eng/dependencies.json` in the same change.
 
-Allowed references: `DotNetGE.Shaders.Compiler`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`
+Allowed references: `DotNetGE.Rhi`, `DotNetGE.Shaders.Compiler`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`
