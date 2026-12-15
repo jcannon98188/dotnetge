@@ -5,6 +5,12 @@
       "host": "tests/DotNetGE.Testing.Cases.Host",
       "wasmHost": "tests/DotNetGE.Testing.Cases.Host.Wasm",
       "expectedCount": 5
+    },
+    {
+      "name": "Core",
+      "host": "tests/DotNetGE.Core.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
+      "expectedCount": 35
     }
   ]
 }
