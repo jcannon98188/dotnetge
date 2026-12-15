@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CoreCLR-only tests of Core (MSTest, ADR 0020): golden generated-source tests of the Component generator, plus the generated adapter that runs the portable Core Cases under MSTest. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <DotNetGECaseAdapterRegistries>DotNetGE.Core.Cases.GeneratedCases</DotNetGECaseAdapterRegistries>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="DotNetGECaseAdapterRegistries" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\DotNetGE.Core.Cases\DotNetGE.Core.Cases.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Golden\**" />
+    <None Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
