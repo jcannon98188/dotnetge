@@ -63,6 +63,26 @@ public readonly struct SurfaceDescription
         Generation = generation;
     }
 
+    /// <summary>Creates a Surface description that also says how the display is turned and how dense it is (ADR 0033).</summary>
+    /// <param name="width">The width in physical pixels, already in the display's current rotation.</param>
+    /// <param name="height">The height in physical pixels.</param>
+    /// <param name="displayScale">Physical pixels per logical pixel.</param>
+    /// <param name="generation">Changes whenever the Surface must be recreated.</param>
+    /// <param name="orientation">The current display rotation.</param>
+    /// <param name="physicalDpi">Physical pixels per inch of the display, or zero when the platform does not know.</param>
+    public SurfaceDescription(int width, int height, float displayScale, uint generation, SurfaceOrientation orientation, float physicalDpi)
+        : this(width, height, displayScale, generation)
+    {
+        Orientation = orientation;
+        PhysicalDpi = physicalDpi;
+    }
+
+    /// <summary>The current display rotation. The Surface size is already post-rotation. <see cref="SurfaceOrientation.Unknown"/> when the platform does not say.</summary>
+    public SurfaceOrientation Orientation { get; }
+
+    /// <summary>Physical pixels per inch of the display (ADR 0033), from which Gesture thresholds derive; zero when the platform does not know. A desktop layer may only be able to approximate it.</summary>
+    public float PhysicalDpi { get; }
+
     /// <summary>The width in physical pixels; zero when the Surface has no area (a minimised window).</summary>
     public int Width { get; }
 
@@ -74,4 +94,24 @@ public readonly struct SurfaceDescription
 
     /// <summary>Changes whenever the Surface must be recreated.</summary>
     public uint Generation { get; }
+}
+
+/// <summary>The rotation of the display a Surface is on (ADR 0033). The values match SDL3's <c>SDL_DisplayOrientation</c>.</summary>
+[UnstableApi]
+public enum SurfaceOrientation
+{
+    /// <summary>The platform does not say (the default).</summary>
+    Unknown = 0,
+
+    /// <summary>Wider than tall, in the display's natural position.</summary>
+    Landscape = 1,
+
+    /// <summary>Wider than tall, turned half a turn.</summary>
+    LandscapeFlipped = 2,
+
+    /// <summary>Taller than wide, in the display's natural position.</summary>
+    Portrait = 3,
+
+    /// <summary>Taller than wide, turned half a turn.</summary>
+    PortraitFlipped = 4,
 }

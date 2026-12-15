@@ -1,2 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The binding generator (ADR 0007): reads a pinned subset of the SDL3 C headers and writes blittable structs and function-pointer calls
+    as committed C#. Running the tool with the argument sdl3 regenerates; adding the check flag fails when the committed output
+    differs from what the committed config and headers generate (the drift check the Merge Gate runs as a test).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotNetGE.Tools.Bindgen</AssemblyName>
+    <RootNamespace>DotNetGE.Tools.Bindgen</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
 </Project>
