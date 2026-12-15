@@ -88,7 +88,10 @@ public static class CharacterController2D
             }
         }
 
+        // Solving against what is still wanted marks (through each plane's push) the planes the character presses into; only those clip the velocity.
         planeCount = Collect(engine, current, halfLength, radius, filter, raw, planes);
+        var remaining = target - current;
+        MoverFunctions.SolvePlanes(new Vec2(remaining.X, remaining.Y), planes, planeCount);
         var clipped = MoverFunctions.ClipVector(new Vec2(velocity.X, velocity.Y), planes, planeCount);
         var ground = default(Entity);
         var groundNormal = Vector2.Zero;
