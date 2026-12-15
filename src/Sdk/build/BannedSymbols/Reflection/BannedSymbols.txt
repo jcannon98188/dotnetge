@@ -1,0 +1,11 @@
+N:System.Reflection;Reflection is banned: engine and Game Module code is reflection-free so it runs under NativeAOT and trimming (ADR 0027). Only the HMR and dev-launcher assemblies may opt out, with a reason.
+N:System.Reflection.Emit;Reflection.Emit is banned (ADR 0027).
+T:System.Activator;Activator is banned: construct types directly or through generated code (ADR 0027).
+M:System.Type.GetType(System.String);Type.GetType is banned: it resolves types by name at run time (ADR 0027).
+M:System.Type.GetType(System.String,System.Boolean);Type.GetType is banned: it resolves types by name at run time (ADR 0027).
+M:System.Type.GetType(System.String,System.Boolean,System.Boolean);Type.GetType is banned: it resolves types by name at run time (ADR 0027).
+M:System.Type.GetType(System.String,System.Func{System.Reflection.AssemblyName,System.Reflection.Assembly},System.Func{System.Reflection.Assembly,System.String,System.Boolean,System.Type});Type.GetType is banned: it resolves types by name at run time (ADR 0027).
+M:System.Type.GetType(System.String,System.Func{System.Reflection.AssemblyName,System.Reflection.Assembly},System.Func{System.Reflection.Assembly,System.String,System.Boolean,System.Type},System.Boolean);Type.GetType is banned: it resolves types by name at run time (ADR 0027).
+M:System.Type.GetType(System.String,System.Func{System.Reflection.AssemblyName,System.Reflection.Assembly},System.Func{System.Reflection.Assembly,System.String,System.Boolean,System.Type},System.Boolean,System.Boolean);Type.GetType is banned: it resolves types by name at run time (ADR 0027).
+M:System.Linq.Expressions.LambdaExpression.Compile;Expression.Compile needs the JIT (ADR 0027).
+M:System.Linq.Expressions.Expression`1.Compile;Expression.Compile needs the JIT (ADR 0027).

@@ -1,0 +1,15 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    Every runtime project under src/ is built with the same rules a Game Module gets from the DotNetGE.Sdk package
+    (ADR 0029): AOT and trim analyzers, the banned-API list (ADRs 0027 and 0033), warnings as errors.
+    The rules live in DotNetGE.Sdk/build and are imported from source here, so the engine eats its own dog food.
+    A package consumer gets the analyzer through the Sdk package's dependency; here it is referenced directly.
+  -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'DotNetGE.Sdk'">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)Sdk/build/DotNetGE.Sdk.props" Condition="'$(MSBuildProjectName)' != 'DotNetGE.Sdk'" />
+  <Import Project="$(MSBuildThisFileDirectory)Sdk/build/DotNetGE.Sdk.targets" Condition="'$(MSBuildProjectName)' != 'DotNetGE.Sdk'" />
+</Project>

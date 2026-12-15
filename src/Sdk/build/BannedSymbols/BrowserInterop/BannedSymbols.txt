@@ -1,0 +1,1 @@
+N:System.Runtime.InteropServices.JavaScript;JSImport, JSExport and the JavaScript interop types may only be used in the browser family: Platform.Browser, Rhi.WebGpu, Audio.Browser and Net.Browser (ADR 0029).

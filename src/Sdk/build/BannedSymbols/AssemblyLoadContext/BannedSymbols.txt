@@ -1,0 +1,1 @@
+T:System.Runtime.Loader.AssemblyLoadContext;AssemblyLoadContext is banned outside the dev launcher (ADR 0033).

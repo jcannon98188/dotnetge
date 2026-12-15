@@ -1,0 +1,3 @@
+T:System.Reflection.Emit.DynamicMethod;DynamicMethod is banned in every project: it needs the JIT, which NativeAOT and iOS do not have (ADR 0033).
+M:System.Runtime.InteropServices.Marshal.GetDelegateForFunctionPointer(System.IntPtr,System.Type);Marshal.GetDelegateForFunctionPointer needs runtime code generation; use [UnmanagedCallersOnly] function pointers (ADR 0033).
+M:System.Runtime.InteropServices.Marshal.GetDelegateForFunctionPointer``1(System.IntPtr);Marshal.GetDelegateForFunctionPointer needs runtime code generation; use [UnmanagedCallersOnly] function pointers (ADR 0033).

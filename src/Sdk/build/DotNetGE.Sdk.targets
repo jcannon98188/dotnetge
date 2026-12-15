@@ -1,0 +1,56 @@
+<Project>
+  <!--
+    The banned-API list of ADR 0027 with the ADR 0033 additions, enforced by Microsoft.CodeAnalysis.BannedApiAnalyzers
+    (diagnostic RS0030, an error because warnings are errors). The lists live beside this file in BannedSymbols/.
+
+    A project that needs one of the banned areas opts out with the matching property AND DotNetGEExemptionReason
+    (otherwise DNGE0101). The reasoned exemptions are meant to stay few:
+      DotNetGEAllowReflection            reflection, Reflection.Emit, Activator, Type.GetType, Expression.Compile
+                                         (HMR and dev-launcher assemblies only, ADR 0027)
+      DotNetGEAllowNativeLibraryLoad     NativeLibrary.Load / TryLoad (Platform Layers only, ADR 0033)
+      DotNetGEAllowAssemblyLoadContext   AssemblyLoadContext (dev launcher only, ADR 0033)
+      DotNetGEBrowserFamily              [JSImport] / [JSExport] and System.Runtime.InteropServices.JavaScript
+                                         (Platform.Browser, Rhi.WebGpu, Audio.Browser, Net.Browser, ADR 0029)
+      DotNetGEAllowDynamic               the 'dynamic' keyword
+  -->
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols/Always/BannedSymbols.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols/Reflection/BannedSymbols.txt" Condition="'$(DotNetGEAllowReflection)' != 'true'" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols/NativeLibrary/BannedSymbols.txt" Condition="'$(DotNetGEAllowNativeLibraryLoad)' != 'true'" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols/AssemblyLoadContext/BannedSymbols.txt" Condition="'$(DotNetGEAllowAssemblyLoadContext)' != 'true'" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols/BrowserInterop/BannedSymbols.txt" Condition="'$(DotNetGEBrowserFamily)' != 'true'" />
+  </ItemGroup>
+
+  <!--
+    The SDK-generated assembly attributes (AssemblyVersion and friends) live in System.Reflection. They are metadata,
+    not reflection use, so the banned-API rule skips that one generated file. An analyzer config section must name
+    an absolute path, so the config is written per project at build time.
+  -->
+  <Target Name="DotNetGEExemptGeneratedAssemblyInfo" BeforeTargets="CoreCompile" Condition="'$(GenerateAssemblyInfo)' == 'true' And '$(GeneratedAssemblyInfoFile)' != ''">
+    <PropertyGroup>
+      <_DotNetGEAssemblyInfoPath>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(GeneratedAssemblyInfoFile)').Replace('\', '/'))</_DotNetGEAssemblyInfoPath>
+      <_DotNetGEAnalyzerConfig>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))DotNetGE.Sdk.generated.globalconfig</_DotNetGEAnalyzerConfig>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_DotNetGEAnalyzerConfig)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="is_global = true;[$(_DotNetGEAssemblyInfoPath)];dotnet_diagnostic.RS0030.severity = none" />
+    <ItemGroup>
+      <EditorConfigFiles Include="$(_DotNetGEAnalyzerConfig)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="DotNetGERequireExemptionReason" BeforeTargets="CoreCompile"
+          Condition="('$(DotNetGEAllowReflection)' == 'true' Or '$(DotNetGEAllowNativeLibraryLoad)' == 'true' Or '$(DotNetGEAllowAssemblyLoadContext)' == 'true' Or '$(DotNetGEBrowserFamily)' == 'true' Or '$(DotNetGEAllowDynamic)' == 'true') And '$(DotNetGEExemptionReason)' == ''">
+    <Error Code="DNGE0101" Text="Project $(MSBuildProjectName) opts out of a banned-API rule (DotNetGEAllow* or DotNetGEBrowserFamily) without a DotNetGEExemptionReason. Every exemption needs a recorded reason (ADR 0027)." />
+  </Target>
+
+  <!--
+    'dynamic' cannot be banned by symbol, so the C# compiler is denied Microsoft.CSharp.dll instead:
+    any dynamic operation then fails with CS0656 or CS1969 ("Missing compiler required member Microsoft.CSharp...").
+  -->
+  <Target Name="DotNetGEBanDynamic" AfterTargets="FindReferenceAssembliesForReferences" BeforeTargets="CoreCompile"
+          Condition="'$(DotNetGEAllowDynamic)' != 'true'">
+    <ItemGroup>
+      <ReferencePathWithRefAssemblies Remove="@(ReferencePathWithRefAssemblies)" Condition="'%(Filename)' == 'Microsoft.CSharp'" />
+    </ItemGroup>
+  </Target>
+</Project>

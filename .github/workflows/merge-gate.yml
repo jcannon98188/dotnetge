@@ -1,0 +1,49 @@
+# The Merge Gate (ADR 0027). A thin wrapper: every lane is one `eng/Build` lane, so the same command reproduces it locally:
+#   Windows: build.cmd ci      Linux: ./build.sh ci
+# Runs on GitHub-hosted runners only: x64 Windows, x64 Linux and arm64 Linux (ADR 0033). No GPU, no self-hosted runner.
+name: Merge Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merge-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  gate:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: win-x64
+            os: windows-latest
+            command: build.cmd ci
+          - name: linux-x64
+            os: ubuntu-latest
+            command: ./build.sh ci
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            command: ./build.sh ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Show toolchain
+        run: dotnet --info
+      - name: Build, check and test (${{ matrix.command }})
+        run: ${{ matrix.command }}

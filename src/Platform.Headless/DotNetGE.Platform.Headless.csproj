@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DotNetGEAllowNativeLibraryLoad>true</DotNetGEAllowNativeLibraryLoad>
+    <DotNetGEExemptionReason>Platform Layer: loads its native library (ADR 0033).</DotNetGEExemptionReason>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\DotNetGE.Core.csproj" />
+  </ItemGroup>
+</Project>
