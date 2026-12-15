@@ -1,0 +1,7 @@
+---
+kind: spi
+packages: DotNetGE.Core, DotNetGE.Platform.Headless, DotNetGE.Conformance.Platform
+---
+`DotNetGE.Conformance.Platform` ships the Platform Layer Conformance Suite: `PlatformConformance.Run` takes the host's arguments and a factory for an `IPlatformLayerHarness` (how the suite drives your layer: pump Frames, suspend, resume, change the Surface, read stored bytes) and runs every Case through the standard runner. The Cases cover the final `Suspending` Frame, Frames withheld while suspended, the `Resumed` event, the zero-size Surface, and Storage Area write completion and atomic replace. A layer whose `Run` returns early (callback-driven) is driven by a harness that fires its callbacks; `samples/PlatformLayer.Stub` is an out-of-tree example that builds from the packed packages only.
+
+`DotNetGE.Core` adds the Storage Areas the suite exercises: `PlatformService.WriteStorage` and `ReadStorage` (path-free names in `StorageArea.UserData` or `StorageArea.Cache`, asynchronous, one completion `InputEvent` per request with a `StorageStatus`), `InputBatch.DataArena` and `DataOf` for the bytes a read returns, and the new `InputEventKind`s `Resumed`, `StorageWriteCompleted` and `StorageReadCompleted`. `DotNetGE.Platform.Headless` implements them (in-memory, atomic replace) and gains `Suspend`, `Resume`, `IsSuspended`, `ReadStored` and `FailNextStorageWrite`; `Step` returns false while suspended, with the clock still moving.

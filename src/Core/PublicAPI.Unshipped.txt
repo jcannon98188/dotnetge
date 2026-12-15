@@ -186,10 +186,12 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.IPlatformLayer.InterfaceVersion.get -> int
 [unstable] DotNetGE.Hosting.IPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
 [unstable] DotNetGE.Hosting.InputBatch
+[unstable] DotNetGE.Hosting.InputBatch.DataArena.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Hosting.InputBatch.DataOf(in DotNetGE.Hosting.InputEvent) -> System.ReadOnlySpan<byte>
 [unstable] DotNetGE.Hosting.InputBatch.Empty.get -> DotNetGE.Hosting.InputBatch
 [unstable] DotNetGE.Hosting.InputBatch.Events.get -> System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>
 [unstable] DotNetGE.Hosting.InputBatch.InputBatch() -> void
-[unstable] DotNetGE.Hosting.InputBatch.InputBatch(System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>, System.ReadOnlyMemory<char>) -> void
+[unstable] DotNetGE.Hosting.InputBatch.InputBatch(System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>, System.ReadOnlyMemory<char>, System.ReadOnlyMemory<byte>) -> void
 [unstable] DotNetGE.Hosting.InputBatch.TextArena.get -> System.ReadOnlyMemory<char>
 [unstable] DotNetGE.Hosting.InputBatch.TextOf(in DotNetGE.Hosting.InputEvent) -> System.ReadOnlySpan<char>
 [unstable] DotNetGE.Hosting.InputEvent
@@ -212,19 +214,28 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.InputEventKind.PointerMove = 4 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.InputEventKind.PointerUp = 6 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.InputEventKind.QuitRequested = 9 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.Resumed = 10 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.StorageReadCompleted = 12 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.StorageWriteCompleted = 11 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.InputEventKind.Text = 3 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.LifecycleState.Active = 0 -> DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.LifecycleState.Hidden = 1 -> DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.LifecycleState.Suspending = 2 -> DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.PlatformCommand
+[unstable] DotNetGE.Hosting.PlatformCommand.Area.get -> DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.PlatformCommand.Data.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Hosting.PlatformCommand.Id.get -> int
 [unstable] DotNetGE.Hosting.PlatformCommand.Kind.get -> DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand() -> void
 [unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand(DotNetGE.Hosting.PlatformCommandKind, string?) -> void
+[unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand(DotNetGE.Hosting.PlatformCommandKind, string?, DotNetGE.Hosting.StorageArea, int, System.ReadOnlyMemory<byte>) -> void
 [unstable] DotNetGE.Hosting.PlatformCommand.Text.get -> string?
 [unstable] DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformCommandKind.Quit = 0 -> DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformCommandKind.SetWindowTitle = 1 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.StorageRead = 3 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.StorageWrite = 2 -> DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformInfo
 [unstable] DotNetGE.Hosting.PlatformInfo.Kind.get -> DotNetGE.Hosting.PlatformKind
 [unstable] DotNetGE.Hosting.PlatformInfo.Name.get -> string
@@ -240,8 +251,17 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.PlatformService.DrainCommands(System.Collections.Generic.List<DotNetGE.Hosting.PlatformCommand>) -> int
 [unstable] DotNetGE.Hosting.PlatformService.Input.get -> DotNetGE.Hosting.InputBatch
 [unstable] DotNetGE.Hosting.PlatformService.Quit() -> void
+[unstable] DotNetGE.Hosting.PlatformService.ReadStorage(DotNetGE.Hosting.StorageArea, string) -> int
 [unstable] DotNetGE.Hosting.PlatformService.Request.get -> DotNetGE.Hosting.FrameRequest
 [unstable] DotNetGE.Hosting.PlatformService.SetWindowTitle(string) -> void
+[unstable] DotNetGE.Hosting.PlatformService.WriteStorage(DotNetGE.Hosting.StorageArea, string, System.ReadOnlySpan<byte>) -> int
+[unstable] DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.StorageArea.Cache = 1 -> DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.StorageArea.UserData = 0 -> DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.StorageStatus
+[unstable] DotNetGE.Hosting.StorageStatus.Failed = 1 -> DotNetGE.Hosting.StorageStatus
+[unstable] DotNetGE.Hosting.StorageStatus.NotFound = 2 -> DotNetGE.Hosting.StorageStatus
+[unstable] DotNetGE.Hosting.StorageStatus.Ok = 0 -> DotNetGE.Hosting.StorageStatus
 [unstable] DotNetGE.Hosting.SurfaceDescription
 [unstable] DotNetGE.Hosting.SurfaceDescription.DisplayScale.get -> float
 [unstable] DotNetGE.Hosting.SurfaceDescription.Generation.get -> uint

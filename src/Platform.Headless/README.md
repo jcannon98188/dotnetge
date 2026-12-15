@@ -6,6 +6,7 @@ The headless Platform Layer: virtual clock, no window.
 - ADRs: 0016 (see `docs/adr/`).
 - Target: net11.0.
 - Implemented (engine-v1-build/06): `HeadlessPlatformLayer`, a purely managed reference layer. Its clock is virtual and advances only through `Step`, so a run depends on nothing but the steps and the scripted input (`ScriptInput`, `ScriptText`, `Resize`). It records the Game's Platform Commands, `Run` returns at once, and the Game thread is whichever thread calls `Step`. The API is Unstable (ADR 0030).
+- Also implemented (engine-v1-build/10): the lifecycle of ADR 0033 (`Suspend` runs the one final `Suspending` Frame and stores its Storage writes, `Step` returns false while suspended with the clock still moving, `Resume` leads the next Frame with a `Resumed` event, a zero-size Surface is allowed) and both Storage Areas in memory with atomic replace and a completion event per request (`ReadStored` and `FailNextStorageWrite` let a test look at and break the storage). It passes the Platform Layer Conformance Suite (`tests/DotNetGE.Platform.Headless.Conformance.Host`).
 - Tests: `tests/DotNetGE.Platform.Headless.Cases` (run on CoreCLR, NativeAOT and Mono WASM) covers the Game host through this layer.
 - Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
 

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A callback-driven Platform Layer outside the engine's repo, run through the shipped Conformance Suite. See README.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The suite pulls in DotNetGE.Core (the Platform Layer SPI) and DotNetGE.Testing.Cases (the runner) as its own dependencies. -->
+    <PackageReference Include="DotNetGE.Conformance.Platform" Version="$(DotNetGEVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,36 @@
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.CanFailStorageWrites.get -> bool
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.FailNextStorageWrite() -> void
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.Layer.get -> DotNetGE.Hosting.IPlatformLayer
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.Pump(int) -> int
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.ReadStored(DotNetGE.Hosting.StorageArea, string) -> byte[]?
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.Resume() -> void
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.SetSurface(int, int) -> void
+[unstable] DotNetGE.Conformance.Platform.IPlatformLayerHarness.Suspend() -> void
+[unstable] DotNetGE.Conformance.Platform.LifecycleCases
+[unstable] DotNetGE.Conformance.Platform.LifecycleCases.A_running_application_gets_no_Resumed_event() -> void
+[unstable] DotNetGE.Conformance.Platform.LifecycleCases.Frames_start_Active_and_carry_a_Surface_and_a_timestamp_that_never_goes_backwards() -> void
+[unstable] DotNetGE.Conformance.Platform.LifecycleCases.No_Frame_reaches_the_Game_while_the_application_is_suspended() -> void
+[unstable] DotNetGE.Conformance.Platform.LifecycleCases.Resume_brings_Frames_back_and_the_first_one_carries_a_Resumed_event() -> void
+[unstable] DotNetGE.Conformance.Platform.LifecycleCases.Suspend_delivers_exactly_one_final_Frame_with_the_Suspending_lifecycle() -> void
+[unstable] DotNetGE.Conformance.Platform.LifecycleCases.Suspending_twice_delivers_only_one_final_Frame() -> void
+[unstable] DotNetGE.Conformance.Platform.PlatformCapabilities
+[unstable] DotNetGE.Conformance.Platform.PlatformCapabilities.Core = "platform.core" -> string
+[unstable] DotNetGE.Conformance.Platform.PlatformCapabilities.Storage = "platform.storage" -> string
+[unstable] DotNetGE.Conformance.Platform.PlatformCapabilities.StorageFaults = "platform.storage.faults" -> string
+[unstable] DotNetGE.Conformance.Platform.PlatformConformance
+[unstable] DotNetGE.Conformance.Platform.PlatformConformance.CapabilitiesFor(DotNetGE.Conformance.Platform.IPlatformLayerHarness) -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Conformance.Platform.PlatformConformance.Run(string[], System.Func<DotNetGE.Conformance.Platform.IPlatformLayerHarness>, System.IO.TextWriter) -> int
+[unstable] DotNetGE.Conformance.Platform.PlatformConformance.Use(System.Func<DotNetGE.Conformance.Platform.IPlatformLayerHarness>) -> void
+[unstable] DotNetGE.Conformance.Platform.StorageCases
+[unstable] DotNetGE.Conformance.Platform.StorageCases.A_failed_write_reports_Failed_and_leaves_the_previous_blob_whole() -> void
+[unstable] DotNetGE.Conformance.Platform.StorageCases.A_read_returns_the_stored_bytes_or_NotFound() -> void
+[unstable] DotNetGE.Conformance.Platform.StorageCases.A_write_completes_in_a_later_Frame_with_its_id_and_the_bytes_are_stored() -> void
+[unstable] DotNetGE.Conformance.Platform.StorageCases.A_write_replaces_the_whole_blob_so_a_shorter_write_leaves_no_tail() -> void
+[unstable] DotNetGE.Conformance.Platform.StorageCases.The_two_Storage_Areas_are_separate_namespaces() -> void
+[unstable] DotNetGE.Conformance.Platform.StorageCases.Write_ids_are_distinct_and_every_write_is_reported_once() -> void
+[unstable] DotNetGE.Conformance.Platform.StorageCases.Writes_from_the_final_Suspending_Frame_are_stored_before_the_suspension_is_acknowledged() -> void
+[unstable] DotNetGE.Conformance.Platform.SurfaceCases
+[unstable] DotNetGE.Conformance.Platform.SurfaceCases.A_zero_size_Surface_reaches_the_Game_with_a_new_generation_and_Frames_continue() -> void
+[unstable] DotNetGE.Conformance.Platform.SurfaceCases.Restoring_the_Surface_after_a_zero_size_is_a_new_generation_again() -> void
+[unstable] DotNetGE.Conformance.Platform.SurfaceCases.The_Surface_generation_holds_still_while_the_Surface_does() -> void
