@@ -24,12 +24,13 @@ public interface IAssetImporter
 /// <summary>What an <see cref="IAssetImporter"/> is given to import one Asset.</summary>
 public sealed class ImportContext
 {
-    internal ImportContext(string path, string? fragment, byte[] source, string targetProfile)
+    internal ImportContext(string path, string? fragment, byte[] source, string targetProfile, TextureCompression textureCompression)
     {
         Path = path;
         Fragment = fragment;
         Source = source;
         TargetProfile = targetProfile;
+        TextureCompression = textureCompression;
     }
 
     /// <summary>The normalised path of the Asset's source, relative to the content folder.</summary>
@@ -43,6 +44,9 @@ public sealed class ImportContext
 
     /// <summary>The Target Profile being baked, so an importer can choose a per-platform format such as a texture compression.</summary>
     public string TargetProfile { get; }
+
+    /// <summary>The block format the Target Profile bakes textures into: the one an importer of textures writes, never a second.</summary>
+    public TextureCompression TextureCompression { get; }
 }
 
 /// <summary>One Asset to bake: where it came from, which importer handles it and what it needs.</summary>
@@ -109,6 +113,9 @@ public sealed class BakeRequest
 {
     /// <summary>The Target Profile to bake for, such as <c>win-x64</c> or <c>browser-wasm</c>.</summary>
     public string TargetProfile { get; set; } = string.Empty;
+
+    /// <summary>The Launcher's <c>TextureCompression</c> for this profile (ADR 0023): the one block format its textures are baked into. <see cref="TextureCompression.BC"/> by default.</summary>
+    public TextureCompression TextureCompression { get; set; } = TextureCompression.BC;
 
     /// <summary>The Engine Version, which is part of the build id because the byte formats belong to it.</summary>
     public string EngineVersion { get; set; } = string.Empty;
