@@ -1,0 +1,1 @@
+fn f() { unpack4xI8(1u); }

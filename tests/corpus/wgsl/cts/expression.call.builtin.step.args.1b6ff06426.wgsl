@@ -1,0 +1,1 @@
+const c = step(vec3u(), 2.3);

@@ -1,0 +1,1 @@
+requires immediate_address_space; struct S { data: array<u32, 4> } alias p = ptr<immediate,S>;

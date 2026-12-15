@@ -1,0 +1,1 @@
+const c = faceForward(false, vec3(1), vec3(0.5));

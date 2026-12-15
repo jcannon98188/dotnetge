@@ -1,0 +1,1 @@
+fn f() { _ = reverseBits(1u); }

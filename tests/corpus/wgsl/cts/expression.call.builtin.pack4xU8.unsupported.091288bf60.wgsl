@@ -1,0 +1,1 @@
+const c = pack4xU8(vec4u());

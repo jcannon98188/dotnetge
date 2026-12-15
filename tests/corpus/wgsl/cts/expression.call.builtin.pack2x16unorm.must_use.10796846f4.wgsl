@@ -1,0 +1,1 @@
+fn f() { _ = pack2x16unorm(vec2f()); }

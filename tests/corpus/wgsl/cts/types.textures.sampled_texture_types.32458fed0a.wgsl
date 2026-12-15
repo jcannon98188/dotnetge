@@ -1,0 +1,1 @@
+@group(0) @binding(0) var tex: texture_multisampled_2d<1u,>;

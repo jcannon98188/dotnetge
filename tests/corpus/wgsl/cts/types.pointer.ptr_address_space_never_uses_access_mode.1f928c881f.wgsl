@@ -1,0 +1,1 @@
+alias pty = ptr<private,u32,;read>;

@@ -1,0 +1,1 @@
+fn f() { inverseSqrt(1.2); }

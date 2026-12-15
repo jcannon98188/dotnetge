@@ -4,3 +4,4 @@
 tests/recordings/** text eol=lf
 tests/recordings/game/** -text
 eng/oracles/*.json text eol=lf
+tests/corpus/** text eol=lf

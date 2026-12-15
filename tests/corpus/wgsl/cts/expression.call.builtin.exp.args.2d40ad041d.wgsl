@@ -1,0 +1,1 @@
+const c = exp(vec3u());

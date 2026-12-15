@@ -1,0 +1,1 @@
+const c = fract(array(1.1,2.2));

@@ -1,0 +1,1 @@
+const c = dot4U8Packed(1u,2u);

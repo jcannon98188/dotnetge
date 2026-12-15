@@ -1,0 +1,1 @@
+fn F(co_yield : i32) {}
