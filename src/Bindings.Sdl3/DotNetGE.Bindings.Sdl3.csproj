@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The generated SDL3 bindings (ADR 0007): blittable structs and delegate* unmanaged calls, no loader. The loader is the Platform Layer's job. -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Generated, blittable SDL3 bindings for the DotNetGE desktop Platform Layer. Unstable tier: they follow the one pinned SDL3 version.</Description>
+  </PropertyGroup>
 </Project>
