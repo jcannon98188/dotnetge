@@ -265,10 +265,17 @@ internal sealed class Shaper
             }
             else if (GlyphProps.IsZwj(info[i]))
             {
-                // HarfBuzz also keeps a following Extended_Pictographic character in the same cluster; that needs emoji data this
-                // engine does not carry yet (see the documented deviations).
+                // A following Extended_Pictographic character joins the ZWJ's cluster too. The property comes from the shared
+                // generated data (Unicode 17), HarfBuzz 15.2.0 uses 18; the difference is only newly added pictographs.
                 GlyphProps.SetContinuation(ref info[i]);
                 b.HasContinuations = true;
+                if (i + 1 < count && UnicodeData.IsExtendedPictographic((int)info[i + 1].Codepoint))
+                {
+                    i++;
+                    info[i].Mask = globalMask;
+                    SetUnicodeProps(ref info[i], b);
+                    GlyphProps.SetContinuation(ref info[i]);
+                }
             }
             else if (u is 0xFF9E or 0xFF9F or (>= 0xE0020 and <= 0xE007F))
             {

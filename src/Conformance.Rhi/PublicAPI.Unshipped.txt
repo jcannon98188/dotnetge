@@ -1,0 +1,57 @@
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.A_bind_group_must_provide_exactly_what_its_layout_declares() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.A_pipeline_layout_is_bounded_by_the_bind_group_and_dynamic_buffer_limits() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Bound_resources_must_have_the_usage_the_binding_needs() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Buffer_binding_ranges_are_checked_against_the_buffer_the_limits_and_the_alignment() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Invalid_bind_group_layouts_are_reported() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Invalid_compute_pipelines_are_reported() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Invalid_render_pipelines_are_reported() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Layouts_and_resources_in_descriptors_must_be_live() -> void
+[unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Structurally_equal_bind_group_layouts_are_interchangeable_and_different_ones_are_not() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.A_draw_or_dispatch_needs_a_pipeline() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.A_pass_encoder_is_dead_once_its_pass_has_ended() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.A_resource_destroyed_after_recording_is_still_valid_for_the_recorded_work() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.A_well_formed_frame_records_and_submits_without_diagnostics() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.An_encoder_is_single_use_and_a_second_submit_is_reported() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.An_invalid_command_poisons_the_encoder_so_it_cannot_be_submitted() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.An_open_pass_blocks_other_passes_copies_and_finishing() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.An_unfinished_encoder_cannot_be_submitted() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Bind_group_indices_are_bounded_by_the_limit_and_the_pipeline_layout() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Buffer_copies_are_validated() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Compute_dispatches_are_validated() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Dynamic_offsets_must_match_the_layout_and_its_alignment_and_stay_in_the_buffer() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Every_bind_group_slot_the_pipeline_layout_uses_must_be_set_and_compatible() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Indexed_draws_need_an_index_buffer_that_holds_the_indices() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Null_stale_and_destroyed_handles_in_commands_are_reported_by_name() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Recording_into_a_finished_encoder_is_reported() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Render_pass_descriptors_are_validated_and_a_failed_pass_is_inert() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.The_pipelines_attachment_formats_must_match_the_pass() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.Vertex_buffers_must_fit_their_slots_usage_and_the_draw() -> void
+[unstable] DotNetGE.Conformance.Rhi.EncoderCases.With_validation_off_commands_are_forwarded_unchecked() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.A_reused_slot_gets_a_new_generation_so_the_old_handle_never_matches() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.A_stale_handle_is_reported_and_the_reused_slot_is_unaffected() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.An_empty_or_untagged_shader_module_is_reported() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Destroying_the_null_or_a_stale_handle_is_reported() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Destroying_twice_is_reported_and_a_destroyed_handle_cannot_be_revived() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Destruction_is_deferred_until_no_in_flight_frame_can_use_the_resource() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Diagnostics_have_stable_names_messages_and_reach_the_sink() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Every_resource_kind_has_generational_handles_and_deferred_destruction() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Fresh_handles_are_non_null_and_distinct() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Invalid_buffer_descriptors_are_reported_and_yield_the_null_handle() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Invalid_texture_descriptors_are_reported_and_yield_the_null_handle() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Queue_writes_must_match_the_buffers_usage_alignment_and_size() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.Texture_writes_must_match_the_textures_usage_and_region() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_device_exposes_the_limits_and_features_the_backend_was_created_with() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_frames_in_flight_window_is_configurable() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_null_handle_is_reported_by_name() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_validation_layer_can_be_switched_off() -> void
+[unstable] DotNetGE.Conformance.Rhi.RhiCapabilities
+[unstable] DotNetGE.Conformance.Rhi.RhiCapabilities.ApiSemantics = "rhi.api-semantics" -> string
+[unstable] DotNetGE.Conformance.Rhi.RhiCapabilities.FeaturePrefix = "rhi.feature." -> string
+[unstable] DotNetGE.Conformance.Rhi.RhiCapabilities.Results = "rhi.results" -> string
+[unstable] DotNetGE.Conformance.Rhi.RhiConformance
+[unstable] DotNetGE.Conformance.Rhi.RhiConformance.CapabilitiesFor(DotNetGE.Rhi.BackendCapabilities) -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Conformance.Rhi.RhiConformance.Run(string[], System.Func<DotNetGE.Rhi.IBackend>, System.IO.TextWriter) -> int
+[unstable] DotNetGE.Conformance.Rhi.RhiConformance.Use(System.Func<DotNetGE.Rhi.IBackend>) -> void

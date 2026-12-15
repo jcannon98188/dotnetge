@@ -1,0 +1,21 @@
+DotNetGE.Text.Unicode.BidiDirection
+DotNetGE.Text.Unicode.BidiDirection.Auto = 0 -> DotNetGE.Text.Unicode.BidiDirection
+DotNetGE.Text.Unicode.BidiDirection.LeftToRight = 1 -> DotNetGE.Text.Unicode.BidiDirection
+DotNetGE.Text.Unicode.BidiDirection.RightToLeft = 2 -> DotNetGE.Text.Unicode.BidiDirection
+DotNetGE.Text.Unicode.BidiParagraph
+DotNetGE.Text.Unicode.BidiParagraph.Create(System.ReadOnlySpan<DotNetGE.Text.Unicode.BidiClass>, DotNetGE.Text.Unicode.BidiDirection) -> DotNetGE.Text.Unicode.BidiParagraph
+DotNetGE.Text.Unicode.BidiParagraph.Create(System.ReadOnlySpan<char>, DotNetGE.Text.Unicode.BidiDirection) -> DotNetGE.Text.Unicode.BidiParagraph
+DotNetGE.Text.Unicode.BidiParagraph.GetLineLevels(int, int, System.Span<byte>) -> void
+DotNetGE.Text.Unicode.BidiParagraph.GetVisualOrder(int, int, System.Span<int>) -> void
+DotNetGE.Text.Unicode.BidiParagraph.IsRemoved(int) -> bool
+DotNetGE.Text.Unicode.BidiParagraph.Length.get -> int
+DotNetGE.Text.Unicode.BidiParagraph.Levels.get -> System.ReadOnlySpan<byte>
+DotNetGE.Text.Unicode.BidiParagraph.ParagraphLevel.get -> byte
+DotNetGE.Text.Unicode.LineBreakOpportunity
+DotNetGE.Text.Unicode.LineBreakOpportunity.Allowed = 1 -> DotNetGE.Text.Unicode.LineBreakOpportunity
+DotNetGE.Text.Unicode.LineBreakOpportunity.Mandatory = 2 -> DotNetGE.Text.Unicode.LineBreakOpportunity
+DotNetGE.Text.Unicode.LineBreakOpportunity.None = 0 -> DotNetGE.Text.Unicode.LineBreakOpportunity
+DotNetGE.Text.Unicode.Segmentation
+DotNetGE.Text.Unicode.Segmentation.GraphemeBoundaries(System.ReadOnlySpan<char>, System.Span<bool>) -> void
+DotNetGE.Text.Unicode.Segmentation.LineBreaks(System.ReadOnlySpan<char>, System.Span<DotNetGE.Text.Unicode.LineBreakOpportunity>) -> void
+DotNetGE.Text.Unicode.Segmentation.WordBoundaries(System.ReadOnlySpan<char>, System.Span<bool>) -> void

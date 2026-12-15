@@ -1,0 +1,5 @@
+{
+  "textSkippedRoots": 22,
+  "textSkippedReason": "These Yoga fixtures hold text; the engine measures text only through ILayoutMeasure, supplied by the text system, so a recording of Chromium's text shaping is not a layout Oracle for it.",
+  "deviations": []
+}
