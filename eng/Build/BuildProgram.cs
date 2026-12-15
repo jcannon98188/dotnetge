@@ -13,20 +13,32 @@ namespace DotNetGE.Build;
 public static class BuildProgram
 {
     private const string Usage = """
-        Usage: build [lane] [--repo <path>] [--configuration Debug|Release]
+        Usage: build [lane] [--repo <path>] [--configuration Debug|Release] [--hosts coreclr,aot,wasm]
+               build convert-cases <ndjson> [--trx <file>] [--junit <file>] [--name <text>]
 
         Lanes:
           check   Repo checks only: dependency allow-list, cycles, READMEs, no iOS or Android (DNGE0001-DNGE0007).
           build   check, then restore and build DotNetGE.slnx with analyzers and warnings as errors. This is the default.
           test    build, then run every test project.
-          ci      The Merge Gate lane: test.
+          cases   build, then run every Case suite in eng/case-counts.json on CoreCLR, as a NativeAOT executable and on
+                  Mono WASM under Node (--hosts picks a subset), checking the expected Case count, and write NDJSON, TRX
+                  and JUnit reports to artifacts/cases.
+          ci      The Merge Gate lane: test, then cases.
+
+        convert-cases turns the NDJSON of a Case run into TRX and/or JUnit XML.
         """;
 
     public static int Run(string[] args, TextWriter output)
     {
+        if (args.Length > 0 && args[0] == "convert-cases")
+        {
+            return CaseReports.Convert(args[1..], output);
+        }
+
         var lane = "build";
         string? repo = null;
         var configuration = "Debug";
+        IReadOnlyCollection<string> hosts = CasesLane.AllHosts;
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -36,6 +48,15 @@ public static class BuildProgram
                     break;
                 case "--configuration" when i + 1 < args.Length:
                     configuration = args[++i];
+                    break;
+                case "--hosts" when i + 1 < args.Length:
+                    hosts = args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    if (hosts.Any(h => !CasesLane.AllHosts.Contains(h)))
+                    {
+                        output.WriteLine("Unknown host in --hosts: " + args[i]);
+                        return 2;
+                    }
+
                     break;
                 case "-h" or "--help":
                     output.WriteLine(Usage);
@@ -50,7 +71,7 @@ public static class BuildProgram
             }
         }
 
-        if (lane is not ("check" or "build" or "test" or "ci"))
+        if (lane is not ("check" or "build" or "test" or "cases" or "ci"))
         {
             output.WriteLine("Unknown lane: " + lane);
             output.WriteLine(Usage);
@@ -75,7 +96,17 @@ public static class BuildProgram
             return 0;
         }
 
-        return Dotnet(repo, output, "test", "--solution", "DotNetGE.slnx", "--configuration", configuration, "--no-build") == 0 ? 0 : 1;
+        if (lane != "cases" && Dotnet(repo, output, "test", "--solution", "DotNetGE.slnx", "--configuration", configuration, "--no-build") != 0)
+        {
+            return 1;
+        }
+
+        if (lane == "test")
+        {
+            return 0;
+        }
+
+        return CasesLane.Run(repo, configuration, hosts, output) == 0 ? 0 : 1;
     }
 
     private static int Check(string repo, TextWriter output)

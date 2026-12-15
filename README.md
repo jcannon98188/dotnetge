@@ -17,6 +17,10 @@ Lanes (`eng/Build`, the managed build program that both shims run):
 
 - `check`: repo checks only, no compile. The dependency allow-list (`eng/dependencies.json`, deny by default), dependency cycles, per-project READMEs and the "no iOS or Android" guard, reported as `DNGE0001` to `DNGE0007`.
 - `build` (default): `check`, then build `DotNetGE.slnx` with the analyzers. Warnings are errors.
-- `test` and `ci`: `build`, then every test project. `ci` is the lane the Merge Gate runs on x64 Windows, x64 Linux and arm64 Linux (`.github/workflows/merge-gate.yml`).
+- `test`: `build`, then every test project.
+- `cases`: `build`, then every Case suite in `eng/case-counts.json` on CoreCLR, as a NativeAOT executable and on Mono WASM under Node (`--hosts coreclr,aot,wasm` picks a subset). Each host is told the expected Case count, so a silently missed Case fails the run. NDJSON, TRX and JUnit reports land in `artifacts/cases`.
+- `ci`: `test`, then `cases`. This is the lane the Merge Gate runs on x64 Windows, x64 Linux and arm64 Linux (`.github/workflows/merge-gate.yml`).
+
+`build convert-cases <ndjson> [--trx <file>] [--junit <file>]` converts a Case run's NDJSON to TRX and JUnit XML.
 
 The banned-API list (ADRs 0027 and 0033) is enforced as `RS0030` on every project under `src/` and, through `DotNetGE.Sdk`, on every Game Module. See `src/Sdk/build/DotNetGE.Sdk.targets` for the reasoned-exemption properties.

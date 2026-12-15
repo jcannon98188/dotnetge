@@ -39,6 +39,7 @@
     <Project Path="src/Audio.Browser/DotNetGE.Audio.Browser.csproj" />
     <Project Path="src/Net.Browser/DotNetGE.Net.Browser.csproj" />
     <Project Path="src/Testing.Cases/DotNetGE.Testing.Cases.csproj" />
+    <Project Path="src/Testing.Cases.Generators/DotNetGE.Testing.Cases.Generators.csproj" />
     <Project Path="src/Conformance.Rhi/DotNetGE.Conformance.Rhi.csproj" />
     <Project Path="src/Conformance.Platform/DotNetGE.Conformance.Platform.csproj" />
     <Project Path="src/Conformance.Net/DotNetGE.Conformance.Net.csproj" />
@@ -57,5 +58,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
+    <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Testing.Cases.Tests/DotNetGE.Testing.Cases.Tests.csproj" />
   </Folder>
 </Solution>

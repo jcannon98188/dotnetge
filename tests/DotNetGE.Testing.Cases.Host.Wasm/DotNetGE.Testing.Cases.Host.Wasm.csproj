@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The Mono WASM host for the Smoke Cases (ADR 0020, ADR 0006): the same Program.cs as Host, published for browser-wasm and run
+    under Node by main.mjs (`node main.mjs <publish>/wwwroot [case flags]`). Built by the cases lane of eng/Build, not by DotNetGE.slnx,
+    so a plain build never needs the browser-wasm runtime pack.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\DotNetGE.Testing.Cases.Host\Program.cs" Link="Program.cs" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\DotNetGE.Testing.Cases.Smoke\DotNetGE.Testing.Cases.Smoke.csproj" />
+  </ItemGroup>
+</Project>

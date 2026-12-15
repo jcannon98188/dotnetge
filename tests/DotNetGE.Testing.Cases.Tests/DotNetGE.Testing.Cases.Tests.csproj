@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CoreCLR-only tests of the Case model itself (MSTest, ADR 0020), plus the generated adapter that runs the Smoke Cases under MSTest. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <!-- The generated adapter exposes the Cases of these registries to MSTest (semicolon-separated type names). -->
+    <DotNetGECaseAdapterRegistries>DotNetGE.Testing.Cases.Smoke.GeneratedCases</DotNetGECaseAdapterRegistries>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Lets the generator read the property above. A consumer of the generator adds this line too. -->
+    <CompilerVisibleProperty Include="DotNetGECaseAdapterRegistries" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <!-- The generator is both an analyzer of this project (it writes the MSTest adapter) and a library the golden tests drive in-process. -->
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="..\DotNetGE.Testing.Cases.Smoke\DotNetGE.Testing.Cases.Smoke.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Golden\**" />
+    <None Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
