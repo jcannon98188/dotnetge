@@ -1,0 +1,19 @@
+---
+kind: map
+title: DotNetGE V1 build
+status: open
+created: 2026-12-15
+updated: 2026-12-15
+---
+
+## Destination
+
+Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 0033: a working, oracle-tested, code-centric managed-first .NET 11 game engine, ending in a sample game and a release-candidate build. Tickets are tracer-bullet vertical slices; each is verified by the automated Oracles and Cases of ADR 0020 so an agent can iterate against a check it can run.
+
+## Notes
+
+## Decisions so far
+
+## Not yet specified
+
+## Out of scope
