@@ -68,5 +68,7 @@
     <Project Path="tests/DotNetGE.Rhi.CommandStream.Tests/DotNetGE.Rhi.CommandStream.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Tests/DotNetGE.Rhi.Null.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Host/DotNetGE.Rhi.Null.Host.csproj" />
+    <Project Path="tests/DotNetGE.Shaders.Compiler.Cases/DotNetGE.Shaders.Compiler.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Shaders.Compiler.Cases.Host/DotNetGE.Shaders.Compiler.Cases.Host.csproj" />
   </Folder>
 </Solution>
