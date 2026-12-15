@@ -21,8 +21,12 @@ public static class CasesLane
 
     public static readonly IReadOnlyList<string> AllHosts = ["coreclr", "aot", "wasm"];
 
-    /// <summary>One suite of <c>eng/case-counts.json</c>. A CoreCLR-only suite (the Shader Compiler, ADR 0020: build and dev tooling) has no <c>wasmHost</c> and runs on CoreCLR alone.</summary>
-    public sealed record Suite(string Name, string Host, string? WasmHost, int ExpectedCount)
+    /// <summary>
+    /// One Case suite of <c>eng/case-counts.json</c>. A CoreCLR-only suite (the Shader Compiler, ADR 0020: build and dev tooling) has no <c>wasmHost</c> and runs on CoreCLR alone.
+    /// <paramref name="Hosts"/> restricts the hosts it runs on (null means all of them) and <paramref name="WasmArgs"/> are extra
+    /// arguments for the WASM host's launcher; a suite that only runs on Mono WASM (in a browser) has an empty <paramref name="Host"/>.
+    /// </summary>
+    public sealed record Suite(string Name, string Host, string? WasmHost, int ExpectedCount, IReadOnlyList<string>? Hosts = null, IReadOnlyList<string>? WasmArgs = null)
     {
         public bool CoreClrOnly => WasmHost is null;
     }
@@ -36,9 +40,14 @@ public static class CasesLane
                 s.GetProperty("name").GetString()!,
                 s.GetProperty("host").GetString()!,
                 s.TryGetProperty("wasmHost", out var wasm) ? wasm.GetString() : null,
-                s.GetProperty("expectedCount").GetInt32()))
+                s.GetProperty("expectedCount").GetInt32(),
+                StringList(s, "hosts"),
+                StringList(s, "wasmArgs")))
             .ToArray();
     }
+
+    private static IReadOnlyList<string>? StringList(JsonElement suite, string property) =>
+        suite.TryGetProperty(property, out var list) ? list.EnumerateArray().Select(e => e.GetString()!).ToArray() : null;
 
     public static string RuntimeId()
     {
@@ -91,7 +100,7 @@ public static class CasesLane
 
         foreach (var suite in suites)
         {
-            foreach (var host in AllHosts.Where(hosts.Contains).Where(h => !suite.CoreClrOnly || h == "coreclr"))
+            foreach (var host in AllHosts.Where(h => hosts.Contains(h) && (suite.Hosts is null || suite.Hosts.Contains(h)) && (!suite.CoreClrOnly || h == "coreclr")))
             {
                 output.WriteLine($"== Cases: {suite.Name} on {host} (expecting {suite.ExpectedCount} Cases)");
                 output.Flush();
@@ -117,6 +126,11 @@ public static class CasesLane
 
     private static bool SuiteListsCase(string repo, string configuration, Suite suite, string caseName, TextWriter output)
     {
+        if (suite.Host.Length == 0)
+        {
+            return false; // a browser-only suite has no managed host to list
+        }
+
         var hostDir = Path.Combine(repo, suite.Host.Replace('/', Path.DirectorySeparatorChar));
         var dll = Path.Combine(hostDir, "bin", configuration, "net11.0", Path.GetFileName(hostDir) + ".dll");
         var (_, stdout) = Capture(repo, "dotnet", [dll, "--list"], output);
@@ -140,6 +154,7 @@ public static class CasesLane
 
         var hostDir = Path.Combine(repo, suite.Host.Replace('/', Path.DirectorySeparatorChar));
         var hostName = Path.GetFileName(hostDir);
+        var wasmArgs = suite.WasmArgs ?? [];
         int exit;
         string stdout;
 
@@ -174,7 +189,7 @@ public static class CasesLane
                     return false;
                 }
 
-                (exit, stdout) = Capture(repo, "node", [Path.Combine(wasmDir, "main.mjs"), Path.Combine(publish, "wwwroot"), .. expect], output);
+                (exit, stdout) = Capture(repo, "node", [Path.Combine(wasmDir, "main.mjs"), Path.Combine(publish, "wwwroot"), .. wasmArgs, .. expect], output);
                 break;
             }
 
