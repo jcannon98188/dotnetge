@@ -1,0 +1,1 @@
+fn f() { unpack2x16snorm(1u); }

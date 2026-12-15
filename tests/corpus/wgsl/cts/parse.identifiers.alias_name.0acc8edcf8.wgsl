@@ -1,0 +1,1 @@
+alias co_yield = i32;

@@ -61,6 +61,57 @@
       "expectedCount": 21
     },
     {
+      "name": "Audio",
+      "host": "tests/DotNetGE.Audio.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Audio.Cases.Host.Wasm",
+      "expectedCount": 55
+    },
+    {
+      "name": "Platform.Browser.Wire",
+      "host": "tests/DotNetGE.Platform.Browser.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Platform.Browser.Cases.Host.Wasm",
+      "expectedCount": 10
+    },
+    {
+      "name": "Platform.Conformance.Browser",
+      "host": "tests/DotNetGE.Platform.Browser.Conformance.Host",
+      "wasmHost": "tests/DotNetGE.Platform.Browser.Conformance.Host.Wasm",
+      "expectedCount": 16
+    },
+    {
+      "name": "Platform.Conformance.Browser.SameThread",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Platform.Browser.Conformance.Host.Wasm",
+      "expectedCount": 16,
+      "hosts": ["wasm"],
+      "wasmArgs": ["--placement", "same-thread"]
+    },
+    {
+      "name": "Platform.Browser.Shim",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Platform.Browser.Conformance.Host.Wasm",
+      "expectedCount": 12,
+      "hosts": ["wasm"],
+      "wasmArgs": ["--shim"]
+    },
+    {
+      "name": "Recordings",
+      "host": "tests/DotNetGE.Recordings.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Recordings.Cases.Host.Wasm",
+      "expectedCount": 17
+    },
+    {
+      "name": "Scenes",
+      "host": "tests/DotNetGE.Scenes.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Scenes.Cases.Host.Wasm",
+      "expectedCount": 49
+    },
+    {
+      "name": "ShadersCompiler",
+      "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
+      "expectedCount": 124
+    },
+    {
       "name": "Physics2D",
       "host": "tests/DotNetGE.Physics2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Physics2D.Cases.Host.Wasm",

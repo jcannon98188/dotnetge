@@ -1,0 +1,92 @@
+{
+  // What the SDL3 bindings contain (ADR 0007). Everything is listed by name: a new SDL3 release changes nothing until this file and the
+  // headers under headers/sdl3 are updated together. Regenerate with: dotnet run --project tools/Tools.Bindgen -- sdl3
+  "namespace": "DotNetGE.Bindings.Sdl3",
+  "className": "Sdl3",
+  "version": "SDL 3.4.22",
+  "headers": [
+    "SDL_scancode.h",
+    "SDL_keycode.h",
+    "SDL_properties.h",
+    "SDL_rect.h",
+    "SDL_error.h",
+    "SDL_init.h",
+    "SDL_video.h",
+    "SDL_keyboard.h",
+    "SDL_mouse.h",
+    "SDL_touch.h",
+    "SDL_events.h",
+    "SDL_messagebox.h",
+    "SDL_timer.h",
+    "SDL_filesystem.h"
+  ],
+  // SDL_stdinc.h is far too preprocessor-heavy to read, and SDL_hints.h is 170 KB for one function: these two are declared here.
+  "declarations": [
+    "extern SDL_DECLSPEC void SDLCALL SDL_free(void *mem);",
+    "extern SDL_DECLSPEC bool SDLCALL SDL_SetHint(const char *name, const char *value);"
+  ],
+  "functions": [
+    "SDL_CreateWindow",
+    "SDL_DelayNS",
+    "SDL_DestroyWindow",
+    "SDL_GetCurrentDisplayOrientation",
+    "SDL_GetCurrentVideoDriver",
+    "SDL_GetDisplayContentScale",
+    "SDL_GetDisplayForWindow",
+    "SDL_GetError",
+    "SDL_GetModState",
+    "SDL_GetNumberProperty",
+    "SDL_GetPointerProperty",
+    "SDL_GetPrefPath",
+    "SDL_GetTicksNS",
+    "SDL_GetWindowDisplayScale",
+    "SDL_GetWindowFlags",
+    "SDL_GetWindowID",
+    "SDL_GetWindowPixelDensity",
+    "SDL_GetWindowProperties",
+    "SDL_GetWindowSize",
+    "SDL_GetWindowSizeInPixels",
+    "SDL_Init",
+    "SDL_MinimizeWindow",
+    "SDL_PollEvent",
+    "SDL_PushEvent",
+    "SDL_Quit",
+    "SDL_RaiseWindow",
+    "SDL_RestoreWindow",
+    "SDL_SetAppMetadata",
+    "SDL_SetWindowSize",
+    "SDL_SetWindowTitle",
+    "SDL_ShowSimpleMessageBox",
+    "SDL_ShowWindow",
+    "SDL_StartTextInput",
+    "SDL_StopTextInput",
+    "SDL_SyncWindow",
+    "SDL_WaitEventTimeout",
+    "SDL_free",
+    "SDL_SetHint"
+  ],
+  "types": [
+    "SDL_DisplayOrientation",
+    "SDL_Event",
+    "SDL_EventType",
+    "SDL_MouseWheelDirection",
+    "SDL_Scancode"
+  ],
+  // The union is cut down to the events the desktop Platform Layer reads; its size stays that of the full C union (the 128-byte padding).
+  "unionMembers": {
+    "SDL_Event": [ "type", "common", "display", "window", "key", "text", "motion", "button", "wheel", "tfinger", "quit", "padding" ]
+  },
+  "constants": [
+    "SDL_BUTTON_LEFT",
+    "SDL_BUTTON_MIDDLE",
+    "SDL_BUTTON_RIGHT",
+    "SDL_BUTTON_X1",
+    "SDL_BUTTON_X2",
+    "SDL_INIT_*",
+    "SDL_KMOD_*",
+    "SDL_MESSAGEBOX_*",
+    "SDL_PROP_WINDOW_WIN32_*",
+    "SDL_PROP_WINDOW_X11_*",
+    "SDL_WINDOW_*"
+  ]
+}

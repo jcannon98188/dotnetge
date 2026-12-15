@@ -156,6 +156,8 @@ DotNetGE.Ecs.CommandBuffer.Create() -> DotNetGE.Ecs.Entity
 DotNetGE.Ecs.CommandBuffer.Destroy(DotNetGE.Ecs.Entity) -> void
 DotNetGE.Ecs.CommandBuffer.Remove<T>(DotNetGE.Ecs.Entity) -> void
 DotNetGE.Ecs.CommandBuffer.Resolve(DotNetGE.Ecs.Entity) -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Ecs.CommandBuffer.Spawn(DotNetGE.Assets.AssetRef<DotNetGE.Scenes.Scene>, DotNetGE.Scenes.SceneSpawnOptions?) -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Ecs.CommandBuffer.Spawn(DotNetGE.Scenes.Scene, DotNetGE.Scenes.SceneSpawnOptions?) -> DotNetGE.Ecs.Entity
 DotNetGE.Ecs.CommandBufferResult
 DotNetGE.Ecs.CommandBufferResult.Applied.get -> int
 DotNetGE.Ecs.CommandBufferResult.Applied.init -> void
@@ -168,12 +170,45 @@ DotNetGE.Ecs.ComponentAttribute.ComponentAttribute() -> void
 DotNetGE.Ecs.ComponentDescriptor
 DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool) -> void
 DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool, int[]?) -> void
+[unstable] DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool, int[]?, DotNetGE.Ecs.ComponentField[]?, bool) -> void
+[unstable] DotNetGE.Ecs.ComponentDescriptor.Fields.get -> System.ReadOnlySpan<DotNetGE.Ecs.ComponentField>
+[unstable] DotNetGE.Ecs.ComponentDescriptor.IsReplicated.get -> bool
 DotNetGE.Ecs.ComponentDescriptor.IsTag.get -> bool
+[unstable] DotNetGE.Ecs.ComponentDescriptor.LayoutHash.get -> ulong
 DotNetGE.Ecs.ComponentDescriptor.Name.get -> string
 DotNetGE.Ecs.ComponentDescriptor.Size.get -> int
 DotNetGE.Ecs.ComponentDescriptor.StableId.get -> ulong
 DotNetGE.Ecs.ComponentDescriptor.TextHandleOffsets.get -> System.ReadOnlySpan<int>
 DotNetGE.Ecs.ComponentDescriptor.ToString() -> string
+[unstable] DotNetGE.Ecs.ComponentDescriptor.TryGetField(string, out DotNetGE.Ecs.ComponentField) -> bool
+[unstable] DotNetGE.Ecs.ComponentField
+[unstable] DotNetGE.Ecs.ComponentField.ComponentField() -> void
+[unstable] DotNetGE.Ecs.ComponentField.ComponentField(string, int, int, DotNetGE.Ecs.ComponentFieldKind) -> void
+[unstable] DotNetGE.Ecs.ComponentField.Equals(DotNetGE.Ecs.ComponentField) -> bool
+[unstable] DotNetGE.Ecs.ComponentField.Equals(object?) -> bool
+[unstable] DotNetGE.Ecs.ComponentField.GetHashCode() -> int
+[unstable] DotNetGE.Ecs.ComponentField.Kind.get -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentField.Name.get -> string
+[unstable] DotNetGE.Ecs.ComponentField.Offset.get -> int
+[unstable] DotNetGE.Ecs.ComponentField.Size.get -> int
+[unstable] DotNetGE.Ecs.ComponentField.ToString() -> string
+[unstable] DotNetGE.Ecs.ComponentField.operator !=(DotNetGE.Ecs.ComponentField, DotNetGE.Ecs.ComponentField) -> bool
+[unstable] DotNetGE.Ecs.ComponentField.operator ==(DotNetGE.Ecs.ComponentField, DotNetGE.Ecs.ComponentField) -> bool
+[unstable] DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.AssetRef = 12 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Bool = 0 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Double = 10 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Entity = 11 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Int16 = 3 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Int32 = 5 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Int64 = 7 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Int8 = 1 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.Single = 9 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.TextHandle = 13 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.UInt16 = 4 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.UInt32 = 6 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.UInt64 = 8 -> DotNetGE.Ecs.ComponentFieldKind
+[unstable] DotNetGE.Ecs.ComponentFieldKind.UInt8 = 2 -> DotNetGE.Ecs.ComponentFieldKind
 DotNetGE.Ecs.Entity
 DotNetGE.Ecs.Entity.Entity() -> void
 DotNetGE.Ecs.Entity.Entity(ulong) -> void
@@ -190,9 +225,15 @@ DotNetGE.Ecs.Entity.operator !=(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> boo
 DotNetGE.Ecs.Entity.operator ==(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.IComponent
 DotNetGE.Ecs.IComponent.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.ParentLink
+[unstable] DotNetGE.Ecs.ParentLink.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.ParentLink.ParentLink() -> void
+[unstable] DotNetGE.Ecs.ParentLink.Value -> DotNetGE.Ecs.Entity
 DotNetGE.Ecs.Predicted
 DotNetGE.Ecs.Predicted.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
 DotNetGE.Ecs.Predicted.Predicted() -> void
+[unstable] DotNetGE.Ecs.ReplicatedAttribute
+[unstable] DotNetGE.Ecs.ReplicatedAttribute.ReplicatedAttribute() -> void
 [unstable] DotNetGE.Ecs.RewindRing
 [unstable] DotNetGE.Ecs.RewindRing.Capture(DotNetGE.Ecs.World, long) -> void
 [unstable] DotNetGE.Ecs.RewindRing.Clear() -> void
@@ -205,6 +246,9 @@ DotNetGE.Ecs.Predicted.Predicted() -> void
 [unstable] DotNetGE.Ecs.RewindRing.OldestTick.get -> long
 [unstable] DotNetGE.Ecs.RewindRing.RewindRing(System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>, int) -> void
 [unstable] DotNetGE.Ecs.RewindRing.TryRestore(DotNetGE.Ecs.World, long) -> bool
+[unstable] DotNetGE.Ecs.SceneRoot
+[unstable] DotNetGE.Ecs.SceneRoot.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.SceneRoot.SceneRoot() -> void
 DotNetGE.Ecs.Snapshot
 DotNetGE.Ecs.Snapshot.Bytes.get -> System.ReadOnlySpan<byte>
 DotNetGE.Ecs.Snapshot.FromBytes(System.ReadOnlySpan<byte>) -> DotNetGE.Ecs.Snapshot
@@ -278,6 +322,7 @@ DotNetGE.Ecs.World.Has<T>(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.IsAlive(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.Remove<T>(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.Restore(DotNetGE.Ecs.Snapshot, System.Collections.Generic.IEnumerable<DotNetGE.Ecs.ComponentDescriptor>) -> DotNetGE.Ecs.World
+[unstable] DotNetGE.Ecs.World.Scenes.get -> DotNetGE.Scenes.SceneSpawner
 DotNetGE.Ecs.World.SweepText(params System.ReadOnlySpan<DotNetGE.Ecs.CommandBuffer>) -> int
 DotNetGE.Ecs.World.TakeSnapshot() -> DotNetGE.Ecs.Snapshot
 DotNetGE.Ecs.World.Text.get -> DotNetGE.Ecs.TextStore
@@ -290,6 +335,8 @@ DotNetGE.Hosting.Game.AddWorld(System.Collections.Generic.IEnumerable<DotNetGE.S
 [unstable] DotNetGE.Hosting.Game.Assets.get -> DotNetGE.Assets.AssetService?
 DotNetGE.Hosting.Game.Dispose() -> void
 DotNetGE.Hosting.Game.Game(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>, DotNetGE.Hosting.GameOptions?) -> void
+[unstable] DotNetGE.Hosting.Game.RestoreWorld(DotNetGE.Ecs.Snapshot, System.Collections.Generic.IEnumerable<DotNetGE.Ecs.ComponentDescriptor>) -> void
+[unstable] DotNetGE.Hosting.Game.Scenes.get -> DotNetGE.Scenes.SceneService?
 DotNetGE.Hosting.Game.Services.get -> DotNetGE.Hosting.Services
 DotNetGE.Hosting.Game.Shutdown() -> void
 DotNetGE.Hosting.Game.World.get -> DotNetGE.Ecs.World
@@ -297,6 +344,8 @@ DotNetGE.Hosting.Game.Worlds.get -> System.Collections.Generic.IReadOnlyList<Dot
 DotNetGE.Hosting.GameOptions
 [unstable] DotNetGE.Hosting.GameOptions.AssetBudget.get -> DotNetGE.Assets.AssetBudget?
 [unstable] DotNetGE.Hosting.GameOptions.AssetBudget.set -> void
+[unstable] DotNetGE.Hosting.GameOptions.Components.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?
+[unstable] DotNetGE.Hosting.GameOptions.Components.set -> void
 [unstable] DotNetGE.Hosting.GameOptions.ContentArea.get -> DotNetGE.Assets.IContentArea?
 [unstable] DotNetGE.Hosting.GameOptions.ContentArea.set -> void
 DotNetGE.Hosting.GameOptions.DefaultFixedUpdatesPerSecond = 60 -> int
@@ -310,6 +359,13 @@ DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.set -> void
 DotNetGE.Hosting.GameOptions.GameOptions() -> void
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.get -> int
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.set -> void
+[unstable] DotNetGE.Hosting.InputEventKind.Wheel = 13 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Alt = 4 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Control = 2 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Meta = 8 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.None = 0 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Shift = 1 -> DotNetGE.Hosting.KeyModifiers
 DotNetGE.Hosting.LimitShortfall
 DotNetGE.Hosting.LimitShortfall.Actual.get -> ulong
 DotNetGE.Hosting.LimitShortfall.Actual.init -> void
@@ -352,6 +408,15 @@ DotNetGE.Hosting.StartupFailure.NoGpuApi(string?) -> DotNetGE.Hosting.StartupFai
 DotNetGE.Hosting.StartupFailure.NoSuitableAdapter(string?) -> DotNetGE.Hosting.StartupFailure
 DotNetGE.Hosting.StartupFailure.StartupFailure(DotNetGE.Hosting.ReasonCode, string?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>?) -> void
 DotNetGE.Hosting.StartupFailure.VersionMismatch(string, int, int) -> DotNetGE.Hosting.StartupFailure
+[unstable] DotNetGE.Hosting.SurfaceDescription.Orientation.get -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceDescription.PhysicalDpi.get -> float
+[unstable] DotNetGE.Hosting.SurfaceDescription.SurfaceDescription(int, int, float, uint, DotNetGE.Hosting.SurfaceOrientation, float) -> void
+[unstable] DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.Landscape = 1 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.LandscapeFlipped = 2 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.Portrait = 3 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.PortraitFlipped = 4 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.Unknown = 0 -> DotNetGE.Hosting.SurfaceOrientation
 DotNetGE.Hosting.TimeService
 DotNetGE.Hosting.TimeService.Delta.get -> System.TimeSpan
 DotNetGE.Hosting.TimeService.FixedDeltaSeconds.get -> double
@@ -361,6 +426,193 @@ DotNetGE.Hosting.TimeService.FixedUpdatesPerSecond.get -> int
 DotNetGE.Hosting.TimeService.FrameCount.get -> long
 DotNetGE.Hosting.TimeService.InterpolationAlpha.get -> double
 DotNetGE.Hosting.TimeService.Timestamp.get -> System.TimeSpan
+[unstable] DotNetGE.Recordings.RecordedFrame
+[unstable] DotNetGE.Recordings.RecordedFrame.DataArena.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Recordings.RecordedFrame.Events.get -> System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>
+[unstable] DotNetGE.Recordings.RecordedFrame.ExpectedCommands.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.PlatformCommand>?
+[unstable] DotNetGE.Recordings.RecordedFrame.Input.get -> DotNetGE.Hosting.InputBatch
+[unstable] DotNetGE.Recordings.RecordedFrame.RecordedFrame(DotNetGE.Hosting.FrameRequest, System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>, System.ReadOnlyMemory<char>, System.ReadOnlyMemory<byte>, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.PlatformCommand>?, ulong?) -> void
+[unstable] DotNetGE.Recordings.RecordedFrame.Request.get -> DotNetGE.Hosting.FrameRequest
+[unstable] DotNetGE.Recordings.RecordedFrame.TextArena.get -> System.ReadOnlyMemory<char>
+[unstable] DotNetGE.Recordings.RecordedFrame.WorldHash.get -> ulong?
+[unstable] DotNetGE.Recordings.Recording
+[unstable] DotNetGE.Recordings.Recording.FormatVersion = 1 -> uint
+[unstable] DotNetGE.Recordings.Recording.Frames.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Recordings.RecordedFrame>
+[unstable] DotNetGE.Recordings.Recording.FromBytes(System.ReadOnlySpan<byte>) -> DotNetGE.Recordings.Recording
+[unstable] DotNetGE.Recordings.Recording.Recording(DotNetGE.Recordings.RecordingStart, System.Collections.Generic.IReadOnlyList<DotNetGE.Recordings.RecordedFrame>, int) -> void
+[unstable] DotNetGE.Recordings.Recording.SkippedRecords.get -> int
+[unstable] DotNetGE.Recordings.Recording.Start.get -> DotNetGE.Recordings.RecordingStart
+[unstable] DotNetGE.Recordings.Recording.ToBytes() -> byte[]
+[unstable] DotNetGE.Recordings.RecordingStart
+[unstable] DotNetGE.Recordings.RecordingStart.CreateOptions() -> DotNetGE.Hosting.GameOptions
+[unstable] DotNetGE.Recordings.RecordingStart.FixedUpdatesPerSecond.get -> int
+[unstable] DotNetGE.Recordings.RecordingStart.HasSnapshot.get -> bool
+[unstable] DotNetGE.Recordings.RecordingStart.MaxFixedUpdatesPerFrame.get -> int
+[unstable] DotNetGE.Recordings.RecordingStart.RecordingStart(int, int, System.ReadOnlyMemory<byte>) -> void
+[unstable] DotNetGE.Recordings.RecordingStart.Snapshot.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Recordings.WorldHash
+[unstable] DotNetGE.Recordings.WorldHash.Of(DotNetGE.Ecs.World) -> ulong
+[unstable] DotNetGE.Recordings.WorldHash.Of(DotNetGE.Hosting.Game) -> ulong
+[unstable] DotNetGE.Scenes.ComponentCatalog
+[unstable] DotNetGE.Scenes.ComponentCatalog.All.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+[unstable] DotNetGE.Scenes.ComponentCatalog.ComponentCatalog(System.Collections.Generic.IEnumerable<DotNetGE.Ecs.ComponentDescriptor>) -> void
+[unstable] DotNetGE.Scenes.ComponentCatalog.TryGetById(ulong, out DotNetGE.Ecs.ComponentDescriptor) -> bool
+[unstable] DotNetGE.Scenes.ComponentCatalog.TryGetByName(string, out DotNetGE.Ecs.ComponentDescriptor) -> bool
+[unstable] DotNetGE.Scenes.INetworkIdAssigner
+[unstable] DotNetGE.Scenes.INetworkIdAssigner.Assign(DotNetGE.Ecs.World, DotNetGE.Ecs.Entity) -> void
+[unstable] DotNetGE.Scenes.Scene
+[unstable] DotNetGE.Scenes.Scene.Catalog.get -> DotNetGE.Scenes.ComponentCatalog
+[unstable] DotNetGE.Scenes.Scene.Decode(byte[], DotNetGE.Scenes.ComponentCatalog, System.Func<DotNetGE.Assets.AssetId, DotNetGE.Scenes.Scene?>?) -> DotNetGE.Scenes.Scene
+[unstable] DotNetGE.Scenes.Scene.HasReplicatedComponents.get -> bool
+[unstable] DotNetGE.Scenes.Scene.NestedScenes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>
+[unstable] DotNetGE.Scenes.Scene.NodeCount.get -> int
+[unstable] DotNetGE.Scenes.SceneBakeResult
+[unstable] DotNetGE.Scenes.SceneBakeResult.Bytes.get -> byte[]
+[unstable] DotNetGE.Scenes.SceneBakeResult.DataDependencies.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>
+[unstable] DotNetGE.Scenes.SceneBakeResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Scenes.SceneDiagnostic>
+[unstable] DotNetGE.Scenes.SceneBakeResult.ReferenceDependencies.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>
+[unstable] DotNetGE.Scenes.SceneBakeResult.Succeeded.get -> bool
+[unstable] DotNetGE.Scenes.SceneBaker
+[unstable] DotNetGE.Scenes.SceneBaker.Bake(string, DotNetGE.Scenes.SceneDocument, DotNetGE.Scenes.ComponentCatalog, System.Func<string, DotNetGE.Scenes.SceneDocument?>?) -> DotNetGE.Scenes.SceneBakeResult
+[unstable] DotNetGE.Scenes.SceneBaker.Bake(string, string, DotNetGE.Scenes.ComponentCatalog, System.Func<string, DotNetGE.Scenes.SceneDocument?>?) -> DotNetGE.Scenes.SceneBakeResult
+[unstable] DotNetGE.Scenes.SceneBuilder
+[unstable] DotNetGE.Scenes.SceneBuilder.Document.get -> DotNetGE.Scenes.SceneDocument
+[unstable] DotNetGE.Scenes.SceneBuilder.Entity(string?, string?) -> DotNetGE.Scenes.SceneEntityBuilder
+[unstable] DotNetGE.Scenes.SceneBuilder.Nested(string, string?, string?, params DotNetGE.Scenes.SceneOverride[]) -> DotNetGE.Scenes.SceneBuilder
+[unstable] DotNetGE.Scenes.SceneBuilder.SceneBuilder() -> void
+[unstable] DotNetGE.Scenes.SceneBuilder.ToText() -> string
+[unstable] DotNetGE.Scenes.SceneComponent
+[unstable] DotNetGE.Scenes.SceneComponent.Fields.get -> System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, DotNetGE.Scenes.SceneValue>>
+[unstable] DotNetGE.Scenes.SceneComponent.SceneComponent(string) -> void
+[unstable] DotNetGE.Scenes.SceneComponent.Type.get -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic
+[unstable] DotNetGE.Scenes.SceneDiagnostic.Code.get -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.DuplicateComponent = "DNGESC010" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.DuplicateName = "DNGESC005" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.Equals(DotNetGE.Scenes.SceneDiagnostic) -> bool
+[unstable] DotNetGE.Scenes.SceneDiagnostic.Equals(object?) -> bool
+[unstable] DotNetGE.Scenes.SceneDiagnostic.GetHashCode() -> int
+[unstable] DotNetGE.Scenes.SceneDiagnostic.InvalidOverride = "DNGESC009" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.InvalidValue = "DNGESC004" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.Message.get -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.MissingScene = "DNGESC007" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.NestingCycle = "DNGESC008" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.ParentCycle = "DNGESC011" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.Scene.get -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.SceneDiagnostic() -> void
+[unstable] DotNetGE.Scenes.SceneDiagnostic.SceneDiagnostic(string, string, string) -> void
+[unstable] DotNetGE.Scenes.SceneDiagnostic.SyntaxError = "DNGESC001" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.ToString() -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.UnknownComponentType = "DNGESC002" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.UnknownEntity = "DNGESC006" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.UnknownField = "DNGESC003" -> string
+[unstable] DotNetGE.Scenes.SceneDiagnostic.operator !=(DotNetGE.Scenes.SceneDiagnostic, DotNetGE.Scenes.SceneDiagnostic) -> bool
+[unstable] DotNetGE.Scenes.SceneDiagnostic.operator ==(DotNetGE.Scenes.SceneDiagnostic, DotNetGE.Scenes.SceneDiagnostic) -> bool
+[unstable] DotNetGE.Scenes.SceneDocument
+[unstable] DotNetGE.Scenes.SceneDocument.Nodes.get -> System.Collections.Generic.List<DotNetGE.Scenes.SceneNode>
+[unstable] DotNetGE.Scenes.SceneDocument.SceneDocument() -> void
+[unstable] DotNetGE.Scenes.SceneEntityBuilder
+[unstable] DotNetGE.Scenes.SceneEntityBuilder.Add<T>() -> DotNetGE.Scenes.SceneEntityBuilder
+[unstable] DotNetGE.Scenes.SceneEntityBuilder.Add<T>(in T) -> DotNetGE.Scenes.SceneEntityBuilder
+[unstable] DotNetGE.Scenes.SceneEntityBuilder.Set(string, string, DotNetGE.Scenes.SceneValue) -> DotNetGE.Scenes.SceneEntityBuilder
+[unstable] DotNetGE.Scenes.SceneInstance
+[unstable] DotNetGE.Scenes.SceneInstance.Root.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Scenes.SceneInstance.TryFind(string, out DotNetGE.Ecs.Entity) -> bool
+[unstable] DotNetGE.Scenes.SceneLoader
+[unstable] DotNetGE.Scenes.SceneLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Scenes.Scene
+[unstable] DotNetGE.Scenes.SceneLoader.Kind.get -> string
+[unstable] DotNetGE.Scenes.SceneLoader.SceneKind = "scene" -> string
+[unstable] DotNetGE.Scenes.SceneLoader.SceneLoader(DotNetGE.Scenes.ComponentCatalog) -> void
+[unstable] DotNetGE.Scenes.SceneNode
+[unstable] DotNetGE.Scenes.SceneNode.Components.get -> System.Collections.Generic.List<DotNetGE.Scenes.SceneComponent>
+[unstable] DotNetGE.Scenes.SceneNode.Name.get -> string?
+[unstable] DotNetGE.Scenes.SceneNode.Name.set -> void
+[unstable] DotNetGE.Scenes.SceneNode.Overrides.get -> System.Collections.Generic.List<DotNetGE.Scenes.SceneOverride>
+[unstable] DotNetGE.Scenes.SceneNode.Parent.get -> string?
+[unstable] DotNetGE.Scenes.SceneNode.Parent.set -> void
+[unstable] DotNetGE.Scenes.SceneNode.Scene.get -> string?
+[unstable] DotNetGE.Scenes.SceneNode.Scene.set -> void
+[unstable] DotNetGE.Scenes.SceneNode.SceneNode() -> void
+[unstable] DotNetGE.Scenes.SceneOverride
+[unstable] DotNetGE.Scenes.SceneOverride.Component.get -> string
+[unstable] DotNetGE.Scenes.SceneOverride.Entity.get -> string
+[unstable] DotNetGE.Scenes.SceneOverride.Equals(DotNetGE.Scenes.SceneOverride) -> bool
+[unstable] DotNetGE.Scenes.SceneOverride.Equals(object?) -> bool
+[unstable] DotNetGE.Scenes.SceneOverride.Field.get -> string
+[unstable] DotNetGE.Scenes.SceneOverride.GetHashCode() -> int
+[unstable] DotNetGE.Scenes.SceneOverride.SceneOverride() -> void
+[unstable] DotNetGE.Scenes.SceneOverride.SceneOverride(string, string, string, DotNetGE.Scenes.SceneValue) -> void
+[unstable] DotNetGE.Scenes.SceneOverride.ToString() -> string
+[unstable] DotNetGE.Scenes.SceneOverride.Value.get -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneOverride.operator !=(DotNetGE.Scenes.SceneOverride, DotNetGE.Scenes.SceneOverride) -> bool
+[unstable] DotNetGE.Scenes.SceneOverride.operator ==(DotNetGE.Scenes.SceneOverride, DotNetGE.Scenes.SceneOverride) -> bool
+[unstable] DotNetGE.Scenes.SceneRole
+[unstable] DotNetGE.Scenes.SceneRole.Client = 2 -> DotNetGE.Scenes.SceneRole
+[unstable] DotNetGE.Scenes.SceneRole.Local = 0 -> DotNetGE.Scenes.SceneRole
+[unstable] DotNetGE.Scenes.SceneRole.Server = 1 -> DotNetGE.Scenes.SceneRole
+[unstable] DotNetGE.Scenes.SceneService
+[unstable] DotNetGE.Scenes.SceneService.Assets.get -> DotNetGE.Assets.AssetService
+[unstable] DotNetGE.Scenes.SceneService.Catalog.get -> DotNetGE.Scenes.ComponentCatalog
+[unstable] DotNetGE.Scenes.SceneService.SceneService(DotNetGE.Assets.AssetService, DotNetGE.Scenes.ComponentCatalog) -> void
+[unstable] DotNetGE.Scenes.SceneService.TryGet(DotNetGE.Assets.AssetRef<DotNetGE.Scenes.Scene>, out DotNetGE.Scenes.Scene) -> bool
+[unstable] DotNetGE.Scenes.SceneSpawnEvent
+[unstable] DotNetGE.Scenes.SceneSpawnEvent.Instance.get -> DotNetGE.Scenes.SceneInstance?
+[unstable] DotNetGE.Scenes.SceneSpawnEvent.Message.get -> string
+[unstable] DotNetGE.Scenes.SceneSpawnEvent.Root.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Scenes.SceneSpawnEvent.Scene.get -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Scenes.SceneSpawnEvent.SceneSpawnEvent() -> void
+[unstable] DotNetGE.Scenes.SceneSpawnEvent.Succeeded.get -> bool
+[unstable] DotNetGE.Scenes.SceneSpawnOptions
+[unstable] DotNetGE.Scenes.SceneSpawnOptions.Overrides.get -> System.Collections.Generic.List<DotNetGE.Scenes.SceneOverride>
+[unstable] DotNetGE.Scenes.SceneSpawnOptions.Parent.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Scenes.SceneSpawnOptions.Parent.set -> void
+[unstable] DotNetGE.Scenes.SceneSpawnOptions.SceneSpawnOptions() -> void
+[unstable] DotNetGE.Scenes.SceneSpawner
+[unstable] DotNetGE.Scenes.SceneSpawner.Events.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Scenes.SceneSpawnEvent>
+[unstable] DotNetGE.Scenes.SceneSpawner.NetworkIds.get -> DotNetGE.Scenes.INetworkIdAssigner?
+[unstable] DotNetGE.Scenes.SceneSpawner.NetworkIds.set -> void
+[unstable] DotNetGE.Scenes.SceneSpawner.PendingCount.get -> int
+[unstable] DotNetGE.Scenes.SceneSpawner.Role.get -> DotNetGE.Scenes.SceneRole
+[unstable] DotNetGE.Scenes.SceneSpawner.Role.set -> void
+[unstable] DotNetGE.Scenes.SceneText
+[unstable] DotNetGE.Scenes.SceneText.TryParse(string, string, out DotNetGE.Scenes.SceneDocument, System.Collections.Generic.ICollection<DotNetGE.Scenes.SceneDiagnostic>) -> bool
+[unstable] DotNetGE.Scenes.SceneText.Write(DotNetGE.Scenes.SceneDocument) -> string
+[unstable] DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.Bool.get -> bool
+[unstable] DotNetGE.Scenes.SceneValue.Equals(DotNetGE.Scenes.SceneValue) -> bool
+[unstable] DotNetGE.Scenes.SceneValue.Equals(object?) -> bool
+[unstable] DotNetGE.Scenes.SceneValue.Float.get -> double
+[unstable] DotNetGE.Scenes.SceneValue.GetHashCode() -> int
+[unstable] DotNetGE.Scenes.SceneValue.Integer.get -> long
+[unstable] DotNetGE.Scenes.SceneValue.Kind.get -> DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValue.Null.get -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.Of(DotNetGE.Ecs.Entity) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.Of(bool) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.Of(double) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.Of(long) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.Of(string?) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.Of(ulong) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.SceneValue() -> void
+[unstable] DotNetGE.Scenes.SceneValue.Text.get -> string
+[unstable] DotNetGE.Scenes.SceneValue.ToString() -> string
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(DotNetGE.Ecs.Entity) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(bool) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(double) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(float) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(int) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(long) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(string?) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.implicit operator DotNetGE.Scenes.SceneValue(ulong) -> DotNetGE.Scenes.SceneValue
+[unstable] DotNetGE.Scenes.SceneValue.operator !=(DotNetGE.Scenes.SceneValue, DotNetGE.Scenes.SceneValue) -> bool
+[unstable] DotNetGE.Scenes.SceneValue.operator ==(DotNetGE.Scenes.SceneValue, DotNetGE.Scenes.SceneValue) -> bool
+[unstable] DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValueKind.Bool = 1 -> DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValueKind.Entity = 6 -> DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValueKind.Float = 4 -> DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValueKind.Integer = 2 -> DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValueKind.Null = 0 -> DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValueKind.String = 5 -> DotNetGE.Scenes.SceneValueKind
+[unstable] DotNetGE.Scenes.SceneValueKind.Unsigned = 3 -> DotNetGE.Scenes.SceneValueKind
 DotNetGE.Systems.AfterAttribute
 DotNetGE.Systems.AfterAttribute.AfterAttribute(string) -> void
 DotNetGE.Systems.AfterAttribute.Target.get -> string

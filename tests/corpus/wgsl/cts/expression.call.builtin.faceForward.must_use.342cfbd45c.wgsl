@@ -1,0 +1,1 @@
+fn f() { _ = faceForward(vec3(0), vec3(1), vec3(0.5)); }

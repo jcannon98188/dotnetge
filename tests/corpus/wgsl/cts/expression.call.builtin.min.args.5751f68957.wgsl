@@ -1,0 +1,1 @@
+const c = min(1.0, array(1.1,2.2));

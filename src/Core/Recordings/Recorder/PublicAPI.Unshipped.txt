@@ -1,0 +1,12 @@
+# The recorder's API (ADR 0020). Read by the API analyzer only in configurations that compile the recorder (not Release); see DotNetGE.Core.csproj.
+[unstable] DotNetGE.Recordings.FrameRecorder
+[unstable] DotNetGE.Recordings.FrameRecorder.Dispose() -> void
+[unstable] DotNetGE.Recordings.FrameRecorder.Finish() -> DotNetGE.Recordings.Recording
+[unstable] DotNetGE.Recordings.FrameRecorder.FrameCount.get -> int
+[unstable] DotNetGE.Recordings.FrameRecorder.FrameRecorder(DotNetGE.Hosting.Game, DotNetGE.Recordings.RecorderOptions?) -> void
+[unstable] DotNetGE.Recordings.RecorderOptions
+[unstable] DotNetGE.Recordings.RecorderOptions.CheckpointEvery.get -> int
+[unstable] DotNetGE.Recordings.RecorderOptions.CheckpointEvery.set -> void
+[unstable] DotNetGE.Recordings.RecorderOptions.RecordCommands.get -> bool
+[unstable] DotNetGE.Recordings.RecorderOptions.RecordCommands.set -> void
+[unstable] DotNetGE.Recordings.RecorderOptions.RecorderOptions() -> void

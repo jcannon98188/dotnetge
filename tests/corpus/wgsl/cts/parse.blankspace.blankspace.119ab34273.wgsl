@@ -1,0 +1,1 @@
+constident : i32 = 0;

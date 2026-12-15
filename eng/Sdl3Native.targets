@@ -1,0 +1,57 @@
+<Project>
+  <!--
+    The one pinned SDL3 native library (ADR 0007), as the build finds and ships it. Imported by the two native packs
+    (src/Platform.Desktop.Native.<rid>) and by the tests that load SDL3 (tests/DotNetGE.Platform.Desktop.Tests).
+
+    Where the library comes from (eng/oracles/manifest.json, fetched by 'oracles fetch' into the git-ignored cache):
+      win-x64    sdl3-win-x64: the official SDL3.dll, hash-pinned.
+      linux-x64  sdl3-source: SDL ships no Linux binaries, so libSDL3.so.0 is built from the pinned source with cmake the first
+                 time it is needed on a Linux x64 machine (build output in the cache, so later builds reuse it).
+
+    Consumers set Sdl3Mode to 'Copy' (copy the host's library next to the output) or 'Pack' (with Sdl3PackRid, put that RID's
+    library into the package at runtimes/<rid>/native/). Packing needs the library, which only a machine that can produce it has:
+    a dry run elsewhere packs without it and says so; a publishing release (DotNetGERequireNatives=true) fails instead.
+  -->
+  <PropertyGroup>
+    <Sdl3Version>3.4.22</Sdl3Version>
+    <Sdl3Cache Condition="'$(DOTNETGE_ORACLE_CACHE)' != ''">$([MSBuild]::EnsureTrailingSlash('$(DOTNETGE_ORACLE_CACHE)'))</Sdl3Cache>
+    <Sdl3Cache Condition="'$(Sdl3Cache)' == ''">$(RepoRoot)eng/oracles/.cache/</Sdl3Cache>
+    <Sdl3WindowsDll>$(Sdl3Cache)sdl3-win-x64/SDL3.dll</Sdl3WindowsDll>
+    <Sdl3SourceDir>$(Sdl3Cache)sdl3-source/SDL3-$(Sdl3Version)/</Sdl3SourceDir>
+    <Sdl3LinuxBuildDir>$(Sdl3Cache)sdl3-build-linux-x64/</Sdl3LinuxBuildDir>
+    <Sdl3LinuxLibrary>$(Sdl3LinuxBuildDir)libSDL3.so.0</Sdl3LinuxLibrary>
+    <Sdl3HostRid Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64'">win-x64</Sdl3HostRid>
+    <Sdl3HostRid Condition="$([MSBuild]::IsOSPlatform('Linux')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64'">linux-x64</Sdl3HostRid>
+  </PropertyGroup>
+
+  <!-- Builds libSDL3.so.0 from the pinned source (Linux x64 hosts only). The unit tests of the desktop layer and the linux-x64 pack both need it. -->
+  <Target Name="Sdl3BuildLinuxLibrary" Condition="'$(Sdl3HostRid)' == 'linux-x64' and !Exists('$(Sdl3LinuxLibrary)') and Exists('$(Sdl3SourceDir)CMakeLists.txt')">
+    <MakeDir Directories="$(Sdl3LinuxBuildDir)cmake" />
+    <Exec Command="cmake -S &quot;$(Sdl3SourceDir)&quot; -B &quot;$(Sdl3LinuxBuildDir)cmake&quot; -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_INSTALL=OFF -DSDL_TEST_LIBRARY=OFF" />
+    <Exec Command="cmake --build &quot;$(Sdl3LinuxBuildDir)cmake&quot; --parallel" />
+    <Copy SourceFiles="$(Sdl3LinuxBuildDir)cmake/libSDL3.so.0" DestinationFiles="$(Sdl3LinuxLibrary)" />
+  </Target>
+
+  <!-- Copy mode: the host's library is copied next to the build output, which is where the desktop layer looks first. -->
+  <Target Name="Sdl3CopyNative" Condition="'$(Sdl3Mode)' == 'Copy'" DependsOnTargets="Sdl3BuildLinuxLibrary" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <None Include="$(Sdl3WindowsDll)" Link="SDL3.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(Sdl3HostRid)' == 'win-x64' and Exists('$(Sdl3WindowsDll)')" />
+      <None Include="$(Sdl3LinuxLibrary)" Link="libSDL3.so.0" CopyToOutputDirectory="PreserveNewest" Condition="'$(Sdl3HostRid)' == 'linux-x64' and Exists('$(Sdl3LinuxLibrary)')" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Pack mode: the RID's library goes into the package at runtimes/<rid>/native/. -->
+  <Target Name="Sdl3PackNative" Condition="'$(Sdl3Mode)' == 'Pack'" DependsOnTargets="Sdl3BuildLinuxLibrary" BeforeTargets="_GetPackageFiles;GenerateNuspec">
+    <PropertyGroup>
+      <Sdl3PackFile Condition="'$(Sdl3PackRid)' == 'win-x64'">$(Sdl3WindowsDll)</Sdl3PackFile>
+      <Sdl3PackFile Condition="'$(Sdl3PackRid)' == 'linux-x64'">$(Sdl3LinuxLibrary)</Sdl3PackFile>
+    </PropertyGroup>
+    <Error Condition="'$(DotNetGERequireNatives)' == 'true' and !Exists('$(Sdl3PackFile)')"
+           Text="The $(Sdl3PackRid) SDL3 library is missing ($(Sdl3PackFile)), so the native pack would be empty. Fetch it with 'oracles fetch sdl3-win-x64 sdl3-source' (a Linux x64 machine builds libSDL3.so.0 from the source)." />
+    <Message Condition="!Exists('$(Sdl3PackFile)')" Importance="high"
+             Text="Dry run: the $(Sdl3PackRid) SDL3 library is not available on this machine, so DotNetGE.Platform.Desktop.Native.$(Sdl3PackRid) packs without it. A publishing release requires it." />
+    <ItemGroup>
+      <None Include="$(Sdl3PackFile)" Pack="true" PackagePath="runtimes/$(Sdl3PackRid)/native/" Visible="false" Condition="Exists('$(Sdl3PackFile)')" />
+    </ItemGroup>
+  </Target>
+</Project>

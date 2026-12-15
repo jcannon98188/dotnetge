@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DotNetGE.Assets;
 using DotNetGE.Ecs;
+using DotNetGE.Scenes;
 using DotNetGE.Systems;
 
 namespace DotNetGE.Hosting;
@@ -12,7 +13,7 @@ namespace DotNetGE.Hosting;
 /// The Game never reads a clock: all time arrives in the Frame Requests. The Game thread is whichever thread calls <see cref="Frame"/>; the
 /// Game is not safe for concurrent use and refuses a Frame that starts while another is running.
 /// </summary>
-public sealed class Game : IDisposable
+public sealed partial class Game : IDisposable
 {
     private readonly List<WorldSlot> _slots = [];
     private readonly List<World> _worlds = [];
@@ -44,6 +45,12 @@ public sealed class Game : IDisposable
         {
             Assets = new AssetService(contentArea, options.AssetBudget, options.ExpectedContentBuildId);
             Services.Add(Assets);
+            if (options.Components is { } components)
+            {
+                Scenes = new SceneService(Assets, new ComponentCatalog(components));
+                Services.Add(Scenes);
+            }
+
             Assets.Mount();
         }
 
@@ -56,6 +63,10 @@ public sealed class Game : IDisposable
     /// <summary>The Asset Service, or null when the Game was created without a <see cref="GameOptions.ContentArea"/>. It is also in <see cref="Services"/>.</summary>
     [UnstableApi]
     public AssetService? Assets { get; }
+
+    /// <summary>The Scene Service, or null when the Game was created without both a <see cref="GameOptions.ContentArea"/> and <see cref="GameOptions.Components"/>. It is also in <see cref="Services"/>.</summary>
+    [UnstableApi]
+    public SceneService? Scenes { get; }
 
     /// <summary>The default World, the first one the Game was created with.</summary>
     public World World => _worlds[0];
@@ -74,6 +85,11 @@ public sealed class Game : IDisposable
         ThrowIfDisposed();
         var schedule = new Schedule(systems);
         var world = new World();
+        if (Scenes is not null)
+        {
+            world.Scenes.Host = Scenes;
+        }
+
         _worlds.Add(world);
         _slots.Add(new WorldSlot(world, schedule));
         return world;
@@ -107,9 +123,16 @@ public sealed class Game : IDisposable
             _time.Delta = delta;
             _platform.Request = request;
             _platform.Input = input;
+            OnFrameStarted(in request, in input);
 
             // Asset loading advances here, before any System runs, so a Frame sees one consistent set of Asset states (ADR 0017).
             Assets?.Pump();
+            foreach (var world in _worlds)
+            {
+                world.SceneSpawnerIfCreated?.BeginFrame();
+            }
+
+            Scenes?.Pump(_worlds);
 
             foreach (var slot in _slots)
             {
@@ -138,12 +161,53 @@ public sealed class Game : IDisposable
             RunPhase(Phase.Update);
             RunPhase(Phase.Render);
             SweepText();
+            OnFrameFinished();
         }
         finally
         {
             _inFrame = false;
         }
     }
+
+    /// <summary>
+    /// Replaces the default World with the one <paramref name="snapshot"/> holds, so a Recording that starts from a Snapshot (ADR 0020) begins from that state.
+    /// It is only allowed before the first Frame: the Startup Phase still runs on the restored World, and time and the Services start as in any new Game.
+    /// </summary>
+    /// <param name="snapshot">A Snapshot of a World of this build.</param>
+    /// <param name="components">The Component descriptors the Snapshot may hold (for generated Components, <c>GeneratedComponents.All</c>).</param>
+    /// <exception cref="InvalidOperationException">A Frame has already run, or one is running.</exception>
+    /// <exception cref="System.IO.InvalidDataException">The Snapshot is damaged or holds a Component <paramref name="components"/> does not have at that size.</exception>
+    [UnstableApi]
+    public void RestoreWorld(Snapshot snapshot, IEnumerable<ComponentDescriptor> components)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(components);
+        ThrowIfDisposed();
+        if (_hasPrevious || _inFrame)
+        {
+            throw new InvalidOperationException("A Game's World can be restored from a Snapshot only before its first Frame.");
+        }
+
+        var restored = Ecs.World.Restore(snapshot, components);
+        var slot = _slots[0];
+        _worlds[0] = restored;
+        _slots[0] = new WorldSlot(restored, slot.Schedule);
+        slot.World.Dispose();
+    }
+
+    /// <summary>True once the Game has run a Frame.</summary>
+    internal bool HasRunFrames => _hasPrevious;
+
+    /// <summary>The cap on Fixed Updates in one Frame this Game was created with.</summary>
+    internal int MaxFixedUpdates => _maxFixedUpdatesPerFrame;
+
+    /// <summary>The Platform Commands issued so far in the Frame being run, which the layer has not drained yet.</summary>
+    internal IReadOnlyList<PlatformCommand> PendingCommands => _platform.Pending;
+
+    // Implemented by the recorder, which is compiled only where the Sdk defines DOTNETGE_RECORDER (never in Release): without an implementation the calls are removed.
+    partial void OnFrameStarted(in FrameRequest request, in InputBatch input);
+
+    partial void OnFrameFinished();
 
     /// <summary>Runs the Shutdown Phase of every World that has started, once. Call it when the Platform Layer ends the Game; calling it again does nothing.</summary>
     public void Shutdown()

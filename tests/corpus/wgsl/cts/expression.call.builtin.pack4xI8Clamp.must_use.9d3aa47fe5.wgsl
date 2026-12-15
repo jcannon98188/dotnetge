@@ -1,0 +1,1 @@
+fn f() { pack4xI8Clamp(vec4i()); }

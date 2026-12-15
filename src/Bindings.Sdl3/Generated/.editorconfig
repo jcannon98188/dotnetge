@@ -1,0 +1,4 @@
+# The generated bindings are the public surface of this package, so the public-API check (ADR 0030) must see them: the analyzers skip files that
+# look generated, and this says these are not skipped. The surface is the file PublicAPI.Unshipped.txt next to the project.
+[*.g.cs]
+generated_code = false

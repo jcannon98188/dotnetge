@@ -1,0 +1,1 @@
+fn f() { _ = saturate(1.0f); }

@@ -1,0 +1,1 @@
+fn f() { transpose(mat2x2(0, 1, 2, 3)); }

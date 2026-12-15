@@ -1,0 +1,1 @@
+fn f() { _ = normalize(vec3f(1, 0, 0)); }

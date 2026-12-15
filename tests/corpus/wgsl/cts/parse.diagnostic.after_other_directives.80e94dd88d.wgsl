@@ -1,0 +1,1 @@
+enable f16;diagnostic(info, derivative_uniformity);

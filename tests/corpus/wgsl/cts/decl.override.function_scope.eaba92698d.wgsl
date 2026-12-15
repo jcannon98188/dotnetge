@@ -1,0 +1,1 @@
+fn foo() { override x : u32; }

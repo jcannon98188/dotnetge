@@ -1,0 +1,1 @@
+const c: i32 = pack4x8unorm(vec4f());

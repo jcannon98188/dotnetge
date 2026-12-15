@@ -1,0 +1,1 @@
+fn foo() { switch 0 { case 0 @diagnostic(off, derivative_uniformity) { } default @diagnostic(info, derivative_uniformity) { } } }

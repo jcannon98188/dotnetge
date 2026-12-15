@@ -1,0 +1,1 @@
+fn f() { _ = quantizeToF16(vec3f()); }

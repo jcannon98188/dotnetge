@@ -1,0 +1,1 @@
+fn f() { _ = select(1, 2, true); }

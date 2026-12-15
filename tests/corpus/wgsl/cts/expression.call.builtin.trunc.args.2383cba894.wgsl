@@ -1,0 +1,1 @@
+const c = trunc(1.2);

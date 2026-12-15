@@ -1,0 +1,1 @@
+const f = bitcast<vec3f>(vec3<u32>(u32(u32(2139095040)),0,0));

@@ -1,2 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- A native pack: no code, only the pinned SDL3 library at runtimes/win-x64/native/ (ADR 0007). -->
+  <PropertyGroup>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <!-- No assembly, so no symbols to package: an empty .snupkg fails with NU5017. -->
+    <IncludeSymbols>false</IncludeSymbols>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <Sdl3Mode>Pack</Sdl3Mode>
+    <Sdl3PackRid>win-x64</Sdl3PackRid>
+  </PropertyGroup>
+  <Import Project="$(RepoRoot)eng/Sdl3Native.targets" />
 </Project>

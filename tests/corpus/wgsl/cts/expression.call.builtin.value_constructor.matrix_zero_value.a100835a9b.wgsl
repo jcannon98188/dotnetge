@@ -1,0 +1,18 @@
+enable f16;
+    const x : mat4x4<f16> = mat4x4<f16>();
+const_assert x[0][0] == f16(0);
+const_assert x[0][1] == f16(0);
+const_assert x[0][2] == f16(0);
+const_assert x[0][3] == f16(0);
+const_assert x[1][0] == f16(0);
+const_assert x[1][1] == f16(0);
+const_assert x[1][2] == f16(0);
+const_assert x[1][3] == f16(0);
+const_assert x[2][0] == f16(0);
+const_assert x[2][1] == f16(0);
+const_assert x[2][2] == f16(0);
+const_assert x[2][3] == f16(0);
+const_assert x[3][0] == f16(0);
+const_assert x[3][1] == f16(0);
+const_assert x[3][2] == f16(0);
+const_assert x[3][3] == f16(0);

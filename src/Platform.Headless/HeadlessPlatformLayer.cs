@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DotNetGE.Hosting;
+using DotNetGE.Recordings;
 
 namespace DotNetGE.Platform.Headless;
 
@@ -149,6 +150,37 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
 
         IsSuspended = false;
         _resumed = true;
+    }
+
+    /// <summary>
+    /// Runs one Frame of a Recording exactly as it was recorded (ADR 0020): the recorded Frame Request and Input Batch go to the Game unchanged, so the
+    /// events the layer would have made up itself (Storage completions, <see cref="InputEventKind.Resumed"/>) are the recorded ones and nothing is
+    /// scripted. The virtual clock, the Surface and the suspended state follow the Frame Request. Platform Commands are still recorded in
+    /// <see cref="Commands"/>, and Storage commands are still carried out, but their completions are dropped: the recording holds the ones the Game saw.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No Game is attached.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The Frame Request is earlier than the previous Frame's.</exception>
+    public void Play(RecordedFrame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        var game = _game ?? throw new InvalidOperationException("Call Run(game) before Play.");
+        var request = frame.Request;
+        var input = frame.Input;
+        try
+        {
+            game.Frame(in request, in input);
+        }
+        finally
+        {
+            Collect();
+        }
+
+        _completions.Clear();
+        _resumed = false;
+        Surface = request.Surface;
+        Clock = request.Timestamp;
+        IsSuspended = request.Lifecycle == LifecycleState.Suspending;
+        FrameCount++;
     }
 
     /// <summary>The bytes of the blob <paramref name="name"/> in <paramref name="area"/> as the Game's writes left them (what a restart would find), or null when there is none.</summary>
