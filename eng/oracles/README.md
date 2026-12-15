@@ -17,7 +17,7 @@ dotnet run --project eng/Build -- oracles check-tolerances --base origin/main
 
 How it fits together:
 
-- A test that needs an Oracle calls `OracleCache.Require("name")` (or `RequireExecutable`). Missing: skipped loudly on a developer machine, a failure when `CI=true`. The `ci` lane runs `oracles fetch` first, so the Merge Gate has every Oracle that exists for its platform.
+- A test that needs an Oracle calls `OracleCache.Require("name")` (or `RequireExecutable`). Missing: skipped loudly on a developer machine, a failure when `CI=true`. The `ci` lane runs `oracles fetch` before it builds (projects that embed fetched corpora, such as the hb-shape fonts, need them at build time), so the Merge Gate has every Oracle that exists for its platform.
 - A Recorded Oracle Output is never edited by hand. `oracles record` writes the output and stamps the hashes of the input, the output and the Oracle version into `recordings.json`; the `check` lane (`DNGE0021`) fails when any of them no longer matches, so there is no silent update path. Review the diff of a re-record like any other change.
 - The nightly workflow `.github/workflows/oracle-drift.yml` runs `oracles drift`: it reruns each live Oracle and fails when a recording has drifted.
 - Tolerance files (`tolerances.json` beside a test, read with `ToleranceFile.Load`) hold named tolerances, each with a reason. Tightening needs no review. Loosening needs a new `loosened` entry (`from`, `to`, `reason`), which `oracles check-tolerances --base <ref>` enforces against the base branch.

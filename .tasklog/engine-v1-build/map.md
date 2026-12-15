@@ -24,6 +24,9 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Bidi, line breaking and graphemes](tickets/32-bidi-line-breaking-and-graphemes.md): Unicode segmentation and bidi landed, exact on conformance corpora (CoreCLR host shows 4 skips to investigate).
 - [GUI layout engine](tickets/35-gui-layout-engine.md): GUI flexbox layout engine landed, matching recorded Chromium output on non-text fixtures.
 - [Headless Game host](tickets/06-headless-game-host.md): Headless Game host with virtual clock, catch-up cap and multi-World support landed.
+- [Snapshot and the World-owned text store](tickets/07-snapshot-and-the-world-owned-text-store.md): Snapshot/restore and World-owned text store landed with restore-equivalence Cases.
+- [Font parser and Latin shaping](tickets/30-font-parser-and-latin-shaping.md): Font parser and Latin shaper landed with zero diffs against recorded HarfBuzz output.
+- [Requirements and start-up path](tickets/16-requirements-and-start-up-path.md): Requirements generator and start-up path with Reason Codes landed (16 Cases on all runtimes).
 
 ## Not yet specified
 

@@ -473,6 +473,440 @@
         "outputSha256": "e24e654ec6649136962757bd6b3b42880cf933d6b710df2fc31f5d81f7b3427e",
         "exitCode": 0
       }
+    },
+    {
+      "name": "hb-shape-lato-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-lato-regular/Lato-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/lato-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "818259c78d398ac5283efd51450d91ad9ecd402f11d19914ab1c339c0042f543",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-lato-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-lato-regular/Lato-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/lato-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "0a85d7069931d80e8055cae7f845da0e78681aab25d0f44317602b87ddc70510",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-lato-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-lato-regular/Lato-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/lato-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "ddee5ac52257e20058d60cf69722fbfce5d89a24c8bf78c65a2904e7b8c8d2df",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-gentium-plus-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-gentium-plus-regular/GentiumPlus-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/gentium-plus-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "53e499e8a8d2e60c39aec5e610197f4ec408bbac60ca5339f024dcff38be796d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-gentium-plus-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-gentium-plus-regular/GentiumPlus-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/gentium-plus-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "cdb4825a52017335fc48ddf4f792a27f705553c8c765bb1585f671857e352a7d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-gentium-plus-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-gentium-plus-regular/GentiumPlus-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/gentium-plus-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "a8330557da87cae655d1589bde4f1823435f2115c78bd53757efd781ce98269b",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-charis-sil-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-charis-sil-regular/CharisSIL-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/charis-sil-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "4908b2ea7676b9b82b817fedf9908a6723cd4cb38e428c57b5ee02d913b78294",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-charis-sil-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-charis-sil-regular/CharisSIL-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/charis-sil-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "c7266c5876c86e3d9bec9930500abd5511bbeb4310ebce0872eca214554c9d64",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-charis-sil-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-charis-sil-regular/CharisSIL-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/charis-sil-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "abfb4ee7e566a9e68f9fcde2004e47a8ac96baabbe398b94bbcb747e6d04e84d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-spectral-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-spectral-regular/Spectral-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/spectral-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "ad3db901bbec6491d037a709e9cd59a9ac55b46490357ccb31b49e1339baff1d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-spectral-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-spectral-regular/Spectral-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/spectral-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "99b3f6d734f110a5e8543bb4385533dfdebe99517f3440cb8b8631158c7ff006",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-spectral-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-spectral-regular/Spectral-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/spectral-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "84e26c23db94a9cac2ca283f3711728ed3224a38d150d286db81e0a922add1ea",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-crimson-text-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-crimson-text-regular/CrimsonText-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/crimson-text-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "e3da79b88f7467891e85c82b58e662969652fe8f19f0f2cc9ee5863581fb0b58",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-crimson-text-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-crimson-text-regular/CrimsonText-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/crimson-text-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "16e99a5264b37b2561f5e621a19dfd38b8dbe10c18f49fdb59434aa011bb7b18",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-crimson-text-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-crimson-text-regular/CrimsonText-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/crimson-text-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "a309b4918f60a84ea8e8314d37aad2f9a3de2178e25ce7d25e3f22a225cfbac3",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-cardo-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-cardo-regular/Cardo-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/cardo-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "2642048c8ec909712f667e4cdc6aa1bacad447b4f9533f4c645cb0c0ca1d0d86",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-cardo-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-cardo-regular/Cardo-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/cardo-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "9d069ca8057f31055807fa8fe3408e14832b87f5dcc7504260c0983936e3ec00",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-cardo-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-cardo-regular/Cardo-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/cardo-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "e04b9143a0f19e87f4facac954db47fa9374faef2f868a5f896f485420b6fc91",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-source-sans-3-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-source-sans-3-regular/SourceSans3-Regular.otf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/source-sans-3-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "bd0b31ff0b0d48891e87eedb004f608dac19a2c53e6fc0f8bc4930e41ddbf349",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-source-sans-3-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-source-sans-3-regular/SourceSans3-Regular.otf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/source-sans-3-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "27f517dc8b9458c2ca17878f251f7ae9ab0655679992391011742572e9bb1e94",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-source-sans-3-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-source-sans-3-regular/SourceSans3-Regular.otf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/source-sans-3-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "c39010d27428d1b7851805e16754023792eb5ce2341cdf16378b94e98cf6d78a",
+        "exitCode": 0
+      }
     }
   ]
 }

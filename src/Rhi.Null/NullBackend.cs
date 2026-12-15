@@ -18,6 +18,15 @@ public sealed record NullBackendOptions
 
     /// <summary>The limits the Backend pretends to have. Defaults to the Baseline.</summary>
     public Limits Limits { get; init; } = Limits.Baseline;
+
+    /// <summary>
+    /// The fake adapter profile the start-up check sees (ADR 0022): which adapters the pretend machine lists. Null, the default, lists one integrated
+    /// adapter named <c>Null</c> that has every Feature the null Backend publishes and <see cref="Limits"/>.
+    /// </summary>
+    public IReadOnlyList<AdapterInfo>? Adapters { get; init; }
+
+    /// <summary>False pretends the machine has no graphics API at all (the <c>no-gpu-api</c> Reason Code). The default is true.</summary>
+    public bool GraphicsApiAvailable { get; init; } = true;
 }
 
 /// <summary>
@@ -25,7 +34,7 @@ public sealed record NullBackendOptions
 /// Frame, the same packed form the browser Backend replays, so Renderer logic and the RHI's API semantics are tested without a GPU.
 /// Work "completes" the moment its Frame ends.
 /// </summary>
-public sealed class NullBackend : IBackend
+public sealed class NullBackend : IBackend, IAdapterSource
 {
     private readonly NullBackendOptions _options;
     private readonly CommandStreamWriter _queue = new();
@@ -46,6 +55,12 @@ public sealed class NullBackend : IBackend
 
     /// <inheritdoc />
     public BackendCapabilities Capabilities { get; }
+
+    /// <inheritdoc />
+    public bool GraphicsApiAvailable => _options.GraphicsApiAvailable;
+
+    /// <inheritdoc />
+    public IReadOnlyList<AdapterInfo> EnumerateAdapters() => _options.Adapters ?? [new AdapterInfo("Null", AdapterKind.Integrated, new FeatureSet(FeatureNames.V1), _options.Limits)];
 
     /// <inheritdoc />
     public ulong CompletedFrameCount => (ulong)_endedFrames;

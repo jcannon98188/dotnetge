@@ -180,6 +180,12 @@ public static class BuildProgram
             return failures != 0 ? 1 : 0;
         }
 
+        // The Merge Gate fetches the Oracles before it builds: suites that embed a fetched corpus (the shaping fonts) read it at build time.
+        if (lane == "ci" && OracleFetcher.Fetch(repo, OracleFetcher.CurrentPlatform(), null, new HttpOracleDownloader(), output) != 0)
+        {
+            return 1;
+        }
+
         if (Dotnet(repo, output, "build", "DotNetGE.slnx", "--configuration", configuration, "-nologo") != 0)
         {
             return 1;
@@ -188,11 +194,6 @@ public static class BuildProgram
         if (lane == "build")
         {
             return 0;
-        }
-
-        if (lane == "ci" && OracleFetcher.Fetch(repo, OracleFetcher.CurrentPlatform(), null, new HttpOracleDownloader(), output) != 0)
-        {
-            return 1;
         }
 
         if (lane != "cases" && Dotnet(repo, output, "test", "--solution", "DotNetGE.slnx", "--configuration", configuration, "--no-build") != 0)

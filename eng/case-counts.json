@@ -10,7 +10,7 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 69
+      "expectedCount": 101
     },
     {
       "name": "Content",
@@ -37,10 +37,22 @@
       "expectedCount": 7
     },
     {
+      "name": "Graphics.Startup",
+      "host": "tests/DotNetGE.Graphics.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
+      "expectedCount": 16
+    },
+    {
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
       "expectedCount": 40
+    },
+    {
+      "name": "TextShaping",
+      "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
+      "expectedCount": 21
     }
   ]
 }

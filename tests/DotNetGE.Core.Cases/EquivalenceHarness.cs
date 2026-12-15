@@ -30,26 +30,59 @@ internal sealed class Scenario
     /// <summary>For each tick, the Phases to run in order.</summary>
     public Phase[][] Ticks { get; }
 
+    /// <summary>Runs after every tick, as the Game would at a Frame boundary (for example the Text Store sweep). It must depend on the World alone.</summary>
+    public Action<World>? AfterTick { get; init; }
+
     /// <summary>Runs the scenario to its end under <paramref name="executor"/> and returns the final World; the caller disposes it.</summary>
     public World Run(ISystemExecutor executor)
     {
         var world = CreateWorld();
         try
         {
-            foreach (var tick in Ticks)
-            {
-                foreach (var phase in tick)
-                {
-                    Schedule.Run(phase, world, executor);
-                }
-            }
-
+            RunTicks(world, executor, 0, Ticks.Length);
             return world;
         }
         catch
         {
             world.Dispose();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Runs the first <paramref name="restoreAfterTick"/> ticks, takes a Snapshot, throws the World away, restores a new World from the Snapshot (after
+    /// <paramref name="damage"/>, which only the harness's own self-check uses) and runs the remaining ticks on it. The caller disposes the result.
+    /// </summary>
+    public World RunWithRestore(ISystemExecutor executor, int restoreAfterTick, Action<World>? damage = null)
+    {
+        var world = CreateWorld();
+        try
+        {
+            RunTicks(world, executor, 0, restoreAfterTick);
+            var snapshot = Snapshot.FromBytes(world.TakeSnapshot().Bytes);
+            world.Dispose();
+            world = World.Restore(snapshot, GeneratedComponents.All);
+            damage?.Invoke(world);
+            RunTicks(world, executor, restoreAfterTick, Ticks.Length);
+            return world;
+        }
+        catch
+        {
+            world.Dispose();
+            throw;
+        }
+    }
+
+    private void RunTicks(World world, ISystemExecutor executor, int from, int to)
+    {
+        for (var t = from; t < to; t++)
+        {
+            foreach (var phase in Ticks[t])
+            {
+                Schedule.Run(phase, world, executor);
+            }
+
+            AfterTick?.Invoke(world);
         }
     }
 }
@@ -67,7 +100,21 @@ internal static class EquivalenceHarness
         return Compare(expected, actual);
     }
 
-    /// <summary>Compares two Worlds: Entity count, archetypes and their Component sets, and every byte of every chunk. Null means identical.</summary>
+    /// <summary>
+    /// Runs <paramref name="scenario"/> uninterrupted under the serial executor, and again under <paramref name="candidate"/> with a Snapshot restore after
+    /// <paramref name="restoreAfterTick"/> ticks. Null means the restored run continued identically.
+    /// </summary>
+    public static string? CheckRestore(Scenario scenario, ISystemExecutor candidate, int restoreAfterTick)
+    {
+        using var expected = scenario.Run(new SerialExecutor());
+        using var actual = scenario.RunWithRestore(candidate, restoreAfterTick);
+        return Compare(expected, actual);
+    }
+
+    /// <summary>
+    /// Compares two Worlds: Entity count, archetypes and their Component sets, every byte of every chunk, and then their whole Snapshots, which add the Entity
+    /// slots (generations, free list) and the Text Store slot for slot. Null means identical.
+    /// </summary>
     public static string? Compare(World expected, World actual)
     {
         if (expected.EntityCount != actual.EntityCount)
@@ -106,7 +153,10 @@ internal static class EquivalenceHarness
             }
         }
 
-        return null;
+        var expectedBytes = expected.TakeSnapshot().Bytes;
+        var actualBytes = actual.TakeSnapshot().Bytes;
+        var first = expectedBytes.CommonPrefixLength(actualBytes);
+        return first == expectedBytes.Length && expectedBytes.Length == actualBytes.Length ? null : $"the Snapshots differ at byte {first} of {expectedBytes.Length} against {actualBytes.Length} (Entity slots or Text Store)";
     }
 
     private static string Names(Archetype archetype)
