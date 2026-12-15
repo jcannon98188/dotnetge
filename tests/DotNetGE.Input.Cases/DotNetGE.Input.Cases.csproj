@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Input suite (ADR 0031, ADR 0033): the Input Service on the headless Platform Layer, on CoreCLR, NativeAOT and Mono WASM.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

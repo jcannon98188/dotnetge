@@ -67,6 +67,12 @@
       "expectedCount": 17
     },
     {
+      "name": "Input",
+      "host": "tests/DotNetGE.Input.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Input.Cases.Host.Wasm",
+      "expectedCount": 72
+    },
+    {
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
       "expectedCount": 124

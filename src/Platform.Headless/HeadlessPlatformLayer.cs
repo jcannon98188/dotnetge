@@ -20,6 +20,7 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
     private readonly List<char> _arena = [];
     private readonly List<byte> _data = [];
     private readonly List<Completion> _completions = [];
+    private readonly List<int> _lockAnswers = [];
     private readonly Dictionary<(StorageArea Area, string Name), byte[]> _storage = [];
     private long _sequence;
     private Game? _game;
@@ -97,7 +98,15 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
         ArgumentOutOfRangeException.ThrowIfNegative(width);
         ArgumentOutOfRangeException.ThrowIfNegative(height);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(displayScale, 0f);
-        Surface = new SurfaceDescription(width, height, displayScale, Surface.Generation + 1);
+        Surface = new SurfaceDescription(width, height, displayScale, Surface.Generation + 1, Surface.PhysicalDpi);
+    }
+
+    /// <summary>Sets the display density the Surface reports from the next Frame on (ADR 0033), so a Game's Gesture thresholds can be exercised at a phone's density and a desktop's. The Surface generation does not change: nothing has to be recreated.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="physicalDpi"/> is not positive.</exception>
+    public void SetPhysicalDpi(float physicalDpi)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(physicalDpi, 0f);
+        Surface = new SurfaceDescription(Surface.Width, Surface.Height, Surface.DisplayScale, Surface.Generation, physicalDpi);
     }
 
     /// <summary>
@@ -176,6 +185,7 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
         }
 
         _completions.Clear();
+        _lockAnswers.Clear();
         _resumed = false;
         Surface = request.Surface;
         Clock = request.Timestamp;
@@ -214,6 +224,12 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
             }
         }
 
+        var answered = _lockAnswers.Count;
+        foreach (var locked in _lockAnswers)
+        {
+            _batch.Add(new InputEvent(InputEventKind.PointerLockChanged, next, locked));
+        }
+
         var taken = 0;
         while (taken < _script.Count && _script[taken].At <= next)
         {
@@ -241,6 +257,7 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
         // A refused Frame (a re-entrant one, say) leaves the clock, the scripted input and the undelivered events untouched.
         _script.RemoveRange(0, taken);
         _completions.RemoveRange(0, completed);
+        _lockAnswers.RemoveRange(0, answered);
         _resumed = false;
         Clock = next;
         FrameCount++;
@@ -263,6 +280,10 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
                     break;
                 case PlatformCommandKind.StorageRead:
                     _completions.Add(Read(command));
+                    break;
+                case PlatformCommandKind.PointerLock:
+                    // A real layer answers when the OS has locked (or refused to lock) the pointer; the headless one always grants it, in the next Frame.
+                    _lockAnswers.Add(command.Id != 0 ? 1 : 0);
                     break;
             }
         }

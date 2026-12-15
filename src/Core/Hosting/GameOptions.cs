@@ -61,4 +61,8 @@ public sealed class GameOptions
     /// <summary>The build id the Game was built for. Content Packs of another build are refused; null accepts whichever build the area holds. Used only with <see cref="ContentArea"/>.</summary>
     [UnstableApi]
     public ulong? ExpectedContentBuildId { get; set; }
+
+    /// <summary>How the Game's Input Service routes input: how many Local Players there are, whether a device joins by a press, where Binding Overrides are stored. Null means the defaults.</summary>
+    [UnstableApi]
+    public DotNetGE.Input.InputOptions? Input { get; set; }
 }
