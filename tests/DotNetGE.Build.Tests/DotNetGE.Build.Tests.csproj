@@ -9,6 +9,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="..\..\eng\Build\DotNetGE.Build.csproj" />
+    <!-- The public-API analyzer is driven in-process by its tests. -->
+    <ProjectReference Include="..\..\eng\Api.Analyzers\DotNetGE.Api.Analyzers.csproj" />
   </ItemGroup>
 </Project>

@@ -51,9 +51,15 @@ internal sealed class FakeRepo : IDisposable
     {
         try
         {
+            // Git writes read-only object files; clear the flag first or Windows refuses the delete.
+            foreach (var file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+            }
+
             Directory.Delete(Root, true);
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
         }
     }

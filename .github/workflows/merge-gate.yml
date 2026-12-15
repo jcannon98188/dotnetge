@@ -40,10 +40,15 @@ jobs:
             command: ./build.sh ci
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The Change Fragment gate diffs the public-API files against the merge base with the PR's base branch (ADR 0030).
+          fetch-depth: 0
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
       - name: Show toolchain
         run: dotnet --info
       - name: Build, check and test (${{ matrix.command }})
+        env:
+          DOTNETGE_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: ${{ matrix.command }}

@@ -22,6 +22,7 @@ internal sealed class FixtureBuild : IDisposable
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <OutputType>Library</OutputType>
+                <DotNetGEApiSurface>false</DotNetGEApiSurface>
                 {extraProperties}
               </PropertyGroup>
             </Project>
