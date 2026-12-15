@@ -67,9 +67,18 @@ internal static class EquivalenceHarness
         return Compare(expected, actual);
     }
 
-    /// <summary>Compares two Worlds: Entity count, archetypes and their Component sets, and every byte of every chunk. Null means identical.</summary>
-    public static string? Compare(World expected, World actual)
+    /// <summary>
+    /// Compares two Worlds: Entity count, archetypes and their Component sets, and every byte of every chunk. With <paramref name="versions"/>
+    /// (the default) it also compares the World's Change Version counter and every per-column Change Version stamp of every chunk, so a
+    /// candidate executor that tracked changes differently from the serial one is caught even when the bytes agree (ADR 0013). Null means identical.
+    /// </summary>
+    public static string? Compare(World expected, World actual, bool versions = true)
     {
+        if (versions && expected.ChangeVersion != actual.ChangeVersion)
+        {
+            return $"Change Version counter {expected.ChangeVersion} against {actual.ChangeVersion}";
+        }
+
         if (expected.EntityCount != actual.EntityCount)
         {
             return $"Entity count {expected.EntityCount} against {actual.EntityCount}";
@@ -96,6 +105,24 @@ internal static class EquivalenceHarness
 
             for (var c = 0; c < x.ChunkCount; c++)
             {
+                if (versions)
+                {
+                    foreach (var type in x.Types)
+                    {
+                        if (type.IsTag)
+                        {
+                            continue; // a Tag has no column and so no stamp
+                        }
+
+                        var leftVersion = x.GetChunk(c).GetVersion(type);
+                        var rightVersion = y.GetChunk(c).GetVersion(type);
+                        if (leftVersion != rightVersion)
+                        {
+                            return $"archetype {a} [{Names(x)}] chunk {c} has {type.Name} stamped at version {leftVersion} against {rightVersion}";
+                        }
+                    }
+                }
+
                 var left = x.GetChunk(c).Memory;
                 var right = y.GetChunk(c).Memory;
                 var at = left.CommonPrefixLength(right);

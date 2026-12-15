@@ -20,6 +20,11 @@ public sealed class SystemBatch
     private readonly int[][] _dependencies;
     private readonly CommandBuffer?[] _buffers;
     private readonly int[] _state;
+    private readonly ulong[] _assigned;
+    private readonly SystemContext.State[] _contexts;
+    private ulong[] _lastRun = [];
+    private bool _reRun;
+    private TickTime _time;
 
     internal SystemBatch(SystemDescriptor[] systems, int[][] dependencies)
     {
@@ -27,8 +32,11 @@ public sealed class SystemBatch
         _dependencies = dependencies;
         _buffers = new CommandBuffer?[systems.Length];
         _state = new int[systems.Length];
+        _assigned = new ulong[systems.Length];
+        _contexts = new SystemContext.State[systems.Length];
         for (var i = 0; i < systems.Length; i++)
         {
+            _contexts[i] = new SystemContext.State();
             if (systems[i].UsesCommands)
             {
                 _buffers[i] = new CommandBuffer();
@@ -64,20 +72,111 @@ public sealed class SystemBatch
             }
         }
 
-        system.Run(world, _buffers[index]);
+        var version = _assigned[index];
+        BumpWrites(world, system, version, _reRun);
+        var context = _contexts[index];
+        context.LastRunVersion = _lastRun[index];
+        context.IsReRun = _reRun;
+        context.Time = _time;
+        var previous = SystemContext.Enter(context);
+        try
+        {
+            system.Run(world, _buffers[index]);
+        }
+        finally
+        {
+            SystemContext.Leave(previous);
+        }
+
+        _lastRun[index] = version;
         Volatile.Write(ref _state[index], Done);
     }
 
-    internal void Begin()
+    /// <summary>
+    /// Starts a pass: hands every System its Change Version, consecutive and in serial order, so every executor assigns the same values (ADR 0013).
+    /// A re-run of a Prediction Set passes <paramref name="reRun"/> and the replayed tick's time.
+    /// </summary>
+    internal void Begin(World world, bool reRun = false, TickTime time = default)
     {
         Array.Clear(_state);
         foreach (var buffer in _buffers)
         {
             buffer?.Clear();
         }
+
+        _reRun = reRun;
+        _time = time;
+        _lastRun = world.LastRunSlots(this, _systems.Length);
+        var first = world.ReserveVersions(_systems.Length);
+        for (var i = 0; i < _assigned.Length; i++)
+        {
+            _assigned[i] = first + (ulong)i;
+        }
     }
 
-    internal void Finish(World world)
+    /// <summary>
+    /// Stamps the columns <paramref name="system"/> declares write access to in every chunk its write Query can match: the chunks whose archetype
+    /// has everything it reads and writes, narrowed to Predicted Entities in a re-run. It stamps whether or not the body writes a value, and an
+    /// Exclusive System, which declares the whole World, stamps every column of every chunk (ADR 0013).
+    /// </summary>
+    private static void BumpWrites(World world, SystemDescriptor system, ulong version, bool reRun)
+    {
+        if (!system.IsExclusive && system.Writes.Count == 0)
+        {
+            return;
+        }
+
+        for (var a = 0; a < world.ArchetypeCount; a++)
+        {
+            var archetype = world.GetArchetype(a);
+            if (system.IsExclusive)
+            {
+                for (var c = 0; c < archetype.ChunkCount; c++)
+                {
+                    archetype.GetChunk(c).BumpAll(version);
+                }
+
+                continue;
+            }
+
+            if ((reRun && !archetype.Has(Predicted.Descriptor)) || !Matches(archetype, system))
+            {
+                continue;
+            }
+
+            foreach (var written in system.Writes)
+            {
+                var typeIndex = archetype.IndexOf(written.StableId);
+                for (var c = 0; c < archetype.ChunkCount; c++)
+                {
+                    archetype.GetChunk(c).Bump(typeIndex, version);
+                }
+            }
+        }
+    }
+
+    private static bool Matches(Archetype archetype, SystemDescriptor system)
+    {
+        foreach (var read in system.Reads)
+        {
+            if (!archetype.Has(read))
+            {
+                return false;
+            }
+        }
+
+        foreach (var written in system.Writes)
+        {
+            if (!archetype.Has(written))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    internal void Finish(World world, bool discardCommands = false)
     {
         for (var i = 0; i < _systems.Length; i++)
         {
@@ -91,7 +190,11 @@ public sealed class SystemBatch
         {
             if (_buffers[i] is { } buffer)
             {
-                world.Apply(buffer);
+                if (!discardCommands)
+                {
+                    world.Apply(buffer);
+                }
+
                 buffer.Clear();
             }
         }

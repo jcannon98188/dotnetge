@@ -77,6 +77,16 @@ public sealed class SystemGeneratorTests
                 }
             }
 
+            public static class Tracking
+            {
+                [System(Phase.Update)]
+                [Changed<Position>]
+                public static void Mirror(in Position position, ref Health health)
+                {
+                    health.Value = (int)position.X;
+                }
+            }
+
             public static class Lifecycle
             {
                 [System(Phase.Startup)]

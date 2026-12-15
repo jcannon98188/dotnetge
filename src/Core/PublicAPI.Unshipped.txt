@@ -9,9 +9,13 @@ DotNetGE.Ecs.Archetype.Types.get -> System.ReadOnlySpan<DotNetGE.Ecs.ComponentDe
 DotNetGE.Ecs.Chunk
 DotNetGE.Ecs.Chunk.Archetype.get -> DotNetGE.Ecs.Archetype
 DotNetGE.Ecs.Chunk.Capacity.get -> int
+DotNetGE.Ecs.Chunk.Changed(DotNetGE.Ecs.ComponentDescriptor, ulong) -> bool
+DotNetGE.Ecs.Chunk.Changed<T>(ulong) -> bool
 DotNetGE.Ecs.Chunk.Count.get -> int
 DotNetGE.Ecs.Chunk.Entities.get -> System.ReadOnlySpan<DotNetGE.Ecs.Entity>
 DotNetGE.Ecs.Chunk.GetColumn<T>() -> System.Span<T>
+DotNetGE.Ecs.Chunk.GetVersion(DotNetGE.Ecs.ComponentDescriptor) -> ulong
+DotNetGE.Ecs.Chunk.GetVersion<T>() -> ulong
 DotNetGE.Ecs.Chunk.Memory.get -> System.ReadOnlySpan<byte>
 DotNetGE.Ecs.Chunk.Size = 16384 -> int
 DotNetGE.Ecs.CommandBuffer
@@ -56,6 +60,21 @@ DotNetGE.Ecs.Entity.operator !=(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> boo
 DotNetGE.Ecs.Entity.operator ==(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.IComponent
 DotNetGE.Ecs.IComponent.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+DotNetGE.Ecs.Predicted
+DotNetGE.Ecs.Predicted.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+DotNetGE.Ecs.Predicted.Predicted() -> void
+[unstable] DotNetGE.Ecs.RewindRing
+[unstable] DotNetGE.Ecs.RewindRing.Capture(DotNetGE.Ecs.World, long) -> void
+[unstable] DotNetGE.Ecs.RewindRing.Clear() -> void
+[unstable] DotNetGE.Ecs.RewindRing.Columns.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+[unstable] DotNetGE.Ecs.RewindRing.Contains(long) -> bool
+[unstable] DotNetGE.Ecs.RewindRing.Count.get -> int
+[unstable] DotNetGE.Ecs.RewindRing.DefaultDepth = 60 -> int
+[unstable] DotNetGE.Ecs.RewindRing.Depth.get -> int
+[unstable] DotNetGE.Ecs.RewindRing.NewestTick.get -> long
+[unstable] DotNetGE.Ecs.RewindRing.OldestTick.get -> long
+[unstable] DotNetGE.Ecs.RewindRing.RewindRing(System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>, int) -> void
+[unstable] DotNetGE.Ecs.RewindRing.TryRestore(DotNetGE.Ecs.World, long) -> bool
 DotNetGE.Ecs.StaleEntityException
 DotNetGE.Ecs.StaleEntityException.Entity.get -> DotNetGE.Ecs.Entity
 DotNetGE.Ecs.StaleEntityException.StaleEntityException(DotNetGE.Ecs.Entity) -> void
@@ -64,6 +83,7 @@ DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity) -> void
 DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity, in T) -> void
 DotNetGE.Ecs.World.Apply(DotNetGE.Ecs.CommandBuffer) -> DotNetGE.Ecs.CommandBufferResult
 DotNetGE.Ecs.World.ArchetypeCount.get -> int
+DotNetGE.Ecs.World.ChangeVersion.get -> ulong
 DotNetGE.Ecs.World.Create() -> DotNetGE.Ecs.Entity
 DotNetGE.Ecs.World.Destroy(DotNetGE.Ecs.Entity) -> void
 DotNetGE.Ecs.World.Dispose() -> void
@@ -73,7 +93,9 @@ DotNetGE.Ecs.World.GetArchetype(int) -> DotNetGE.Ecs.Archetype
 DotNetGE.Ecs.World.Has<T>(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.IsAlive(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.Remove<T>(DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.World.TickVersionCapacity = 1024 -> int
 DotNetGE.Ecs.World.TryGet<T>(DotNetGE.Ecs.Entity, out T) -> bool
+DotNetGE.Ecs.World.TryGetTickVersion(long, out ulong) -> bool
 DotNetGE.Ecs.World.World() -> void
 DotNetGE.Hosting.Game
 DotNetGE.Hosting.Game.AddWorld(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>) -> DotNetGE.Ecs.World
@@ -113,6 +135,8 @@ DotNetGE.Systems.AfterAttribute.Target.get -> string
 DotNetGE.Systems.BeforeAttribute
 DotNetGE.Systems.BeforeAttribute.BeforeAttribute(string) -> void
 DotNetGE.Systems.BeforeAttribute.Target.get -> string
+DotNetGE.Systems.ChangedAttribute<T>
+DotNetGE.Systems.ChangedAttribute<T>.ChangedAttribute() -> void
 DotNetGE.Systems.ISystemExecutor
 DotNetGE.Systems.ISystemExecutor.Execute(DotNetGE.Systems.SystemBatch, DotNetGE.Ecs.World) -> void
 DotNetGE.Systems.InSetAttribute
@@ -129,11 +153,17 @@ DotNetGE.Systems.Phase.Render = 4 -> DotNetGE.Systems.Phase
 DotNetGE.Systems.Phase.Shutdown = 5 -> DotNetGE.Systems.Phase
 DotNetGE.Systems.Phase.Startup = 0 -> DotNetGE.Systems.Phase
 DotNetGE.Systems.Phase.Update = 3 -> DotNetGE.Systems.Phase
+[unstable] DotNetGE.Systems.PredictionRunner
+[unstable] DotNetGE.Systems.PredictionRunner.PredictionRunner(DotNetGE.Systems.Schedule, DotNetGE.Ecs.World, System.TimeSpan, DotNetGE.Systems.ISystemExecutor?) -> void
+[unstable] DotNetGE.Systems.PredictionRunner.Run(string, long, long, DotNetGE.Ecs.RewindRing?) -> void
 DotNetGE.Systems.Schedule
 DotNetGE.Systems.Schedule.Batches(DotNetGE.Systems.Phase) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemBatch>
+[unstable] DotNetGE.Systems.Schedule.CreateRewindRing(string, int) -> DotNetGE.Ecs.RewindRing
 DotNetGE.Systems.Schedule.Order(DotNetGE.Systems.Phase) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Systems.Schedule.PredictionColumns(string) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.Schedule.PredictionSets.get -> System.Collections.Generic.IReadOnlyCollection<string>
 DotNetGE.Systems.Schedule.Run(DotNetGE.Systems.Phase, DotNetGE.Ecs.World, DotNetGE.Systems.ISystemExecutor?) -> void
-DotNetGE.Systems.Schedule.Schedule(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>) -> void
+DotNetGE.Systems.Schedule.Schedule(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>, System.Collections.Generic.IEnumerable<string>?) -> void
 DotNetGE.Systems.ScheduleException
 DotNetGE.Systems.ScheduleException.Code.get -> string
 DotNetGE.Systems.ScheduleException.DuplicateName = "DNGECO019" -> string
@@ -153,6 +183,11 @@ DotNetGE.Systems.SystemBatch
 DotNetGE.Systems.SystemBatch.DependenciesOf(int) -> System.Collections.Generic.IReadOnlyList<int>
 DotNetGE.Systems.SystemBatch.Run(DotNetGE.Ecs.World, int) -> void
 DotNetGE.Systems.SystemBatch.Systems.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Systems.SystemContext
+DotNetGE.Systems.SystemContext.AllowsWrite(DotNetGE.Ecs.Archetype) -> bool
+DotNetGE.Systems.SystemContext.IsReRun.get -> bool
+DotNetGE.Systems.SystemContext.LastRunVersion.get -> ulong
+DotNetGE.Systems.SystemContext.Time.get -> DotNetGE.Systems.TickTime
 DotNetGE.Systems.SystemDescriptor
 DotNetGE.Systems.SystemDescriptor.After.get -> System.Collections.Generic.IReadOnlyList<string>
 DotNetGE.Systems.SystemDescriptor.Before.get -> System.Collections.Generic.IReadOnlyList<string>
@@ -170,6 +205,11 @@ DotNetGE.Systems.SystemDescriptor.UsesCommands.get -> bool
 DotNetGE.Systems.SystemDescriptor.Writes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
 DotNetGE.Systems.SystemExecutors
 DotNetGE.Systems.SystemExecutors.Default.get -> DotNetGE.Systems.ISystemExecutor
+DotNetGE.Systems.TickTime
+DotNetGE.Systems.TickTime.FixedStep.get -> System.TimeSpan
+DotNetGE.Systems.TickTime.Tick.get -> long
+DotNetGE.Systems.TickTime.TickTime() -> void
+DotNetGE.Systems.TickTime.TickTime(long, System.TimeSpan) -> void
 DotNetGE.Systems.WithAttribute<T>
 DotNetGE.Systems.WithAttribute<T>.WithAttribute() -> void
 DotNetGE.Systems.WithoutAttribute<T>

@@ -112,6 +112,10 @@ public sealed class Game : IDisposable
             {
                 _time.FixedUpdateCount++;
                 RunPhase(Phase.FixedUpdate);
+                foreach (var slot in _slots)
+                {
+                    slot.World.RecordTick(_time.FixedUpdateCount);
+                }
             }
 
             _time.InterpolationAlpha = (double)_accumulator / TimeSpan.TicksPerSecond;
