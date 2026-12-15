@@ -28,6 +28,10 @@
       "value": 0.0001,
       "reason": "Ray fractions are single-precision quotients; division order is the only difference."
     },
+    "query-cast-tolerance": {
+      "value": 0.001,
+      "reason": "Shape casts and mover casts are GJK conservative advancement that stops within a fraction of the linear slop of the target, so a hand-computed fraction (the exact analytic one) is matched to a thousandth, not to rounding."
+    },
     "step-position-m": {
       "value": 0.00001,
       "reason": "The engine ports Box2D's soft-step solver operation for operation and Box2D itself gives bit-identical results with 4-wide, 8-wide and scalar contact solvers and no fused multiply-add (eng/oracles/box2d/README.md), so only the maths library (sine, cosine, square root) can differ, by a few ulps."
