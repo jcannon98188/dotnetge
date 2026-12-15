@@ -34,6 +34,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [WGSL front-end and IR](tickets/17-wgsl-front-end-and-ir.md): WGSL front-end and IR landed; agrees with Tint on 3816/3888 corpus programs with exact divergence list.
 - [Audio Service and offline mixing](tickets/45-audio-service-and-offline-mixing.md): Audio Service and offline mixing landed; 55 Cases on all runtimes, no real device.
 - [Browser Platform Layer](tickets/27-browser-platform-layer.md): Browser Platform Layer landed; conformance 16/16 in headless Chromium, worker and same-thread.
+- [Scenes](tickets/12-scenes.md): Scenes landed; 49 Cases on all runtimes covering bake, spawn, overrides, DNGESC diagnostics and byte-identical re-bake.
 
 ## Not yet specified
 
