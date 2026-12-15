@@ -8,4 +8,4 @@ fixture projects), and the real repo layout.
 - Ships: no, repo-only.
 - Adding a package or a project edge means editing `eng/dependencies.json` in the same change.
 
-Allowed references: `DotNetGE.Build`, `MSTest`
+Allowed references: `DotNetGE.Api.Analyzers`, `DotNetGE.Build`, `Microsoft.CodeAnalysis.CSharp`, `MSTest`

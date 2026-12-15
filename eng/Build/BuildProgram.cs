@@ -13,7 +13,7 @@ namespace DotNetGE.Build;
 public static class BuildProgram
 {
     private const string Usage = """
-        Usage: build [lane] [--repo <path>] [--configuration Debug|Release] [--hosts coreclr,aot,wasm] [--case <name>] [--seed <n>]
+        Usage: build [lane] [--repo <path>] [--configuration Debug|Release] [--hosts coreclr,aot,wasm] [--case <name>] [--seed <n>] [--base <git ref>]
                build convert-cases <ndjson> [--trx <file>] [--junit <file>] [--name <text>]
 
         Lanes:
@@ -23,7 +23,15 @@ public static class BuildProgram
           cases   build, then run every Case suite in eng/case-counts.json on CoreCLR, as a NativeAOT executable and on
                   Mono WASM under Node (--hosts picks a subset), checking the expected Case count, and write NDJSON, TRX
                   and JUnit reports to artifacts/cases.
-          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases.
+          fragments  The Change Fragment gate (ADR 0030): fails when the public-API files differ from the merge base with --base and
+                  no matching Change Fragment was added. Every lane that runs the repo checks also runs it when --base or
+                  DOTNETGE_BASE_REF is given.
+          release  Pack every package at one lockstep Engine Version in Release, verify the packages, generate release notes from
+                  the Change Fragments and push. Without --publish it is a dry run into artifacts/release/feed. Options:
+                  --version X.Y.Z, --tag vX.Y.Z, --source <feed>, --out <dir>, --publish (tag builds in GitHub Actions only).
+          release-gates  Fail unless every workflow in eng/release-gates.json has a successful run on --sha, read from the
+                  GitHub runs JSON in --runs <file>.
+          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then a dry-run release.
 
         --case runs one Case (in whichever suite lists it) and --seed forces the seed of a random Case: this is the one-line rerun a failed random Case prints.
 
@@ -49,12 +57,40 @@ public static class BuildProgram
         string? caseName = null;
         ulong? seed = null;
         IReadOnlyCollection<string> hosts = CasesLane.AllHosts;
+        var baseRef = Environment.GetEnvironmentVariable("DOTNETGE_BASE_REF");
+        var release = new ReleaseOptions();
+        string? runsFile = null;
+        string? sha = null;
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i])
             {
                 case "--repo" when i + 1 < args.Length:
                     repo = args[++i];
+                    break;
+                case "--base" when i + 1 < args.Length:
+                    baseRef = args[++i];
+                    break;
+                case "--version" when i + 1 < args.Length:
+                    release = release with { Version = args[++i] };
+                    break;
+                case "--tag" when i + 1 < args.Length:
+                    release = release with { Tag = args[++i] };
+                    break;
+                case "--source" when i + 1 < args.Length:
+                    release = release with { Source = args[++i] };
+                    break;
+                case "--out" when i + 1 < args.Length:
+                    release = release with { Out = args[++i] };
+                    break;
+                case "--publish":
+                    release = release with { Publish = true };
+                    break;
+                case "--runs" when i + 1 < args.Length:
+                    runsFile = args[++i];
+                    break;
+                case "--sha" when i + 1 < args.Length:
+                    sha = args[++i];
                     break;
                 case "--configuration" when i + 1 < args.Length:
                     configuration = args[++i];
@@ -93,7 +129,7 @@ public static class BuildProgram
             }
         }
 
-        if (lane is not ("check" or "build" or "test" or "cases" or "ci"))
+        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "ci" or "release" or "release-gates"))
         {
             output.WriteLine("Unknown lane: " + lane);
             output.WriteLine(Usage);
@@ -102,7 +138,43 @@ public static class BuildProgram
 
         repo = Path.GetFullPath(repo ?? FindRepoRoot());
 
+        if (lane == "fragments" && string.IsNullOrWhiteSpace(baseRef))
+        {
+            output.WriteLine("The fragments lane needs --base <git ref> (or DOTNETGE_BASE_REF).");
+            return 2;
+        }
+
+        if (lane == "fragments")
+        {
+            return Fragments(repo, baseRef!, output);
+        }
+
+        if (lane == "release-gates")
+        {
+            if (runsFile is null || sha is null)
+            {
+                output.WriteLine("The release-gates lane needs --runs <workflow runs json> and --sha <commit>.");
+                return 2;
+            }
+
+            return ReleaseLane.CheckGates(repo, runsFile, sha, output);
+        }
+
+        if (lane == "release")
+        {
+            return ReleaseLane.Run(repo, release, Environment.GetEnvironmentVariable, output);
+        }
+
         var failures = Check(repo, output);
+        if (!string.IsNullOrWhiteSpace(baseRef))
+        {
+            var fragmentExit = Fragments(repo, baseRef, output);
+            if (fragmentExit != 0)
+            {
+                return fragmentExit;
+            }
+        }
+
         if (failures != 0 || lane == "check")
         {
             return failures != 0 ? 1 : 0;
@@ -133,7 +205,13 @@ public static class BuildProgram
             return 0;
         }
 
-        return CasesLane.Run(repo, configuration, hosts, output, caseName, seed) == 0 ? 0 : 1;
+        if (CasesLane.Run(repo, configuration, hosts, output, caseName, seed) != 0)
+        {
+            return 1;
+        }
+
+        // The Merge Gate packs everything at the one lockstep version on every run, so a release never finds a packaging problem first.
+        return lane == "ci" ? ReleaseLane.Run(repo, release, Environment.GetEnvironmentVariable, output) : 0;
     }
 
     private static int Check(string repo, TextWriter output)
@@ -146,6 +224,32 @@ public static class BuildProgram
 
         output.WriteLine(diagnostics.Count == 0 ? "Repo checks passed." : $"Repo checks failed: {diagnostics.Count} diagnostic(s).");
         return diagnostics.Count;
+    }
+
+    private static int Fragments(string repo, string baseRef, TextWriter output)
+    {
+        var mergeBase = GitChangeSet.MergeBase(repo, baseRef);
+        if (mergeBase is null)
+        {
+            output.WriteLine($"Cannot find a merge base with git ref '{baseRef}' (unknown ref, or a shallow clone: fetch it, or use fetch-depth: 0).");
+            return 2;
+        }
+
+        var version = GitChangeSet.ReadEngineVersion(repo);
+        if (version is null)
+        {
+            output.WriteLine("error DNGE0202: Directory.Build.props does not define <EngineVersion>.");
+            return 1;
+        }
+
+        var diagnostics = FragmentGate.Check(GitChangeSet.Load(repo, mergeBase, version));
+        foreach (var d in diagnostics)
+        {
+            output.WriteLine(d);
+        }
+
+        output.WriteLine(diagnostics.Count == 0 ? "Change Fragment gate passed." : $"Change Fragment gate failed: {diagnostics.Count} diagnostic(s).");
+        return diagnostics.Count == 0 ? 0 : 1;
     }
 
     internal static string FindRepoRoot()

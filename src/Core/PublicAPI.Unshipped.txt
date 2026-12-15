@@ -1,0 +1,144 @@
+DotNetGE.Ecs.Archetype
+DotNetGE.Ecs.Archetype.Capacity.get -> int
+DotNetGE.Ecs.Archetype.ChunkCount.get -> int
+DotNetGE.Ecs.Archetype.EntityCount.get -> int
+DotNetGE.Ecs.Archetype.GetChunk(int) -> DotNetGE.Ecs.Chunk
+DotNetGE.Ecs.Archetype.Has(DotNetGE.Ecs.ComponentDescriptor) -> bool
+DotNetGE.Ecs.Archetype.Id.get -> int
+DotNetGE.Ecs.Archetype.Types.get -> System.ReadOnlySpan<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Ecs.Chunk
+DotNetGE.Ecs.Chunk.Archetype.get -> DotNetGE.Ecs.Archetype
+DotNetGE.Ecs.Chunk.Capacity.get -> int
+DotNetGE.Ecs.Chunk.Count.get -> int
+DotNetGE.Ecs.Chunk.Entities.get -> System.ReadOnlySpan<DotNetGE.Ecs.Entity>
+DotNetGE.Ecs.Chunk.GetColumn<T>() -> System.Span<T>
+DotNetGE.Ecs.Chunk.Memory.get -> System.ReadOnlySpan<byte>
+DotNetGE.Ecs.Chunk.Size = 16384 -> int
+DotNetGE.Ecs.CommandBuffer
+DotNetGE.Ecs.CommandBuffer.Add<T>(DotNetGE.Ecs.Entity) -> void
+DotNetGE.Ecs.CommandBuffer.Add<T>(DotNetGE.Ecs.Entity, in T) -> void
+DotNetGE.Ecs.CommandBuffer.Clear() -> void
+DotNetGE.Ecs.CommandBuffer.CommandBuffer() -> void
+DotNetGE.Ecs.CommandBuffer.Count.get -> int
+DotNetGE.Ecs.CommandBuffer.Create() -> DotNetGE.Ecs.Entity
+DotNetGE.Ecs.CommandBuffer.Destroy(DotNetGE.Ecs.Entity) -> void
+DotNetGE.Ecs.CommandBuffer.Remove<T>(DotNetGE.Ecs.Entity) -> void
+DotNetGE.Ecs.CommandBuffer.Resolve(DotNetGE.Ecs.Entity) -> DotNetGE.Ecs.Entity
+DotNetGE.Ecs.CommandBufferResult
+DotNetGE.Ecs.CommandBufferResult.Applied.get -> int
+DotNetGE.Ecs.CommandBufferResult.Applied.init -> void
+DotNetGE.Ecs.CommandBufferResult.CommandBufferResult() -> void
+DotNetGE.Ecs.CommandBufferResult.CommandBufferResult(int, int) -> void
+DotNetGE.Ecs.CommandBufferResult.Skipped.get -> int
+DotNetGE.Ecs.CommandBufferResult.Skipped.init -> void
+DotNetGE.Ecs.ComponentAttribute
+DotNetGE.Ecs.ComponentAttribute.ComponentAttribute() -> void
+DotNetGE.Ecs.ComponentDescriptor
+DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool) -> void
+DotNetGE.Ecs.ComponentDescriptor.IsTag.get -> bool
+DotNetGE.Ecs.ComponentDescriptor.Name.get -> string
+DotNetGE.Ecs.ComponentDescriptor.Size.get -> int
+DotNetGE.Ecs.ComponentDescriptor.StableId.get -> ulong
+DotNetGE.Ecs.ComponentDescriptor.ToString() -> string
+DotNetGE.Ecs.Entity
+DotNetGE.Ecs.Entity.Entity() -> void
+DotNetGE.Ecs.Entity.Entity(ulong) -> void
+DotNetGE.Ecs.Entity.Equals(DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.Entity.Equals(object?) -> bool
+DotNetGE.Ecs.Entity.Generation.get -> uint
+DotNetGE.Ecs.Entity.GetHashCode() -> int
+DotNetGE.Ecs.Entity.Index.get -> uint
+DotNetGE.Ecs.Entity.IsDeferred.get -> bool
+DotNetGE.Ecs.Entity.IsNull.get -> bool
+DotNetGE.Ecs.Entity.ToString() -> string
+DotNetGE.Ecs.Entity.Value.get -> ulong
+DotNetGE.Ecs.Entity.operator !=(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.Entity.operator ==(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.IComponent
+DotNetGE.Ecs.IComponent.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+DotNetGE.Ecs.StaleEntityException
+DotNetGE.Ecs.StaleEntityException.Entity.get -> DotNetGE.Ecs.Entity
+DotNetGE.Ecs.StaleEntityException.StaleEntityException(DotNetGE.Ecs.Entity) -> void
+DotNetGE.Ecs.World
+DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity) -> void
+DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity, in T) -> void
+DotNetGE.Ecs.World.Apply(DotNetGE.Ecs.CommandBuffer) -> DotNetGE.Ecs.CommandBufferResult
+DotNetGE.Ecs.World.ArchetypeCount.get -> int
+DotNetGE.Ecs.World.Create() -> DotNetGE.Ecs.Entity
+DotNetGE.Ecs.World.Destroy(DotNetGE.Ecs.Entity) -> void
+DotNetGE.Ecs.World.Dispose() -> void
+DotNetGE.Ecs.World.EntityCount.get -> int
+DotNetGE.Ecs.World.Get<T>(DotNetGE.Ecs.Entity) -> T
+DotNetGE.Ecs.World.GetArchetype(int) -> DotNetGE.Ecs.Archetype
+DotNetGE.Ecs.World.Has<T>(DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.World.IsAlive(DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.World.Remove<T>(DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.World.TryGet<T>(DotNetGE.Ecs.Entity, out T) -> bool
+DotNetGE.Ecs.World.World() -> void
+DotNetGE.Systems.AfterAttribute
+DotNetGE.Systems.AfterAttribute.AfterAttribute(string) -> void
+DotNetGE.Systems.AfterAttribute.Target.get -> string
+DotNetGE.Systems.BeforeAttribute
+DotNetGE.Systems.BeforeAttribute.BeforeAttribute(string) -> void
+DotNetGE.Systems.BeforeAttribute.Target.get -> string
+DotNetGE.Systems.ISystemExecutor
+DotNetGE.Systems.ISystemExecutor.Execute(DotNetGE.Systems.SystemBatch, DotNetGE.Ecs.World) -> void
+DotNetGE.Systems.InSetAttribute
+DotNetGE.Systems.InSetAttribute.InSetAttribute(string) -> void
+DotNetGE.Systems.InSetAttribute.Name.get -> string
+DotNetGE.Systems.ParallelExecutor
+DotNetGE.Systems.ParallelExecutor.Execute(DotNetGE.Systems.SystemBatch, DotNetGE.Ecs.World) -> void
+DotNetGE.Systems.ParallelExecutor.IsSupported.get -> bool
+DotNetGE.Systems.ParallelExecutor.ParallelExecutor(int) -> void
+DotNetGE.Systems.Phase
+DotNetGE.Systems.Phase.FixedUpdate = 2 -> DotNetGE.Systems.Phase
+DotNetGE.Systems.Phase.Input = 1 -> DotNetGE.Systems.Phase
+DotNetGE.Systems.Phase.Render = 4 -> DotNetGE.Systems.Phase
+DotNetGE.Systems.Phase.Shutdown = 5 -> DotNetGE.Systems.Phase
+DotNetGE.Systems.Phase.Startup = 0 -> DotNetGE.Systems.Phase
+DotNetGE.Systems.Phase.Update = 3 -> DotNetGE.Systems.Phase
+DotNetGE.Systems.Schedule
+DotNetGE.Systems.Schedule.Batches(DotNetGE.Systems.Phase) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemBatch>
+DotNetGE.Systems.Schedule.Order(DotNetGE.Systems.Phase) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Systems.Schedule.Run(DotNetGE.Systems.Phase, DotNetGE.Ecs.World, DotNetGE.Systems.ISystemExecutor?) -> void
+DotNetGE.Systems.Schedule.Schedule(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>) -> void
+DotNetGE.Systems.ScheduleException
+DotNetGE.Systems.ScheduleException.Code.get -> string
+DotNetGE.Systems.ScheduleException.DuplicateName = "DNGECO019" -> string
+DotNetGE.Systems.ScheduleException.OrderingCycle = "DNGECO017" -> string
+DotNetGE.Systems.ScheduleException.OtherPhase = "DNGECO018" -> string
+DotNetGE.Systems.ScheduleException.ScheduleException(string, string) -> void
+DotNetGE.Systems.ScheduleException.UnknownTarget = "DNGECO016" -> string
+DotNetGE.Systems.SerialExecutor
+DotNetGE.Systems.SerialExecutor.Execute(DotNetGE.Systems.SystemBatch, DotNetGE.Ecs.World) -> void
+DotNetGE.Systems.SerialExecutor.SerialExecutor() -> void
+DotNetGE.Systems.SystemAction
+DotNetGE.Systems.SystemAction.Invoke(DotNetGE.Ecs.World, DotNetGE.Ecs.CommandBuffer?) -> void
+DotNetGE.Systems.SystemAttribute
+DotNetGE.Systems.SystemAttribute.Phase.get -> DotNetGE.Systems.Phase
+DotNetGE.Systems.SystemAttribute.SystemAttribute(DotNetGE.Systems.Phase) -> void
+DotNetGE.Systems.SystemBatch
+DotNetGE.Systems.SystemBatch.DependenciesOf(int) -> System.Collections.Generic.IReadOnlyList<int>
+DotNetGE.Systems.SystemBatch.Run(DotNetGE.Ecs.World, int) -> void
+DotNetGE.Systems.SystemBatch.Systems.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Systems.SystemDescriptor
+DotNetGE.Systems.SystemDescriptor.After.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Systems.SystemDescriptor.Before.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Systems.SystemDescriptor.ConflictsWith(DotNetGE.Systems.SystemDescriptor) -> bool
+DotNetGE.Systems.SystemDescriptor.HasQuery.get -> bool
+DotNetGE.Systems.SystemDescriptor.IsExclusive.get -> bool
+DotNetGE.Systems.SystemDescriptor.Name.get -> string
+DotNetGE.Systems.SystemDescriptor.Phase.get -> DotNetGE.Systems.Phase
+DotNetGE.Systems.SystemDescriptor.Reads.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.SystemDescriptor.Run.get -> DotNetGE.Systems.SystemAction
+DotNetGE.Systems.SystemDescriptor.Sets.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Systems.SystemDescriptor.SystemDescriptor(string, DotNetGE.Systems.Phase, DotNetGE.Systems.SystemAction, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, bool?, bool, bool, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<string>?) -> void
+DotNetGE.Systems.SystemDescriptor.ToString() -> string
+DotNetGE.Systems.SystemDescriptor.UsesCommands.get -> bool
+DotNetGE.Systems.SystemDescriptor.Writes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.SystemExecutors
+DotNetGE.Systems.SystemExecutors.Default.get -> DotNetGE.Systems.ISystemExecutor
+DotNetGE.Systems.WithAttribute<T>
+DotNetGE.Systems.WithAttribute<T>.WithAttribute() -> void
+DotNetGE.Systems.WithoutAttribute<T>
+DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
