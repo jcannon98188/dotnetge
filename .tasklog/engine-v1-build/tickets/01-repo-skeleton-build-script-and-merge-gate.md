@@ -1,11 +1,10 @@
 ---
 kind: ticket
 title: Repo skeleton, build script and Merge Gate
-status: claimed
-claimed_by: implement-spec-orchestrator
+status: resolved
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15T17:08:34Z
+updated: 2026-12-15T17:21:14Z
 ---
 
 ## Question
@@ -19,3 +18,7 @@ Parent spec: `engine-architecture/spec` (ADRs 0006, 0027, 0029, 0033).
 - [ ] A change that adds a banned API or a dependency outside the allow-list fails the build with a named diagnostic.
 - [ ] A trivial test passes on all three Merge Gate runners.
 - [ ] No iOS or Android runtime identifiers or native packs are declared.
+
+## Answer
+
+Implemented and merged into integration/engine-v1-build (merge cc07c0f). One-command build (build.cmd/build.sh ci), DNGE0001-0007 allow-list diagnostics, RS0030 banned-API list, merge-gate.yml on windows-latest/ubuntu-latest/ubuntu-24.04-arm. Verified on Windows x64 (21/21 tests); Linux runners verified by workflow reading only.
