@@ -91,6 +91,7 @@ internal sealed partial class PhysicsWorld2D
     public void SetSettings(in PhysicsSettings2D settings)
     {
         ApplySettings(settings);
+        ApplyJointTuning();
         bool enableSleep = settings.EnableSleep != 0;
         if (enableSleep != _enableSleep)
         {
