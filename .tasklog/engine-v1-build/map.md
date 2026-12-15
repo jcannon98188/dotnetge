@@ -27,6 +27,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Snapshot and the World-owned text store](tickets/07-snapshot-and-the-world-owned-text-store.md): Snapshot/restore and World-owned text store landed with restore-equivalence Cases.
 - [Font parser and Latin shaping](tickets/30-font-parser-and-latin-shaping.md): Font parser and Latin shaper landed with zero diffs against recorded HarfBuzz output.
 - [Requirements and start-up path](tickets/16-requirements-and-start-up-path.md): Requirements generator and start-up path with Reason Codes landed (16 Cases on all runtimes).
+- [Platform Layer Conformance Suite and out-of-tree sample](tickets/10-platform-layer-conformance-suite-and-out-of-tree-sample.md): Platform Layer Conformance Suite and out-of-tree stub sample landed; defects caught.
 
 ## Not yet specified
 
