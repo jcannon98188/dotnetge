@@ -18,7 +18,7 @@ public static class ComponentCases
         Assert.True(Marker.Descriptor.IsTag);
         Assert.Equal(0, Marker.Descriptor.Size);
         Assert.NotEqual(Marker.Descriptor.StableId, Frozen.Descriptor.StableId);
-        Assert.Equal(7, GeneratedComponents.All.Count);
+        Assert.Equal(9, GeneratedComponents.All.Count);
     }
 
     [Case]

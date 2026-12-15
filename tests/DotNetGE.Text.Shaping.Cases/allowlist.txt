@@ -1,0 +1,9 @@
+# Justified differences from HarfBuzz (ticket engine-v1-build/30).
+#
+# One entry per line: <recording> <line-number>: <reason>
+#   recording    the recording's name, e.g. lato-regular.default
+#   line-number  the 1-based line of tests/recordings/hb-shape/corpus-latin.txt
+#   reason       why the managed shaper's output may differ from HarfBuzz's here
+#
+# A listed line must still differ from the recording: an entry that no longer differs fails the suite, so the list cannot go stale.
+# Lines starting with # and blank lines are ignored.

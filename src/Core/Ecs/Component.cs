@@ -27,7 +27,21 @@ public sealed class ComponentDescriptor
 {
     /// <summary>Creates a descriptor. Called by generated code.</summary>
     public ComponentDescriptor(ulong stableId, string name, int size, bool isTag)
+        : this(stableId, name, size, isTag, null)
     {
+    }
+
+    /// <summary>Creates a descriptor of a Component that holds <see cref="TextHandle"/> fields, at the byte offsets <paramref name="textHandleOffsets"/> from the start of one value. Called by generated code.</summary>
+    public ComponentDescriptor(ulong stableId, string name, int size, bool isTag, int[]? textHandleOffsets)
+    {
+        foreach (var offset in textHandleOffsets ?? [])
+        {
+            if (offset < 0 || offset > size - sizeof(ulong))
+            {
+                throw new ArgumentOutOfRangeException(nameof(textHandleOffsets), $"A TextHandle at offset {offset} does not fit in a Component of {size} bytes.");
+            }
+        }
+
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentOutOfRangeException.ThrowIfNegative(size);
         if (isTag != (size == 0))
@@ -39,7 +53,13 @@ public sealed class ComponentDescriptor
         Name = name;
         Size = size;
         IsTag = isTag;
+        _textHandleOffsets = textHandleOffsets is { Length: > 0 } ? (int[])textHandleOffsets.Clone() : [];
     }
+
+    private readonly int[] _textHandleOffsets;
+
+    /// <summary>The byte offsets, from the start of one value, of every <see cref="TextHandle"/> in the Component, nested structs included. The sweep, the Snapshot, Replication and Entity cloning read them (ADR 0018). Empty for a Component with no text.</summary>
+    public ReadOnlySpan<int> TextHandleOffsets => _textHandleOffsets;
 
     /// <summary>A 64-bit FNV-1a hash of <see cref="Name"/> computed at build time. It does not change between builds, platforms or runs, so Snapshots and replicated data can name a Component type by it.</summary>
     public ulong StableId { get; }
