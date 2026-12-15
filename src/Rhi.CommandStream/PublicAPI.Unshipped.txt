@@ -1,0 +1,92 @@
+[unstable] DotNetGE.Rhi.CommandStream.CommandSchema
+[unstable] DotNetGE.Rhi.CommandStream.CommandSchema.All.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.CommandStream.CommandSpec>
+[unstable] DotNetGE.Rhi.CommandStream.CommandSchema.Get(DotNetGE.Rhi.CommandStream.Opcode) -> DotNetGE.Rhi.CommandStream.CommandSpec
+[unstable] DotNetGE.Rhi.CommandStream.CommandSchema.TryGet(ushort, out DotNetGE.Rhi.CommandStream.CommandSpec) -> bool
+[unstable] DotNetGE.Rhi.CommandStream.CommandSpec
+[unstable] DotNetGE.Rhi.CommandStream.CommandSpec.Fields.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.CommandStream.FieldSpec>
+[unstable] DotNetGE.Rhi.CommandStream.CommandSpec.IndexOf(string) -> int
+[unstable] DotNetGE.Rhi.CommandStream.CommandSpec.Name.get -> string
+[unstable] DotNetGE.Rhi.CommandStream.CommandSpec.Opcode.get -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamException
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamException.CommandStreamException(string) -> void
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamReader
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamReader.Decode(System.ReadOnlySpan<byte>) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.CommandStream.DecodedCommand>
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.Append(System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.Begin(DotNetGE.Rhi.CommandStream.Opcode) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.Bytes(System.ReadOnlySpan<byte>) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.Clear() -> void
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.CommandStreamWriter() -> void
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.End() -> void
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.F32(float) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.F32Array(System.ReadOnlySpan<float>) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.Length.get -> int
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.MaxInlineBytes = 262000 -> int
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.U32(uint) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.U32Array(System.ReadOnlySpan<uint>) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.U64(ulong) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.U64Array(System.ReadOnlySpan<ulong>) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.Utf8(string?) -> DotNetGE.Rhi.CommandStream.CommandStreamWriter
+[unstable] DotNetGE.Rhi.CommandStream.CommandStreamWriter.Written.get -> System.ReadOnlySpan<byte>
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.Bytes(string) -> System.ReadOnlySpan<byte>
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.F32(string) -> float
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.F32Array(string) -> System.ReadOnlySpan<float>
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.Name.get -> string
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.Opcode.get -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.Spec.get -> DotNetGE.Rhi.CommandStream.CommandSpec
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.ToString() -> string
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.U32(string) -> uint
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.U32Array(string) -> System.ReadOnlySpan<uint>
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.U64(string) -> ulong
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.U64Array(string) -> System.ReadOnlySpan<ulong>
+[unstable] DotNetGE.Rhi.CommandStream.DecodedCommand.Utf8(string) -> string
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.Bytes = 4 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.F32 = 2 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.F32Array = 7 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.U32 = 0 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.U32Array = 5 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.U64 = 1 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.U64Array = 6 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldKind.Utf8 = 3 -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldSpec
+[unstable] DotNetGE.Rhi.CommandStream.FieldSpec.FieldSpec() -> void
+[unstable] DotNetGE.Rhi.CommandStream.FieldSpec.FieldSpec(string, DotNetGE.Rhi.CommandStream.FieldKind) -> void
+[unstable] DotNetGE.Rhi.CommandStream.FieldSpec.Kind.get -> DotNetGE.Rhi.CommandStream.FieldKind
+[unstable] DotNetGE.Rhi.CommandStream.FieldSpec.Kind.init -> void
+[unstable] DotNetGE.Rhi.CommandStream.FieldSpec.Name.get -> string
+[unstable] DotNetGE.Rhi.CommandStream.FieldSpec.Name.init -> void
+[unstable] DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.BeginComputePass = 34 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.BeginRenderPass = 32 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CopyBufferToBuffer = 43 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateBindGroup = 13 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateBindGroupLayout = 9 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateBuffer = 1 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateComputePipeline = 17 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreatePipelineLayout = 11 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateRenderPipeline = 15 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateSampler = 5 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateShaderModule = 7 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateTexture = 3 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyBindGroup = 14 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyBindGroupLayout = 10 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyBuffer = 2 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyComputePipeline = 18 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyPipelineLayout = 12 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyRenderPipeline = 16 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroySampler = 6 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyShaderModule = 8 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DestroyTexture = 4 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.Dispatch = 42 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.Draw = 40 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.DrawIndexed = 41 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.EndComputePass = 35 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.EndRenderPass = 33 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.SetBindGroup = 37 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.SetIndexBuffer = 39 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.SetPipeline = 36 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.SetVertexBuffer = 38 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.WriteBuffer = 19 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.WriteTexture = 20 -> DotNetGE.Rhi.CommandStream.Opcode

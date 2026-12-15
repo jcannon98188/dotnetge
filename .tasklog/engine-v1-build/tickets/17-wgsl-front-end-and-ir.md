@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: WGSL front-end and IR
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [3, 15]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T18:08:08Z
 ---
 
 ## Question

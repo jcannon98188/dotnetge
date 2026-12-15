@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
+using DotNetGE.Core.Generators;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Assert = Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
+
+namespace DotNetGE.Tests.Core;
+
+/// <summary>Golden generated-source tests for the Component generator (ADR 0020: source generators are tested by golden generated-source tests).</summary>
+[TestClass]
+public sealed class ComponentGeneratorTests
+{
+    private const string Sample = """
+        using DotNetGE.Ecs;
+
+        namespace Sample
+        {
+            [Component]
+            public partial struct Position
+            {
+                public float X;
+                public float Y;
+            }
+
+            [Component]
+            public partial struct Frozen
+            {
+            }
+
+            public static partial class Outer
+            {
+                [Component]
+                public partial struct Inner
+                {
+                    public int Value;
+                    public long Big;
+                }
+            }
+        }
+        """;
+
+    private static (ImmutableArray<Diagnostic> GeneratorDiagnostics, ImmutableArray<Diagnostic> CompilationErrors, Dictionary<string, string> Sources) Generate(string source)
+    {
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
+            .Split(Path.PathSeparator)
+            .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))
+            .ToList();
+        var compilation = CSharpCompilation.Create(
+            "Sample",
+            [CSharpSyntaxTree.ParseText(source)],
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable, generalDiagnosticOption: ReportDiagnostic.Error));
+
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(new ComponentGenerator().AsSourceGenerator());
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
+
+        var sources = driver.GetRunResult().Results.SelectMany(r => r.GeneratedSources).ToDictionary(s => s.HintName, s => s.SourceText.ToString().Replace("\r\n", "\n", StringComparison.Ordinal));
+        var errors = output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error && d.Id != "CS8019").ToImmutableArray();
+        return (diagnostics, errors, sources);
+    }
+
+    private static void AssertGolden(string goldenFile, string actual)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Golden", goldenFile);
+        var sourcePath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Golden", goldenFile));
+        if (Environment.GetEnvironmentVariable("DOTNETGE_UPDATE_GOLDEN") == "1")
+        {
+            File.WriteAllText(sourcePath, actual);
+            return;
+        }
+
+        var expected = File.ReadAllText(path).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.AreEqual(expected, actual, $"Generated source differs from {goldenFile}. If the change is intended, rerun with DOTNETGE_UPDATE_GOLDEN=1 and review the diff.");
+    }
+
+    [TestMethod]
+    public void Each_Component_gets_a_descriptor_and_IComponent()
+    {
+        var (diagnostics, errors, sources) = Generate(Sample);
+
+        Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
+        Assert.AreEqual(0, errors.Length, string.Join("\n", errors));
+        CollectionAssert.AreEqual(
+            new[] { "GeneratedComponents.g.cs", "Sample.Frozen.Component.g.cs", "Sample.Outer.Inner.Component.g.cs", "Sample.Position.Component.g.cs" },
+            sources.Keys.Order(StringComparer.Ordinal).ToArray());
+        AssertGolden("Position.Component.g.cs.txt", sources["Sample.Position.Component.g.cs"]);
+        AssertGolden("Frozen.Component.g.cs.txt", sources["Sample.Frozen.Component.g.cs"]);
+        AssertGolden("Inner.Component.g.cs.txt", sources["Sample.Outer.Inner.Component.g.cs"]);
+    }
+
+    [TestMethod]
+    public void The_registry_lists_every_descriptor_sorted_by_name()
+    {
+        var (_, _, sources) = Generate(Sample);
+
+        AssertGolden("Registry.g.cs.txt", sources["GeneratedComponents.g.cs"]);
+    }
+
+    [TestMethod]
+    public void Generated_source_is_identical_across_runs()
+    {
+        var first = Generate(Sample).Sources;
+        var second = Generate(Sample).Sources;
+
+        CollectionAssert.AreEquivalent(first.Keys.ToArray(), second.Keys.ToArray());
+        foreach (var (name, text) in first)
+        {
+            Assert.AreEqual(text, second[name], name);
+        }
+    }
+
+    [TestMethod]
+    public void An_assembly_without_Components_generates_an_empty_registry()
+    {
+        var (diagnostics, errors, sources) = Generate("namespace Sample { public sealed class Nothing { } }");
+
+        Assert.AreEqual(0, diagnostics.Length);
+        Assert.AreEqual(0, errors.Length);
+        CollectionAssert.AreEqual(new[] { "GeneratedComponents.g.cs" }, sources.Keys.ToArray());
+        Assert.IsFalse(sources["GeneratedComponents.g.cs"].Contains(".Descriptor", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    [DataRow("public struct S { public int X; }", "DNGECO001")]
+    [DataRow("public partial struct S { public string Name; }", "DNGECO002")]
+    [DataRow("public partial struct S { public int[] Values; }", "DNGECO002")]
+    [DataRow("public partial struct S<T> where T : unmanaged { public T Value; }", "DNGECO003")]
+    public void A_struct_that_cannot_be_a_Component_is_an_error_naming_the_rule(string declaration, string id)
+    {
+        var (diagnostics, _, _) = Generate($"using DotNetGE.Ecs; namespace Sample {{ [Component] {declaration} }}");
+
+        var diagnostic = diagnostics.Single();
+        Assert.AreEqual(id, diagnostic.Id);
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostic.Severity);
+    }
+
+    [TestMethod]
+    public void A_Component_inside_a_non_partial_type_is_an_error()
+    {
+        var (diagnostics, _, _) = Generate("using DotNetGE.Ecs; namespace Sample { public class Outer { [Component] public partial struct S { public int X; } } }");
+
+        Assert.AreEqual("DNGECO001", diagnostics.Single().Id);
+    }
+
+    [TestMethod]
+    public void A_Component_in_a_private_nested_type_is_an_error()
+    {
+        var (diagnostics, _, _) = Generate("using DotNetGE.Ecs; namespace Sample { public partial class Outer { [Component] private partial struct S { public int X; } } }");
+
+        Assert.AreEqual("DNGECO004", diagnostics.Single().Id);
+    }
+}
