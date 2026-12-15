@@ -5,6 +5,7 @@ bin/
 obj/
 *.user
 TestResults/
+artifacts/
 
 # Oracle cache (ADR 0029)
 eng/oracles/.cache/

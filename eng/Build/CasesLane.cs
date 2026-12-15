@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using System.Xml.Linq;
+
+namespace DotNetGE.Build;
+
+/// <summary>
+/// The Case lane (ADRs 0020 and 0027): runs every suite in <c>eng/case-counts.json</c> on CoreCLR, as a NativeAOT executable and on Mono
+/// WASM under Node, passes the expected Case count to each host so a silently missed Case fails the run, and writes NDJSON, TRX and JUnit
+/// reports under <c>artifacts/cases</c>.
+/// </summary>
+public static class CasesLane
+{
+    public const string CountsPath = "eng/case-counts.json";
+
+    public static readonly IReadOnlyList<string> AllHosts = ["coreclr", "aot", "wasm"];
+
+    public sealed record Suite(string Name, string Host, string WasmHost, int ExpectedCount);
+
+    public static IReadOnlyList<Suite> LoadSuites(string repo)
+    {
+        var path = Path.Combine(repo, CountsPath);
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        return doc.RootElement.GetProperty("suites").EnumerateArray()
+            .Select(s => new Suite(
+                s.GetProperty("name").GetString()!,
+                s.GetProperty("host").GetString()!,
+                s.GetProperty("wasmHost").GetString()!,
+                s.GetProperty("expectedCount").GetInt32()))
+            .ToArray();
+    }
+
+    public static string RuntimeId()
+    {
+        var arch = RuntimeInformation.OSArchitecture switch
+        {
+            Architecture.X64 => "x64",
+            Architecture.Arm64 => "arm64",
+            var other => throw new PlatformNotSupportedException("No NativeAOT lane for " + other),
+        };
+        var os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsLinux() ? "linux" : throw new PlatformNotSupportedException("The Merge Gate runs on Windows and Linux (ADR 0027).");
+        return os + "-" + arch;
+    }
+
+    /// <summary>Runs the suites on the chosen hosts and returns the number of failed runs.</summary>
+    public static int Run(string repo, string configuration, IReadOnlyCollection<string> hosts, TextWriter output)
+    {
+        var suites = LoadSuites(repo);
+        var artifacts = Path.Combine(repo, "artifacts", "cases");
+        Directory.CreateDirectory(artifacts);
+        var failures = 0;
+
+        foreach (var suite in suites)
+        {
+            foreach (var host in AllHosts.Where(hosts.Contains))
+            {
+                output.WriteLine($"== Cases: {suite.Name} on {host} (expecting {suite.ExpectedCount} Cases)");
+                output.Flush();
+                bool ok;
+                try
+                {
+                    ok = RunHost(repo, configuration, suite, host, artifacts, output);
+                }
+                catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException or InvalidOperationException or FormatException)
+                {
+                    output.WriteLine("   " + e.Message);
+                    ok = false;
+                }
+
+                output.WriteLine(ok ? $"   {suite.Name} on {host}: ok" : $"   {suite.Name} on {host}: FAILED");
+                failures += ok ? 0 : 1;
+            }
+        }
+
+        output.WriteLine(failures == 0 ? "Case lane passed." : $"Case lane failed: {failures} run(s).");
+        return failures;
+    }
+
+    private static bool RunHost(string repo, string configuration, Suite suite, string host, string artifacts, TextWriter output)
+    {
+        var work = Path.Combine(artifacts, suite.Name);
+        Directory.CreateDirectory(work);
+        var expect = new[] { "--expect-count", suite.ExpectedCount.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        var hostDir = Path.Combine(repo, suite.Host.Replace('/', Path.DirectorySeparatorChar));
+        var hostName = Path.GetFileName(hostDir);
+        int exit;
+        string stdout;
+
+        switch (host)
+        {
+            case "coreclr":
+            {
+                var dll = Path.Combine(hostDir, "bin", configuration, "net11.0", hostName + ".dll");
+                (exit, stdout) = Capture(repo, "dotnet", [dll, .. expect], output);
+                break;
+            }
+
+            case "aot":
+            {
+                var publish = Path.Combine(work, "aot");
+                if (Dotnet(repo, output, "publish", hostDir, "-c", "Release", "-r", RuntimeId(), "-p:PublishNativeAot=true", "-o", publish, "-nologo") != 0)
+                {
+                    return false;
+                }
+
+                var exe = Path.Combine(publish, hostName + (OperatingSystem.IsWindows() ? ".exe" : string.Empty));
+                (exit, stdout) = Capture(repo, exe, expect, output);
+                break;
+            }
+
+            case "wasm":
+            {
+                var wasmDir = Path.Combine(repo, suite.WasmHost.Replace('/', Path.DirectorySeparatorChar));
+                var publish = Path.Combine(work, "wasm");
+                if (Dotnet(repo, output, "publish", wasmDir, "-c", "Release", "-o", publish, "-nologo") != 0)
+                {
+                    return false;
+                }
+
+                (exit, stdout) = Capture(repo, "node", [Path.Combine(wasmDir, "main.mjs"), Path.Combine(publish, "wwwroot"), .. expect], output);
+                break;
+            }
+
+            default:
+                throw new ArgumentException("Unknown host " + host);
+        }
+
+        var ndjson = Path.Combine(work, $"{suite.Name}.{host}.ndjson");
+        File.WriteAllText(ndjson, stdout);
+        var report = CaseReports.Parse(stdout);
+        var title = $"{suite.Name} on {host}";
+        var now = DateTimeOffset.UtcNow;
+        Save(CaseReports.ToTrx(report, title, now), Path.Combine(work, $"{suite.Name}.{host}.trx"));
+        Save(CaseReports.ToJUnit(report, title, now), Path.Combine(work, $"{suite.Name}.{host}.junit.xml"));
+
+        var problems = new List<string>();
+        if (exit != 0)
+        {
+            problems.Add($"the host exited with code {exit}");
+        }
+
+        if (!report.Ok)
+        {
+            problems.Add("the report is not ok" + (report.Complete ? string.Empty : " (the run never finished)"));
+        }
+
+        if (report.Registered != suite.ExpectedCount)
+        {
+            problems.Add($"expected {suite.ExpectedCount} Cases but the host registered {report.Registered?.ToString() ?? "none"}");
+        }
+
+        foreach (var error in report.Errors)
+        {
+            problems.Add("run error: " + error);
+        }
+
+        foreach (var failed in report.Cases.Where(c => c.Outcome == "failed"))
+        {
+            problems.Add($"Case failed: {failed.Name}: {failed.Message} (rerun: {suite.Name} host with --case \"{failed.Name}\")");
+        }
+
+        foreach (var problem in problems)
+        {
+            output.WriteLine("   " + problem);
+        }
+
+        output.WriteLine($"   {report.Cases.Count(c => c.Outcome == "passed")} passed, {report.Cases.Count(c => c.Outcome == "failed")} failed, {report.Cases.Count(c => c.Outcome == "skipped")} skipped; reports in {Path.GetRelativePath(repo, work)}");
+        return problems.Count == 0;
+    }
+
+    private static void Save(XDocument document, string path) => document.Save(path);
+
+    private static (int Exit, string Stdout) Capture(string workingDirectory, string file, IEnumerable<string> arguments, TextWriter output)
+    {
+        output.WriteLine("> " + file + " " + string.Join(' ', arguments));
+        output.Flush();
+        var psi = new ProcessStartInfo(file) { WorkingDirectory = workingDirectory, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
+        foreach (var a in arguments)
+        {
+            psi.ArgumentList.Add(a);
+        }
+
+        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start " + file);
+        var stdout = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        return (process.ExitCode, stdout);
+    }
+
+    private static int Dotnet(string workingDirectory, TextWriter output, params string[] arguments)
+    {
+        output.WriteLine("> dotnet " + string.Join(' ', arguments));
+        output.Flush();
+        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = workingDirectory, UseShellExecute = false };
+        foreach (var a in arguments)
+        {
+            psi.ArgumentList.Add(a);
+        }
+
+        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start dotnet.");
+        process.WaitForExit();
+        return process.ExitCode;
+    }
+}
