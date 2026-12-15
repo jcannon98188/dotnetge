@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Backend SPI Conformance Suite (ADR 0020): ships as a package so out-of-tree Backends run the same Cases. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>The capability-tagged Conformance Suite for the DotNetGE RHI Backend SPI.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>
