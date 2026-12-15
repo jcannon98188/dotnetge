@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The GUI layout suite (ADR 0012, ADR 0020): differential Cases against recorded headless-Chromium output over a corpus seeded from
+    Yoga's fixtures, plus hand-written Cases for the tree API and for incremental layout. Portable: runs on CoreCLR, NativeAOT and
+    Mono WASM, so the recordings and the tolerance and deviation files are embedded.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\recordings\gui-layout\*.out.html" LogicalName="gui-layout/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+    <EmbeddedResource Include="deviations.json" LogicalName="deviations.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,297 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using DotNetGE.Ecs;
+
+namespace DotNetGE.Systems;
+
+/// <summary>
+/// A World's schedule (ADR 0003): for each <see cref="Phase"/>, the one deterministic serial order of its Systems. The order follows the
+/// explicit <c>Before</c>/<c>After</c> constraints, which may name System Sets, and breaks every tie by registration order, which is the
+/// order of the sequence given to the constructor (the order of <c>GeneratedSystems.All</c> for generated Systems). Authors cannot rely on
+/// the order of unconstrained Systems beyond that.
+/// </summary>
+public sealed class Schedule
+{
+    private readonly PhasePlan[] _plans;
+
+    /// <summary>Resolves the constraints of <paramref name="systems"/> and fixes every Phase's order.</summary>
+    /// <exception cref="ScheduleException">Two Systems share a name, a constraint names nothing or only Systems of other Phases, or constraints form a cycle.</exception>
+    public Schedule(IEnumerable<SystemDescriptor> systems)
+    {
+        ArgumentNullException.ThrowIfNull(systems);
+        var all = new List<SystemDescriptor>(systems);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var system in all)
+        {
+            if (!seen.Add(system.Name))
+            {
+                throw new ScheduleException(ScheduleException.DuplicateName, $"Two Systems are named '{system.Name}'; System names must be unique.");
+            }
+        }
+
+        var phases = Enum.GetValues<Phase>();
+        _plans = new PhasePlan[phases.Length];
+        foreach (var phase in phases)
+        {
+            _plans[(int)phase] = Plan(all, phase);
+        }
+    }
+
+    /// <summary>The Systems of <paramref name="phase"/> in the order a serial run executes them.</summary>
+    public IReadOnlyList<SystemDescriptor> Order(Phase phase) => _plans[(int)phase].Order;
+
+    /// <summary>
+    /// The batches of <paramref name="phase"/> in the order they run. The scheduler inserts a sync point before a System that iterates
+    /// Entities (or is exclusive) when an earlier System recorded a Command Buffer that has not been applied yet, and one at the end of the Phase.
+    /// </summary>
+    public IReadOnlyList<SystemBatch> Batches(Phase phase) => _plans[(int)phase].Batches;
+
+    /// <summary>
+    /// Runs every System of <paramref name="phase"/> against <paramref name="world"/>: batch by batch with <paramref name="executor"/>
+    /// (default <see cref="SystemExecutors.Default"/>), applying each batch's Command Buffers in System order when it finishes. The result is the
+    /// serial result whichever executor runs it. A Schedule runs one Phase at a time and is not re-entrant.
+    /// </summary>
+    public void Run(Phase phase, World world, ISystemExecutor? executor = null)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        executor ??= SystemExecutors.Default;
+        foreach (var batch in _plans[(int)phase].Batches)
+        {
+            batch.Begin();
+            executor.Execute(batch, world);
+            batch.Finish(world);
+        }
+    }
+
+    private static PhasePlan Plan(List<SystemDescriptor> all, Phase phase)
+    {
+        var members = new List<SystemDescriptor>();
+        foreach (var system in all)
+        {
+            if (system.Phase == phase)
+            {
+                members.Add(system);
+            }
+        }
+
+        var count = members.Count;
+        var mustPrecede = new bool[count, count];
+        for (var i = 0; i < count; i++)
+        {
+            foreach (var target in members[i].Before)
+            {
+                foreach (var j in Resolve(all, members, i, target))
+                {
+                    mustPrecede[i, j] = true;
+                }
+            }
+
+            foreach (var target in members[i].After)
+            {
+                foreach (var j in Resolve(all, members, i, target))
+                {
+                    mustPrecede[j, i] = true;
+                }
+            }
+        }
+
+        var placed = new bool[count];
+        var order = new SystemDescriptor[count];
+        var orderIndex = new int[count];
+        for (var next = 0; next < count; next++)
+        {
+            var pick = -1;
+            for (var candidate = 0; candidate < count && pick < 0; candidate++)
+            {
+                if (placed[candidate])
+                {
+                    continue;
+                }
+
+                var ready = true;
+                for (var other = 0; other < count && ready; other++)
+                {
+                    ready = placed[other] || !mustPrecede[other, candidate];
+                }
+
+                if (ready)
+                {
+                    pick = candidate;
+                }
+            }
+
+            if (pick < 0)
+            {
+                throw new ScheduleException(ScheduleException.OrderingCycle, CycleMessage(phase, members, placed));
+            }
+
+            placed[pick] = true;
+            order[next] = members[pick];
+            orderIndex[next] = pick;
+        }
+
+        return new PhasePlan(order, MakeBatches(order, orderIndex, mustPrecede));
+    }
+
+    /// <summary>
+    /// Cuts the serial order into batches at sync points and, inside each, lists for every System the earlier Systems it depends on: the ones it
+    /// conflicts with by declared access and the ones an explicit constraint puts before it.
+    /// </summary>
+    private static SystemBatch[] MakeBatches(SystemDescriptor[] order, int[] orderIndex, bool[,] mustPrecede)
+    {
+        var batches = new List<SystemBatch>();
+        var start = 0;
+        var pendingCommands = false;
+        for (var at = 0; at <= order.Length; at++)
+        {
+            if (at == order.Length || (pendingCommands && order[at].HasQuery))
+            {
+                if (at > start)
+                {
+                    batches.Add(MakeBatch(order, orderIndex, mustPrecede, start, at));
+                }
+
+                start = at;
+                pendingCommands = false;
+            }
+
+            if (at < order.Length && order[at].UsesCommands)
+            {
+                pendingCommands = true;
+            }
+        }
+
+        return [.. batches];
+    }
+
+    private static SystemBatch MakeBatch(SystemDescriptor[] order, int[] orderIndex, bool[,] mustPrecede, int start, int end)
+    {
+        var systems = new SystemDescriptor[end - start];
+        var dependencies = new int[systems.Length][];
+        for (var later = 0; later < systems.Length; later++)
+        {
+            systems[later] = order[start + later];
+            var list = new List<int>();
+            for (var earlier = 0; earlier < later; earlier++)
+            {
+                if (mustPrecede[orderIndex[start + earlier], orderIndex[start + later]] || systems[earlier].ConflictsWith(systems[later]))
+                {
+                    list.Add(earlier);
+                }
+            }
+
+            dependencies[later] = [.. list];
+        }
+
+        return new SystemBatch(systems, dependencies);
+    }
+
+    /// <summary>The indices (into <paramref name="members"/>) of the same-Phase Systems a constraint of <paramref name="owner"/> refers to, other than the owner itself.</summary>
+    private static List<int> Resolve(List<SystemDescriptor> all, List<SystemDescriptor> members, int owner, string target)
+    {
+        var system = members[owner];
+        var anywhere = false;
+        var matched = new List<int>();
+        foreach (var candidate in all)
+        {
+            if (!Matches(candidate, target))
+            {
+                continue;
+            }
+
+            anywhere = true;
+            if (candidate.Phase == system.Phase && !ReferenceEquals(candidate, system))
+            {
+                matched.Add(members.IndexOf(candidate));
+            }
+        }
+
+        if (!anywhere)
+        {
+            throw new ScheduleException(ScheduleException.UnknownTarget, $"System {system.Name} is ordered against '{target}', which is neither a System nor a System Set.");
+        }
+
+        if (matched.Count == 0 && !Matches(system, target))
+        {
+            throw new ScheduleException(ScheduleException.OtherPhase, $"System {system.Name} (Phase {system.Phase}) is ordered against '{target}', which only exists in other Phases; ordering applies within one Phase.");
+        }
+
+        return matched;
+    }
+
+    private static bool Matches(SystemDescriptor candidate, string target)
+    {
+        if (candidate.Name.Length >= target.Length && candidate.Name.EndsWith(target, StringComparison.Ordinal)
+            && (candidate.Name.Length == target.Length || candidate.Name[candidate.Name.Length - target.Length - 1] == '.'))
+        {
+            return true;
+        }
+
+        foreach (var set in candidate.Sets)
+        {
+            if (set == target)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string CycleMessage(Phase phase, List<SystemDescriptor> members, bool[] placed)
+    {
+        var text = new StringBuilder();
+        text.Append("The ordering constraints of Phase ").Append(phase).Append(" form a cycle among, or block, these Systems: ");
+        var first = true;
+        for (var i = 0; i < members.Count; i++)
+        {
+            if (!placed[i])
+            {
+                text.Append(first ? string.Empty : ", ").Append(members[i].Name);
+                first = false;
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private sealed class PhasePlan
+    {
+        public PhasePlan(SystemDescriptor[] order, SystemBatch[] batches)
+        {
+            Order = order;
+            Batches = batches;
+        }
+
+        public SystemDescriptor[] Order { get; }
+
+        public SystemBatch[] Batches { get; }
+    }
+}
+
+/// <summary>Thrown by <see cref="Schedule"/> when the Systems it is given cannot be ordered. <see cref="Code"/> is the same id the build-time diagnostic uses.</summary>
+public sealed class ScheduleException : InvalidOperationException
+{
+    /// <summary>A constraint names no System and no System Set (the generator reports it as a warning, since the target may live in another assembly).</summary>
+    public const string UnknownTarget = "DNGECO016";
+
+    /// <summary>The ordering constraints form a cycle.</summary>
+    public const string OrderingCycle = "DNGECO017";
+
+    /// <summary>A constraint names only Systems of other Phases.</summary>
+    public const string OtherPhase = "DNGECO018";
+
+    /// <summary>Two Systems share a name.</summary>
+    public const string DuplicateName = "DNGECO019";
+
+    /// <summary>Creates the exception.</summary>
+    public ScheduleException(string code, string message)
+        : base($"{code}: {message}")
+    {
+        Code = code;
+    }
+
+    /// <summary>The diagnostic id, for example <c>DNGECO017</c>.</summary>
+    public string Code { get; }
+}

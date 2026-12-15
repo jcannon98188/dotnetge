@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>YGSizeOverflowTest</title>
+<style>
+    body { padding: 0; margin: 0; }
+    div, span {
+      box-sizing: border-box; position: relative; border: 0 solid black; margin: 0; padding: 0;
+      display: flex; flex-direction: column; align-items: stretch; align-content: flex-start;
+      justify-content: flex-start; flex-shrink: 0;
+    }
+    body>* { position: absolute; }
+    #ltr-container>* { position: absolute; direction: ltr; }
+    #rtl-container>* { position: absolute; direction: rtl; }
+</style>
+</head>
+<body>
+<div id="ltr-container">
+<div id="nested_overflowing_child" style="height: 100px; width: 100px;">
+  <div>
+    <div style="height: 200px; width: 200px;"></div>
+  </div>
+</div>
+
+<div id="nested_overflowing_child_in_constraint_parent" style="height: 100px; width: 100px;">
+  <div style="height: 100px; width: 100px;">
+    <div style="height: 200px; width: 200px;"></div>
+  </div>
+</div>
+
+<div id="parent_wrap_child_size_overflowing_parent" style="width: 100px; height: 100px;">
+  <div style="width: 100px;">
+    <div style="width: 100px; height: 200px;"></div>
+  </div>
+</div>
+
+<div id="default"></div>
+</div>
+<div id="rtl-container">
+<div id="nested_overflowing_child" style="height: 100px; width: 100px;">
+  <div>
+    <div style="height: 200px; width: 200px;"></div>
+  </div>
+</div>
+
+<div id="nested_overflowing_child_in_constraint_parent" style="height: 100px; width: 100px;">
+  <div style="height: 100px; width: 100px;">
+    <div style="height: 200px; width: 200px;"></div>
+  </div>
+</div>
+
+<div id="parent_wrap_child_size_overflowing_parent" style="width: 100px; height: 100px;">
+  <div style="width: 100px;">
+    <div style="width: 100px; height: 200px;"></div>
+  </div>
+</div>
+
+<div id="default"></div>
+</div>
+<script>
+(function () {
+  function hasText(el) {
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3 && n.textContent.trim() !== '') return true;
+      if (n.nodeType === 1 && (n.tagName !== 'DIV' || hasText(n))) return true;
+    }
+    return false;
+  }
+  function declared(el) {
+    const s = {};
+    for (let i = 0; i < el.style.length; i++) s[el.style[i]] = el.style.getPropertyValue(el.style[i]);
+    return s;
+  }
+  function node(el, parent) {
+    const contents = getComputedStyle(el).display === 'contents';
+    const rect = contents ? null : el.getBoundingClientRect();
+    const box = contents ? parent : rect;
+    return {
+      s: declared(el),
+      r: rect ? [rect.left - parent.left, rect.top - parent.top, rect.width, rect.height] : null,
+      c: Array.from(el.children).map(function (c) { return node(c, box); }),
+    };
+  }
+  const out = [];
+  for (const dir of ['ltr', 'rtl']) {
+    const container = document.getElementById(dir + '-container');
+    for (const root of container.children) {
+      if (root.id === 'default') continue;
+      const origin = { left: 0, top: 0 };
+      out.push({ id: dir + ':' + root.id, skipped: hasText(root) ? 'text' : null, tree: hasText(root) ? null : node(root, origin) });
+    }
+  }
+  const json = JSON.stringify({ viewport: [innerWidth, innerHeight], roots: out });
+  // Leave only the result in the DOM, so the dumped output holds the measurements and not the fixtures again.
+  document.head.textContent = '';
+  document.body.textContent = '';
+  const result = document.createElement('script');
+  result.type = 'application/json';
+  result.id = 'result';
+  result.textContent = json;
+  document.body.appendChild(result);
+})();
+</script>
+</body>
+</html>

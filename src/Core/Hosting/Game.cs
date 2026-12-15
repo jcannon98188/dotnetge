@@ -1,0 +1,230 @@
+using System;
+using System.Collections.Generic;
+using DotNetGE.Ecs;
+using DotNetGE.Systems;
+
+namespace DotNetGE.Hosting;
+
+/// <summary>
+/// The object a game author creates to host their game (ADR 0001). It owns the Worlds and the Services and is advanced one Frame at a time by a
+/// Platform Layer calling <see cref="Frame"/>; it has no loop of its own and no per-frame overrides, because gameplay lives in Systems.
+/// The Game never reads a clock: all time arrives in the Frame Requests. The Game thread is whichever thread calls <see cref="Frame"/>; the
+/// Game is not safe for concurrent use and refuses a Frame that starts while another is running.
+/// </summary>
+public sealed class Game : IDisposable
+{
+    private readonly List<WorldSlot> _slots = [];
+    private readonly List<World> _worlds = [];
+    private readonly ISystemExecutor? _executor;
+    private readonly int _maxFixedUpdatesPerFrame;
+    private readonly TimeService _time;
+    private readonly PlatformService _platform;
+    private long _accumulator;
+    private TimeSpan _previousTimestamp;
+    private bool _hasPrevious;
+    private bool _inFrame;
+    private bool _disposed;
+
+    /// <summary>Creates a Game whose default World runs <paramref name="systems"/>.</summary>
+    /// <param name="systems">The Systems of the default World (for generated Systems, <c>GeneratedSystems.All</c>).</param>
+    /// <param name="options">How time is stepped; null means the defaults.</param>
+    /// <exception cref="ScheduleException">The Systems cannot be ordered.</exception>
+    public Game(IEnumerable<SystemDescriptor> systems, GameOptions? options = null)
+    {
+        options ??= new GameOptions();
+        _executor = options.Executor;
+        _maxFixedUpdatesPerFrame = options.MaxFixedUpdatesPerFrame;
+        _time = new TimeService(options.FixedUpdatesPerSecond);
+        Services = new Services();
+        Services.Add(_time);
+        _platform = new PlatformService();
+        Services.Add(_platform);
+        AddWorld(systems);
+    }
+
+    /// <summary>The Services every World of this Game shares.</summary>
+    public Services Services { get; }
+
+    /// <summary>The default World, the first one the Game was created with.</summary>
+    public World World => _worlds[0];
+
+    /// <summary>Every World of the Game, the default World first, in the order they were added.</summary>
+    public IReadOnlyList<World> Worlds => _worlds;
+
+    /// <summary>
+    /// Adds another World with its own Systems and its own Schedule. Worlds run independently: each has its own Entities and its own Systems,
+    /// and they share only the Services. A World added between Frames runs its Startup Phase at the start of the next Frame.
+    /// </summary>
+    /// <exception cref="ScheduleException">The Systems cannot be ordered.</exception>
+    public World AddWorld(IEnumerable<SystemDescriptor> systems)
+    {
+        ArgumentNullException.ThrowIfNull(systems);
+        ThrowIfDisposed();
+        var schedule = new Schedule(systems);
+        var world = new World();
+        _worlds.Add(world);
+        _slots.Add(new WorldSlot(world, schedule));
+        return world;
+    }
+
+    /// <summary>
+    /// Runs one Frame (ADR 0001, ADR 0016): the Startup Phase of any World that has not started, then the Input Phase once, then the Fixed
+    /// Updates the elapsed time owes (at most <see cref="GameOptions.MaxFixedUpdatesPerFrame"/>), then one Variable Update, then Render.
+    /// The first Frame has no earlier timestamp, so its elapsed time is zero. Excess time beyond the cap is dropped.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The timestamp is earlier than the previous Frame's.</exception>
+    /// <exception cref="InvalidOperationException">A Frame is already running (the Game is called from one thread only).</exception>
+    [UnstableApi]
+    public void Frame(in FrameRequest request, in InputBatch input)
+    {
+        ThrowIfDisposed();
+        if (_hasPrevious && request.Timestamp < _previousTimestamp)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request), "The timestamp of a Frame Request must not be earlier than the previous one: a Platform Layer's clock is monotonic.");
+        }
+
+        Enter();
+        try
+        {
+            var delta = _hasPrevious ? request.Timestamp - _previousTimestamp : TimeSpan.Zero;
+            _previousTimestamp = request.Timestamp;
+            _hasPrevious = true;
+
+            _time.FrameCount++;
+            _time.Timestamp = request.Timestamp;
+            _time.Delta = delta;
+            _platform.Request = request;
+            _platform.Input = input;
+
+            foreach (var slot in _slots)
+            {
+                if (!slot.Started)
+                {
+                    slot.Started = true;
+                    slot.Schedule.Run(Phase.Startup, slot.World, _executor);
+                }
+            }
+
+            RunPhase(Phase.Input);
+
+            var steps = Accumulate(delta);
+            for (var step = 0; step < steps; step++)
+            {
+                _time.FixedUpdateCount++;
+                RunPhase(Phase.FixedUpdate);
+            }
+
+            _time.InterpolationAlpha = (double)_accumulator / TimeSpan.TicksPerSecond;
+
+            RunPhase(Phase.Update);
+            RunPhase(Phase.Render);
+            SweepText();
+        }
+        finally
+        {
+            _inFrame = false;
+        }
+    }
+
+    /// <summary>Runs the Shutdown Phase of every World that has started, once. Call it when the Platform Layer ends the Game; calling it again does nothing.</summary>
+    public void Shutdown()
+    {
+        ThrowIfDisposed();
+        Enter();
+        try
+        {
+            foreach (var slot in _slots)
+            {
+                if (slot.Started && !slot.ShutDown)
+                {
+                    slot.ShutDown = true;
+                    slot.Schedule.Run(Phase.Shutdown, slot.World, _executor);
+                }
+            }
+        }
+        finally
+        {
+            _inFrame = false;
+        }
+    }
+
+    /// <summary>Disposes the Worlds. It does not run the Shutdown Phase; call <see cref="Shutdown"/> for that.</summary>
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        foreach (var world in _worlds)
+        {
+            world.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Adds the elapsed time to the accumulator, in units of ticks times the Fixed Update rate so that one step costs exactly one second of
+    /// ticks and a whole number of Hz never drifts. Returns the whole steps to run, capped; the whole steps beyond the cap are dropped and only the
+    /// fraction of a step is kept.
+    /// </summary>
+    private int Accumulate(TimeSpan delta)
+    {
+        // A delta is clamped to an hour: far beyond the cap's worth, and it keeps ticks times the rate far from overflow.
+        var ticks = Math.Min(delta.Ticks, TimeSpan.TicksPerHour);
+        _accumulator += ticks * _time.FixedUpdatesPerSecond;
+        var owed = _accumulator / TimeSpan.TicksPerSecond;
+        var run = (int)Math.Min(owed, _maxFixedUpdatesPerFrame);
+        _accumulator %= TimeSpan.TicksPerSecond;
+        return run;
+    }
+
+    private void RunPhase(Phase phase)
+    {
+        foreach (var slot in _slots)
+        {
+            slot.Schedule.Run(phase, slot.World, _executor);
+        }
+    }
+
+    /// <summary>The Frame boundary (ADR 0018): every World whose Text Store has seen enough new texts since its last sweep frees the ones no Component refers to. All Command Buffers are applied by now, so the World's data is the whole root set.</summary>
+    private void SweepText()
+    {
+        foreach (var slot in _slots)
+        {
+            if (slot.World.Text.IsSweepDue)
+            {
+                slot.World.SweepText();
+            }
+        }
+    }
+
+    private void Enter()
+    {
+        if (_inFrame)
+        {
+            throw new InvalidOperationException("A Frame is already running: the Game is called from one thread only and Frame is not re-entrant.");
+        }
+
+        _inFrame = true;
+    }
+
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+
+    private sealed class WorldSlot
+    {
+        public WorldSlot(World world, Schedule schedule)
+        {
+            World = world;
+            Schedule = schedule;
+        }
+
+        public World World { get; }
+
+        public Schedule Schedule { get; }
+
+        public bool Started { get; set; }
+
+        public bool ShutDown { get; set; }
+    }
+}

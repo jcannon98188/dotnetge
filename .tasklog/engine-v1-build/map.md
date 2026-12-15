@@ -20,6 +20,11 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Components, World and Entities](tickets/04-components-world-and-entities.md): Components, World and Entities landed with model-based random Cases on all three runtimes.
 - [Packaging, versioning and release pipeline](tickets/53-packaging-versioning-and-release-pipeline.md): Packaging, lockstep versioning, API-tier and fragment gates, trusted-publishing release workflow landed (publish unverified).
 - [RHI and null Backend](tickets/15-rhi-and-null-backend.md): RHI, validation layer and null Backend landed with 46-case conformance suite on all three runtimes.
+- [Systems and deterministic scheduler](tickets/05-systems-and-deterministic-scheduler.md): Systems with declared access and deterministic scheduler landed with an Equivalence Harness.
+- [Bidi, line breaking and graphemes](tickets/32-bidi-line-breaking-and-graphemes.md): Unicode segmentation and bidi landed, exact on conformance corpora (CoreCLR host shows 4 skips to investigate).
+- [GUI layout engine](tickets/35-gui-layout-engine.md): GUI flexbox layout engine landed, matching recorded Chromium output on non-text fixtures.
+- [Headless Game host](tickets/06-headless-game-host.md): Headless Game host with virtual clock, catch-up cap and multi-World support landed.
+- [Snapshot and the World-owned text store](tickets/07-snapshot-and-the-world-owned-text-store.md): Snapshot/restore and World-owned text store landed with restore-equivalence Cases.
 
 ## Not yet specified
 

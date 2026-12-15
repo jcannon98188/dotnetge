@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Unicode suite of the text package (ADRs 0015, 0020, 0026): the Unicode conformance files are the Oracle, and they run
+    exactly on CoreCLR, NativeAOT and Mono WASM. The corpora are embedded from the Oracle cache (eng/oracles/.cache, filled by
+    `oracles fetch`) because AOT and WASM hosts have no file system to read them from. A corpus that is not in the cache is skipped
+    loudly on a developer machine and fails the Case in CI (see Corpus.cs).
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <OracleCache>$(RepoRoot)eng/oracles/.cache/</OracleCache>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(OracleCache)unicode-graphemebreak-test/GraphemeBreakTest.txt" LogicalName="corpus/GraphemeBreakTest.txt" Condition="Exists('$(OracleCache)unicode-graphemebreak-test/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)unicode-wordbreak-test/WordBreakTest.txt" LogicalName="corpus/WordBreakTest.txt" Condition="Exists('$(OracleCache)unicode-wordbreak-test/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)unicode-linebreak-test/LineBreakTest.txt" LogicalName="corpus/LineBreakTest.txt" Condition="Exists('$(OracleCache)unicode-linebreak-test/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)unicode-bidi-test/BidiTest.txt" LogicalName="corpus/BidiTest.txt" Condition="Exists('$(OracleCache)unicode-bidi-test/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)unicode-bidicharacter-test/BidiCharacterTest.txt" LogicalName="corpus/BidiCharacterTest.txt" Condition="Exists('$(OracleCache)unicode-bidicharacter-test/.oracle.json')" />
+  </ItemGroup>
+</Project>

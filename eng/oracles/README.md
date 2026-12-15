@@ -17,10 +17,15 @@ dotnet run --project eng/Build -- oracles check-tolerances --base origin/main
 
 How it fits together:
 
-- A test that needs an Oracle calls `OracleCache.Require("name")` (or `RequireExecutable`). Missing: skipped loudly on a developer machine, a failure when `CI=true`. The `ci` lane runs `oracles fetch` first, so the Merge Gate has every Oracle that exists for its platform.
+- A test that needs an Oracle calls `OracleCache.Require("name")` (or `RequireExecutable`). Missing: skipped loudly on a developer machine, a failure when `CI=true`. The `ci` lane runs `oracles fetch` before it builds (projects that embed fetched corpora, such as the hb-shape fonts, need them at build time), so the Merge Gate has every Oracle that exists for its platform.
 - A Recorded Oracle Output is never edited by hand. `oracles record` writes the output and stamps the hashes of the input, the output and the Oracle version into `recordings.json`; the `check` lane (`DNGE0021`) fails when any of them no longer matches, so there is no silent update path. Review the diff of a re-record like any other change.
 - The nightly workflow `.github/workflows/oracle-drift.yml` runs `oracles drift`: it reruns each live Oracle and fails when a recording has drifted.
 - Tolerance files (`tolerances.json` beside a test, read with `ToleranceFile.Load`) hold named tolerances, each with a reason. Tightening needs no review. Loosening needs a new `loosened` entry (`from`, `to`, `reason`), which `oracles check-tolerances --base <ref>` enforces against the base branch.
 - Random inputs: a Case calls `CaseSeed.Use()`. The seed is logged in the NDJSON report, and a failing Case prints a one-line `dotnet run --project eng/Build -- cases --hosts coreclr --case "<name>" --seed <n>` that reruns it. Seeds are fixed per commit in CI (derived from `GITHUB_SHA`) and fresh per nightly run (`DOTNETGE_SEED_SALT`).
+
+Chromium for GUI layout (ADR 0012, ADR 0020):
+
+- `chrome-headless-shell` (Chrome for Testing, pinned in `manifest.json`) is the differential Oracle of the layout engine. Each Yoga gentest fixture (v3.2.2, MIT, `tests/recordings/gui-layout/YOGA-LICENSE`) becomes one page, `tests/recordings/gui-layout/<Fixture>.html`, that lays out every root twice (ltr and rtl) and dumps each element's styles and border box as JSON; the recorded output is `<Fixture>.out.html`. Only `recordings.json` entries named `gui-layout-*` use it.
+- Regenerate the pages with `node eng/oracles/gui-layout/make-pages.mjs <yoga checkout>`, then `oracles record gui-layout-<fixture>` for the changed ones. `tests/DotNetGE.Gui.Cases` embeds the outputs and compares the engine's rectangles with them, so the Cases run on CoreCLR, NativeAOT and Mono WASM without a browser.
 
 Check ids: `DNGE0020` manifest, `DNGE0021` recordings, `DNGE0022` size budget, `DNGE0023` Git LFS, `DNGE0024` tolerances.

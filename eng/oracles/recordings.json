@@ -17,6 +17,896 @@
         "outputSha256": "b7a9a06e3e23d5357acf581773fe4c0502300ef57b78597d3cd9afe604461448",
         "exitCode": 0
       }
+    },
+    {
+      "name": "gui-layout-absoluteposition",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGAbsolutePositionTest.html",
+      "output": "tests/recordings/gui-layout/YGAbsolutePositionTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "99968f9d53bb25cb41ab5bd8b4a97b154cedf6f58ef5481f34f248142f6b6da3",
+        "outputSha256": "30d1c84e843d4c8fd76462ee15073c044646da0fb25dec229f1093963b34bb35",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-aligncontent",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGAlignContentTest.html",
+      "output": "tests/recordings/gui-layout/YGAlignContentTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "059387a5da5abc3e5f5c633d08e2b030c67c58ca757c2c98a6dc3077640f2a8d",
+        "outputSha256": "6aa999e59c749564161200544f10468eba6a0f4862192775aaf75f8290c42dd2",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-alignitems",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGAlignItemsTest.html",
+      "output": "tests/recordings/gui-layout/YGAlignItemsTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "4e456f837f806715272a9af7e38f8e287773fe6cf0d350fe16728d86c5abbac3",
+        "outputSha256": "8210fffc354bb33df0c39880b06ccda50ecd26b43cffd029b7cc9101f16d7f0c",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-alignself",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGAlignSelfTest.html",
+      "output": "tests/recordings/gui-layout/YGAlignSelfTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "f0f8630a18c47c756e5e7cae1198f12e1de73e7adc8ec63d0700078e765b8d13",
+        "outputSha256": "1c879c44dc85a54de6ff8433e70e5bae7c8b05c77fbf1bb9d4de25e5a1e58d36",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-androidnewsfeed",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGAndroidNewsFeed.html",
+      "output": "tests/recordings/gui-layout/YGAndroidNewsFeed.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "a9a8cbd40b7e40dc837fc058f85b8a18a06f1a8056817c597fe069a9fb18c9f7",
+        "outputSha256": "f6cc289c712e16baaec7afd1e9e8f00860948ec29562b5240d2de7ddb82941aa",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-aspectratio",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGAspectRatioTest.html",
+      "output": "tests/recordings/gui-layout/YGAspectRatioTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "ef6b25a3a360197158f28dcce24bb418073b3aecf799ffbb93118d90eaa6d5ef",
+        "outputSha256": "144063741dbb2d894f342f348b8c02a9da83cf0c2beecfdde55b3c7e002f3ea7",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-auto",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGAutoTest.html",
+      "output": "tests/recordings/gui-layout/YGAutoTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "d321ef57e71ffaebb4836a6f2aff71970177faf32249a10744fe97a48a1e8ba1",
+        "outputSha256": "3d4d24693dd304d07dd18621c00b6274e53e16d83d7b5cbdaa2bf33b5ca885ed",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-border",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGBorderTest.html",
+      "output": "tests/recordings/gui-layout/YGBorderTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "6df9ed09a37521cf4ad7bc147fb123b235cef28e65eea381c81f38115fa5c358",
+        "outputSha256": "4e364b901add12fcfd06c9a364ecfda8d43ec4533db79b93bf297719f2ea40d2",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-boxsizing",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGBoxSizingTest.html",
+      "output": "tests/recordings/gui-layout/YGBoxSizingTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "a1f6d918249a5b105f9b7eea68bd4683aefc95085e14ebb0963d1fbda9adcdd9",
+        "outputSha256": "9a47c5aecf39925541aaf819957690a7c1b2d4952ae61ea4d2acaa4df9ccfdc7",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-dimension",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGDimensionTest.html",
+      "output": "tests/recordings/gui-layout/YGDimensionTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "12508b964d6500aecc855658236e9ac3a7ac0e10715fbd831cccf3340c7f8c61",
+        "outputSha256": "d2fb766cfa5b2d263daac6c1458c8eeca64f491739023eaf687ac70689a9e475",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-display",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGDisplayTest.html",
+      "output": "tests/recordings/gui-layout/YGDisplayTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "c2ea1bf3c3a161b7c67f17ed94dfec30fc7b9e87cd59ba3a7fbd43332e8e3833",
+        "outputSha256": "0f77badb981a90ced6ab2ce58004350820fc165b23673e49e053bdb417065a89",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-flexdirection",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGFlexDirectionTest.html",
+      "output": "tests/recordings/gui-layout/YGFlexDirectionTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "d3339f9fb9f026791c393fdfa00e778bab86b5c569b8a648b40b469e5536186e",
+        "outputSha256": "e0158e33e0e366ffba35259f2b54173c34f61c9a59858abbfd63d58db5f83e8a",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-flex",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGFlexTest.html",
+      "output": "tests/recordings/gui-layout/YGFlexTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "afe76189e9935d40ea98482c2cd474dd5e6bd40b2a64d7b5522a52a762be2569",
+        "outputSha256": "b78c32ef562b040fc7cdfb22dee5c266e431db7360928a5ea4211d46987fcf93",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-flexwrap",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGFlexWrapTest.html",
+      "output": "tests/recordings/gui-layout/YGFlexWrapTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "eca479c1f013b71aa8be2fafa99e3ed8e2e6b9e7a6cc125298e39517be3f00a0",
+        "outputSha256": "260b6193eeb07a3d7227fc6406ff82bbf6f70b3c3ccb5491926fb52cb87b9973",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-gap",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGGapTest.html",
+      "output": "tests/recordings/gui-layout/YGGapTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "5a8338ba676bc52aa6ad6cb31267a5f1709c29cddd5944150d857faa8d8dc1e8",
+        "outputSha256": "3b624ff103df908dfc82244b13767bfe20fc86fc8aa24abf06409fe5b4c5acee",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-intrinsicsize",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGIntrinsicSizeTest.html",
+      "output": "tests/recordings/gui-layout/YGIntrinsicSizeTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "6301654e3424b3c00fbe8b0562467528feedaf153024a7d22563faa5fc34ed10",
+        "outputSha256": "70fc4a8dfb5f99300b4edc93f6a70548db386834d4c13a7d4393c2c82864510f",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-justifycontent",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGJustifyContentTest.html",
+      "output": "tests/recordings/gui-layout/YGJustifyContentTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "d784230ceee4291d7c912aefe6350922d02e3bc159b1cc0958fd3bd35590c3ec",
+        "outputSha256": "dee938caa114b7ba5f37b27cdfb31986b304048b376c450b53dd3235d2548442",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-margin",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGMarginTest.html",
+      "output": "tests/recordings/gui-layout/YGMarginTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "e9dcf8a63bbb2f071b3a271c3fbbb5fa11304b351201a9d8db8d5c1618091985",
+        "outputSha256": "da8f1e7fabff0bb396143eb78de768bae6bdc8c15aa3112123c0f4e0e7351414",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-minmaxdimension",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGMinMaxDimensionTest.html",
+      "output": "tests/recordings/gui-layout/YGMinMaxDimensionTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "8b6f1c40929c0b0a7ed99ddb5354a1ae7e9c1ae4ff3a7851576cb9f19e1700da",
+        "outputSha256": "d4f9d4455bce82eb78434d841af946e3c0e3614398f2053851ebd6b4751fcc12",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-padding",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGPaddingTest.html",
+      "output": "tests/recordings/gui-layout/YGPaddingTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "7067088c0308af22eb62986f9d90410c2dd005598ad9b764bd64ba45a2822751",
+        "outputSha256": "ad1f4cdfca3369464758ebcc74c0d5a4d72f9986461615522d395099283e82e5",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-percentage",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGPercentageTest.html",
+      "output": "tests/recordings/gui-layout/YGPercentageTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "cb4523794bab68cb5c1dc573bbb32f856a3c2160bbdf7077e182ebe22d32815b",
+        "outputSha256": "91eb97f483190bed1d7bd488b0a28eb9f6a86776acf00271f052541f8a6626e4",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-rounding",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGRoundingTest.html",
+      "output": "tests/recordings/gui-layout/YGRoundingTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "6d98dc004cf3f54a36b437083fe4568cda5702d4a690b4ff7eab73c3156588a3",
+        "outputSha256": "877c25842d1813b579fb3a5d1940b3358085f16ee34da4e342a9c5ca2547c1ff",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-sizeoverflow",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGSizeOverflowTest.html",
+      "output": "tests/recordings/gui-layout/YGSizeOverflowTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "421e3dd8431276bb6d5c12493472970eed5c8287638c83de77d7b80cb4867a1d",
+        "outputSha256": "41b982de328a64a14d3fd9537fe1fce11cef2def857cfa404e9906799eefb5c0",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "gui-layout-staticposition",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/gui-layout/YGStaticPositionTest.html",
+      "output": "tests/recordings/gui-layout/YGStaticPositionTest.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "d86a78ef2109d76cc03d66f09c68ded97a811b8c9a0567bf1f305f125d6d651b",
+        "outputSha256": "e24e654ec6649136962757bd6b3b42880cf933d6b710df2fc31f5d81f7b3427e",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-lato-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-lato-regular/Lato-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/lato-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "818259c78d398ac5283efd51450d91ad9ecd402f11d19914ab1c339c0042f543",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-lato-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-lato-regular/Lato-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/lato-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "0a85d7069931d80e8055cae7f845da0e78681aab25d0f44317602b87ddc70510",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-lato-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-lato-regular/Lato-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/lato-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "ddee5ac52257e20058d60cf69722fbfce5d89a24c8bf78c65a2904e7b8c8d2df",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-gentium-plus-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-gentium-plus-regular/GentiumPlus-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/gentium-plus-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "53e499e8a8d2e60c39aec5e610197f4ec408bbac60ca5339f024dcff38be796d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-gentium-plus-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-gentium-plus-regular/GentiumPlus-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/gentium-plus-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "cdb4825a52017335fc48ddf4f792a27f705553c8c765bb1585f671857e352a7d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-gentium-plus-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-gentium-plus-regular/GentiumPlus-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/gentium-plus-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "a8330557da87cae655d1589bde4f1823435f2115c78bd53757efd781ce98269b",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-charis-sil-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-charis-sil-regular/CharisSIL-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/charis-sil-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "4908b2ea7676b9b82b817fedf9908a6723cd4cb38e428c57b5ee02d913b78294",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-charis-sil-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-charis-sil-regular/CharisSIL-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/charis-sil-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "c7266c5876c86e3d9bec9930500abd5511bbeb4310ebce0872eca214554c9d64",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-charis-sil-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-charis-sil-regular/CharisSIL-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/charis-sil-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "abfb4ee7e566a9e68f9fcde2004e47a8ac96baabbe398b94bbcb747e6d04e84d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-spectral-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-spectral-regular/Spectral-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/spectral-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "ad3db901bbec6491d037a709e9cd59a9ac55b46490357ccb31b49e1339baff1d",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-spectral-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-spectral-regular/Spectral-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/spectral-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "99b3f6d734f110a5e8543bb4385533dfdebe99517f3440cb8b8631158c7ff006",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-spectral-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-spectral-regular/Spectral-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/spectral-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "84e26c23db94a9cac2ca283f3711728ed3224a38d150d286db81e0a922add1ea",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-crimson-text-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-crimson-text-regular/CrimsonText-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/crimson-text-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "e3da79b88f7467891e85c82b58e662969652fe8f19f0f2cc9ee5863581fb0b58",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-crimson-text-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-crimson-text-regular/CrimsonText-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/crimson-text-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "16e99a5264b37b2561f5e621a19dfd38b8dbe10c18f49fdb59434aa011bb7b18",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-crimson-text-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-crimson-text-regular/CrimsonText-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/crimson-text-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "a309b4918f60a84ea8e8314d37aad2f9a3de2178e25ce7d25e3f22a225cfbac3",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-cardo-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-cardo-regular/Cardo-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/cardo-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "2642048c8ec909712f667e4cdc6aa1bacad447b4f9533f4c645cb0c0ca1d0d86",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-cardo-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-cardo-regular/Cardo-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/cardo-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "9d069ca8057f31055807fa8fe3408e14832b87f5dcc7504260c0983936e3ec00",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-cardo-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-cardo-regular/Cardo-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/cardo-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "e04b9143a0f19e87f4facac954db47fa9374faef2f868a5f896f485420b6fc91",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-source-sans-3-regular-default",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-source-sans-3-regular/SourceSans3-Regular.otf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/source-sans-3-regular.default.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "bd0b31ff0b0d48891e87eedb004f608dac19a2c53e6fc0f8bc4930e41ddbf349",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-source-sans-3-regular-nokern",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-source-sans-3-regular/SourceSans3-Regular.otf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=-kern,-liga,-clig,-calt"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/source-sans-3-regular.nokern.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "27f517dc8b9458c2ca17878f251f7ae9ab0655679992391011742572e9bb1e94",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-source-sans-3-regular-extra",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-source-sans-3-regular/SourceSans3-Regular.otf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Latn",
+        "--language=en",
+        "--direction=ltr",
+        "--features=\u002Bsmcp,\u002Bc2sc,\u002Bonum,\u002Bfrac,\u002Bdlig,\u002Bsalt,\u002Bss01,\u002Bcase,\u002Bzero,\u002Bsups,\u002Bordn,\u002Bswsh,\u002Bhist,\u002Btnum,\u002Bnumr,\u002Bdnom"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-latin.txt",
+      "output": "tests/recordings/hb-shape/source-sans-3-regular.extra.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "927b629380dda3cd337dd50f23212edf4610730d8873e7117ee781e9becfa3aa",
+        "outputSha256": "c39010d27428d1b7851805e16754023792eb5ce2341cdf16378b94e98cf6d78a",
+        "exitCode": 0
+      }
     }
   ]
 }

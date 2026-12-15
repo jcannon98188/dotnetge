@@ -1,0 +1,143 @@
+DotNetGE.Gui.Layout.BoxSizing
+DotNetGE.Gui.Layout.BoxSizing.BorderBox = 1 -> DotNetGE.Gui.Layout.BoxSizing
+DotNetGE.Gui.Layout.BoxSizing.ContentBox = 0 -> DotNetGE.Gui.Layout.BoxSizing
+DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.Center = 3 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.End = 9 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.FlexEnd = 2 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.FlexStart = 1 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.Left = 10 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.Normal = 0 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.Right = 11 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.SpaceAround = 5 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.SpaceBetween = 4 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.SpaceEvenly = 6 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.Start = 8 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.ContentAlignment.Stretch = 7 -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.Edges<T>
+DotNetGE.Gui.Layout.Edges<T>.Bottom -> T
+DotNetGE.Gui.Layout.Edges<T>.Edges() -> void
+DotNetGE.Gui.Layout.Edges<T>.Left -> T
+DotNetGE.Gui.Layout.Edges<T>.Right -> T
+DotNetGE.Gui.Layout.Edges<T>.SetAll(T) -> void
+DotNetGE.Gui.Layout.Edges<T>.Top -> T
+DotNetGE.Gui.Layout.FlexDirection
+DotNetGE.Gui.Layout.FlexDirection.Column = 2 -> DotNetGE.Gui.Layout.FlexDirection
+DotNetGE.Gui.Layout.FlexDirection.ColumnReverse = 3 -> DotNetGE.Gui.Layout.FlexDirection
+DotNetGE.Gui.Layout.FlexDirection.Row = 0 -> DotNetGE.Gui.Layout.FlexDirection
+DotNetGE.Gui.Layout.FlexDirection.RowReverse = 1 -> DotNetGE.Gui.Layout.FlexDirection
+DotNetGE.Gui.Layout.FlexWrap
+DotNetGE.Gui.Layout.FlexWrap.NoWrap = 0 -> DotNetGE.Gui.Layout.FlexWrap
+DotNetGE.Gui.Layout.FlexWrap.Wrap = 1 -> DotNetGE.Gui.Layout.FlexWrap
+DotNetGE.Gui.Layout.FlexWrap.WrapReverse = 2 -> DotNetGE.Gui.Layout.FlexWrap
+DotNetGE.Gui.Layout.ILayoutMeasure
+DotNetGE.Gui.Layout.ILayoutMeasure.HeightForWidth(float) -> float
+DotNetGE.Gui.Layout.ILayoutMeasure.MaxContentWidth.get -> float
+DotNetGE.Gui.Layout.ILayoutMeasure.MinContentWidth.get -> float
+DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.Auto = 0 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.Baseline = 6 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.Center = 5 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.End = 8 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.FlexEnd = 4 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.FlexStart = 3 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.Normal = 1 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.Start = 7 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.ItemAlignment.Stretch = 2 -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.LayoutDirection
+DotNetGE.Gui.Layout.LayoutDirection.Inherit = 0 -> DotNetGE.Gui.Layout.LayoutDirection
+DotNetGE.Gui.Layout.LayoutDirection.Ltr = 1 -> DotNetGE.Gui.Layout.LayoutDirection
+DotNetGE.Gui.Layout.LayoutDirection.Rtl = 2 -> DotNetGE.Gui.Layout.LayoutDirection
+DotNetGE.Gui.Layout.LayoutDisplay
+DotNetGE.Gui.Layout.LayoutDisplay.Contents = 2 -> DotNetGE.Gui.Layout.LayoutDisplay
+DotNetGE.Gui.Layout.LayoutDisplay.Flex = 0 -> DotNetGE.Gui.Layout.LayoutDisplay
+DotNetGE.Gui.Layout.LayoutDisplay.None = 1 -> DotNetGE.Gui.Layout.LayoutDisplay
+DotNetGE.Gui.Layout.LayoutOverflow
+DotNetGE.Gui.Layout.LayoutOverflow.Auto = 4 -> DotNetGE.Gui.Layout.LayoutOverflow
+DotNetGE.Gui.Layout.LayoutOverflow.Clip = 1 -> DotNetGE.Gui.Layout.LayoutOverflow
+DotNetGE.Gui.Layout.LayoutOverflow.Hidden = 2 -> DotNetGE.Gui.Layout.LayoutOverflow
+DotNetGE.Gui.Layout.LayoutOverflow.Scroll = 3 -> DotNetGE.Gui.Layout.LayoutOverflow
+DotNetGE.Gui.Layout.LayoutOverflow.Visible = 0 -> DotNetGE.Gui.Layout.LayoutOverflow
+DotNetGE.Gui.Layout.LayoutPosition
+DotNetGE.Gui.Layout.LayoutPosition.Absolute = 2 -> DotNetGE.Gui.Layout.LayoutPosition
+DotNetGE.Gui.Layout.LayoutPosition.Relative = 1 -> DotNetGE.Gui.Layout.LayoutPosition
+DotNetGE.Gui.Layout.LayoutPosition.Static = 0 -> DotNetGE.Gui.Layout.LayoutPosition
+DotNetGE.Gui.Layout.LayoutRect
+DotNetGE.Gui.Layout.LayoutRect.Equals(DotNetGE.Gui.Layout.LayoutRect) -> bool
+DotNetGE.Gui.Layout.LayoutRect.Equals(object?) -> bool
+DotNetGE.Gui.Layout.LayoutRect.GetHashCode() -> int
+DotNetGE.Gui.Layout.LayoutRect.Height.get -> float
+DotNetGE.Gui.Layout.LayoutRect.LayoutRect() -> void
+DotNetGE.Gui.Layout.LayoutRect.LayoutRect(float, float, float, float) -> void
+DotNetGE.Gui.Layout.LayoutRect.ToString() -> string
+DotNetGE.Gui.Layout.LayoutRect.Width.get -> float
+DotNetGE.Gui.Layout.LayoutRect.X.get -> float
+DotNetGE.Gui.Layout.LayoutRect.Y.get -> float
+DotNetGE.Gui.Layout.LayoutRect.operator !=(DotNetGE.Gui.Layout.LayoutRect, DotNetGE.Gui.Layout.LayoutRect) -> bool
+DotNetGE.Gui.Layout.LayoutRect.operator ==(DotNetGE.Gui.Layout.LayoutRect, DotNetGE.Gui.Layout.LayoutRect) -> bool
+DotNetGE.Gui.Layout.LayoutStyle
+DotNetGE.Gui.Layout.LayoutStyle.AlignContent -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.LayoutStyle.AlignItems -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.LayoutStyle.AlignSelf -> DotNetGE.Gui.Layout.ItemAlignment
+DotNetGE.Gui.Layout.LayoutStyle.AspectRatio -> float
+DotNetGE.Gui.Layout.LayoutStyle.Border -> DotNetGE.Gui.Layout.Edges<float>
+DotNetGE.Gui.Layout.LayoutStyle.BoxSizing -> DotNetGE.Gui.Layout.BoxSizing
+DotNetGE.Gui.Layout.LayoutStyle.ColumnGap -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.Default.get -> DotNetGE.Gui.Layout.LayoutStyle
+DotNetGE.Gui.Layout.LayoutStyle.Direction -> DotNetGE.Gui.Layout.LayoutDirection
+DotNetGE.Gui.Layout.LayoutStyle.Display -> DotNetGE.Gui.Layout.LayoutDisplay
+DotNetGE.Gui.Layout.LayoutStyle.FlexBasis -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.FlexDirection -> DotNetGE.Gui.Layout.FlexDirection
+DotNetGE.Gui.Layout.LayoutStyle.FlexGrow -> float
+DotNetGE.Gui.Layout.LayoutStyle.FlexShrink -> float
+DotNetGE.Gui.Layout.LayoutStyle.FlexWrap -> DotNetGE.Gui.Layout.FlexWrap
+DotNetGE.Gui.Layout.LayoutStyle.Height -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.Inset -> DotNetGE.Gui.Layout.Edges<DotNetGE.Gui.Layout.Length>
+DotNetGE.Gui.Layout.LayoutStyle.JustifyContent -> DotNetGE.Gui.Layout.ContentAlignment
+DotNetGE.Gui.Layout.LayoutStyle.LayoutStyle() -> void
+DotNetGE.Gui.Layout.LayoutStyle.Margin -> DotNetGE.Gui.Layout.Edges<DotNetGE.Gui.Layout.Length>
+DotNetGE.Gui.Layout.LayoutStyle.MaxHeight -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.MaxWidth -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.MinHeight -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.MinWidth -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.Overflow -> DotNetGE.Gui.Layout.LayoutOverflow
+DotNetGE.Gui.Layout.LayoutStyle.Padding -> DotNetGE.Gui.Layout.Edges<DotNetGE.Gui.Layout.Length>
+DotNetGE.Gui.Layout.LayoutStyle.Position -> DotNetGE.Gui.Layout.LayoutPosition
+DotNetGE.Gui.Layout.LayoutStyle.RowGap -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutStyle.Width -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.LayoutTree
+DotNetGE.Gui.Layout.LayoutTree.AppendChild(int, int) -> void
+DotNetGE.Gui.Layout.LayoutTree.Compute(int, float, float) -> void
+DotNetGE.Gui.Layout.LayoutTree.CreateNode() -> int
+DotNetGE.Gui.Layout.LayoutTree.DestroyNode(int) -> void
+DotNetGE.Gui.Layout.LayoutTree.GetChild(int, int) -> int
+DotNetGE.Gui.Layout.LayoutTree.GetChildCount(int) -> int
+DotNetGE.Gui.Layout.LayoutTree.GetParent(int) -> int
+DotNetGE.Gui.Layout.LayoutTree.GetRect(int) -> DotNetGE.Gui.Layout.LayoutRect
+DotNetGE.Gui.Layout.LayoutTree.GetStyle(int) -> DotNetGE.Gui.Layout.LayoutStyle
+DotNetGE.Gui.Layout.LayoutTree.InsertChild(int, int, int) -> void
+DotNetGE.Gui.Layout.LayoutTree.LastComputeBoxLayouts.get -> int
+DotNetGE.Gui.Layout.LayoutTree.LayoutTree() -> void
+DotNetGE.Gui.Layout.LayoutTree.MarkDirty(int) -> void
+DotNetGE.Gui.Layout.LayoutTree.RemoveChild(int, int) -> void
+DotNetGE.Gui.Layout.LayoutTree.SetMeasure(int, DotNetGE.Gui.Layout.ILayoutMeasure?) -> void
+DotNetGE.Gui.Layout.LayoutTree.SetStyle(int, in DotNetGE.Gui.Layout.LayoutStyle) -> void
+DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.Length.Auto.get -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.Length.Equals(DotNetGE.Gui.Layout.Length) -> bool
+DotNetGE.Gui.Layout.Length.Equals(object?) -> bool
+DotNetGE.Gui.Layout.Length.GetHashCode() -> int
+DotNetGE.Gui.Layout.Length.IsAuto.get -> bool
+DotNetGE.Gui.Layout.Length.Length() -> void
+DotNetGE.Gui.Layout.Length.Length(DotNetGE.Gui.Layout.LengthUnit, float) -> void
+DotNetGE.Gui.Layout.Length.Percent(float) -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.Length.Px(float) -> DotNetGE.Gui.Layout.Length
+DotNetGE.Gui.Layout.Length.ToString() -> string
+DotNetGE.Gui.Layout.Length.Unit.get -> DotNetGE.Gui.Layout.LengthUnit
+DotNetGE.Gui.Layout.Length.Value.get -> float
+DotNetGE.Gui.Layout.Length.operator !=(DotNetGE.Gui.Layout.Length, DotNetGE.Gui.Layout.Length) -> bool
+DotNetGE.Gui.Layout.Length.operator ==(DotNetGE.Gui.Layout.Length, DotNetGE.Gui.Layout.Length) -> bool
+DotNetGE.Gui.Layout.LengthUnit
+DotNetGE.Gui.Layout.LengthUnit.Auto = 0 -> DotNetGE.Gui.Layout.LengthUnit
+DotNetGE.Gui.Layout.LengthUnit.Percent = 2 -> DotNetGE.Gui.Layout.LengthUnit
+DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit

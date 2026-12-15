@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Latin shaping suite (ADR 0020): the managed font parser and shaper against the Recorded Oracle Outputs of HarfBuzz's hb-shape,
+    on CoreCLR, NativeAOT and Mono WASM. The fonts (hash-pinned OFL corpora, fetched into eng/oracles/.cache by `oracles fetch`) and the
+    recordings are embedded, because a NativeAOT or WASM host has no repo to read from.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <OracleCache>$(RepoRoot)eng/oracles/.cache/</OracleCache>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\recordings\hb-shape\*.txt" LogicalName="hb-shape/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="allowlist.txt" LogicalName="allowlist.txt" />
+  </ItemGroup>
+  <!-- The fonts. Each is embedded as fonts/<name> when it has been fetched; a missing font skips its Cases, and CI refuses to build without them. -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(OracleCache)font-cardo-regular/Cardo-Regular.ttf" LogicalName="fonts/cardo-regular" Condition="Exists('$(OracleCache)font-cardo-regular/Cardo-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-charis-sil-regular/CharisSIL-Regular.ttf" LogicalName="fonts/charis-sil-regular" Condition="Exists('$(OracleCache)font-charis-sil-regular/CharisSIL-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-crimson-text-regular/CrimsonText-Regular.ttf" LogicalName="fonts/crimson-text-regular" Condition="Exists('$(OracleCache)font-crimson-text-regular/CrimsonText-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-gentium-plus-regular/GentiumPlus-Regular.ttf" LogicalName="fonts/gentium-plus-regular" Condition="Exists('$(OracleCache)font-gentium-plus-regular/GentiumPlus-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-lato-regular/Lato-Regular.ttf" LogicalName="fonts/lato-regular" Condition="Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-source-sans-3-regular/SourceSans3-Regular.otf" LogicalName="fonts/source-sans-3-regular" Condition="Exists('$(OracleCache)font-source-sans-3-regular/SourceSans3-Regular.otf')" />
+    <EmbeddedResource Include="$(OracleCache)font-spectral-regular/Spectral-Regular.ttf" LogicalName="fonts/spectral-regular" Condition="Exists('$(OracleCache)font-spectral-regular/Spectral-Regular.ttf')" />
+  </ItemGroup>
+  <Target Name="RequireShapingFonts" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true' and !Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')">
+    <Error Text="The shaping fonts are not in the Oracle cache. Fetch them first: dotnet run --project eng/Build -- oracles fetch (CI runs it before the build)." />
+  </Target>
+</Project>

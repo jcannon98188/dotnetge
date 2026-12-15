@@ -162,6 +162,24 @@ public sealed class ApiAnalyzerTests
     }
 
     [TestMethod]
+    public void An_unstable_marked_member_of_a_stable_type_is_tagged_alone_and_may_expose_unstable_types()
+    {
+        const string source = """
+            namespace N
+            {
+                [DotNetGE.UnstableApi] public class Spi { }
+                public class Game { public int Fine() => 0; [DotNetGE.UnstableApi] public void Take(Spi s) { } }
+            }
+            """;
+
+        var lines = Surface(source);
+
+        Assert.IsTrue(lines.Contains("[unstable] N.Game.Take(N.Spi) -> void"), string.Join("|", lines));
+        Assert.IsTrue(lines.Contains("N.Game.Fine() -> int"), string.Join("|", lines));
+        Assert.IsFalse(Analyze(source, unshipped: string.Join("\n", lines)).Any(x => x.Id == "DNGE0303"), "an unstable member may expose an unstable type");
+    }
+
+    [TestMethod]
     public void An_assembly_marked_unstable_makes_every_public_api_unstable()
     {
         var lines = Surface("[assembly: DotNetGE.UnstableApi] namespace N { public class A { } }");

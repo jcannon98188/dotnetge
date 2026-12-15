@@ -1,6 +1,6 @@
 # DotNetGE.Core.Generators
 
-Source generators for Core: Components today; Systems, Services and input Actions arrive with their tickets.
+Source generators for Core: Components and Systems today; Services and input Actions arrive with their tickets.
 
 - Layer: `src/` (runtime package, delivered as an analyzer beside `Core`).
 - ADRs: 0002, 0003, 0031 (see `docs/adr/`).
@@ -8,6 +8,8 @@ Source generators for Core: Components today; Systems, Services and input Action
 - Reference it as an analyzer: `<ProjectReference Include="..." OutputItemType="Analyzer" ReferenceOutputAssembly="false" />`.
 - `ComponentGenerator`: every `[Component]` struct becomes an `IComponent` with a generated `ComponentDescriptor` (name, 64-bit stable id, size, Tag flag), and `<AssemblyName>.GeneratedComponents.All` lists the assembly's descriptors sorted by name. A struct with no instance fields is a Tag (size 0).
 - Diagnostics: `DNGECO001` (the struct and its containing types must be `partial`, and not a ref struct), `DNGECO002` (not unmanaged), `DNGECO003` (generic), `DNGECO004` (private or protected, or inside such a type), `DNGECO005` (two Components hash to the same stable id).
+- `SystemGenerator`: every `[System(Phase)]` static method becomes a `SystemDescriptor` (declared reads and writes taken from its `ref`/`in` Component parameters, the `[With<T>]`/`[Without<T>]` filters, `Entity`, `CommandBuffer` and an Exclusive `World` parameter) plus a generated loop over matching archetypes and chunks. `<AssemblyName>.GeneratedSystems.All` lists the assembly's descriptors sorted by full name, which is their registration order.
+- System diagnostics: `DNGECO010` (not a public or internal static void non-generic method), `DNGECO011` (unsupported parameter), `DNGECO012` (a Component declared twice), `DNGECO013` (contradicting `With`/`Without`), `DNGECO014` (an Exclusive System with a Query or filter), `DNGECO015` (data access to a Tag), `DNGECO016` (an ordering constraint names nothing, a warning because the target may live in another assembly), `DNGECO017` (an ordering cycle), `DNGECO018` (a constraint that reaches only other Phases), `DNGECO019` (two Systems with one full name).
 - Tested by golden generated-source tests in `tests/DotNetGE.Core.Tests/Golden`.
 - Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
 
