@@ -8,21 +8,61 @@
       "value": 0.0001,
       "reason": "Normals are unit vectors computed in single precision; rounding order is the only difference."
     },
+    "manifold-impulse": {
+      "value": 0.0001,
+      "reason": "Normal impulses are the solver's accumulated single-precision impulses (units of kg m/s, order 0.1 to 10); the engine ports the same soft-step solver, so only rounding order differs."
+    },
     "mass-relative": {
       "value": 0.00001,
       "reason": "Mass, centroid and rotational inertia are single-precision sums over the same triangles."
+    },
+    "mass-proxy-relative": {
+      "value": 0.02,
+      "reason": "Mass is not observable on the world, so the Cases measure it through a soft-contact collision (momentum exchange); the soft contact adds up to a percent of error that is not a mass error."
+    },
+    "pendulum-period-relative": {
+      "value": 0.01,
+      "reason": "The pendulum period is read off a simulated swing (zero crossings interpolated within a substep, semi-implicit Euler, a small but finite amplitude), so the measured period differs from the small-angle formula by a fraction of a percent."
     },
     "raycast-fraction": {
       "value": 0.0001,
       "reason": "Ray fractions are single-precision quotients; division order is the only difference."
     },
-    "step-position-m": {
+    "query-cast-tolerance": {
       "value": 0.001,
-      "reason": "Step results differ from Box2D only by single-precision rounding order in the soft-step solver (the engine solves contacts through the scalar path, Box2D through a wide path), amplified by a few hundred substeps."
+      "reason": "Shape casts and mover casts are GJK conservative advancement that stops within a fraction of the linear slop of the target, so a hand-computed fraction (the exact analytic one) is matched to a thousandth, not to rounding."
+    },
+    "step-position-m": {
+      "value": 0.00001,
+      "reason": "The engine ports Box2D's soft-step solver operation for operation and Box2D itself gives bit-identical results with 4-wide, 8-wide and scalar contact solvers and no fused multiply-add (eng/oracles/box2d/README.md), so only the maths library (sine, cosine, square root) can differ, by a few ulps."
     },
     "step-velocity-ms": {
-      "value": 0.005,
-      "reason": "Velocities carry the same rounding differences as positions, divided by a substep."
+      "value": 0.0001,
+      "reason": "Velocities carry the same few-ulp rounding differences as positions, divided by a substep (a factor of 240 at the default 60 Hz and 4 substeps)."
+    },
+    "step-rotation": {
+      "value": 0.00001,
+      "reason": "Rotations are cosine and sine pairs renormalised every substep; only the few-ulp maths library differences remain."
+    },
+    "step-angular-velocity-rads": {
+      "value": 0.0001,
+      "reason": "Angular velocities carry the same few-ulp rounding differences as linear velocities."
+    },
+    "step-chaotic-position-m": {
+      "value": 0.001,
+      "reason": "Used by the 200-body pile at steps where contacts have been created, broken and re-created for a second or more: a few-ulp difference grows with every impact, so late steps of that scene are compared at a millimetre. Early steps use step-position-m."
+    },
+    "step-chaotic-velocity-ms": {
+      "value": 0.01,
+      "reason": "Velocities of the pile's late steps grow their few-ulp differences the same way as its positions."
+    },
+    "ballistic-position-m": {
+      "value": 0.00001,
+      "reason": "A contact-free body follows a float recurrence that the Case evaluates with the same operations and order; only the multiplication of mass by inverse mass (not exactly one in single precision) differs."
+    },
+    "energy-increase-j": {
+      "value": 0.05,
+      "reason": "A resting restitution-0 stack of ten 1 kg boxes may not gain energy; soft contacts push penetrating bodies apart with up to ContactPushMaxVelocity, which can add a small amount per step while the stack settles."
     },
     "restore-position-m": {
       "value": 0.01,
