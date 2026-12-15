@@ -134,6 +134,15 @@ public partial struct PhysicsSettings2D
     /// <summary>The speed at which contacts push bodies apart, in metres per second.</summary>
     public float ContactPushMaxVelocity;
 
+    /// <summary>
+    /// The duration of one step in seconds when the step runs live; a Prediction re-run uses the step of the tick it replays. It must equal the Fixed Update
+    /// period of the game, because the Time Service is not available to a System body. 0 means 1/60.
+    /// </summary>
+    public float TimeStep;
+
+    /// <summary>Non-zero makes the step use the scalar contact solver instead of the SIMD one. Both give identical results; the switch exists so Cases can prove it.</summary>
+    public byte DisableSimd;
+
     /// <summary>False disables sleeping for the whole simulation.</summary>
     public byte EnableSleep;
 
@@ -152,6 +161,7 @@ public partial struct PhysicsSettings2D
         JointHertz = 60f,
         JointDampingRatio = 2f,
         ContactPushMaxVelocity = 3f,
+        TimeStep = 1f / 60f,
         EnableSleep = 1,
         EnableContinuous = 1,
     };

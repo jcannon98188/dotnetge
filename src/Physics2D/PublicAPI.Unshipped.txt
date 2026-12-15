@@ -96,11 +96,29 @@ DotNetGE.Physics2D.JointKind2D.Mouse = 4 -> DotNetGE.Physics2D.JointKind2D
 DotNetGE.Physics2D.JointKind2D.Prismatic = 1 -> DotNetGE.Physics2D.JointKind2D
 DotNetGE.Physics2D.JointKind2D.Revolute = 0 -> DotNetGE.Physics2D.JointKind2D
 DotNetGE.Physics2D.JointKind2D.Weld = 3 -> DotNetGE.Physics2D.JointKind2D
+DotNetGE.Physics2D.PhysicsException2D
+DotNetGE.Physics2D.PhysicsException2D.PhysicsException2D(string) -> void
+DotNetGE.Physics2D.PhysicsHit2D
+DotNetGE.Physics2D.PhysicsHit2D.Body.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics2D.PhysicsHit2D.Collider.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics2D.PhysicsHit2D.Fraction.get -> float
+DotNetGE.Physics2D.PhysicsHit2D.Normal.get -> System.Numerics.Vector2
+DotNetGE.Physics2D.PhysicsHit2D.PhysicsHit2D() -> void
+DotNetGE.Physics2D.PhysicsHit2D.PhysicsHit2D(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector2, System.Numerics.Vector2, float) -> void
+DotNetGE.Physics2D.PhysicsHit2D.Point.get -> System.Numerics.Vector2
+DotNetGE.Physics2D.PhysicsQueries2D
+DotNetGE.Physics2D.PhysicsQueries2D.CastShape(DotNetGE.Ecs.World, in DotNetGE.Physics2D.Collider2D, in DotNetGE.Physics2D.Pose2D, System.Numerics.Vector2, DotNetGE.Physics.CollisionFilter, out DotNetGE.Physics2D.PhysicsHit2D) -> bool
+DotNetGE.Physics2D.PhysicsQueries2D.ContactEvents(DotNetGE.Ecs.World) -> System.ReadOnlySpan<DotNetGE.Physics.ContactEvent>
+DotNetGE.Physics2D.PhysicsQueries2D.OverlapBox(DotNetGE.Ecs.World, System.Numerics.Vector2, System.Numerics.Vector2, DotNetGE.Physics.CollisionFilter, System.Span<DotNetGE.Physics2D.PhysicsHit2D>) -> int
+DotNetGE.Physics2D.PhysicsQueries2D.OverlapShape(DotNetGE.Ecs.World, in DotNetGE.Physics2D.Collider2D, in DotNetGE.Physics2D.Pose2D, DotNetGE.Physics.CollisionFilter, System.Span<DotNetGE.Physics2D.PhysicsHit2D>) -> int
+DotNetGE.Physics2D.PhysicsQueries2D.RayCastAll(DotNetGE.Ecs.World, System.Numerics.Vector2, System.Numerics.Vector2, DotNetGE.Physics.CollisionFilter, System.Span<DotNetGE.Physics2D.PhysicsHit2D>) -> int
+DotNetGE.Physics2D.PhysicsQueries2D.RayCastClosest(DotNetGE.Ecs.World, System.Numerics.Vector2, System.Numerics.Vector2, DotNetGE.Physics.CollisionFilter, out DotNetGE.Physics2D.PhysicsHit2D) -> bool
 DotNetGE.Physics2D.PhysicsSettings2D
 DotNetGE.Physics2D.PhysicsSettings2D.ContactDampingRatio -> float
 DotNetGE.Physics2D.PhysicsSettings2D.ContactHertz -> float
 DotNetGE.Physics2D.PhysicsSettings2D.ContactPushMaxVelocity -> float
 DotNetGE.Physics2D.PhysicsSettings2D.Default() -> DotNetGE.Physics2D.PhysicsSettings2D
+DotNetGE.Physics2D.PhysicsSettings2D.DisableSimd -> byte
 DotNetGE.Physics2D.PhysicsSettings2D.EnableContinuous -> byte
 DotNetGE.Physics2D.PhysicsSettings2D.EnableSleep -> byte
 DotNetGE.Physics2D.PhysicsSettings2D.Gravity -> System.Numerics.Vector2
@@ -110,6 +128,11 @@ DotNetGE.Physics2D.PhysicsSettings2D.MaximumLinearSpeed -> float
 DotNetGE.Physics2D.PhysicsSettings2D.PhysicsSettings2D() -> void
 DotNetGE.Physics2D.PhysicsSettings2D.RestitutionThreshold -> float
 DotNetGE.Physics2D.PhysicsSettings2D.SubStepCount -> int
+DotNetGE.Physics2D.PhysicsSettings2D.TimeStep -> float
+DotNetGE.Physics2D.PhysicsSystems2D
+DotNetGE.Physics2D.PhysicsSystems2D.All.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Physics2D.PhysicsSystems2D.Step.get -> DotNetGE.Systems.SystemDescriptor
+DotNetGE.Physics2D.PhysicsSystems2D.StepName = "Physics2D.Step" -> string
 DotNetGE.Physics2D.Points2D8
 DotNetGE.Physics2D.Points2D8.Points2D8() -> void
 DotNetGE.Physics2D.Pose2D
