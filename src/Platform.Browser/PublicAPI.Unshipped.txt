@@ -1,0 +1,53 @@
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.BrowserPlatformLayer(DotNetGE.Hosting.SurfaceDescription?) -> void
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Clock.get -> System.TimeSpan
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.CommandSink.get -> System.Action<byte[]>?
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.CommandSink.set -> void
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.CompleteStorageRead(int, DotNetGE.Hosting.StorageStatus, System.ReadOnlySpan<byte>) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.CompleteStorageWrite(int, DotNetGE.Hosting.StorageStatus) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.FailureSink.get -> System.Action<DotNetGE.Hosting.StartupFailure>?
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.FailureSink.set -> void
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Frame(System.TimeSpan) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.FrameCount.get -> long
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Game.get -> DotNetGE.Hosting.Game?
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Info.get -> DotNetGE.Hosting.PlatformInfo
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.InterfaceVersion.get -> int
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.IsSuspended.get -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Post(System.ReadOnlySpan<byte>) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Present(DotNetGE.Hosting.StartupFailure) -> void
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.QuitRequested.get -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Surface.get -> DotNetGE.Hosting.SurfaceDescription
+[unstable] DotNetGE.Platform.Browser.BrowserProtocol
+[unstable] DotNetGE.Platform.Browser.BrowserProtocol.CommandChannel = 3 -> uint
+[unstable] DotNetGE.Platform.Browser.BrowserProtocol.FirstDeviceChannel = 256 -> uint
+[unstable] DotNetGE.Platform.Browser.BrowserProtocol.InputChannel = 1 -> uint
+[unstable] DotNetGE.Platform.Browser.BrowserProtocol.InputEventSize = 32 -> int
+[unstable] DotNetGE.Platform.Browser.BrowserProtocol.LifecycleChannel = 2 -> uint
+[unstable] DotNetGE.Platform.Browser.BrowserProtocol.Version = 1 -> int
+[unstable] DotNetGE.Platform.Browser.InputMessageCodec
+[unstable] DotNetGE.Platform.Browser.InputMessageCodec.Encode(System.ReadOnlySpan<DotNetGE.Hosting.InputEvent>, System.ReadOnlySpan<char>, System.ReadOnlySpan<byte>) -> byte[]
+[unstable] DotNetGE.Platform.Browser.InputMessageCodec.TryDecode(System.ReadOnlySpan<byte>, out DotNetGE.Hosting.InputEvent[], out char[], out byte[]) -> bool
+[unstable] DotNetGE.Platform.Browser.PlatformCommandCodec
+[unstable] DotNetGE.Platform.Browser.PlatformCommandCodec.Encode(System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.PlatformCommand>) -> byte[]
+[unstable] DotNetGE.Platform.Browser.PlatformCommandCodec.TryDecode(System.ReadOnlySpan<byte>, System.Collections.Generic.List<DotNetGE.Hosting.PlatformCommand>) -> bool
+[unstable] DotNetGE.Platform.Browser.ShimMessage
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Height.get -> int
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Height.init -> void
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Kind.get -> DotNetGE.Platform.Browser.ShimMessageKind
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Kind.init -> void
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Scale.get -> float
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Scale.init -> void
+[unstable] DotNetGE.Platform.Browser.ShimMessage.ShimMessage() -> void
+[unstable] DotNetGE.Platform.Browser.ShimMessage.ShimMessage(DotNetGE.Platform.Browser.ShimMessageKind, int, int, float) -> void
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Width.get -> int
+[unstable] DotNetGE.Platform.Browser.ShimMessage.Width.init -> void
+[unstable] DotNetGE.Platform.Browser.ShimMessageCodec
+[unstable] DotNetGE.Platform.Browser.ShimMessageCodec.EncodeResume() -> byte[]
+[unstable] DotNetGE.Platform.Browser.ShimMessageCodec.EncodeSurface(int, int, float) -> byte[]
+[unstable] DotNetGE.Platform.Browser.ShimMessageCodec.EncodeSuspend() -> byte[]
+[unstable] DotNetGE.Platform.Browser.ShimMessageCodec.TryDecode(System.ReadOnlySpan<byte>, out DotNetGE.Platform.Browser.ShimMessage) -> bool
+[unstable] DotNetGE.Platform.Browser.ShimMessageKind
+[unstable] DotNetGE.Platform.Browser.ShimMessageKind.Resume = 3 -> DotNetGE.Platform.Browser.ShimMessageKind
+[unstable] DotNetGE.Platform.Browser.ShimMessageKind.Surface = 1 -> DotNetGE.Platform.Browser.ShimMessageKind
+[unstable] DotNetGE.Platform.Browser.ShimMessageKind.Suspend = 2 -> DotNetGE.Platform.Browser.ShimMessageKind
