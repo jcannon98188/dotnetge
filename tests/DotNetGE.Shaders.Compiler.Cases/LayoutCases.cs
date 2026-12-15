@@ -46,19 +46,22 @@ public static class LayoutCases
     }
 
     [Case]
-    public static void Uniform_buffers_need_sixteen_byte_array_strides()
+    public static void Uniform_buffers_use_the_standard_layout_of_storage_buffers()
     {
+        // uniform_buffer_standard_layout: the 16-byte array stride and structure rounding rules of the original uniform layout no longer apply (Tint agrees).
         Wgsl.Accepts("@group(0) @binding(0) var<uniform> u: array<vec4f, 4>;");
-        Wgsl.Rejects("@group(0) @binding(0) var<uniform> u: array<f32, 4>;", "InvalidLayout");
-        Wgsl.Rejects("@group(0) @binding(0) var<uniform> u: array<vec2f, 4>;", "InvalidLayout");
+        Wgsl.Accepts("@group(0) @binding(0) var<uniform> u: array<f32, 4>;");
+        Wgsl.Accepts("@group(0) @binding(0) var<uniform> u: array<vec2f, 4>;");
+        Wgsl.Accepts("requires uniform_buffer_standard_layout;\n@group(0) @binding(0) var<uniform> u: array<f32, 4>;");
         Wgsl.Accepts("@group(0) @binding(0) var<storage> s: array<f32, 4>;");
     }
 
     [Case]
-    public static void Uniform_structure_members_follow_the_rounding_rule()
+    public static void Structure_members_in_uniform_buffers_follow_the_natural_layout()
     {
         Wgsl.Accepts("struct Inner { a: f32 }\nstruct Outer { @size(16) inner: Inner, b: f32 }\n@group(0) @binding(0) var<uniform> u: Outer;");
-        Wgsl.Rejects("struct Inner { a: f32 }\nstruct Outer { inner: Inner, b: f32 }\n@group(0) @binding(0) var<uniform> u: Outer;", "InvalidLayout");
+        Wgsl.Accepts("struct Inner { a: f32 }\nstruct Outer { inner: Inner, b: f32 }\n@group(0) @binding(0) var<uniform> u: Outer;");
+        Wgsl.Rejects("@group(0) @binding(0) var<uniform> u: array<vec4f>;", "InvalidType");
     }
 
     [Case]

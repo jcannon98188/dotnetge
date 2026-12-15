@@ -907,6 +907,25 @@
         "outputSha256": "c39010d27428d1b7851805e16754023792eb5ce2341cdf16378b94e98cf6d78a",
         "exitCode": 0
       }
+    },
+    {
+      "name": "tint-wgsl-own",
+      "oracle": "tint",
+      "mode": "verdicts",
+      "pattern": "*.wgsl",
+      "args": [
+        "--format",
+        "wgsl",
+        "{input}"
+      ],
+      "input": "tests/corpus/wgsl/own",
+      "output": "tests/corpus/wgsl/own.tint.verdicts.txt",
+      "recorded": {
+        "oracleVersion": "dawn-v20261214.194255",
+        "inputSha256": "2b7fd998d6d31663f15dceefbefa29aec64069d01247e9b3e9f4fbcac5d377ae",
+        "outputSha256": "c07a365fd6f178a204c1490a0408628260c731553e36feaeb8e950522fd04697",
+        "exitCode": 0
+      }
     }
   ]
 }

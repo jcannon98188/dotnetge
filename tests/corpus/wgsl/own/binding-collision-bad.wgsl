@@ -1,0 +1,3 @@
+@group(0) @binding(0) var<uniform> a: vec4f;
+@group(0) @binding(0) var<uniform> b: vec4f;
+@fragment fn f() { _ = a; _ = b; }

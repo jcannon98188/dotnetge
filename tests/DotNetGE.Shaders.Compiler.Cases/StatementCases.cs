@@ -13,7 +13,9 @@ public static class StatementCases
         Wgsl.Rejects(Wgsl.InMain("const a = 1; a = 2;"), "InvalidAssignmentTarget");
         Wgsl.Rejects("fn f(p: i32) { p = 2; }" + Wgsl.InMain(""), "InvalidAssignmentTarget");
         Wgsl.Rejects(Wgsl.InMain("1 = 2;"), "ExpectedStatement");
-        Wgsl.Rejects(Wgsl.InMain("var v = vec3f(); v.xy = vec2f();"), "InvalidAssignmentTarget");
+        Wgsl.Accepts(Wgsl.InMain("var v = vec3f(); v.xy = vec2f(); v.zx = vec2f(1.0);"));
+        Wgsl.Rejects(Wgsl.InMain("var v = vec3f(); v.xx = vec2f();"), "InvalidAssignmentTarget");
+        Wgsl.Rejects(Wgsl.InMain("var v = vec3f(); v.xy = vec3f();"), "TypeMismatch");
         Wgsl.Accepts(Wgsl.InMain("var v = vec3f(); v.x = 1.0; (v.y) = 2.0; v[2] = 3.0;"));
     }
 
@@ -187,4 +189,22 @@ public static class StatementCases
         Wgsl.Rejects("fn a() { b(); }\nfn b() { a(); }" + Wgsl.InMain(""), "CyclicDeclaration");
         Wgsl.Accepts("fn a() { b(); }\nfn b() { }" + Wgsl.InMain("a();"));
     }
+
+    [Case]
+    public static void A_swizzle_of_a_vector_variable_can_be_assigned_when_its_components_differ()
+    {
+        Wgsl.Accepts(Wgsl.InMain("var v = vec3f(); v.zy = vec2f(1.0, 2.0); v.xz += vec2f(1.0);"));
+        Wgsl.Rejects(Wgsl.InMain("var v = vec3f(); v.xx = vec2f();"), "InvalidAssignmentTarget");
+        Wgsl.Rejects(Wgsl.InMain("let v = vec3f(); v.xy = vec2f();"), "InvalidAssignmentTarget");
+        Wgsl.Rejects(Wgsl.InMain("var v = vec3f(); v.xy = vec3f();"), "TypeMismatch");
+    }
+
+    [Case]
+    public static void A_module_scope_var_takes_its_type_from_the_initializer()
+    {
+        Wgsl.Accepts("var<private> a = 2.0;\nvar<private> b = array(1, 2, 3);\nfn f() -> f32 { return a + f32(b[0]); }");
+        Wgsl.Rejects("var<private> a;", "InvalidType");
+        Wgsl.Rejects("var<workgroup> a = 1;", "InvalidAddressSpace");
+    }
+
 }

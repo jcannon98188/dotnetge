@@ -3,3 +3,4 @@
 *.cmd text eol=crlf
 tests/recordings/** text eol=lf
 eng/oracles/*.json text eol=lf
+tests/corpus/** text eol=lf

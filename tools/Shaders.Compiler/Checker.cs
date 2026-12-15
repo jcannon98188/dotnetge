@@ -86,7 +86,6 @@ internal sealed partial class Checker
     private readonly List<GlobalSymbol> _order = [];
     private readonly List<ConstAssertStmt> _moduleAsserts = [];
     private readonly HashSet<string> _extensions = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _features = new(StringComparer.Ordinal);
 
     private Checker(SourceText source, DiagnosticBag diagnostics)
     {
@@ -215,10 +214,7 @@ internal sealed partial class Checker
                     if (!s_knownFeatures.Contains(directive.Names[i]))
                     {
                         Err(Diagnostics.UnknownExtension, directive.NameSpans[i], $"'{directive.Names[i]}' is not a WGSL language feature this compiler knows.");
-                        continue;
                     }
-
-                    _features.Add(directive.Names[i]);
                 }
 
                 break;
@@ -635,7 +631,7 @@ internal sealed partial class Checker
         IrExpr? init = null;
         if (decl.Init is not null)
         {
-            init = CheckValue(decl.Init, null);
+            init ??= CheckValue(decl.Init, null);
             if (init is null)
             {
                 return null;
@@ -706,11 +702,23 @@ internal sealed partial class Checker
 
     private IrVariable? ResolveGlobalVar(VarDecl decl)
     {
-        var type = decl.Type is null ? null : ResolveType(decl.Type, null);
-        if (decl.Type is null)
+        IrType? type;
+        IrExpr? init = null;
+        if (decl.Type is not null)
         {
-            Err(Diagnostics.InvalidType, decl.NameSpan, "A module-scope variable needs a declared type.");
+            type = ResolveType(decl.Type, null);
+        }
+        else if (decl.Init is null)
+        {
+            Err(Diagnostics.InvalidType, decl.NameSpan, "A module-scope variable needs a type or an initializer.");
             return null;
+        }
+        else
+        {
+            // The type is inferred from the initializer, as for a local var.
+            init = CheckValue(decl.Init, null);
+            init = init is null ? null : Concretize(init, decl.Init.Span);
+            type = init?.Type;
         }
 
         if (type is null)
@@ -775,12 +783,11 @@ internal sealed partial class Checker
             access = mode.Value;
         }
 
-        if (!ValidateStoreType(type, space, decl.Type.Span, decl.Name))
+        if (!ValidateStoreType(type, space, (decl.Type ?? decl.Init!).Span, decl.Name))
         {
             return null;
         }
 
-        IrExpr? init = null;
         if (decl.Init is not null)
         {
             if (space != AddressSpace.Private)
@@ -840,11 +847,6 @@ internal sealed partial class Checker
         else if (!isResource && (variable.Group is not null || variable.Binding is not null))
         {
             Err(Diagnostics.InvalidAttribute, decl.NameSpan, "@group and @binding only apply to uniform, storage, texture and sampler variables.");
-        }
-
-        if (isResource && space != AddressSpace.Handle)
-        {
-            CheckHostLayout(type, space, decl.Type.Span);
         }
 
         if (space == AddressSpace.Storage && access != AccessMode.ReadWrite && Types.ContainsAtomic(type))
@@ -952,64 +954,6 @@ internal sealed partial class Checker
                 }
 
                 return true;
-        }
-    }
-
-    /// <summary>Address space layout constraints of WGSL 13.4.4 for uniform buffers (and the standard layout of storage).</summary>
-    private void CheckHostLayout(IrType type, AddressSpace space, SourceSpan span)
-    {
-        if (space != AddressSpace.Uniform || _features.Contains("uniform_buffer_standard_layout"))
-        {
-            return;
-        }
-
-        CheckUniformLayout(type, span);
-    }
-
-    private void CheckUniformLayout(IrType type, SourceSpan span)
-    {
-        switch (type)
-        {
-            case ArrayType a:
-                {
-                    var stride = Types.ArrayStride(a);
-                    if (stride % 16 != 0)
-                    {
-                        Err(Diagnostics.InvalidLayout, span, $"The array stride of '{type}' is {stride} bytes; arrays in the uniform address space need a stride that is a multiple of 16.");
-                        return;
-                    }
-
-                    CheckUniformLayout(a.Element, span);
-                    break;
-                }
-
-            case StructType s:
-                {
-                    for (var i = 0; i < s.Members.Count; i++)
-                    {
-                        var member = s.Members[i];
-                        var required = member.Type is StructType or ArrayType ? Types.RoundUp(16, Types.AlignOf(member.Type)) : Types.AlignOf(member.Type);
-                        if (member.Offset % required != 0)
-                        {
-                            Err(Diagnostics.InvalidLayout, span, $"The member '{member.Name}' of '{s.Name}' is at offset {member.Offset}; in the uniform address space it must be a multiple of {required}.");
-                            return;
-                        }
-
-                        if (member.Type is StructType nested && i + 1 < s.Members.Count)
-                        {
-                            var next = s.Members[i + 1];
-                            if (next.Offset < member.Offset + Types.RoundUp(16, nested.Size))
-                            {
-                                Err(Diagnostics.InvalidLayout, span, $"The member '{next.Name}' of '{s.Name}' follows a structure member too closely; in the uniform address space the structure's size is rounded up to a multiple of 16.");
-                                return;
-                            }
-                        }
-
-                        CheckUniformLayout(member.Type, span);
-                    }
-
-                    break;
-                }
         }
     }
 

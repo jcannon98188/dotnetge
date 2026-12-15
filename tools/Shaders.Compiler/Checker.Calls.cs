@@ -716,7 +716,7 @@ internal sealed partial class Checker
     private IrExpr? CheckSpecialBuiltin(CallExpr call, string name, List<IrExpr> args)
     {
         var span = call.Span;
-        if (name.StartsWith("texture", StringComparison.Ordinal))
+        if (name.StartsWith("texture", StringComparison.Ordinal) && name != "textureBarrier")
         {
             return CheckTextureBuiltin(call, name, args);
         }

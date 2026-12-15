@@ -331,6 +331,36 @@ internal sealed partial class Checker
         return reference;
     }
 
+    /// <summary>
+    /// Checks the left side of an assignment. Besides a reference, it may be a swizzle of a vector reference with several distinct components
+    /// (the swizzle_assignment language feature): the IR keeps it as a swizzle of the reference, typed as a reference to the narrower vector.
+    /// </summary>
+    private IrExpr? CheckAssignTarget(Expr target, Scope scope)
+    {
+        if (target is MemberExpr member)
+        {
+            var baseExpr = CheckBase(member.Base, scope);
+            if (baseExpr is null)
+            {
+                return null;
+            }
+
+            if (baseExpr.Type is ReferenceType { Store: VectorType vector } reference && TrySwizzle(member.Member, vector.Size, out var components) && components.Length > 1)
+            {
+                if (components.Distinct().Count() != components.Length)
+                {
+                    Err(Diagnostics.InvalidAssignmentTarget, member.MemberSpan, $"The swizzle '{member.Member}' repeats a component, so it cannot be assigned to.");
+                    return null;
+                }
+
+                var written = Types.Ref(reference.Space, Types.Vec(components.Length, vector.Element), reference.Access);
+                return new IrSwizzle(baseExpr, components) { Type = written, Span = member.Span };
+            }
+        }
+
+        return CheckRaw(target, scope);
+    }
+
     private IrStatement? CheckAssign(AssignStmt assign, Scope scope)
     {
         if (assign.Target is null)
@@ -356,7 +386,7 @@ internal sealed partial class Checker
             return new IrEvaluate(phony) { Span = assign.Span };
         }
 
-        var target = CheckRaw(assign.Target, scope);
+        var target = CheckAssignTarget(assign.Target, scope);
         var value = CheckValue(assign.Value, scope);
         var reference = RequireWritable(target, assign.Target.Span);
         if (reference is null || value is null)
