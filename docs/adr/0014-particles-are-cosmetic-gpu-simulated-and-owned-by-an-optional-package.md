@@ -26,4 +26,4 @@ An Emitter Definition describes exactly one emitter; a compound visual such as a
 - The particle package needs the WebGPU Baseline, including storage buffers in the vertex stage. Browser V1 requests core WebGPU only (ADR 0008), so there is no compatibility-mode case: where the Baseline is unavailable the Game does not start, and Particles need no degraded or alternative draw path.
 - Deferred: sub-emitters, ribbon trails, mesh Particles, soft (depth-faded) Particles, per-Emitter GPU sorting, collision with the physics world or the depth buffer, custom simulation code, and prewarm. The ring and per-Emitter table leave room to add GPU-side spawning (atomic counters and indirect arguments) later.
 - Trails in V1 are a world-space Emitter on a moving Entity with velocity-stretched quads.
-- The shared conformance suite gains a particle kernel check against the test-only reference simulator.
+- The shared conformance suite gains a particle kernel check against the test-only reference simulator, read back through an internal test hook that is compiled out of Release builds (ADR 0020).

@@ -15,8 +15,10 @@ All native bindings (SDL3, Vulkan from `vk.xml`, D3D12 from DirectX-Headers) com
 
 ## Consequences
 
-- Metal bindings for macOS need an `objc_msgSend` approach and are deferred to the macOS work.
+- Metal bindings for macOS need an `objc_msgSend` approach; ADR 0032 settles it: the same generator, fed by a hand-curated Metal subset, no third-party Metal package.
 - Vulkan device functions are loaded through `vkGetDeviceProcAddr`; Vulkan loader names are per platform.
 - The Platform Layer interface and the browser message protocol must define the Surface description and the Input Batch so that desktop, browser and headless are interchangeable.
 - The binding generator is a maintained part of the repo, including tracking `vk.xml` and DirectX-Headers releases.
+- SDL3's audio streams also provide the desktop audio output (the Audio Sink), bound by the same generator; the exception adds no new native dependency (ADR 0025).
 - Whether a headless Game has a null or software graphics Service is decided with the rendering abstraction, not here.
+- ADR 0033 says `layer.Run(game)` need not block or return and "the Game thread" is whichever thread the layer calls `Frame` on, so the iOS and Android layers use SDL3 main callbacks while the desktop layer keeps `SDL_MAIN_HANDLED` and its own pump; V1 declares no iOS or Android runtime identifiers or native packs.

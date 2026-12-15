@@ -1,0 +1,36 @@
+# All packages version in lockstep, with Stable and Unstable API tiers and gated baseline moves
+
+Every published package, including `DotNetGE.Sdk`, the generators and the `Conformance.*` packages, carries one **Engine Version** and ships in one release, tagged `vX.Y.Z`, so out-of-tree code pins one number. Packages use the `DotNetGE.` prefix (reserved on nuget.org) and are published only by the tagged-release CI workflow through nuget.org trusted publishing (GitHub OIDC), with deterministic builds, SourceLink and symbol packages. Nightly prereleases go to a separate feed. The pinned SDL3 native-asset packages record the upstream release and checksum. Package signing and SBOMs are not in V1 and can be added without changing this policy.
+
+The promise has two tiers, marked in source and enforced by an analyzer. The **Stable** tier is the game-facing API. The **Unstable** tier is every SPI (Backend, Platform Layer, Audio Backend, Transport), the Command Stream and browser message layouts, and the lighting WGSL modules that Renderers publish for Particles. Before 1.0 the version is `0.x`: any minor release may break any API, and every break is listed in the release notes. 1.0 happens only when the Stable tier has been through a real game build and the Hardware Lane is green on the release commit. After 1.0, a Stable API breaks only in a major version and is deprecated for at least one full minor release first. Unstable APIs may break in any minor release, announced in a dedicated "SPI changes" section of the release notes. The Merge Gate runs a public-API check (shipped and unshipped API files, and a package diff against the previous release), so every API change is a reviewable diff.
+
+Each SPI keeps its own integer **Interface Version**, checked at start-up or handshake (ADRs 0016 and 0021) and bumped on every breaking change. Out-of-tree implementers depend on an exact Engine Version, never a range, and take their Conformance Suite from the same version; the stub sample of ADR 0029 is their migration template and is built in the Merge Gate on every change. An SPI is promoted to Stable only by its own later ADR, and only after a real out-of-tree implementation exists. The lighting modules carry no per-module version; the Shader Compiler's build checks and lockstep releases catch breaks. The text package's shaper and atlas-source seams (ADR 0015) stay internal through 1.0 and are opened only by an ADR, as an Unstable SPI first.
+
+Persisted and wire formats are matched strictly in V1. A Content Pack, a Recording or a Recorded Oracle Output carries a format version and the Engine Version that wrote it, and a mismatch is a clear error with no cross-version loading; when a format changes, the same PR regenerates or migrates the committed files through an `eng/Build` lane. The network handshake compares the Engine Version and a Game-declared build id, and mismatched peers are refused. HMR Snapshots stay session-local (ADR 0004).
+
+The .NET baseline and the browser runtime move together, on a trigger and not at .NET 12 GA: .NET 12 has shipped, the CoreCLR-WASM nightly smoke lane (ADR 0006) has been green for about four weeks on the conformance suites, and the worker-hosting and cross-origin-isolation question of ADR 0006 has an answer. The move is one release with no multi-targeting (a new `net12.0` target), announced one release ahead, and the last `net11.0` release then gets security and critical fixes only. The pinned SDL3 version (ADR 0007) is only ever a tagged release. A scheduled bot may propose a patch bump, which merges only when the Platform Layer Conformance Suite and the Hardware Lane pass. A bump rides in a patch release only when it fixes a bug or security issue we hit, and otherwise ships in the next minor. An SDL major version needs an ADR, and the pin and the generated `Bindings.Sdl3` header version change together.
+
+Releases are cut on demand from main when the Hardware Lane is green on the exact release commit, not on a calendar. Before 1.0 only the latest line is supported and there are no backports. After 1.0 the latest minor gets patch releases, and the previous major gets security and critical fixes until the announcement window above has elapsed. A security fix gets a patch release as soon as it is merged and the gate is green.
+
+Every PR that changes public API or an SPI adds a **Change Fragment** under `changes/`, with a kind (`breaking`, `feature`, `fix`, `spi`) and a short migration note with before and after code. The Merge Gate fails if the public-API check shows a diff and no matching fragment exists, and `eng/Build` generates the release notes from the fragments, so no one writes notes by hand. Deprecation uses `[Obsolete]` with a stable `DNGE`-prefixed diagnostic id and a message naming the replacement and the removal version; before 1.0 deprecating before removal is optional.
+
+We chose lockstep over independent per-package versions (ADR 0029 makes every cross-package change atomic, and independent versions would bring back the coordinated releases that agent-built work cannot afford) and a two-tier promise over freezing everything (the API is not settled, and the SPIs have no implementer yet to learn from).
+
+## Considered Options
+
+- **Independent versions per package:** finer upgrade control, but a compatibility matrix across about 35 packages and a release decision per package.
+- **Freezing the SPIs at 1.0:** reassuring for console ports, but it would freeze shapes no out-of-tree implementer has yet exercised.
+- **A moving baseline at .NET 12 GA:** simple, but the browser would switch runtimes before CoreCLR-WASM had proved itself on our suites.
+- **Version ranges for out-of-tree SPI implementers:** easier for them, but an unstable SPI makes any range a promise we would break.
+- **Hand-written release notes:** familiar, but agent contributors drift from them; fragments tied to the API diff make the note a Merge Gate fact.
+- **Cross-version loading of Content Packs and Recordings in V1:** friendlier upgrades, but a migration surface we cannot test before the formats settle.
+- **Calendar releases or long-term support lines before 1.0:** predictable, but a backport burden with no users to justify it.
+
+## Consequences
+
+- Settles the stability policy that ADR 0008 left open for the Backend SPI, and the version policy for the Platform Layer interface (ADR 0016) and the Command Stream (ADR 0021); both stay Unstable and gain an Interface Version.
+- Settles the versioning and publishing questions ADR 0029 left to this ticket, and adds three Merge Gate checks: the public-API check, the change-fragment check and the package-diff against the previous release.
+- Fixes the trigger for the Mono-to-CoreCLR move of ADR 0006 and the SDL3 bump policy of ADR 0007.
+- Keeps the text seams of ADR 0015 internal and the lighting modules of ADR 0014 Unstable, so neither is a V1 promise to out-of-tree code.
+- `eng/Build` gains a release lane (tag, publish, release notes from fragments) and a migrate lane for Recordings and Recorded Oracle Outputs; their command lines and the fragment file schema are left to build planning.
+- Content Packs and network peers do not interoperate across Engine Versions in V1; a cross-version story is a later decision.

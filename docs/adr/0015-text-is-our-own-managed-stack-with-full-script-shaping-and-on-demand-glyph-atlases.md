@@ -24,10 +24,11 @@ Layout is an engine-owned Service that takes text from the World's text store (A
 
 ## Consequences
 
-- The asset pipeline must bake fonts to engine font assets, build String Tables and spans, decode WOFF and WOFF2 at build time, and optionally pre-bake glyph sets.
+- The asset pipeline must bake fonts to engine font assets, build String Tables and spans, decode WOFF and WOFF2 at build time, and optionally pre-bake glyph sets; these are decided in ADR 0024, which also settles that localised text is held as a reference resolved at layout and that String Table messages carry markup placeholders (so "the engine has no markup parser" holds for literals and spans, not for messages).
 - The ECS data model and Snapshot must support the World-owned text store and its spans (already required by ADR 0012).
 - The Platform Layer's input contract for the GUI (text, composition and key events, caret rectangle) is unchanged by this decision.
-- The test strategy gains the Unicode conformance files, differential shaping tests against HarfBuzz and rasteriser diffs against FreeType, with the corpus of fonts as test data.
+- The test strategy gains the Unicode conformance files, differential shaping tests against HarfBuzz and rasteriser diffs against FreeType, with the corpus of fonts as test data; ADR 0020 sets the gates (exact for the Unicode files, zero diffs plus a justified allowlist for shaping, ratcheting tolerances for rasteriser diffs) and fetches OFL-licensed test fonts by hash.
 - The repo layout gains the text package and the source generators for Unicode data and CLDR data.
 - Deferred and not precluded: variable fonts, SVG-in-OpenType, hinting, locale-aware collation, direct curve rendering, and public extension seams for custom shapers or atlas sources.
-- Arabic and Indic text in the GUI also needs bidi-aware caret movement, selection and layout mirroring, which belong to the GUI's text input work and are checked against this layout result.
+- Arabic and Indic text in the GUI also needs bidi-aware caret movement, selection and layout mirroring, which belong to the GUI's text input work and are checked against this layout result; ADR 0026 settles them.
+- Amended by ADR 0026: the text package also implements UAX #29 word boundaries (`WordBreakTest` is a fourth exact Unicode oracle; dictionary segmentation for Thai, Lao, Khmer, Myanmar and CJK is not in V1), and a Text Layout provides caret stops with direction and affinity, a point hit-test, selection rectangles for a range and line edges.

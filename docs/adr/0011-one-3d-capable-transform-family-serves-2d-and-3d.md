@@ -18,3 +18,4 @@ Smoothing between Fixed Updates is opt-in. An Entity with the interpolation Tag 
 - Transform Components are plain bytes, so Snapshots, replication and Reload treat them like any other Component (ADRs 0002, 0004, 0005).
 - Spawning a Scene must remap parent links between Entity handles, which belongs to the asset pipeline.
 - Large-world precision (very distant origins in single precision) is not addressed here.
+- Amended by ADR 0028: an Entity attached to a skeleton Joint by a Socket is drawn from the Joint matrix and the root's interpolated world Transform and is never tagged for interpolation itself; gameplay and Physics see its latest world Transform.

@@ -6,3 +6,7 @@ The Platform Layer calls the Game once per Frame; the core has no blocking loop 
 
 - **MonoGame-style `Game` with `Update`/`Draw` overrides and a blocking `Run()`**: familiar, but cannot run in the browser and lets logic bypass the ECS split.
 - **Builder/app model with no `Game` class (Bevy-style)**: purely systems-first, but loses the recognisable entry point.
+
+## Consequences
+
+- Amended by ADR 0031: a new `Input` Phase runs once per Frame before the Fixed Updates, for input routing and gesture recognition (glossary Phase and Frame updated).

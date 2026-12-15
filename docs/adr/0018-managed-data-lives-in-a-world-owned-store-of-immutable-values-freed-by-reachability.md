@@ -21,6 +21,6 @@ Systems receive the Text Store as an injected parameter with one whole-store rea
 - The generator rejects a Prediction Set System (ADR 0013) that writes a `TextHandle` field or takes write access to the Text Store, as it already rejects writing a Resource. Predicted Entities can carry text, and the Server's replicated text overwrites on reconcile.
 - The generated Component descriptors must record `TextHandle` fields, because the sweep, the Snapshot, Replication and Entity cloning all read them.
 - The sweep's roots are unmanaged data only, and its trigger is a count of allocations, not time, so it is deterministic.
-- The GUI text input (ADR 0012) may keep a mutable editing buffer outside the store and commit a new value; that is for its own ticket to decide.
-- The text encoding inside a value's payload is left to the text package (ADR 0015).
+- The GUI text input (ADR 0012) keeps no mutable editing buffer: ADR 0026 settles that every edit commits a new value, and that the only text-related managed state outside the store (the Composition string and the undo history) lives in a GUI Service that is neither a sweep root nor in the Snapshot.
+- A text value is a literal (a UTF-16 string and spans) or a localised reference (a String Table id and plain arguments) resolved at layout against the current Locale (ADR 0024); both are plain data to the sweep, the Snapshot and Replication, a reference holds no handles, and Replication sends a reference as its id and arguments.
 - Deferred and not precluded: further store kinds such as `Buffer<T>`, deduplicating equal texts, and rewinding text in a Prediction Set.
