@@ -101,6 +101,12 @@
       "expectedCount": 17
     },
     {
+      "name": "Input",
+      "host": "tests/DotNetGE.Input.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Input.Cases.Host.Wasm",
+      "expectedCount": 73
+    },
+    {
       "name": "Scenes",
       "host": "tests/DotNetGE.Scenes.Cases.Host",
       "wasmHost": "tests/DotNetGE.Scenes.Cases.Host.Wasm",

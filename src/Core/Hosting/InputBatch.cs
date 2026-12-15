@@ -134,6 +134,39 @@ public enum InputEventKind
     /// are the pointer's X and Y in physical Surface pixels.
     /// </summary>
     Wheel = 13,
+
+    /// <summary>Relative pointer motion while the pointer is locked (see <see cref="PlatformCommandKind.PointerLock"/>). <c>A</c> and <c>B</c> are the movement in physical pixels, Y down.</summary>
+    PointerDelta = 14,
+
+    /// <summary>A gamepad was connected. <c>A</c> is the id the layer gives it while it is connected and <c>B</c> a stable identity of the physical device (zero when the layer cannot tell), so a returning pad is recognised under a new id.</summary>
+    GamepadConnected = 15,
+
+    /// <summary>A gamepad was disconnected. <c>A</c> is its id.</summary>
+    GamepadDisconnected = 16,
+
+    /// <summary>A gamepad button went down. <c>A</c> is the gamepad's id and <c>B</c> the standard button number (0 is South, then East, West, North, Back, Guide, Start, left stick, right stick, left shoulder, right shoulder, D-pad up, down, left, right).</summary>
+    GamepadButtonDown = 17,
+
+    /// <summary>A gamepad button went up. Same payload as <see cref="GamepadButtonDown"/>.</summary>
+    GamepadButtonUp = 18,
+
+    /// <summary>A gamepad axis moved. <c>A</c> is the gamepad's id, <c>B</c> the standard axis number (0 left X, 1 left Y, 2 right X, 3 right Y, 4 left trigger, 5 right trigger) and <c>C</c> the position from -32768 to 32767 (triggers 0 to 32767).</summary>
+    GamepadAxis = 19,
+
+    /// <summary>A finger touched the screen. <c>A</c> is the finger's id, <c>B</c> and <c>C</c> are X and Y in physical Surface pixels and <c>D</c> the platform's tap count (1 for a first tap, 2 for a second in quick succession, and so on).</summary>
+    TouchDown = 20,
+
+    /// <summary>A finger moved. <c>A</c> is the finger's id and <c>B</c> and <c>C</c> are X and Y.</summary>
+    TouchMove = 21,
+
+    /// <summary>A finger lifted. Same payload as <see cref="TouchDown"/>.</summary>
+    TouchUp = 22,
+
+    /// <summary>The system took a finger's touch away (a palm, a system gesture). <c>A</c> is the finger's id.</summary>
+    TouchCancel = 23,
+
+    /// <summary>The platform answered a <see cref="PlatformCommandKind.PointerLock"/> command. <c>A</c> is 1 when the pointer is now locked and 0 when it is not.</summary>
+    PointerLockChanged = 24,
 }
 
 /// <summary>The modifier keys held when a key event happened: the mask in <c>C</c> of <see cref="InputEventKind.KeyDown"/> and <see cref="InputEventKind.KeyUp"/>.</summary>
