@@ -16,12 +16,25 @@ public sealed class ShaderBuildOptions
     /// to build; <c>null</c> skips the check (the generated <c>RequireFeature</c> attributes make the launcher's generator do it).
     /// </summary>
     public IReadOnlyCollection<string>? BackendFeatures { get; init; }
+
+    /// <summary>True (the default) to emit a SPIR-V module for every Variant; false to stop at the typed IR.</summary>
+    public bool EmitSpirv { get; init; } = true;
+
+    /// <summary>The SPIR-V minor version of the emitted modules (3 to 5).</summary>
+    public int SpirvMinorVersion { get; init; } = 3;
 }
 
 /// <summary>One compiled Variant of a Shader: the WGSL its toggles select, the Features it needs and its typed IR.</summary>
 public sealed class ShaderVariant
 {
-    internal ShaderVariant(string name, IReadOnlyList<string> toggles, IReadOnlyList<string> features, IReadOnlyList<string> optionalFeatures, string wgsl, IrModule? module)
+    internal ShaderVariant(
+        string name,
+        IReadOnlyList<string> toggles,
+        IReadOnlyList<string> features,
+        IReadOnlyList<string> optionalFeatures,
+        string wgsl,
+        IrModule? module,
+        SpirvResult? spirv = null)
     {
         Name = name;
         Toggles = toggles;
@@ -29,7 +42,11 @@ public sealed class ShaderVariant
         OptionalFeatures = optionalFeatures;
         Wgsl = wgsl;
         Module = module;
+        Spirv = spirv;
     }
+
+    /// <summary>The SPIR-V module of this Variant; <c>null</c> when it was not emitted.</summary>
+    public SpirvResult? Spirv { get; }
 
     /// <summary>The Variant's name, such as <c>Dual</c>; <c>Default</c> for the one a Shader without <c>#variant</c> gets.</summary>
     public string Name { get; }
@@ -62,8 +79,10 @@ public sealed class ShaderBuildResult
         IReadOnlyList<string> required,
         IReadOnlyList<OptionalFeature> optional,
         IReadOnlyList<SourceLine> lines,
-        bool succeeded)
+        bool succeeded,
+        ShaderReflection? reflection = null)
     {
+        Reflection = reflection;
         Name = name;
         Diagnostics = diagnostics;
         Variants = variants;
@@ -90,6 +109,9 @@ public sealed class ShaderBuildResult
 
     /// <summary>The Features of <c>#optional</c> with the toggle each defines.</summary>
     public IReadOnlyList<OptionalFeature> OptionalFeatures { get; }
+
+    /// <summary>What the generator needs to know about the Shader; <c>null</c> when the build failed.</summary>
+    public ShaderReflection? Reflection { get; }
 
     /// <summary>The source file (<c>&lt;shader&gt;</c> for the Shader itself, else the import name) and one-based line a diagnostic points at.</summary>
     public (string File, int Line) Locate(SourceSpan span)
@@ -133,13 +155,24 @@ public static partial class ShaderBuilder
         {
             foreach (var declaration in declared)
             {
-                var variant = BuildVariant(shader, declaration, diagnostics, seen);
+                var variant = BuildVariant(shader, declaration, diagnostics, seen, options ?? new ShaderBuildOptions());
                 variants.Add(variant);
             }
         }
 
+        ShaderReflection? reflection = null;
+        if (!diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error) && variants.Count > 0)
+        {
+            var found = new List<ShaderDiagnostic>();
+            reflection = ShaderReflector.Reflect(name, shader.Required, shader.Optional, variants, found);
+            foreach (var diagnostic in found)
+            {
+                Add(diagnostics, seen, diagnostic);
+            }
+        }
+
         var succeeded = !diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error);
-        return new ShaderBuildResult(name, diagnostics, succeeded ? variants : [], shader.Required, shader.Optional, shader.Lines, succeeded);
+        return new ShaderBuildResult(name, diagnostics, succeeded ? variants : [], shader.Required, shader.Optional, shader.Lines, succeeded, succeeded ? reflection : null);
     }
 
     private static void CheckVariantList(PreprocessedShader shader, IReadOnlyList<VariantDeclaration> declared, DiagnosticBag bag)
@@ -184,7 +217,12 @@ public static partial class ShaderBuilder
         }
     }
 
-    private static ShaderVariant BuildVariant(PreprocessedShader shader, VariantDeclaration declaration, List<ShaderDiagnostic> diagnostics, HashSet<(string, int, string)> seen)
+    private static ShaderVariant BuildVariant(
+        PreprocessedShader shader,
+        VariantDeclaration declaration,
+        List<ShaderDiagnostic> diagnostics,
+        HashSet<(string, int, string)> seen,
+        ShaderBuildOptions options)
     {
         var on = new HashSet<string>(declaration.Toggles, StringComparer.Ordinal);
         var optional = shader.Optional.Where(o => on.Contains(o.Toggle)).Select(o => o.Feature).ToList();
@@ -221,7 +259,17 @@ public static partial class ShaderBuilder
             Add(diagnostics, seen, diagnostic);
         }
 
-        return new ShaderVariant(declaration.Name, declaration.Toggles, features, optional, wgsl, compiled.Module);
+        SpirvResult? spirv = null;
+        if (options.EmitSpirv && compiled.Module is { } module && !compiled.Diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
+        {
+            spirv = SpirvBackend.Emit(module, new SpirvOptions { MinorVersion = options.SpirvMinorVersion });
+            foreach (var diagnostic in spirv.Diagnostics)
+            {
+                Add(diagnostics, seen, diagnostic);
+            }
+        }
+
+        return new ShaderVariant(declaration.Name, declaration.Toggles, features, optional, wgsl, compiled.Module, spirv);
     }
 
     private static HashSet<string> WrittenExtensions(string wgsl)
