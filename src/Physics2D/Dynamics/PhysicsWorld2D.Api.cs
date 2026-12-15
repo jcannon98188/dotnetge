@@ -29,7 +29,7 @@ internal sealed partial class PhysicsWorld2D
     /// <summary>
     /// Attaches a shape to a body (b2CreateCircleShape / CapsuleShape / PolygonShape / SegmentShape and, for ChainSegment, one link of a chain) and updates the body's mass.
     /// Mapping to b2ShapeDef: density, friction, restitution, rolling resistance, the filter (categories, mask, group), the Sensor flag, ContactEvents and SensorEvents (read only from
-    /// <see cref="Collider2D.Flags"/>, never from the body). A ChainSegment always has contact events enabled, like the links made by b2CreateChain. A capsule whose axis is shorter than the
+    /// <see cref="Collider2D.Flags"/>, never from the body). A capsule whose axis is shorter than the
     /// linear slop becomes a circle at its midpoint; a polygon is the convex hull of its points rounded by the radius.
     /// </summary>
     /// <exception cref="ArgumentException">The polygon has no valid hull, or the segment is shorter than the linear slop.</exception>
@@ -47,7 +47,7 @@ internal sealed partial class PhysicsWorld2D
         def.UserData = userData;
         def.IsSensor = (collider.Flags & ColliderFlags.Sensor) != 0;
         def.EnableSensorEvents = (collider.Flags & ColliderFlags.SensorEvents) != 0;
-        def.EnableContactEvents = (collider.Flags & ColliderFlags.ContactEvents) != 0 || collider.Shape == ColliderShape2D.ChainSegment;
+        def.EnableContactEvents = (collider.Flags & ColliderFlags.ContactEvents) != 0;
         def.InvokeContactCreation = true;
 
         Shape geometry = default;

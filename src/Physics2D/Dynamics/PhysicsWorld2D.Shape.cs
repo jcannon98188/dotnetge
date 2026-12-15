@@ -573,7 +573,8 @@ internal sealed partial class PhysicsWorld2D
             }
 
             // Record the overlap
-            ref ShapeRef shapeRef = ref Sensor.Overlaps2.Data[Sensor.Overlaps2.Add()];
+            int overlapIndex = Sensor.Overlaps2.Add();
+            ref ShapeRef shapeRef = ref Sensor.Overlaps2.Data[overlapIndex];
             shapeRef.ShapeId = shapeId;
             shapeRef.Generation = otherShape.Generation;
             shapeRef.UserData = otherShape.UserData;
