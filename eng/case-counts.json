@@ -23,6 +23,12 @@
       "host": "tests/DotNetGE.Text.Unicode.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Unicode.Cases.Host.Wasm",
       "expectedCount": 7
+    },
+    {
+      "name": "GuiLayout",
+      "host": "tests/DotNetGE.Gui.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
+      "expectedCount": 40
     }
   ]
 }

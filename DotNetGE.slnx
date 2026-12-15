@@ -62,6 +62,8 @@
     <Project Path="tests/DotNetGE.Core.Cases/DotNetGE.Core.Cases.csproj" />
     <Project Path="tests/DotNetGE.Core.Cases.Host/DotNetGE.Core.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Core.Tests/DotNetGE.Core.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Gui.Cases/DotNetGE.Gui.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Tests/DotNetGE.Testing.Cases.Tests.csproj" />
