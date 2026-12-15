@@ -235,8 +235,9 @@ public static class InvariantCases
         var recording = StepRecording.Load("pile");
         var world = new RecordedWorld(recording, useSimd: true);
 
-        // The warm-up covers the JIT, the first sizing of every pool and the contact count of the falling pile growing; 60 steps are one second of simulated time.
-        for (var step = 0; step < 60; step++)
+        // The warm-up covers the JIT, the first sizing of every pool and the settling pile still adding contacts (per-colour contact arrays keep growing until it has
+        // settled); 400 steps are about seven seconds of simulated time.
+        for (var step = 0; step < 400; step++)
         {
             world.Step();
         }

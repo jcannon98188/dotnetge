@@ -162,7 +162,7 @@ public static class QueryCases
         Assert.Near(0.3375f, fraction, tolerance, "A vertical capsule of radius 0.25 pushed along +x stops where it touches the Ball (as the circle does).");
 
         fraction = world.CastMover(new Vector2(0f, 1.5f), new Vector2(0f, 2f), 0.25f, new Vector2(0f, -3f), Everything);
-        Assert.Near(1.25f / 3f, fraction, tolerance, "Dropped onto the Floor the capsule's lowest point (1.25) travels 1.25 of the 3.");
+        Assert.Near((1.25f + 0.005f) / 3f, fraction, tolerance, "Dropped onto the Floor the capsule's lowest point (1.25) travels 1.25 of the 3, plus one linear slop (0.005) because b2World_CastMover lets the capsule encroach.");
 
         fraction = world.CastMover(new Vector2(0f, 1.5f), new Vector2(0f, 2f), 0.25f, new Vector2(0f, 3f), Everything);
         Assert.Equal(1f, fraction, "Moving up into the Zone (a Sensor) is not blocked.");
