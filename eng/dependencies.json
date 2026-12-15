@@ -1,8 +1,11 @@
 {
   "projects": {
     "DotNetGE.Animation": { "projects": ["DotNetGE.Core", "DotNetGE.Sampling"], "packages": [] },
-    "DotNetGE.Audio": { "projects": ["DotNetGE.Core"], "packages": [] },
+    "DotNetGE.Audio": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators"], "packages": [] },
     "DotNetGE.Audio.Browser": { "projects": ["DotNetGE.Audio"], "packages": [] },
+    "DotNetGE.Audio.Cases": { "projects": ["DotNetGE.Audio", "DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
+    "DotNetGE.Audio.Cases.Host": { "projects": ["DotNetGE.Audio.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
+    "DotNetGE.Audio.Cases.Host.Wasm": { "projects": ["DotNetGE.Audio.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Bindings.D3D12": { "projects": [], "packages": [] },
     "DotNetGE.Bindings.Sdl3": { "projects": [], "packages": [] },
     "DotNetGE.Bindings.Vulkan": { "projects": [], "packages": [] },
