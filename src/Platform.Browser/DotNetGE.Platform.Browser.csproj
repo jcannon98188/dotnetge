@@ -6,6 +6,10 @@
     <DotNetGEExemptionReason>Browser family: the only assemblies allowed to use JSImport and JSExport (ADR 0029).</DotNetGEExemptionReason>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The Shim, Worker Host and storage modules ship beside the assembly; a game's page serves them from the dotnetge-browser folder of the package. -->
+    <None Include="js\*.mjs" Pack="true" PackagePath="dotnetge-browser" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Core\DotNetGE.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -3,8 +3,11 @@
 The browser Platform Layer: C# plus the Shim, Worker Host and Command Stream executor JS.
 
 - Layer: `src/` (runtime).
-- ADRs: 0006, 0016, 0021 (see `docs/adr/`).
-- Target: net11.0.
-- Skeleton only: the implementation arrives with its engine-v1-build ticket. Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
+- ADRs: 0006, 0016, 0021, 0022 (see `docs/adr/`).
+- Target: net11.0 (runs on Mono WASM in the browser; `BrowserPlatformLayer` itself is pure managed code and also runs on CoreCLR and NativeAOT).
+- C#: `BrowserPlatformLayer` implements `IPlatformLayer` over the binary protocol (`BrowserProtocol`, `InputMessageCodec`, `ShimMessageCodec`, `PlatformCommandCodec`): input posted at event time is batched into each Frame, recorded Platform Commands go back as one message per Frame, and Storage completes asynchronously. `BrowserHost` is the only JS interop (`JSImport` and `JSExport`, the Browser family of ADR 0029).
+- JavaScript (`js/`, ES modules, packed in the `dotnetge-browser/` folder of the package): `shim.mjs` (DOM events, Surface, visibility, Start-up Failure page, worker or same-thread placement), `worker.mjs` and `worker-host.mjs` (the versioned handshake, runtime boot, frame loop), `host-imports.mjs`, `storage.mjs` (IndexedDB and memory Storage), `protocol.mjs` and `keymap.mjs`.
+- Wire vectors in `tests/DotNetGE.Platform.Browser.Cases/wire-vectors.json` pin the protocol for both languages.
+- Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
 
 Allowed references: `DotNetGE.Core`

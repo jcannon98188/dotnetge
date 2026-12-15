@@ -48,7 +48,7 @@
     "DotNetGE.Platform.Browser.Cases.Host": { "projects": ["DotNetGE.Platform.Browser.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Platform.Browser.Cases.Host.Wasm": { "projects": ["DotNetGE.Platform.Browser.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Platform.Browser.Conformance.Host": { "projects": ["DotNetGE.Conformance.Platform", "DotNetGE.Platform.Browser"], "packages": [] },
-    "DotNetGE.Platform.Browser.Conformance.Host.Wasm": { "projects": ["DotNetGE.Conformance.Platform", "DotNetGE.Core", "DotNetGE.Platform.Browser", "DotNetGE.Testing.Cases"], "packages": [] },
+    "DotNetGE.Platform.Browser.Conformance.Host.Wasm": { "projects": ["DotNetGE.Conformance.Platform", "DotNetGE.Platform.Browser", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Platform.Desktop": { "projects": ["DotNetGE.Core", "DotNetGE.Bindings.Sdl3"], "packages": [] },
     "DotNetGE.Platform.Desktop.Native.linux-x64": { "projects": [], "packages": [] },
     "DotNetGE.Platform.Desktop.Native.win-x64": { "projects": [], "packages": [] },
