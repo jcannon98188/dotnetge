@@ -1,0 +1,48 @@
+[unstable] DotNetGE.Rhi.Null.NullBackend
+[unstable] DotNetGE.Rhi.Null.NullBackend.Capabilities.get -> DotNetGE.Rhi.BackendCapabilities
+[unstable] DotNetGE.Rhi.Null.NullBackend.CompletedFrameCount.get -> ulong
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateBindGroup(DotNetGE.Rhi.BindGroupHandle, DotNetGE.Rhi.BindGroupDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle, DotNetGE.Rhi.BindGroupLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.BufferDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateComputePipeline(DotNetGE.Rhi.ComputePipelineHandle, DotNetGE.Rhi.ComputePipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateEncoder(string?) -> DotNetGE.Rhi.IBackendEncoder
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreatePipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle, DotNetGE.Rhi.PipelineLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle, DotNetGE.Rhi.RenderPipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateSampler(DotNetGE.Rhi.SamplerHandle, DotNetGE.Rhi.SamplerDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateShaderModule(DotNetGE.Rhi.ShaderModuleHandle, DotNetGE.Rhi.ShaderModuleDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.CreateTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureDescriptor) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyBindGroup(DotNetGE.Rhi.BindGroupHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyBuffer(DotNetGE.Rhi.BufferHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyComputePipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyPipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroySampler(DotNetGE.Rhi.SamplerHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyShaderModule(DotNetGE.Rhi.ShaderModuleHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.DestroyTexture(DotNetGE.Rhi.TextureHandle) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.EndFrame(ulong) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.Frames.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.Null.RecordedFrame>
+[unstable] DotNetGE.Rhi.Null.NullBackend.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.Null.NullBackend.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.Null.NullBackend.LastFrame.get -> DotNetGE.Rhi.Null.RecordedFrame
+[unstable] DotNetGE.Rhi.Null.NullBackend.Name.get -> string
+[unstable] DotNetGE.Rhi.Null.NullBackend.NullBackend(DotNetGE.Rhi.Null.NullBackendOptions?) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.SubmittedEncoderCount.get -> int
+[unstable] DotNetGE.Rhi.Null.NullBackend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.Features.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.Features.init -> void
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.Limits.get -> DotNetGE.Rhi.Limits
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.Limits.init -> void
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.NullBackendOptions() -> void
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.PipelineReadyDelayFrames.get -> int
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.PipelineReadyDelayFrames.init -> void
+[unstable] DotNetGE.Rhi.Null.RecordedFrame
+[unstable] DotNetGE.Rhi.Null.RecordedFrame.Commands.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.CommandStream.DecodedCommand>
+[unstable] DotNetGE.Rhi.Null.RecordedFrame.Dump() -> string
+[unstable] DotNetGE.Rhi.Null.RecordedFrame.Index.get -> ulong
+[unstable] DotNetGE.Rhi.Null.RecordedFrame.Names.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Rhi.Null.RecordedFrame.Of(DotNetGE.Rhi.CommandStream.Opcode) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.CommandStream.DecodedCommand>
+[unstable] DotNetGE.Rhi.Null.RecordedFrame.Stream.get -> System.ReadOnlyMemory<byte>

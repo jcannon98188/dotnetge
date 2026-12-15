@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the null Backend (MSTest, ADR 0020): the generated adapter runs the RHI Conformance Suite's API-semantics Cases
+    under MSTest, and the tests here assert on the Command Streams the null Backend records, which the shipped suite cannot see.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <!-- The generated adapter exposes the Cases of these registries to MSTest (semicolon-separated type names). -->
+    <DotNetGECaseAdapterRegistries>DotNetGE.Conformance.Rhi.GeneratedCases</DotNetGECaseAdapterRegistries>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Lets the generator read the property above. A consumer of the generator adds this line too. -->
+    <CompilerVisibleProperty Include="DotNetGECaseAdapterRegistries" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\Conformance.Rhi\DotNetGE.Conformance.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.CommandStream\DotNetGE.Rhi.CommandStream.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.Null\DotNetGE.Rhi.Null.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
