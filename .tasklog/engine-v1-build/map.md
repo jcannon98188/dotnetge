@@ -21,6 +21,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Packaging, versioning and release pipeline](tickets/53-packaging-versioning-and-release-pipeline.md): Packaging, lockstep versioning, API-tier and fragment gates, trusted-publishing release workflow landed (publish unverified).
 - [RHI and null Backend](tickets/15-rhi-and-null-backend.md): RHI, validation layer and null Backend landed with 46-case conformance suite on all three runtimes.
 - [Systems and deterministic scheduler](tickets/05-systems-and-deterministic-scheduler.md): Systems with declared access and deterministic scheduler landed with an Equivalence Harness.
+- [Bidi, line breaking and graphemes](tickets/32-bidi-line-breaking-and-graphemes.md): Unicode segmentation and bidi landed, exact on conformance corpora (CoreCLR host shows 4 skips to investigate).
 
 ## Not yet specified
 

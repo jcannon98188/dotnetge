@@ -23,6 +23,12 @@
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
       "expectedCount": 46
+    },
+    {
+      "name": "TextUnicode",
+      "host": "tests/DotNetGE.Text.Unicode.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Unicode.Cases.Host.Wasm",
+      "expectedCount": 7
     }
   ]
 }
