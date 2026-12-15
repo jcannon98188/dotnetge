@@ -4,4 +4,8 @@
     <ProjectReference Include="..\Text.Generators\DotNetGE.Text.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <AdditionalFiles Include="Unicode\ucd\*.txt" />
   </ItemGroup>
+  <!-- The shaping types are internal until the text API is designed (ADR 0015); the portable shaping suite tests them directly. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Text.Shaping.Cases" />
+  </ItemGroup>
 </Project>

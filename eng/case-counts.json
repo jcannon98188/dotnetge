@@ -35,6 +35,12 @@
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
       "expectedCount": 40
+    },
+    {
+      "name": "TextShaping",
+      "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
+      "expectedCount": 21
     }
   ]
 }
