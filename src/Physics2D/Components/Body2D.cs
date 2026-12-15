@@ -136,7 +136,7 @@ public partial struct PhysicsSettings2D
 
     /// <summary>
     /// The duration of one step in seconds when the step runs live; a Prediction re-run uses the step of the tick it replays. It must equal the Fixed Update
-    /// period of the game, because the Time Service is not available to a System body. 0 means 1/60.
+    /// period of the game, because the Time Service is not available to a System body. 0 means 1/60 live and the replayed tick's step in a re-run.
     /// </summary>
     public float TimeStep;
 

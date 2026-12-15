@@ -116,7 +116,12 @@ internal sealed class PhysicsScene2D
         }
 
         PushState(world);
-        var step = reRun ? (float)SystemContext.Time.FixedStep.TotalSeconds : settings.TimeStep;
+        var step = settings.TimeStep;
+        if (!(step > 0f))
+        {
+            step = reRun ? (float)SystemContext.Time.FixedStep.TotalSeconds : 1f / 60f;
+        }
+
         if (!(step > 0f))
         {
             step = 1f / 60f;
@@ -223,11 +228,6 @@ internal sealed class PhysicsScene2D
             settings.SubStepCount = 4;
         }
 
-        if (!(settings.TimeStep > 0f))
-        {
-            settings.TimeStep = 1f / 60f;
-        }
-
         return settings;
     }
 
@@ -302,7 +302,7 @@ internal sealed class PhysicsScene2D
                     Entity = entity,
                     Body = body,
                     BodyEntity = owner,
-                    Id = engine.CreateShape(body.Id, collider, UserData(entity)),
+                    Id = engine.CreateShape(body.Id, WithBodyEvents(in collider, body.Definition.Flags), UserData(entity)),
                     Definition = collider,
                 };
                 _shapes.Add(entity, shape);
@@ -514,6 +514,23 @@ internal sealed class PhysicsScene2D
         {
             throw new PhysicsException2D($"The {collider.Shape} Collider2D on {entity} needs a radius above zero.");
         }
+    }
+
+    /// <summary>The Body's event opt-ins apply to each of its Colliders: the engine looks only at the Collider's flags.</summary>
+    private static Collider2D WithBodyEvents(in Collider2D collider, BodyFlags body)
+    {
+        var result = collider;
+        if ((body & BodyFlags.ContactEvents) != 0)
+        {
+            result.Flags |= ColliderFlags.ContactEvents;
+        }
+
+        if ((body & BodyFlags.SensorEvents) != 0)
+        {
+            result.Flags |= ColliderFlags.SensorEvents;
+        }
+
+        return result;
     }
 
     private static long UserData(Entity entity) => unchecked((long)entity.Value);
