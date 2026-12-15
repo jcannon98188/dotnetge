@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace DotNetGE.Shaders.Compiler;
 
@@ -87,6 +88,25 @@ internal sealed class DiagnosticBag
     public int ErrorCount { get; private set; }
 
     public bool HasErrors => ErrorCount > 0;
+
+    /// <summary>The number of diagnostics reported so far.</summary>
+    public int Count => _items.Count;
+
+    /// <summary>
+    /// Takes back the diagnostics reported since <paramref name="mark"/> when every one of them is a constant-evaluation error (the 3xxx group),
+    /// which is what an operand that is never evaluated may produce without making the Shader invalid. Returns whether it did.
+    /// </summary>
+    public bool DiscardConstantErrorsSince(int mark)
+    {
+        if (_items.Count <= mark || _items.Skip(mark).Any(d => !d.Code.StartsWith("WGSL3", StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        ErrorCount -= _items.Skip(mark).Count(d => d.Severity == DiagnosticSeverity.Error);
+        _items.RemoveRange(mark, _items.Count - mark);
+        return true;
+    }
 
     public void Report(DiagnosticDescriptor descriptor, SourceSpan span, string message)
     {

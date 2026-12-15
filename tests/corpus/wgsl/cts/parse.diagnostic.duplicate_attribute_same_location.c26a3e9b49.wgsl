@@ -1,0 +1,1 @@
+fn foo() { while true @diagnostic(error, derivative_uniformity) @diagnostic(error, derivative_uniformity) { break; } }

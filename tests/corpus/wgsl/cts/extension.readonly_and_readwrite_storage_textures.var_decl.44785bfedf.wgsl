@@ -1,0 +1,1 @@
+@group(0) @binding(0) var t : texture_storage_3d<rgb10a2uint, read_write>;

@@ -1,0 +1,1 @@
+requires packed_4x8_integer_dot_product; const c = pack4xI8Clamp(vec4i());

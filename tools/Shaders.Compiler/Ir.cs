@@ -580,6 +580,8 @@ public sealed class IrFunction
 
     internal string? FragmentOnlyBuiltin { get; set; }
 
+    internal string? SubgroupBuiltin { get; set; }
+
     internal string? ComputeOnlyBuiltin { get; set; }
 }
 

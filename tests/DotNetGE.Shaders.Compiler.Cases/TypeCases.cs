@@ -23,6 +23,15 @@ public static class TypeCases
     }
 
     [Case]
+    public static void A_structure_name_reused_by_a_later_Shader_is_a_different_type()
+    {
+        // Both Shaders take the address of a member, which makes a pointer type over the structure; the second must not see the first one's members.
+        Wgsl.Accepts("struct S { a: array<i32, 4> }\nfn f() { var v: S; let q = &v.a; }");
+        Wgsl.Accepts("struct S { a: i32 }\nfn f() { var v: S; let q = &v.a; var x = -v.a; }");
+        Wgsl.Rejects("struct S { z: f32 }\nfn f() { var v: S; let q = &v.a; }", "UnknownMember");
+    }
+
+    [Case]
     public static void An_unknown_type_name_is_rejected()
     {
         Wgsl.Rejects("var<private> a: vec3<float>;", "UnknownType");
@@ -226,7 +235,18 @@ public static class TypeCases
         Wgsl.Rejects(Wgsl.InMain("let a = 1.0f << 2u;"), "InvalidOperandTypes");
         Wgsl.Rejects("const a = 1u << 32u;", "ShiftOutOfRange");
         Wgsl.Rejects("const a = 1i << 33u;", "ShiftOutOfRange");
-        Wgsl.Accepts("const a = 1u << 31u; const b = 1i << 31u;");
+        Wgsl.Accepts("const a = 1u << 31u; const b = -1i << 31u; const c = 1i << 30u;");
+    }
+
+    [Case]
+    public static void A_left_shift_must_keep_the_mathematical_result_inside_the_type()
+    {
+        // Tint's verdicts: the shifted value must fit, so bits may not be lost.
+        Wgsl.Rejects("const a = 1i << 31u;", "ConstantOverflow");
+        Wgsl.Rejects("const a = 3u << 31u;", "ConstantOverflow");
+        Wgsl.Rejects("const a = -2i << 31u;", "ConstantOverflow");
+        Wgsl.Rejects("const a = 1073741824i << 1u;", "ConstantOverflow");
+        Wgsl.Rejects("const a = 0x80000000u << 1u;", "ConstantOverflow");
     }
 
     [Case]

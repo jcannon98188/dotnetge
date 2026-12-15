@@ -79,6 +79,11 @@ internal sealed partial class ConstEvaluator
             return Componentwise(args, resultType, a => FiniteFloat((ScalarType)a[0].Type, function(a[0].Float), span));
         }
 
+        if (TryFloatVectorBuiltin(name, args, resultType, span, out var floatResult))
+        {
+            return floatResult;
+        }
+
         switch (name)
         {
             case "abs":
@@ -157,6 +162,49 @@ internal sealed partial class ConstEvaluator
 
                     return FiniteFloat((ScalarType)a[0].Type, Math.Pow(x, y), span);
                 });
+            case "ldexp":
+                return Componentwise(args, resultType, a =>
+                {
+                    var type = (ScalarType)a[0].Type;
+                    var largest = type.Kind switch { ScalarKind.F32 => 128, ScalarKind.F16 => 16, _ => 1024 };
+                    if (a[1].Int > largest)
+                    {
+                        return Fail(Diagnostics.ConstantOverflow, span, $"The exponent {a[1].Int} of 'ldexp' is larger than {largest} for '{type}'.");
+                    }
+
+                    return FiniteFloat(type, Math.ScaleB(a[0].Float, (int)Math.Max(a[1].Int, -4096)), span);
+                });
+            case "quantizeToF16":
+                return Componentwise(args, resultType, a =>
+                {
+                    if (Math.Abs(a[0].Float) > 65504.0)
+                    {
+                        return Fail(Diagnostics.ConstantOverflow, span, "The value cannot be represented as 'f16'.");
+                    }
+
+                    return ConstValue.FromFloat((ScalarType)a[0].Type, (double)(Half)a[0].Float);
+                });
+            case "pack2x16float":
+                {
+                    if (args[0].Elements!.Any(e => Math.Abs(e.Float) > 65504.0))
+                    {
+                        return Fail(Diagnostics.ConstantOverflow, span, "A component of 'pack2x16float' cannot be represented as 'f16'.");
+                    }
+
+                    return ConstValue.Opaque(resultType);
+                }
+
+            case "unpack2x16float":
+                {
+                    var bits = (uint)args[0].Int;
+                    if ((bits & 0x7C00u) == 0x7C00u || ((bits >> 16) & 0x7C00u) == 0x7C00u)
+                    {
+                        return Fail(Diagnostics.ConstantOverflow, span, "'unpack2x16float' of this value would produce an infinity or a NaN.");
+                    }
+
+                    return ConstValue.Opaque(resultType);
+                }
+
             case "step":
                 return Componentwise(args, resultType, a => ConstValue.FromFloat((ScalarType)a[0].Type, a[1].Float < a[0].Float ? 0.0 : 1.0));
             case "fma":
@@ -166,9 +214,9 @@ internal sealed partial class ConstEvaluator
             case "smoothstep":
                 return Componentwise(args, resultType, a =>
                 {
-                    if (a[0].Float >= a[1].Float)
+                    if (a[0].Float == a[1].Float)
                     {
-                        return Fail(Diagnostics.ConstantOverflow, span, "'smoothstep' needs its low edge below its high edge.");
+                        return Fail(Diagnostics.ConstantOverflow, span, "'smoothstep' needs different low and high edges.");
                     }
 
                     var t = Math.Clamp((a[2].Float - a[0].Float) / (a[1].Float - a[0].Float), 0.0, 1.0);
@@ -197,17 +245,6 @@ internal sealed partial class ConstEvaluator
             case "dot":
                 {
                     var type = (ScalarType)resultType;
-                    if (type.IsFloat)
-                    {
-                        double sum = 0;
-                        for (var i = 0; i < args[0].Elements!.Count; i++)
-                        {
-                            sum += args[0].Elements![i].Float * args[1].Elements![i].Float;
-                        }
-
-                        return FiniteFloat(type, sum, span);
-                    }
-
                     BigInteger total = 0;
                     for (var i = 0; i < args[0].Elements!.Count; i++)
                     {
@@ -215,59 +252,6 @@ internal sealed partial class ConstEvaluator
                     }
 
                     return FitInteger(type, total, span, "The dot product cannot be represented.");
-                }
-
-            case "cross":
-                {
-                    var a = args[0].Elements!.Select(e => e.Float).ToArray();
-                    var b = args[1].Elements!.Select(e => e.Float).ToArray();
-                    var element = ((VectorType)resultType).Element;
-                    var parts = new List<ConstValue>();
-                    foreach (var value in new[] { (a[1] * b[2]) - (a[2] * b[1]), (a[2] * b[0]) - (a[0] * b[2]), (a[0] * b[1]) - (a[1] * b[0]) })
-                    {
-                        var part = FiniteFloat(element, value, span);
-                        if (part is null)
-                        {
-                            return null;
-                        }
-
-                        parts.Add(part);
-                    }
-
-                    return ConstValue.Composite(resultType, parts);
-                }
-
-            case "length":
-                {
-                    var values = args[0].Elements is null ? [args[0].Float] : args[0].Elements!.Select(e => e.Float).ToArray();
-                    return FiniteFloat((ScalarType)resultType, Math.Sqrt(values.Sum(v => v * v)), span);
-                }
-
-            case "distance":
-                {
-                    var x = args[0].Elements is null ? [args[0].Float] : args[0].Elements!.Select(e => e.Float).ToArray();
-                    var y = args[1].Elements is null ? [args[1].Float] : args[1].Elements!.Select(e => e.Float).ToArray();
-                    return FiniteFloat((ScalarType)resultType, Math.Sqrt(x.Zip(y, (p, q) => (p - q) * (p - q)).Sum()), span);
-                }
-
-            case "normalize":
-                {
-                    var values = args[0].Elements!.Select(e => e.Float).ToArray();
-                    var length = Math.Sqrt(values.Sum(v => v * v));
-                    var element = ((VectorType)resultType).Element;
-                    var parts = new List<ConstValue>();
-                    foreach (var v in values)
-                    {
-                        var part = FiniteFloat(element, v / length, span);
-                        if (part is null)
-                        {
-                            return null;
-                        }
-
-                        parts.Add(part);
-                    }
-
-                    return ConstValue.Composite(resultType, parts);
                 }
 
             case "countOneBits":

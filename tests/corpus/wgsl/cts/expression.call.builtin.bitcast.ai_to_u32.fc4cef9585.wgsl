@@ -1,0 +1,1 @@
+const u = bitcast<vec4<u32>>(vec4(0, 0, 2147483648, 0));

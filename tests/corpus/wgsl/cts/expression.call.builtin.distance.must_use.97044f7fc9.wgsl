@@ -1,0 +1,1 @@
+fn f() { distance(vec3(0), vec3(1)); }

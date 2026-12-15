@@ -518,9 +518,19 @@ internal sealed partial class ConstEvaluator
         switch (type.Kind)
         {
             case ScalarKind.U32:
-                return ConstValue.FromInt(type, (long)(uint)(ulong)((value << n) & uint.MaxValue));
             case ScalarKind.I32:
-                return ConstValue.FromInt(type, (long)(int)(uint)(ulong)((value << n) & uint.MaxValue));
+                {
+                    var wide = value << n;
+                    var low = type.Kind == ScalarKind.U32 ? BigInteger.Zero : int.MinValue;
+                    var high = type.Kind == ScalarKind.U32 ? uint.MaxValue : int.MaxValue;
+                    if (wide < low || wide > high)
+                    {
+                        return Fail(Diagnostics.ConstantOverflow, span, $"The shifted value cannot be represented as '{type}'.");
+                    }
+
+                    return ConstValue.FromInt(type, (long)wide);
+                }
+
             default:
                 {
                     var shifted = value << n;

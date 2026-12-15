@@ -1,0 +1,1 @@
+const c = floor(array(1.1,2.2));

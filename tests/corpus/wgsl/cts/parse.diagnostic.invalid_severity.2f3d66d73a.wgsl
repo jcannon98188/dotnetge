@@ -1,0 +1,1 @@
+diagnostic(warn, derivative_uniformity);

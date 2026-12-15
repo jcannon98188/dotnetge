@@ -1,0 +1,1 @@
+const x : vec4f = vec4f();

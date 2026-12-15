@@ -62,10 +62,19 @@ internal sealed partial class Checker
         return block;
     }
 
-    private IrBlock CheckNestedBlock(BlockStmt block, Scope parent) => CheckStatements(block.Body, new Scope(parent), block.Span);
+    private IrBlock CheckNestedBlock(BlockStmt block, Scope parent)
+    {
+        CheckDiagnosticAttributes(block.Attributes);
+        return CheckStatements(block.Body, new Scope(parent), block.Span);
+    }
 
     private IrStatement? CheckStatement(Stmt statement, Scope scope)
     {
+        if (statement is not BlockStmt)
+        {
+            CheckDiagnosticAttributes(statement.Attributes);
+        }
+
         foreach (var attribute in statement.Attributes)
         {
             if (attribute.Name != "diagnostic")
@@ -584,6 +593,7 @@ internal sealed partial class Checker
     {
         var bodyScope = new Scope(scope);
         _frames.Add(FrameKind.Loop);
+        CheckDiagnosticAttributes(statement.Body.Attributes);
         var body = CheckStatements(statement.Body.Body, bodyScope, statement.Body.Span);
         _frames.RemoveAt(_frames.Count - 1);
         IrBlock? continuing = null;
@@ -632,6 +642,7 @@ internal sealed partial class Checker
     {
         var bodyScope = new Scope(scope);
         _frames.Add(FrameKind.Loop);
+        CheckDiagnosticAttributes(bodyNode.Attributes);
         var body = CheckStatements(bodyNode.Body, bodyScope, bodyNode.Span);
         _frames.RemoveAt(_frames.Count - 1);
         if (condition is not null)

@@ -1,0 +1,1 @@
+requires packed_4x8_integer_dot_product; const c = dot4I8Packed(1u,2u);

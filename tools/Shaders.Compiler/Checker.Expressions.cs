@@ -636,7 +636,15 @@ internal sealed partial class Checker
     private IrExpr? CheckBinary(BinaryExpr binary, Scope? scope)
     {
         var left = CheckValue(binary.Left, scope);
+        var mark = _diagnostics.Count;
         var right = CheckValue(binary.Right, scope);
+        if (right is null && binary.Op is TokenKind.AmpAmp or TokenKind.PipePipe && left?.Constant is { IsOpaque: false, Scalar: bool decided }
+            && decided == (binary.Op == TokenKind.PipePipe) && _diagnostics.DiscardConstantErrorsSince(mark))
+        {
+            // The right operand is never evaluated, so a constant-evaluation failure inside it is not an error; it still has to be a bool.
+            right = new IrConstant { Type = ScalarType.Bool, Span = binary.Right.Span, Constant = ConstValue.Opaque(ScalarType.Bool), IsOverrideExpression = true };
+        }
+
         if (left is null || right is null)
         {
             return null;

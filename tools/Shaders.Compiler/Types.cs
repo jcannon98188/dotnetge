@@ -231,14 +231,14 @@ public sealed class StructType : IrType
 /// <summary>An atomic type, <c>atomic&lt;i32&gt;</c> or <c>atomic&lt;u32&gt;</c>.</summary>
 public sealed class AtomicType : IrType
 {
-    internal AtomicType(ScalarType element)
+    internal AtomicType(IrType element)
     {
         Element = element;
         Key = $"atomic<{element.Key}>";
     }
 
-    /// <summary>The scalar type.</summary>
-    public ScalarType Element { get; }
+    /// <summary>The scalar type, or <c>vec2&lt;u32&gt;</c> when the atomic_vec2u_min_max extension is enabled.</summary>
+    public IrType Element { get; }
 
     internal override string Key { get; }
 }
@@ -469,6 +469,13 @@ internal static class Types
     private static T Intern<T>(T type)
         where T : IrType
     {
+        // A structure is identified by its declaration, and its Key is only its name: a Shader compiled later that declares a structure of the same
+        // name is a different type, so anything built over a structure stays out of the cache that outlives one compilation.
+        if (type.Key.Contains("struct ", StringComparison.Ordinal))
+        {
+            return type;
+        }
+
         lock (s_cache)
         {
             if (s_cache.TryGetValue(type.Key, out var existing))
@@ -485,7 +492,7 @@ internal static class Types
 
     public static MatrixType Mat(int columns, int rows, ScalarType element) => Intern(new MatrixType(columns, rows, element));
 
-    public static AtomicType Atomic(ScalarType element) => Intern(new AtomicType(element));
+    public static AtomicType Atomic(IrType element) => Intern(new AtomicType(element));
 
     public static PointerType Ptr(AddressSpace space, IrType store, AccessMode access) => Intern(new PointerType(space, store, access));
 
@@ -629,6 +636,15 @@ internal static class Types
         _ => false,
     };
 
+    /// <summary>True when the type contains <c>atomic&lt;vec2&lt;u32&gt;&gt;</c>, which only the storage address space can hold.</summary>
+    public static bool ContainsVectorAtomic(IrType t) => t switch
+    {
+        AtomicType a => a.Element is VectorType,
+        ArrayType a => ContainsVectorAtomic(a.Element),
+        StructType s => s.Members.Any(m => ContainsVectorAtomic(m.Type)),
+        _ => false,
+    };
+
     public static bool ContainsOverrideSized(IrType t) => t switch
     {
         ArrayType a => a.OverrideCount is not null || ContainsOverrideSized(a.Element),
@@ -681,7 +697,7 @@ internal static class Types
         ScalarType s => ScalarSize(s),
         VectorType v => v.Size == 2 ? 2 * ScalarSize(v.Element) : 4 * ScalarSize(v.Element),
         MatrixType m => AlignOf(m.ColumnType),
-        AtomicType => 4,
+        AtomicType a => AlignOf(a.Element),
         ArrayType a => AlignOf(a.Element),
         StructType s => s.Align,
         _ => 4,
@@ -692,7 +708,7 @@ internal static class Types
         ScalarType s => ScalarSize(s),
         VectorType v => v.Size * ScalarSize(v.Element),
         MatrixType m => m.Columns * RoundUp(AlignOf(m.ColumnType), SizeOf(m.ColumnType)),
-        AtomicType => 4,
+        AtomicType a => SizeOf(a.Element),
         ArrayType a => (a.Count ?? 1) * ArrayStride(a),
         StructType s => s.Size,
         _ => 4,

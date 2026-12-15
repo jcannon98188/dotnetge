@@ -1,0 +1,1 @@
+fn f() { _ = countOneBits(1u); }

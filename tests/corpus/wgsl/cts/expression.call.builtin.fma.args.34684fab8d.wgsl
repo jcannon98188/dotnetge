@@ -1,0 +1,1 @@
+const c = fma(vec4i(0), vec4(1), vec4(0.5));

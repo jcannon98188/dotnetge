@@ -41,6 +41,11 @@
       "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
       "expectedCount": 21
+    },
+    {
+      "name": "ShadersCompiler",
+      "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
+      "expectedCount": 124
     }
   ]
 }

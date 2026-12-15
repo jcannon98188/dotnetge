@@ -68,6 +68,7 @@ internal sealed partial class Checker
         var stages = new List<AttributeNode>();
         AttributeNode? workgroup = null;
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        CheckDiagnosticAttributes(declaration.Attributes);
         foreach (var attribute in declaration.Attributes)
         {
             if (!s_functionAttributes.Contains(attribute.Name))
@@ -504,6 +505,19 @@ internal sealed partial class Checker
             if (function.FragmentOnlyBuiltin is { } fragmentOnly && entry.Stage != ShaderStage.Fragment)
             {
                 Err(Diagnostics.StageMismatch, function.Span, $"'{fragmentOnly}' is only available in the fragment stage, but '{function.Name}' is reachable from the {entry.Stage.ToString().ToLowerInvariant()} entry point '{entry.Name}'.");
+            }
+
+            if (function.SubgroupBuiltin is { } subgroup && entry.Stage == ShaderStage.Vertex)
+            {
+                Err(Diagnostics.StageMismatch, function.Span, $"'{subgroup}' is only available in the compute and fragment stages, but '{function.Name}' is reachable from the vertex entry point '{entry.Name}'.");
+            }
+
+            if (entry.Stage == ShaderStage.Vertex)
+            {
+                foreach (var variable in function.GlobalsUsed.Where(v => v is { Space: AddressSpace.Storage, Access: AccessMode.ReadWrite }))
+                {
+                    Err(Diagnostics.StageMismatch, function.Span, $"The vertex entry point '{entry.Name}' reaches the read_write storage variable '{variable.Name}' through '{function.Name}'; vertex shaders may only read storage.");
+                }
             }
 
             if (function.ComputeOnlyBuiltin is { } computeOnly && entry.Stage != ShaderStage.Compute)

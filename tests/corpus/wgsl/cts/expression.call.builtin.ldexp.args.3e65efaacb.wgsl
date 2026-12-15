@@ -1,0 +1,1 @@
+const c = ldexp(vec3(0), vec3(1));

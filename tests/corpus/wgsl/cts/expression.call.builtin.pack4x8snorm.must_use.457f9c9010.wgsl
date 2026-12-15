@@ -1,0 +1,1 @@
+fn f() { _ = pack4x8snorm(vec4f()); }

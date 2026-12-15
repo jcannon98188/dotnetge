@@ -1,0 +1,1 @@
+fn f() { _ = firstLeadingBit(1u); }

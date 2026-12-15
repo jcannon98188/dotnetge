@@ -1,0 +1,1 @@
+struct sampler_comparison { i : i32 }

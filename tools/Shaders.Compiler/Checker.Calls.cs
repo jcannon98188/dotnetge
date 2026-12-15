@@ -524,6 +524,17 @@ internal sealed partial class Checker
             {
                 _fn.ComputeOnlyBuiltin ??= name;
             }
+
+            if (Builtins.IsSubgroup(name))
+            {
+                _fn.SubgroupBuiltin ??= name;
+            }
+        }
+
+        if (Builtins.IsSubgroup(name) && !_extensions.Contains("subgroups"))
+        {
+            Err(Diagnostics.ExtensionNotEnabled, call.Callee.Span, $"'{name}' requires 'enable subgroups;'.");
+            return null;
         }
 
         if (Builtins.IsSpecial(name))
@@ -610,6 +621,24 @@ internal sealed partial class Checker
     private IrExpr? FinishBuiltin(string name, List<IrExpr> converted, IrType returnType, SourceSpan span)
     {
         var node = new IrBuiltinCall(name, converted) { Type = returnType, Span = span };
+        if (!CheckSubgroupArgument(name, converted, span))
+        {
+            return null;
+        }
+
+        if (name == "smoothstep" && converted[0].Constant is { IsOpaque: false } low && converted[1].Constant is { IsOpaque: false } high
+            && !converted.All(a => a.Constant is not null))
+        {
+            // The edges are already known to coincide, whatever the third argument turns out to be at run time.
+            var lows = low.Elements ?? [low];
+            var highs = high.Elements ?? [high];
+            if (lows.Zip(highs).Any(pair => pair.First.Float == pair.Second.Float))
+            {
+                Err(Diagnostics.ConstantOverflow, span, "'smoothstep' needs different low and high edges.");
+                return null;
+            }
+        }
+
         if (Builtins.IsConstEvaluable(name))
         {
             node.IsOverrideExpression = converted.All(a => a.IsOverrideExpression);
@@ -626,6 +655,50 @@ internal sealed partial class Checker
         }
 
         return node;
+    }
+
+    /// <summary>
+    /// The lane operand of the subgroup builtins: broadcast ids must be constant (0..3 for a quad, 0..127 for a subgroup), and any other lane
+    /// operand that happens to be constant must lie in 0..127.
+    /// </summary>
+    private bool CheckSubgroupArgument(string name, List<IrExpr> args, SourceSpan span)
+    {
+        var (limit, mustBeConstant) = name switch
+        {
+            "quadBroadcast" => (3, true),
+            "subgroupBroadcast" => (127, true),
+            "subgroupShuffle" or "subgroupShuffleXor" or "subgroupShuffleUp" or "subgroupShuffleDown" => (127, false),
+            _ => (-1, false),
+        };
+        if (limit < 0 || args.Count < 2)
+        {
+            return true;
+        }
+
+        var lane = args[1];
+        if (lane.Constant is { IsOpaque: true })
+        {
+            return true;
+        }
+
+        if (lane.Constant is not { } value)
+        {
+            if (mustBeConstant)
+            {
+                Err(Diagnostics.NotConstant, lane.Span, $"The lane id of '{name}' must be a constant expression.");
+                return false;
+            }
+
+            return true;
+        }
+
+        if (value.Int < 0 || value.Int > limit)
+        {
+            Err(Diagnostics.ValueOutOfRange, lane.Span, $"The lane operand of '{name}' must be in 0..{limit}.");
+            return false;
+        }
+
+        return true;
     }
 
     // ---- builtins with hand-written typing ---------------------------------------------------------------------------------
@@ -700,7 +773,7 @@ internal sealed partial class Checker
             node.IsOverrideExpression = args.All(a => a.IsOverrideExpression);
             if (args.All(a => a.Constant is not null))
             {
-                var value = name == "transpose" ? _eval.Builtin(name, args.Select(a => a.Constant!).ToList(), returnType, span) : ConstValue.Opaque(returnType);
+                var value = name is "transpose" or "pack2x16float" or "unpack2x16float" ? _eval.Builtin(name, args.Select(a => a.Constant!).ToList(), returnType, span) : ConstValue.Opaque(returnType);
                 if (value is null)
                 {
                     return null;
@@ -779,6 +852,18 @@ internal sealed partial class Checker
             case "frexp":
             case "modf":
                 {
+                    if (args.Count == 1 && Types.ElementOf(args[0].Type) is { Kind: ScalarKind.AbstractInt } && Types.IsNumericScalarOrVector(args[0].Type))
+                    {
+                        // An abstract integer takes the abstract float overload.
+                        var asFloat = ConvertTo(args[0], Types.Shaped(ScalarType.AbstractFloat, Types.ShapeOf(args[0].Type)), args[0].Span, "argument");
+                        if (asFloat is null)
+                        {
+                            return null;
+                        }
+
+                        args = [asFloat];
+                    }
+
                     if (args.Count != 1 || !Types.IsFloatScalarOrVector(args[0].Type))
                     {
                         return Mismatch();
@@ -824,6 +909,18 @@ internal sealed partial class Checker
         }
 
         var source = args[0];
+        if (Types.ElementOf(source.Type) is { Kind: ScalarKind.AbstractInt } && Types.ElementOf(target) is { Kind: ScalarKind.U32 } && Types.ShapeOf(source.Type) == Types.ShapeOf(target))
+        {
+            // An abstract integer converts to the unsigned destination itself, so bitcast<u32>(-1) is out of range instead of a reinterpretation of an i32.
+            var unsigned = ConvertTo(source, target, source.Span, "argument");
+            if (unsigned is null)
+            {
+                return null;
+            }
+
+            source = unsigned;
+        }
+
         if (Types.IsAbstract(source.Type))
         {
             var concrete = Concretize(source, source.Span);
@@ -859,10 +956,46 @@ internal sealed partial class Checker
         var node = new IrBitcast(source) { Type = target, Span = span, IsOverrideExpression = source.IsOverrideExpression };
         if (source.Constant is not null)
         {
+            if (!BitcastResultIsFinite(source.Constant, target, span))
+            {
+                return null;
+            }
+
             node.Constant = ConstValue.Opaque(target);
         }
 
         return node;
+    }
+
+    /// <summary>A constant bit-cast to a float type must not produce an infinity or a NaN (WGSL section 7.1: every constant result is finite).</summary>
+    private bool BitcastResultIsFinite(ConstValue source, IrType target, SourceSpan span)
+    {
+        var destination = Types.ElementOf(target);
+        if (source.IsOpaque || destination is null || destination.Kind is not (ScalarKind.F32 or ScalarKind.F16))
+        {
+            return true;
+        }
+
+        var parts = source.Elements ?? [source];
+        foreach (var part in parts)
+        {
+            if (part.IsOpaque || part.Type is not ScalarType { Kind: ScalarKind.I32 or ScalarKind.U32 or ScalarKind.F32 } scalar)
+            {
+                return true;
+            }
+
+            var word = scalar.Kind == ScalarKind.F32 ? BitConverter.SingleToUInt32Bits((float)part.Float) : (uint)part.Int;
+            var finite = destination.Kind == ScalarKind.F32
+                ? (word & 0x7F800000u) != 0x7F800000u
+                : (word & 0x7C00u) != 0x7C00u && ((word >> 16) & 0x7C00u) != 0x7C00u;
+            if (!finite)
+            {
+                Err(Diagnostics.ConstantOverflow, span, $"The bit pattern {word:X8} is not a finite '{destination}' value.");
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private IrExpr? CheckAtomic(CallExpr call, string name, List<IrExpr> args)
@@ -890,6 +1023,12 @@ internal sealed partial class Checker
             return Mismatch("the first argument must be a pointer to an atomic in the workgroup or storage address space");
         }
 
+        var isVectorStore = name is "atomicStoreMax" or "atomicStoreMin";
+        if (isVectorStore != atomic.Element is VectorType)
+        {
+            return Mismatch(isVectorStore ? "it needs an atomic<vec2<u32>>" : "an atomic<vec2<u32>> only supports atomicStoreMax and atomicStoreMin");
+        }
+
         if (name != "atomicLoad" && pointer.Access != AccessMode.ReadWrite)
         {
             return Mismatch("the atomic must be read_write");
@@ -909,7 +1048,7 @@ internal sealed partial class Checker
 
         IrType returnType = name switch
         {
-            "atomicStore" => VoidType.Instance,
+            "atomicStore" or "atomicStoreMax" or "atomicStoreMin" => VoidType.Instance,
             "atomicCompareExchangeWeak" => ResultStruct("__atomic_compare_exchange_result_" + atomic.Element, ("old_value", atomic.Element), ("exchanged", ScalarType.Bool)),
             _ => atomic.Element,
         };

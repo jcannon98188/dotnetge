@@ -1,0 +1,1 @@
+@group(0)  var t : texture_2d<f32>;

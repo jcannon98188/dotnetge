@@ -40,6 +40,7 @@ internal static class Builtins
         new Def("mix", Floats, 'V', "T,T,t", "T"),
         new Def("smoothstep", Floats, 'A', "T,T,T", "T"),
         new Def("ldexp", Floats, 'A', "T,X", "T"),
+        new Def("ldexp", "A", 'A', "T,I", "T"),
         new Def("cross", Floats, '3', "T,T", "T"),
         new Def("dot", AllNumeric, 'V', "T,T", "t"),
         new Def("length", Floats, 'A', "T", "t"),
@@ -57,6 +58,32 @@ internal static class Builtins
         new Def("insertBits", "iu", 'A', "T,T,u,u", "T"),
         .. ("dpdx dpdy fwidth dpdxCoarse dpdxFine dpdyCoarse dpdyFine fwidthCoarse fwidthFine").Split(' ').Select(n => new Def(n, "f", 'A', "T", "T")),
         new Def("quantizeToF16", "f", 'A', "T", "T"),
+
+        // The subgroup and quad builtins of the 'subgroups' extension.
+        .. ("subgroupAdd subgroupMul subgroupMin subgroupMax subgroupInclusiveAdd subgroupExclusiveAdd subgroupInclusiveMul subgroupExclusiveMul")
+            .Split(' ').Select(n => new Def(n, "iufh", 'A', "T", "T")),
+        .. ("subgroupAnd subgroupOr subgroupXor").Split(' ').Select(n => new Def(n, "iu", 'A', "T", "T")),
+        new Def("subgroupAll", "b", 'S', "b", "b"),
+        new Def("subgroupAny", "b", 'S', "b", "b"),
+        new Def("subgroupElect", "b", 'S', "", "b"),
+        new Def("subgroupBallot", "b", 'S', "b", "q"),
+        new Def("subgroupBroadcastFirst", "iufh", 'A', "T", "T"),
+        new Def("subgroupBroadcast", "iufh", 'A', "T,i", "T"),
+        new Def("subgroupBroadcast", "iufh", 'A', "T,u", "T"),
+        new Def("subgroupShuffle", "iufh", 'A', "T,i", "T"),
+        new Def("subgroupShuffle", "iufh", 'A', "T,u", "T"),
+        .. ("subgroupShuffleXor subgroupShuffleUp subgroupShuffleDown").Split(' ').Select(n => new Def(n, "iufh", 'A', "T,u", "T")),
+        new Def("quadBroadcast", "iufh", 'A', "T,i", "T"),
+        new Def("quadBroadcast", "iufh", 'A', "T,u", "T"),
+        .. ("quadSwapX quadSwapY quadSwapDiagonal").Split(' ').Select(n => new Def(n, "iufh", 'A', "T", "T")),
+    ];
+
+    private static readonly HashSet<string> s_subgroup =
+    [
+        "subgroupAdd", "subgroupMul", "subgroupMin", "subgroupMax", "subgroupInclusiveAdd", "subgroupExclusiveAdd", "subgroupInclusiveMul",
+        "subgroupExclusiveMul", "subgroupAnd", "subgroupOr", "subgroupXor", "subgroupAll", "subgroupAny", "subgroupElect", "subgroupBallot",
+        "subgroupBroadcastFirst", "subgroupBroadcast", "subgroupShuffle", "subgroupShuffleXor", "subgroupShuffleUp", "subgroupShuffleDown",
+        "quadBroadcast", "quadSwapX", "quadSwapY", "quadSwapDiagonal",
     ];
 
     private static readonly Dictionary<string, List<Overload>> s_overloads = Expand();
@@ -77,14 +104,14 @@ internal static class Builtins
 
     private static readonly HashSet<string> s_notMustUse =
     [
-        "workgroupBarrier", "storageBarrier", "textureBarrier", "textureStore", "atomicStore", "atomicAdd", "atomicSub", "atomicMax", "atomicMin", "atomicAnd",
+        "workgroupBarrier", "storageBarrier", "textureBarrier", "textureStore", "atomicLoad", "atomicStore", "atomicStoreMax", "atomicStoreMin", "atomicAdd", "atomicSub", "atomicMax", "atomicMin", "atomicAnd",
         "atomicOr", "atomicXor", "atomicExchange", "atomicCompareExchangeWeak",
     ];
 
     /// <summary>Builtins the checker types by hand.</summary>
     private static readonly HashSet<string> s_special =
     [
-        "arrayLength", "atomicLoad", "atomicStore", "atomicAdd", "atomicSub", "atomicMax", "atomicMin", "atomicAnd", "atomicOr", "atomicXor", "atomicExchange",
+        "arrayLength", "atomicLoad", "atomicStore", "atomicStoreMax", "atomicStoreMin", "atomicAdd", "atomicSub", "atomicMax", "atomicMin", "atomicAnd", "atomicOr", "atomicXor", "atomicExchange",
         "atomicCompareExchangeWeak", "bitcast", "determinant", "transpose", "frexp", "modf", "workgroupUniformLoad", "workgroupBarrier", "storageBarrier",
         "textureBarrier", "textureDimensions", "textureGather", "textureGatherCompare", "textureLoad", "textureNumLayers", "textureNumLevels", "textureNumSamples",
         "textureSample", "textureSampleBias", "textureSampleCompare", "textureSampleCompareLevel", "textureSampleGrad", "textureSampleLevel",
@@ -103,7 +130,10 @@ internal static class Builtins
 
     public static bool IsComputeOnly(string name) => s_computeOnly.Contains(name);
 
-    public static bool IsConstEvaluable(string name) => !s_notConstant.Contains(name) && !name.StartsWith("texture", StringComparison.Ordinal) && !name.StartsWith("atomic", StringComparison.Ordinal);
+    /// <summary>The subgroup and quad builtins need 'enable subgroups;' and are available in the compute and fragment stages only.</summary>
+    public static bool IsSubgroup(string name) => s_subgroup.Contains(name);
+
+    public static bool IsConstEvaluable(string name) => !s_notConstant.Contains(name) && !s_subgroup.Contains(name) && !name.StartsWith("texture", StringComparison.Ordinal) && !name.StartsWith("atomic", StringComparison.Ordinal);
 
     public static bool IsMustUse(string name) => !s_notMustUse.Contains(name);
 
@@ -152,10 +182,12 @@ internal static class Builtins
                         "u" => ScalarType.U32,
                         "i" => ScalarType.I32,
                         "b" => ScalarType.Bool,
+                        "q" => Types.Vec(4, ScalarType.U32),
                         _ => Types.Shaped(element.Kind == ScalarKind.AbstractFloat ? ScalarType.AbstractInt : ScalarType.I32, size),
                     };
 
-                    list.Add(new Overload(def.Params.Split(',').Select(Pattern).ToArray(), Pattern(def.Ret)));
+                    var parameters = def.Params.Length == 0 ? [] : def.Params.Split(',').Select(Pattern).ToArray();
+                    list.Add(new Overload(parameters, Pattern(def.Ret)));
                 }
             }
         }

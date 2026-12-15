@@ -1,0 +1,1 @@
+const c = normalize(vec3f(1, 0, 0));

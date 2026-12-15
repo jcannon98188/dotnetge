@@ -171,14 +171,15 @@ internal sealed partial class Checker
 
     private static readonly HashSet<string> s_knownExtensions =
     [
-        "f16", "clip_distances", "dual_source_blending", "subgroups", "primitive_index", "subgroups_f16",
+        "f16", "clip_distances", "dual_source_blending", "subgroups", "primitive_index", "atomic_vec2u_min_max", "subgroup_size_control",
+        "chromium_disable_uniformity_analysis",
     ];
 
     private static readonly HashSet<string> s_knownFeatures =
     [
         "readonly_and_readwrite_storage_textures", "packed_4x8_integer_dot_product", "unrestricted_pointer_parameters", "pointer_composite_access",
         "uniform_buffer_standard_layout", "subgroup_id", "texture_and_sampler_let", "subgroup_uniformity", "texture_formats_tier1", "linear_indexing",
-        "swizzle_assignment", "std140_layout", "immediate_address_space", "primitive_index",
+        "swizzle_assignment", "immediate_address_space", "buffer_view", "sized_binding_array", "unrestricted_aliasing",
     ];
 
     private void HandleDirective(DirectiveNode directive)
@@ -199,12 +200,6 @@ internal sealed partial class Checker
                     {
                         _module.Extensions.Add(name);
                     }
-
-                    if (name == "subgroups_f16")
-                    {
-                        _extensions.Add("f16");
-                        _extensions.Add("subgroups");
-                    }
                 }
 
                 break;
@@ -223,8 +218,42 @@ internal sealed partial class Checker
                 {
                     Err(Diagnostics.InvalidAttribute, directive.NameSpans[0], $"'{directive.Names[0]}' is not a diagnostic severity (error, warning, info or off).");
                 }
+                else if (_diagnosticDirectives.TryGetValue(directive.Names[1], out var earlier) && earlier != directive.Names[0])
+                {
+                    Err(Diagnostics.InvalidAttribute, directive.Span, $"The diagnostic rule '{directive.Names[1]}' is already given the severity '{earlier}' by an earlier directive.");
+                }
+                else
+                {
+                    _diagnosticDirectives[directive.Names[1]] = directive.Names[0];
+                }
 
                 break;
+        }
+    }
+
+    private readonly Dictionary<string, string> _diagnosticDirectives = new(StringComparer.Ordinal);
+
+    /// <summary>A rule may appear in only one @diagnostic attribute of a function or statement.</summary>
+    private void CheckDiagnosticAttributes(IReadOnlyList<AttributeNode> attributes)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var attribute in attributes)
+        {
+            if (attribute.Name != "diagnostic" || attribute.Args.Count < 2)
+            {
+                continue;
+            }
+
+            var rule = attribute.Args[1] switch
+            {
+                IdentExpr id => id.Name,
+                MemberExpr { Base: IdentExpr prefix } member => prefix.Name + "." + member.Member,
+                _ => null,
+            };
+            if (rule is not null && !seen.Add(rule))
+            {
+                Err(Diagnostics.InvalidAttribute, attribute.Span, $"The diagnostic rule '{rule}' appears in more than one @diagnostic attribute here.");
+            }
         }
     }
 
@@ -264,9 +293,11 @@ internal sealed partial class Checker
         switch (symbol.Kind)
         {
             case GlobalKind.Struct:
+                RejectAttributes(((Stmt)symbol.Node).Attributes, "a structure declaration");
                 symbol.Type = ResolveStruct((StructDecl)symbol.Node, symbol);
                 break;
             case GlobalKind.Alias:
+                RejectAttributes(((Stmt)symbol.Node).Attributes, "an alias declaration");
                 symbol.Type = ResolveType(((AliasDecl)symbol.Node).Type, null);
                 break;
             case GlobalKind.Const:
@@ -315,6 +346,14 @@ internal sealed partial class Checker
         if (!condition.Constant.IsOpaque && !condition.Constant.Bool)
         {
             Err(Diagnostics.ConstAssertFailed, assert.Span, "The const_assert condition is false.");
+        }
+    }
+
+    private void RejectAttributes(IEnumerable<AttributeNode> attributes, string target)
+    {
+        foreach (var attribute in attributes)
+        {
+            Err(Diagnostics.InvalidAttribute, attribute.Span, $"'@{attribute.Name}' cannot be applied to {target}.");
         }
     }
 
@@ -500,6 +539,11 @@ internal sealed partial class Checker
                     Err(Diagnostics.InvalidAttribute, attribute.Span, $"'@{attribute.Name}' cannot be applied to a structure member.");
                     break;
             }
+        }
+
+        if (member.Invariant && member.Builtin != "position")
+        {
+            Err(Diagnostics.InvalidAttribute, node.Span, "'@invariant' can only be applied to a member with @builtin(position).");
         }
     }
 
@@ -854,6 +898,11 @@ internal sealed partial class Checker
             Err(Diagnostics.InvalidAccessMode, decl.NameSpan, "A storage variable that contains atomics must use the read_write access mode.");
         }
 
+        if (space != AddressSpace.Storage && Types.ContainsVectorAtomic(type))
+        {
+            Err(Diagnostics.InvalidType, decl.NameSpan, "An 'atomic<vec2<u32>>' can only be held in the storage address space.");
+        }
+
         _module.Globals.Add(variable);
         return variable;
     }
@@ -862,7 +911,7 @@ internal sealed partial class Checker
 
     private AddressSpace? ParseAddressSpace(Expr expr)
     {
-        if (expr is IdentExpr { TemplateArgs: null } id)
+        if (expr is IdentExpr { TemplateArgs: null } id && !_globals.ContainsKey(id.Name))
         {
             switch (id.Name)
             {
@@ -885,7 +934,7 @@ internal sealed partial class Checker
 
     private AccessMode? ParseAccessMode(Expr expr)
     {
-        if (expr is IdentExpr { TemplateArgs: null } id)
+        if (expr is IdentExpr { TemplateArgs: null } id && !_globals.ContainsKey(id.Name))
         {
             switch (id.Name)
             {
@@ -1040,7 +1089,7 @@ internal sealed partial class Checker
     [
         "rgba8unorm", "rgba8snorm", "rgba8uint", "rgba8sint", "rgba16uint", "rgba16sint", "rgba16float", "r32uint", "r32sint", "r32float", "rg32uint", "rg32sint",
         "rg32float", "rgba32uint", "rgba32sint", "rgba32float", "bgra8unorm", "r8unorm", "r8snorm", "r8uint", "r8sint", "rg8unorm", "rg8snorm", "rg8uint", "rg8sint",
-        "r16unorm", "r16snorm", "r16uint", "r16sint", "r16float", "rg16unorm", "rg16snorm", "rg16uint", "rg16sint", "rg16float", "rgb10a2uint", "rgb10a2unorm",
+        "r16unorm", "r16snorm", "r16uint", "r16sint", "r16float", "rg16unorm", "rg16snorm", "rg16uint", "rg16sint", "rg16float", "rgba16unorm", "rgba16snorm", "rgb10a2uint", "rgb10a2unorm",
         "rg11b10ufloat",
     ];
 
@@ -1193,11 +1242,16 @@ internal sealed partial class Checker
                     }
 
                     var inner = ResolveType(args[0], scope);
+                    if (inner is VectorType { Size: 2, Element.Kind: ScalarKind.U32 } && _extensions.Contains("atomic_vec2u_min_max"))
+                    {
+                        return Types.Atomic(inner);
+                    }
+
                     if (inner is not ScalarType { Kind: ScalarKind.I32 or ScalarKind.U32 } e)
                     {
                         if (inner is not null)
                         {
-                            Err(Diagnostics.InvalidTemplateList, args[0].Span, $"An atomic type needs i32 or u32, not '{inner}'.");
+                            Err(Diagnostics.InvalidTemplateList, args[0].Span, $"An atomic type needs i32 or u32 (or vec2<u32> with 'enable atomic_vec2u_min_max;'), not '{inner}'.");
                         }
 
                         return null;
@@ -1436,7 +1490,7 @@ internal sealed partial class Checker
                 return null;
             }
 
-            if (args[0] is not IdentExpr { TemplateArgs: null } format || !s_texelFormats.Contains(format.Name))
+            if (args[0] is not IdentExpr { TemplateArgs: null } format || !s_texelFormats.Contains(format.Name) || _globals.ContainsKey(format.Name))
             {
                 Err(Diagnostics.InvalidTemplateList, args[0].Span, "Expected a texel format such as rgba8unorm.");
                 return null;

@@ -1,0 +1,1 @@
+alias T = mat2x2<f32>;
