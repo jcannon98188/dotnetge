@@ -1,16 +1,21 @@
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Clock.get -> System.TimeSpan
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Commands.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.PlatformCommand>
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.FailNextStorageWrite() -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.FrameCount.get -> long
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Game.get -> DotNetGE.Hosting.Game?
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.HeadlessPlatformLayer() -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Info.get -> DotNetGE.Hosting.PlatformInfo
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.InterfaceVersion.get -> int
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.IsSuspended.get -> bool
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Present(DotNetGE.Hosting.StartupFailure) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.QuitRequested.get -> bool
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.ReadStored(DotNetGE.Hosting.StorageArea, string) -> byte[]?
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Resize(int, int, float) -> void
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Resume() -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.ScriptInput(System.TimeSpan, DotNetGE.Hosting.InputEvent) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.ScriptText(System.TimeSpan, string) -> void
-[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Step(System.TimeSpan) -> void
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Step(System.TimeSpan) -> bool
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Surface.get -> DotNetGE.Hosting.SurfaceDescription
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Suspend() -> void

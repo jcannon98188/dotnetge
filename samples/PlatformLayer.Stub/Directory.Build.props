@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    This sample stands for a Platform Layer that lives OUTSIDE the engine's repo: this file, Directory.Packages.props and nuget.config stop it
+    inheriting the engine's build rules, central package versions and package sources. It restores only from the packed DotNetGE packages (the
+    feed in nuget.config) and into its own packages folder, so a stale copy in the global NuGet cache can never stand in for them.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)obj/packages/</RestorePackagesPath>
+    <!-- The engine version to build against: the lockstep Engine Version of the packages in the feed. The sample lane of eng/Build passes it. -->
+    <DotNetGEVersion Condition="'$(DotNetGEVersion)' == ''">0.1.0</DotNetGEVersion>
+  </PropertyGroup>
+</Project>

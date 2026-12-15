@@ -31,7 +31,10 @@ public static class BuildProgram
                   --version X.Y.Z, --tag vX.Y.Z, --source <feed>, --out <dir>, --publish (tag builds in GitHub Actions only).
           release-gates  Fail unless every workflow in eng/release-gates.json has a successful run on --sha, read from the
                   GitHub runs JSON in --runs <file>.
-          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then a dry-run release.
+          sample  Build samples/PlatformLayer.Stub (an out-of-tree Platform Layer) from the packed packages in the release feed only, then
+                  run the Platform Layer Conformance Suite on it and the check that the suite fails each of its deliberate defects.
+                  Needs the feed a release dry run fills (--version, --source and --out as for release).
+          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then a dry-run release, then the sample.
 
         --case runs one Case (in whichever suite lists it) and --seed forces the seed of a random Case: this is the one-line rerun a failed random Case prints.
 
@@ -129,7 +132,7 @@ public static class BuildProgram
             }
         }
 
-        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "ci" or "release" or "release-gates"))
+        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "ci" or "release" or "release-gates" or "sample"))
         {
             output.WriteLine("Unknown lane: " + lane);
             output.WriteLine(Usage);
@@ -163,6 +166,11 @@ public static class BuildProgram
         if (lane == "release")
         {
             return ReleaseLane.Run(repo, release, Environment.GetEnvironmentVariable, output);
+        }
+
+        if (lane == "sample")
+        {
+            return SampleLane.Run(repo, release, output);
         }
 
         var failures = Check(repo, output);
@@ -212,7 +220,15 @@ public static class BuildProgram
         }
 
         // The Merge Gate packs everything at the one lockstep version on every run, so a release never finds a packaging problem first.
-        return lane == "ci" ? ReleaseLane.Run(repo, release, Environment.GetEnvironmentVariable, output) : 0;
+        if (lane != "ci")
+        {
+            return 0;
+        }
+
+        var releaseExit = ReleaseLane.Run(repo, release, Environment.GetEnvironmentVariable, output);
+
+        // The sample builds an out-of-tree layer from the packages the release dry run just wrote, so it follows it (and never runs on a real publish).
+        return releaseExit != 0 || release.Publish ? releaseExit : SampleLane.Run(repo, release, output);
     }
 
     private static int Check(string repo, TextWriter output)
@@ -274,7 +290,7 @@ public static class BuildProgram
         throw new InvalidOperationException("DotNetGE.slnx not found; run from inside the repo or pass --repo.");
     }
 
-    private static int Dotnet(string workingDirectory, TextWriter output, params string[] arguments)
+    internal static int Dotnet(string workingDirectory, TextWriter output, params string[] arguments)
     {
         output.WriteLine("> dotnet " + string.Join(' ', arguments));
         output.Flush();

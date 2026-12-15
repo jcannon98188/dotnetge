@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A thin executable host for the Platform Layer Conformance Suite on the managed headless layer: `dotnet run` runs every Case on CoreCLR;
+    the cases lane of eng/Build also publishes it with NativeAOT (-p:PublishNativeAot=true -r <rid>) and runs the result. The Mono WASM host
+    (Conformance.Host.Wasm) compiles the same two source files.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(PublishNativeAot)' == 'true'">true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Conformance.Platform\DotNetGE.Conformance.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+  </ItemGroup>
+</Project>
