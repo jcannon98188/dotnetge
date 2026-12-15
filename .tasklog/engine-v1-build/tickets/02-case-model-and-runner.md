@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Case model and runner
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [1]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T17:21:16Z
 ---
 
 ## Question
