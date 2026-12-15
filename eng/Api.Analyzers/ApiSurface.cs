@@ -125,8 +125,13 @@ public static class ApiSurface
 
     private static IEnumerable<ApiEntry> TypeEntries(INamedTypeSymbol type)
     {
-        var unstable = IsUnstable(type);
-        ApiEntry Make(string line, ISymbol symbol) => new((unstable ? UnstableTag : "") + line, symbol, unstable);
+        // A member is Unstable when it, its type or its assembly is marked, so [UnstableApi] works on a single member of a Stable type
+        // (an SPI entry point such as Game.Frame) as the attribute's documentation promises.
+        ApiEntry Make(string line, ISymbol symbol)
+        {
+            var unstable = IsUnstable(symbol);
+            return new((unstable ? UnstableTag : "") + line, symbol, unstable);
+        }
 
         yield return Make(type.ToDisplayString(TypeFormat), type);
 

@@ -75,6 +75,38 @@ DotNetGE.Ecs.World.IsAlive(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.Remove<T>(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.TryGet<T>(DotNetGE.Ecs.Entity, out T) -> bool
 DotNetGE.Ecs.World.World() -> void
+DotNetGE.Hosting.Game
+DotNetGE.Hosting.Game.AddWorld(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>) -> DotNetGE.Ecs.World
+DotNetGE.Hosting.Game.Dispose() -> void
+DotNetGE.Hosting.Game.Game(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>, DotNetGE.Hosting.GameOptions?) -> void
+DotNetGE.Hosting.Game.Services.get -> DotNetGE.Hosting.Services
+DotNetGE.Hosting.Game.Shutdown() -> void
+DotNetGE.Hosting.Game.World.get -> DotNetGE.Ecs.World
+DotNetGE.Hosting.Game.Worlds.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.World>
+DotNetGE.Hosting.GameOptions
+DotNetGE.Hosting.GameOptions.DefaultFixedUpdatesPerSecond = 60 -> int
+DotNetGE.Hosting.GameOptions.DefaultMaxFixedUpdatesPerFrame = 5 -> int
+DotNetGE.Hosting.GameOptions.Executor.get -> DotNetGE.Systems.ISystemExecutor?
+DotNetGE.Hosting.GameOptions.Executor.set -> void
+DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.get -> int
+DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.set -> void
+DotNetGE.Hosting.GameOptions.GameOptions() -> void
+DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.get -> int
+DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.set -> void
+DotNetGE.Hosting.Services
+DotNetGE.Hosting.Services.Add<T>(T) -> void
+DotNetGE.Hosting.Services.Get<T>() -> T
+DotNetGE.Hosting.Services.Services() -> void
+DotNetGE.Hosting.Services.TryGet<T>(out T) -> bool
+DotNetGE.Hosting.TimeService
+DotNetGE.Hosting.TimeService.Delta.get -> System.TimeSpan
+DotNetGE.Hosting.TimeService.FixedDeltaSeconds.get -> double
+DotNetGE.Hosting.TimeService.FixedElapsed.get -> System.TimeSpan
+DotNetGE.Hosting.TimeService.FixedUpdateCount.get -> long
+DotNetGE.Hosting.TimeService.FixedUpdatesPerSecond.get -> int
+DotNetGE.Hosting.TimeService.FrameCount.get -> long
+DotNetGE.Hosting.TimeService.InterpolationAlpha.get -> double
+DotNetGE.Hosting.TimeService.Timestamp.get -> System.TimeSpan
 DotNetGE.Systems.AfterAttribute
 DotNetGE.Systems.AfterAttribute.AfterAttribute(string) -> void
 DotNetGE.Systems.AfterAttribute.Target.get -> string
@@ -142,3 +174,78 @@ DotNetGE.Systems.WithAttribute<T>
 DotNetGE.Systems.WithAttribute<T>.WithAttribute() -> void
 DotNetGE.Systems.WithoutAttribute<T>
 DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
+[unstable] DotNetGE.Hosting.FrameRequest
+[unstable] DotNetGE.Hosting.FrameRequest.FrameRequest() -> void
+[unstable] DotNetGE.Hosting.FrameRequest.FrameRequest(System.TimeSpan, DotNetGE.Hosting.SurfaceDescription, DotNetGE.Hosting.LifecycleState) -> void
+[unstable] DotNetGE.Hosting.FrameRequest.Lifecycle.get -> DotNetGE.Hosting.LifecycleState
+[unstable] DotNetGE.Hosting.FrameRequest.Surface.get -> DotNetGE.Hosting.SurfaceDescription
+[unstable] DotNetGE.Hosting.FrameRequest.Timestamp.get -> System.TimeSpan
+[unstable] DotNetGE.Hosting.Game.Frame(in DotNetGE.Hosting.FrameRequest, in DotNetGE.Hosting.InputBatch) -> void
+[unstable] DotNetGE.Hosting.IPlatformLayer
+[unstable] DotNetGE.Hosting.IPlatformLayer.Info.get -> DotNetGE.Hosting.PlatformInfo
+[unstable] DotNetGE.Hosting.IPlatformLayer.InterfaceVersion.get -> int
+[unstable] DotNetGE.Hosting.IPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
+[unstable] DotNetGE.Hosting.InputBatch
+[unstable] DotNetGE.Hosting.InputBatch.Empty.get -> DotNetGE.Hosting.InputBatch
+[unstable] DotNetGE.Hosting.InputBatch.Events.get -> System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>
+[unstable] DotNetGE.Hosting.InputBatch.InputBatch() -> void
+[unstable] DotNetGE.Hosting.InputBatch.InputBatch(System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>, System.ReadOnlyMemory<char>) -> void
+[unstable] DotNetGE.Hosting.InputBatch.TextArena.get -> System.ReadOnlyMemory<char>
+[unstable] DotNetGE.Hosting.InputBatch.TextOf(in DotNetGE.Hosting.InputEvent) -> System.ReadOnlySpan<char>
+[unstable] DotNetGE.Hosting.InputEvent
+[unstable] DotNetGE.Hosting.InputEvent.A.get -> int
+[unstable] DotNetGE.Hosting.InputEvent.B.get -> int
+[unstable] DotNetGE.Hosting.InputEvent.C.get -> int
+[unstable] DotNetGE.Hosting.InputEvent.D.get -> int
+[unstable] DotNetGE.Hosting.InputEvent.InputEvent() -> void
+[unstable] DotNetGE.Hosting.InputEvent.InputEvent(DotNetGE.Hosting.InputEventKind, System.TimeSpan, int, int, int, int) -> void
+[unstable] DotNetGE.Hosting.InputEvent.Kind.get -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEvent.Timestamp.get -> System.TimeSpan
+[unstable] DotNetGE.Hosting.InputEvent.TimestampTicks.get -> long
+[unstable] DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.FocusGained = 7 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.FocusLost = 8 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.KeyDown = 1 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.KeyUp = 2 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.None = 0 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.PointerDown = 5 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.PointerMove = 4 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.PointerUp = 6 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.QuitRequested = 9 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.Text = 3 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.LifecycleState
+[unstable] DotNetGE.Hosting.LifecycleState.Active = 0 -> DotNetGE.Hosting.LifecycleState
+[unstable] DotNetGE.Hosting.LifecycleState.Hidden = 1 -> DotNetGE.Hosting.LifecycleState
+[unstable] DotNetGE.Hosting.LifecycleState.Suspending = 2 -> DotNetGE.Hosting.LifecycleState
+[unstable] DotNetGE.Hosting.PlatformCommand
+[unstable] DotNetGE.Hosting.PlatformCommand.Kind.get -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand() -> void
+[unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand(DotNetGE.Hosting.PlatformCommandKind, string?) -> void
+[unstable] DotNetGE.Hosting.PlatformCommand.Text.get -> string?
+[unstable] DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.Quit = 0 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.SetWindowTitle = 1 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformInfo
+[unstable] DotNetGE.Hosting.PlatformInfo.Kind.get -> DotNetGE.Hosting.PlatformKind
+[unstable] DotNetGE.Hosting.PlatformInfo.Name.get -> string
+[unstable] DotNetGE.Hosting.PlatformInfo.PlatformInfo(string, DotNetGE.Hosting.PlatformKind) -> void
+[unstable] DotNetGE.Hosting.PlatformInterface
+[unstable] DotNetGE.Hosting.PlatformInterface.Version = 1 -> int
+[unstable] DotNetGE.Hosting.PlatformKind
+[unstable] DotNetGE.Hosting.PlatformKind.Browser = 2 -> DotNetGE.Hosting.PlatformKind
+[unstable] DotNetGE.Hosting.PlatformKind.Desktop = 1 -> DotNetGE.Hosting.PlatformKind
+[unstable] DotNetGE.Hosting.PlatformKind.Headless = 0 -> DotNetGE.Hosting.PlatformKind
+[unstable] DotNetGE.Hosting.PlatformKind.Other = 3 -> DotNetGE.Hosting.PlatformKind
+[unstable] DotNetGE.Hosting.PlatformService
+[unstable] DotNetGE.Hosting.PlatformService.DrainCommands(System.Collections.Generic.List<DotNetGE.Hosting.PlatformCommand>) -> int
+[unstable] DotNetGE.Hosting.PlatformService.Input.get -> DotNetGE.Hosting.InputBatch
+[unstable] DotNetGE.Hosting.PlatformService.Quit() -> void
+[unstable] DotNetGE.Hosting.PlatformService.Request.get -> DotNetGE.Hosting.FrameRequest
+[unstable] DotNetGE.Hosting.PlatformService.SetWindowTitle(string) -> void
+[unstable] DotNetGE.Hosting.SurfaceDescription
+[unstable] DotNetGE.Hosting.SurfaceDescription.DisplayScale.get -> float
+[unstable] DotNetGE.Hosting.SurfaceDescription.Generation.get -> uint
+[unstable] DotNetGE.Hosting.SurfaceDescription.Height.get -> int
+[unstable] DotNetGE.Hosting.SurfaceDescription.SurfaceDescription() -> void
+[unstable] DotNetGE.Hosting.SurfaceDescription.SurfaceDescription(int, int, float, uint) -> void
+[unstable] DotNetGE.Hosting.SurfaceDescription.Width.get -> int
