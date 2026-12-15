@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Vulkan bindings and Backend
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [13, 15, 16]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T23:27:35Z
 ---
 
 ## Question
