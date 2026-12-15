@@ -112,7 +112,19 @@ public static class ReleaseLane
 
         Directory.CreateDirectory(packages);
 
-        if (Dotnet(repo, output, "pack", "DotNetGE.slnx", "--configuration", "Release", "-p:Version=" + version, "--output", packages, "-nologo") != 0)
+        var packArguments = new List<string> { "pack", "DotNetGE.slnx", "--configuration", "Release", "-p:Version=" + version, "--output", packages, "-nologo" };
+        if (options.Publish)
+        {
+            // The native packs carry the pinned SDL3 libraries (ADR 0007). A dry run may pack without them; a publishing release never ships an empty pack.
+            if (OracleFetcher.Fetch(repo, OracleFetcher.CurrentPlatform(), ["sdl3-win-x64", "sdl3-source"], new HttpOracleDownloader(), output) != 0)
+            {
+                return 1;
+            }
+
+            packArguments.Add("-p:DotNetGERequireNatives=true");
+        }
+
+        if (Dotnet(repo, output, packArguments.ToArray()) != 0)
         {
             return 1;
         }

@@ -310,6 +310,13 @@ DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.set -> void
 DotNetGE.Hosting.GameOptions.GameOptions() -> void
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.get -> int
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.set -> void
+[unstable] DotNetGE.Hosting.InputEventKind.Wheel = 13 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Alt = 4 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Control = 2 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Meta = 8 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.None = 0 -> DotNetGE.Hosting.KeyModifiers
+[unstable] DotNetGE.Hosting.KeyModifiers.Shift = 1 -> DotNetGE.Hosting.KeyModifiers
 DotNetGE.Hosting.LimitShortfall
 DotNetGE.Hosting.LimitShortfall.Actual.get -> ulong
 DotNetGE.Hosting.LimitShortfall.Actual.init -> void
@@ -352,6 +359,15 @@ DotNetGE.Hosting.StartupFailure.NoGpuApi(string?) -> DotNetGE.Hosting.StartupFai
 DotNetGE.Hosting.StartupFailure.NoSuitableAdapter(string?) -> DotNetGE.Hosting.StartupFailure
 DotNetGE.Hosting.StartupFailure.StartupFailure(DotNetGE.Hosting.ReasonCode, string?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>?) -> void
 DotNetGE.Hosting.StartupFailure.VersionMismatch(string, int, int) -> DotNetGE.Hosting.StartupFailure
+[unstable] DotNetGE.Hosting.SurfaceDescription.Orientation.get -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceDescription.PhysicalDpi.get -> float
+[unstable] DotNetGE.Hosting.SurfaceDescription.SurfaceDescription(int, int, float, uint, DotNetGE.Hosting.SurfaceOrientation, float) -> void
+[unstable] DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.Landscape = 1 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.LandscapeFlipped = 2 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.Portrait = 3 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.PortraitFlipped = 4 -> DotNetGE.Hosting.SurfaceOrientation
+[unstable] DotNetGE.Hosting.SurfaceOrientation.Unknown = 0 -> DotNetGE.Hosting.SurfaceOrientation
 DotNetGE.Hosting.TimeService
 DotNetGE.Hosting.TimeService.Delta.get -> System.TimeSpan
 DotNetGE.Hosting.TimeService.FixedDeltaSeconds.get -> double

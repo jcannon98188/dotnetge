@@ -71,6 +71,34 @@
       ]
     },
     {
+      "name": "sdl3-win-x64",
+      "tool": "SDL3 3.4.22 native library (zlib licence): the pinned desktop windowing library the win-x64 native pack ships, fetched on every platform so any release machine can pack it",
+      "kind": "corpus",
+      "version": "3.4.22",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22-win32-x64.zip",
+          "sha256": "274a51d063f1e66dc4a529af80e52e5f9de382be3f045b84f0560d76b277f417",
+          "archive": "zip"
+        }
+      ]
+    },
+    {
+      "name": "sdl3-source",
+      "tool": "SDL3 3.4.22 source (zlib licence): SDL ships no Linux binaries, so the linux-x64 native pack builds libSDL3.so.0 from this with cmake",
+      "kind": "corpus",
+      "version": "3.4.22",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz",
+          "sha256": "60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427",
+          "archive": "tar.gz"
+        }
+      ]
+    },
+    {
       "name": "glslang",
       "tool": "glslang (Khronos reference GLSL front end; its SPIR-V disassembly is a recorded Oracle output)",
       "kind": "tool",

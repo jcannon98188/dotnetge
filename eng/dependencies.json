@@ -48,6 +48,7 @@
     "DotNetGE.Platform.Desktop": { "projects": ["DotNetGE.Core", "DotNetGE.Bindings.Sdl3"], "packages": [] },
     "DotNetGE.Platform.Desktop.Native.linux-x64": { "projects": [], "packages": [] },
     "DotNetGE.Platform.Desktop.Native.win-x64": { "projects": [], "packages": [] },
+      "DotNetGE.Platform.Desktop.Tests": { "projects": ["DotNetGE.Bindings.Sdl3", "DotNetGE.Conformance.Platform", "DotNetGE.Core", "DotNetGE.Platform.Desktop"], "packages": ["MSTest"] },
     "DotNetGE.Platform.Headless": { "projects": ["DotNetGE.Core"], "packages": [] },
     "DotNetGE.Platform.Headless.Cases": { "projects": ["DotNetGE.Core", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
     "DotNetGE.Platform.Headless.Cases.Host": { "projects": ["DotNetGE.Platform.Headless.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
