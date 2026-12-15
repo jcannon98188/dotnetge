@@ -35,6 +35,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Audio Service and offline mixing](tickets/45-audio-service-and-offline-mixing.md): Audio Service and offline mixing landed; 55 Cases on all runtimes, no real device.
 - [Browser Platform Layer](tickets/27-browser-platform-layer.md): Browser Platform Layer landed; conformance 16/16 in headless Chromium, worker and same-thread.
 - [Scenes](tickets/12-scenes.md): Scenes landed; 49 Cases on all runtimes covering bake, spawn, overrides, DNGESC diagnostics and byte-identical re-bake.
+- [SDL3 bindings and desktop Platform Layer](tickets/13-sdl3-bindings-and-desktop-platform-layer.md): SDL3 bindings and desktop Platform Layer landed; conformance on dummy driver, Windows real window verified once; Linux unverified.
 
 ## Not yet specified
 
