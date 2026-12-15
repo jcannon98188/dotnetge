@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- ADR 0015: Unicode data is generated from pinned UCD files by our source generator, so the Unicode version is ours on every host. -->
+    <ProjectReference Include="..\Text.Generators\DotNetGE.Text.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <AdditionalFiles Include="Unicode\ucd\*.txt" />
+  </ItemGroup>
 </Project>

@@ -61,5 +61,7 @@
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Tests/DotNetGE.Testing.Cases.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Text.Unicode.Cases/DotNetGE.Text.Unicode.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Text.Unicode.Cases.Host/DotNetGE.Text.Unicode.Cases.Host.csproj" />
   </Folder>
 </Solution>

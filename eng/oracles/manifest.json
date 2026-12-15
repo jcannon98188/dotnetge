@@ -15,6 +15,62 @@
       ]
     },
     {
+      "name": "unicode-graphemebreak-test",
+      "tool": "Unicode GraphemeBreakTest.txt (Unicode Character Database, auxiliary)",
+      "kind": "corpus",
+      "version": "17.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/GraphemeBreakTest.txt",
+          "sha256": "e2d134d2c52919bace503ebb6a551c1855fe1a1faec18478c78fff254a1793ec",
+          "file": "GraphemeBreakTest.txt"
+        }
+      ]
+    },
+    {
+      "name": "unicode-linebreak-test",
+      "tool": "Unicode LineBreakTest.txt (Unicode Character Database, auxiliary)",
+      "kind": "corpus",
+      "version": "17.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/LineBreakTest.txt",
+          "sha256": "e69884e0dde6a8724873f885d68c52dc14518abf9ae4ca9e2283b8773db3b752",
+          "file": "LineBreakTest.txt"
+        }
+      ]
+    },
+    {
+      "name": "unicode-bidi-test",
+      "tool": "Unicode BidiTest.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "17.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/17.0.0/ucd/BidiTest.txt",
+          "sha256": "888bdfc8090652272d1f859cdb00ae659e2dc6c26740be61ef1d03998a687620",
+          "file": "BidiTest.txt"
+        }
+      ]
+    },
+    {
+      "name": "unicode-bidicharacter-test",
+      "tool": "Unicode BidiCharacterTest.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "17.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/17.0.0/ucd/BidiCharacterTest.txt",
+          "sha256": "a3e6e905ab5afbe318a96df5401d0372a04cd73ef139ab5e3cf0ae241c255488",
+          "file": "BidiCharacterTest.txt"
+        }
+      ]
+    },
+    {
       "name": "glslang",
       "tool": "glslang (Khronos reference GLSL front end; its SPIR-V disassembly is a recorded Oracle output)",
       "kind": "tool",
