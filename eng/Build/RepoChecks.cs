@@ -28,6 +28,7 @@ public static partial class RepoChecks
         CheckCycles(projects, diagnostics);
         CheckReadmes(repoRoot, projects, allowList, diagnostics);
         CheckNoMobile(repoRoot, diagnostics);
+        diagnostics.AddRange(OracleChecks.Run(repoRoot));
         return diagnostics;
     }
 

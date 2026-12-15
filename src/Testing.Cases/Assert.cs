@@ -14,6 +14,16 @@ public sealed class CaseAssertionException : Exception
     }
 }
 
+/// <summary>Thrown by <see cref="Assert.Skip"/> (and by <see cref="OracleCache"/> on a developer machine) to end a Case as skipped, with the reason, instead of failed.</summary>
+public sealed class CaseSkippedException : Exception
+{
+    /// <summary>Creates the exception with the reason the Case was skipped.</summary>
+    public CaseSkippedException(string message)
+        : base(message)
+    {
+    }
+}
+
 /// <summary>
 /// The engine's own small assertion API (ADR 0020). No expression trees and no reflection, so it runs on NativeAOT and
 /// Mono WASM. Every approximate comparison names its tolerance at the call site.
@@ -22,6 +32,9 @@ public static class Assert
 {
     /// <summary>Fails the Case unconditionally.</summary>
     public static void Fail(string message) => throw new CaseAssertionException(message);
+
+    /// <summary>Ends the Case as skipped, with <paramref name="reason"/>, for a precondition the host lacks that is not a declared capability.</summary>
+    public static void Skip(string reason) => throw new CaseSkippedException(reason);
 
     /// <summary>Passes when <paramref name="condition"/> is true.</summary>
     public static void True(bool condition, string? message = null, [CallerArgumentExpression(nameof(condition))] string? expression = null)

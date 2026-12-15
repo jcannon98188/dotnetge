@@ -53,6 +53,16 @@ internal sealed class FakeRepo : IDisposable
         {
             Directory.Delete(Root, true);
         }
+        catch (UnauthorizedAccessException)
+        {
+            // git writes read-only object files; clear the attribute and retry.
+            foreach (var file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+            }
+
+            Directory.Delete(Root, true);
+        }
         catch (IOException)
         {
         }

@@ -13,7 +13,7 @@ namespace DotNetGE.Build;
 public static class BuildProgram
 {
     private const string Usage = """
-        Usage: build [lane] [--repo <path>] [--configuration Debug|Release] [--hosts coreclr,aot,wasm]
+        Usage: build [lane] [--repo <path>] [--configuration Debug|Release] [--hosts coreclr,aot,wasm] [--case <name>] [--seed <n>]
                build convert-cases <ndjson> [--trx <file>] [--junit <file>] [--name <text>]
 
         Lanes:
@@ -23,9 +23,12 @@ public static class BuildProgram
           cases   build, then run every Case suite in eng/case-counts.json on CoreCLR, as a NativeAOT executable and on
                   Mono WASM under Node (--hosts picks a subset), checking the expected Case count, and write NDJSON, TRX
                   and JUnit reports to artifacts/cases.
-          ci      The Merge Gate lane: test, then cases.
+          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases.
+
+        --case runs one Case (in whichever suite lists it) and --seed forces the seed of a random Case: this is the one-line rerun a failed random Case prints.
 
         convert-cases turns the NDJSON of a Case run into TRX and/or JUnit XML.
+        oracles fetch downloads the pinned native Oracles into eng/oracles/.cache; see 'build oracles' for the other Oracle commands.
         """;
 
     public static int Run(string[] args, TextWriter output)
@@ -35,9 +38,16 @@ public static class BuildProgram
             return CaseReports.Convert(args[1..], output);
         }
 
+        if (args.Length > 0 && args[0] == "oracles")
+        {
+            return OraclesCommand.Run(args[1..], output);
+        }
+
         var lane = "build";
         string? repo = null;
         var configuration = "Debug";
+        string? caseName = null;
+        ulong? seed = null;
         IReadOnlyCollection<string> hosts = CasesLane.AllHosts;
         for (var i = 0; i < args.Length; i++)
         {
@@ -57,6 +67,18 @@ public static class BuildProgram
                         return 2;
                     }
 
+                    break;
+                case "--case" when i + 1 < args.Length:
+                    caseName = args[++i];
+                    break;
+                case "--seed" when i + 1 < args.Length:
+                    if (!ulong.TryParse(args[++i], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var parsedSeed))
+                    {
+                        output.WriteLine("--seed needs a whole number: " + args[i]);
+                        return 2;
+                    }
+
+                    seed = parsedSeed;
                     break;
                 case "-h" or "--help":
                     output.WriteLine(Usage);
@@ -96,6 +118,11 @@ public static class BuildProgram
             return 0;
         }
 
+        if (lane == "ci" && OracleFetcher.Fetch(repo, OracleFetcher.CurrentPlatform(), null, new HttpOracleDownloader(), output) != 0)
+        {
+            return 1;
+        }
+
         if (lane != "cases" && Dotnet(repo, output, "test", "--solution", "DotNetGE.slnx", "--configuration", configuration, "--no-build") != 0)
         {
             return 1;
@@ -106,7 +133,7 @@ public static class BuildProgram
             return 0;
         }
 
-        return CasesLane.Run(repo, configuration, hosts, output) == 0 ? 0 : 1;
+        return CasesLane.Run(repo, configuration, hosts, output, caseName, seed) == 0 ? 0 : 1;
     }
 
     private static int Check(string repo, TextWriter output)
@@ -121,7 +148,7 @@ public static class BuildProgram
         return diagnostics.Count;
     }
 
-    private static string FindRepoRoot()
+    internal static string FindRepoRoot()
     {
         for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not null; dir = dir.Parent)
         {
