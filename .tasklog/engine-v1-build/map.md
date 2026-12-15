@@ -29,6 +29,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Requirements and start-up path](tickets/16-requirements-and-start-up-path.md): Requirements generator and start-up path with Reason Codes landed (16 Cases on all runtimes).
 - [Platform Layer Conformance Suite and out-of-tree sample](tickets/10-platform-layer-conformance-suite-and-out-of-tree-sample.md): Platform Layer Conformance Suite and out-of-tree stub sample landed; defects caught.
 - [Change Versions and Prediction Sets](tickets/08-change-versions-and-prediction-sets.md): Change Versions and Prediction Sets landed with model-checked filters and re-simulation Cases.
+- [Content Packs, bake and async loader](tickets/11-content-packs-bake-and-async-loader.md): Content Packs, bake and budgeted async loader landed with 39 Cases on all runtimes.
 
 ## Not yet specified
 
