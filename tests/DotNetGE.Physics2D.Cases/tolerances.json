@@ -1,5 +1,9 @@
 {
   "tolerances": {
+    "box2d-exact": {
+      "value": 0,
+      "reason": "The collision layer (math, geometry, hull, distance, manifolds, mover, dynamic tree) is ported operation for operation in binary32 with no fused multiply-add, so every output must equal Box2D v3.1.1's bit for bit. A difference is a porting bug, not a tolerance to widen."
+    },
     "manifold-position-m": {
       "value": 0.0001,
       "reason": "Both sides compute manifolds in single precision with the same algorithm; contact points and separations may differ by rounding order only."
