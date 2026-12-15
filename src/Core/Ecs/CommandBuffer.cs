@@ -129,6 +129,40 @@ public sealed unsafe class CommandBuffer
 
     internal ComponentDescriptor Descriptor(int slot) => _descriptors[slot];
 
+    /// <summary>Marks every text handle in the values of the pending Add commands as reachable, so a sweep keeps a text only a not-yet-applied buffer refers to.</summary>
+    internal void MarkTextHandles(TextStore store)
+    {
+        if (_applied)
+        {
+            return;
+        }
+
+        for (var at = 0; at < Length;)
+        {
+            switch (_data[at])
+            {
+                case OpCreate:
+                    at += 1;
+                    break;
+                case OpDestroy:
+                    at += 9;
+                    break;
+                case OpRemove:
+                    at += 13;
+                    break;
+                default:
+                    var offsets = _descriptors[Read<int>(_data, at + 9)].TextHandleOffsets;
+                    foreach (var offset in offsets)
+                    {
+                        store.Mark(Read<ulong>(_data, at + 17 + offset));
+                    }
+
+                    at += 17 + Read<int>(_data, at + 13);
+                    break;
+            }
+        }
+    }
+
     internal void MarkApplied()
     {
         if (_applied)

@@ -147,6 +147,48 @@ public sealed class ComponentGeneratorTests
         Assert.AreEqual("DNGECO001", diagnostics.Single().Id);
     }
 
+    private const string TextSample = """
+        using DotNetGE.Ecs;
+
+        namespace Sample
+        {
+            public struct Heading
+            {
+                public byte Flag;
+                public TextHandle Title;
+            }
+
+            [Component]
+            public partial struct Panel
+            {
+                public long Id;
+                public Heading Top;
+                private TextHandle _body;
+                public int After;
+            }
+        }
+        """;
+
+    [TestMethod]
+    public void A_Component_with_text_handles_gets_their_offsets_in_its_descriptor()
+    {
+        var (diagnostics, errors, sources) = Generate(TextSample);
+
+        Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
+        Assert.AreEqual(0, errors.Length, string.Join("\n", errors));
+        AssertGolden("Panel.Component.g.cs.txt", sources["Sample.Panel.Component.g.cs"]);
+    }
+
+    [TestMethod]
+    public void A_TextHandle_declared_as_a_property_is_an_error_because_its_offset_is_not_findable()
+    {
+        var (diagnostics, _, _) = Generate("using DotNetGE.Ecs; namespace Sample { [Component] public partial struct S { public TextHandle Text { get; set; } } }");
+
+        var diagnostic = diagnostics.Single();
+        Assert.AreEqual("DNGECO006", diagnostic.Id);
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostic.Severity);
+    }
+
     [TestMethod]
     public void A_Component_in_a_private_nested_type_is_an_error()
     {
