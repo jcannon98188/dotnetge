@@ -118,6 +118,7 @@ public sealed class Game : IDisposable
 
             RunPhase(Phase.Update);
             RunPhase(Phase.Render);
+            SweepText();
         }
         finally
         {
@@ -183,6 +184,18 @@ public sealed class Game : IDisposable
         foreach (var slot in _slots)
         {
             slot.Schedule.Run(phase, slot.World, _executor);
+        }
+    }
+
+    /// <summary>The Frame boundary (ADR 0018): every World whose Text Store has seen enough new texts since its last sweep frees the ones no Component refers to. All Command Buffers are applied by now, so the World's data is the whole root set.</summary>
+    private void SweepText()
+    {
+        foreach (var slot in _slots)
+        {
+            if (slot.World.Text.IsSweepDue)
+            {
+                slot.World.SweepText();
+            }
         }
     }
 

@@ -17,6 +17,7 @@ public sealed class ComponentGenerator : IIncrementalGenerator
 {
     private const string ComponentAttributeMetadataName = "DotNetGE.Ecs.ComponentAttribute";
     private const string DescriptorMetadataName = "DotNetGE.Ecs.ComponentDescriptor";
+    private const string TextHandleMetadataName = "DotNetGE.Ecs.TextHandle";
 
     private static readonly DiagnosticDescriptor NotPartial = new(
         "DNGECO001",
@@ -54,6 +55,14 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         "DNGECO005",
         "Component stable ids must be unique",
         "Components '{0}' and '{1}' have the same 64-bit stable id; rename one of them",
+        "DotNetGE.Ecs",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    private static readonly DiagnosticDescriptor TextHandleNotAField = new(
+        "DNGECO006",
+        "A TextHandle in a Component must be a plain field",
+        "[Component] struct '{0}' holds a TextHandle that the generator cannot locate (an auto-property or a field it cannot reach, or one inside an inline array); keep it in a plain field of an accessible struct so the text sweep can find it (ADR 0018)",
         "DotNetGE.Ecs",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -102,11 +111,71 @@ public sealed class ComponentGenerator : IIncrementalGenerator
             return ComponentInfo.Invalid(NotAccessible, name, location);
         }
 
+        var paths = new List<string>();
+        var textHandle = context.SemanticModel.Compilation.GetTypeByMetadataName(TextHandleMetadataName);
+        if (textHandle is not null && !CollectTextPaths(context.SemanticModel.Compilation, symbol, symbol, string.Empty, textHandle, paths))
+        {
+            return ComponentInfo.Invalid(TextHandleNotAField, name, location);
+        }
+
         var isTag = !symbol.GetMembers().OfType<IFieldSymbol>().Any(f => !f.IsStatic && !f.IsConst);
         var containers = string.Join("\u0001", chain.Take(chain.Count - 1).Select(t => Keyword(t) + " " + t.Name));
         var ns = symbol.ContainingNamespace is { IsGlobalNamespace: false } n ? n.ToDisplayString() : string.Empty;
-        return new ComponentInfo(name, ns, containers, symbol.Name, isTag, location, null);
+        return new ComponentInfo(name, ns, containers, symbol.Name, isTag, location, null, string.Join("\u0001", paths));
     }
+
+    /// <summary>
+    /// Lists the field paths (<c>Heading.Title</c>) of every <c>TextHandle</c> in <paramref name="type"/>, following nested structs. False when one cannot be
+    /// reached by name: it backs an auto-property, is not accessible from the Component, or sits in an inline array.
+    /// </summary>
+    private static bool CollectTextPaths(Compilation compilation, INamedTypeSymbol root, INamedTypeSymbol type, string prefix, INamedTypeSymbol textHandle, List<string> paths)
+    {
+        foreach (var field in type.GetMembers().OfType<IFieldSymbol>())
+        {
+            if (field.IsStatic || field.IsConst || field.IsFixedSizeBuffer || field.Type is not INamedTypeSymbol fieldType)
+            {
+                continue;
+            }
+
+            var isText = SymbolEqualityComparer.Default.Equals(fieldType, textHandle);
+            if (!isText && (fieldType.TypeKind != TypeKind.Struct || fieldType.SpecialType != SpecialType.None))
+            {
+                continue;
+            }
+
+            var reachable = field.AssociatedSymbol is null && compilation.IsSymbolAccessibleWithin(field, root);
+            var path = prefix + (prefix.Length == 0 ? string.Empty : ".") + Identifier(field.Name);
+            if (isText)
+            {
+                if (!reachable)
+                {
+                    return false;
+                }
+
+                paths.Add(path);
+                continue;
+            }
+
+            var before = paths.Count;
+            if (!CollectTextPaths(compilation, root, fieldType, path, textHandle, paths))
+            {
+                return false;
+            }
+
+            if (paths.Count > before && (!reachable || fieldType.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "System.Runtime.CompilerServices.InlineArrayAttribute")))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static string Identifier(string name) =>
+        Microsoft.CodeAnalysis.CSharp.SyntaxFacts.GetKeywordKind(name) != Microsoft.CodeAnalysis.CSharp.SyntaxKind.None
+        || Microsoft.CodeAnalysis.CSharp.SyntaxFacts.GetContextualKeywordKind(name) != Microsoft.CodeAnalysis.CSharp.SyntaxKind.None
+            ? "@" + name
+            : name;
 
     private static bool IsPartial(INamedTypeSymbol type) =>
         type.DeclaringSyntaxReferences.Length > 0
@@ -180,7 +249,30 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         text.Append(indent).Append("        0x").Append(info.StableId.ToString("X16")).Append("UL,\n");
         text.Append(indent).Append("        ").Append(Literal(info.Name)).Append(",\n");
         text.Append(indent).Append("        ").Append(size).Append(",\n");
-        text.Append(indent).Append("        ").Append(info.IsTag ? "true" : "false").Append(");\n");
+        if (info.TextPaths.Length == 0)
+        {
+            text.Append(indent).Append("        ").Append(info.IsTag ? "true" : "false").Append(");\n");
+        }
+        else
+        {
+            text.Append(indent).Append("        ").Append(info.IsTag ? "true" : "false").Append(",\n");
+            text.Append(indent).Append("        DotNetGETextHandleOffsets());\n\n");
+            text.Append(indent).Append("    // Where the TextHandle fields sit, measured on a real value so the layout is the runtime's, never a guess (ADR 0018).\n");
+            text.Append(indent).Append("    private static int[] DotNetGETextHandleOffsets()\n");
+            text.Append(indent).Append("    {\n");
+            text.Append(indent).Append("        var value = default(").Append(full).Append(");\n");
+            text.Append(indent).Append("        ref var start = ref global::System.Runtime.CompilerServices.Unsafe.As<").Append(full).Append(", byte>(ref value);\n");
+            text.Append(indent).Append("        return new int[]\n");
+            text.Append(indent).Append("        {\n");
+            foreach (var path in info.TextPaths.Split('\u0001'))
+            {
+                text.Append(indent).Append("            (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<global::DotNetGE.Ecs.TextHandle, byte>(ref value.").Append(path).Append(")),\n");
+            }
+
+            text.Append(indent).Append("        };\n");
+            text.Append(indent).Append("    }\n");
+        }
+
         text.Append(indent).Append("}\n");
 
         var depth = info.Containers.Length == 0 ? 0 : info.Containers.Split('\u0001').Length;
@@ -245,8 +337,9 @@ public sealed class ComponentGenerator : IIncrementalGenerator
 
     private sealed class ComponentInfo : IEquatable<ComponentInfo>
     {
-        public ComponentInfo(string name, string ns, string containers, string identifier, bool isTag, Location location, DiagnosticDescriptor? error)
+        public ComponentInfo(string name, string ns, string containers, string identifier, bool isTag, Location location, DiagnosticDescriptor? error, string textPaths = "")
         {
+            TextPaths = textPaths;
             Name = name;
             Namespace = ns;
             Containers = containers;
@@ -268,6 +361,9 @@ public sealed class ComponentGenerator : IIncrementalGenerator
 
         public bool IsTag { get; }
 
+        /// <summary>The field paths of the <c>TextHandle</c>s, joined with U+0001 so the value compares by content.</summary>
+        public string TextPaths { get; }
+
         public Location Location { get; }
 
         public DiagnosticDescriptor? Error { get; }
@@ -277,7 +373,7 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         public static ComponentInfo Invalid(DiagnosticDescriptor error, string name, Location location) => new(name, string.Empty, string.Empty, name, false, location, error);
 
         public bool Equals(ComponentInfo? other) =>
-            other is not null && Name == other.Name && Namespace == other.Namespace && Containers == other.Containers && IsTag == other.IsTag && Error == other.Error && Location.Equals(other.Location);
+            other is not null && Name == other.Name && Namespace == other.Namespace && Containers == other.Containers && IsTag == other.IsTag && TextPaths == other.TextPaths && Error == other.Error && Location.Equals(other.Location);
 
         public override bool Equals(object? obj) => Equals(obj as ComponentInfo);
 

@@ -35,10 +35,12 @@ DotNetGE.Ecs.ComponentAttribute
 DotNetGE.Ecs.ComponentAttribute.ComponentAttribute() -> void
 DotNetGE.Ecs.ComponentDescriptor
 DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool) -> void
+DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool, int[]?) -> void
 DotNetGE.Ecs.ComponentDescriptor.IsTag.get -> bool
 DotNetGE.Ecs.ComponentDescriptor.Name.get -> string
 DotNetGE.Ecs.ComponentDescriptor.Size.get -> int
 DotNetGE.Ecs.ComponentDescriptor.StableId.get -> ulong
+DotNetGE.Ecs.ComponentDescriptor.TextHandleOffsets.get -> System.ReadOnlySpan<int>
 DotNetGE.Ecs.ComponentDescriptor.ToString() -> string
 DotNetGE.Ecs.Entity
 DotNetGE.Ecs.Entity.Entity() -> void
@@ -56,9 +58,63 @@ DotNetGE.Ecs.Entity.operator !=(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> boo
 DotNetGE.Ecs.Entity.operator ==(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.IComponent
 DotNetGE.Ecs.IComponent.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+DotNetGE.Ecs.Snapshot
+DotNetGE.Ecs.Snapshot.Bytes.get -> System.ReadOnlySpan<byte>
+DotNetGE.Ecs.Snapshot.FromBytes(System.ReadOnlySpan<byte>) -> DotNetGE.Ecs.Snapshot
+DotNetGE.Ecs.Snapshot.Length.get -> int
 DotNetGE.Ecs.StaleEntityException
 DotNetGE.Ecs.StaleEntityException.Entity.get -> DotNetGE.Ecs.Entity
 DotNetGE.Ecs.StaleEntityException.StaleEntityException(DotNetGE.Ecs.Entity) -> void
+DotNetGE.Ecs.StaleTextHandleException
+DotNetGE.Ecs.StaleTextHandleException.Handle.get -> DotNetGE.Ecs.TextHandle
+DotNetGE.Ecs.StaleTextHandleException.StaleTextHandleException(DotNetGE.Ecs.TextHandle) -> void
+DotNetGE.Ecs.TextHandle
+DotNetGE.Ecs.TextHandle.Equals(DotNetGE.Ecs.TextHandle) -> bool
+DotNetGE.Ecs.TextHandle.Equals(object?) -> bool
+DotNetGE.Ecs.TextHandle.Generation.get -> uint
+DotNetGE.Ecs.TextHandle.GetHashCode() -> int
+DotNetGE.Ecs.TextHandle.Index.get -> uint
+DotNetGE.Ecs.TextHandle.IsNone.get -> bool
+DotNetGE.Ecs.TextHandle.TextHandle() -> void
+DotNetGE.Ecs.TextHandle.TextHandle(ulong) -> void
+DotNetGE.Ecs.TextHandle.ToString() -> string
+DotNetGE.Ecs.TextHandle.Value.get -> ulong
+DotNetGE.Ecs.TextHandle.operator !=(DotNetGE.Ecs.TextHandle, DotNetGE.Ecs.TextHandle) -> bool
+DotNetGE.Ecs.TextHandle.operator ==(DotNetGE.Ecs.TextHandle, DotNetGE.Ecs.TextHandle) -> bool
+DotNetGE.Ecs.TextSpan
+DotNetGE.Ecs.TextSpan.Color.get -> uint
+DotNetGE.Ecs.TextSpan.Equals(DotNetGE.Ecs.TextSpan) -> bool
+DotNetGE.Ecs.TextSpan.Equals(object?) -> bool
+DotNetGE.Ecs.TextSpan.Font.get -> ulong
+DotNetGE.Ecs.TextSpan.GetHashCode() -> int
+DotNetGE.Ecs.TextSpan.Length.get -> int
+DotNetGE.Ecs.TextSpan.Size.get -> float
+DotNetGE.Ecs.TextSpan.Start.get -> int
+DotNetGE.Ecs.TextSpan.TextSpan() -> void
+DotNetGE.Ecs.TextSpan.TextSpan(int, int, uint, float, ushort, ulong) -> void
+DotNetGE.Ecs.TextSpan.Weight.get -> ushort
+DotNetGE.Ecs.TextSpan.operator !=(DotNetGE.Ecs.TextSpan, DotNetGE.Ecs.TextSpan) -> bool
+DotNetGE.Ecs.TextSpan.operator ==(DotNetGE.Ecs.TextSpan, DotNetGE.Ecs.TextSpan) -> bool
+DotNetGE.Ecs.TextStore
+DotNetGE.Ecs.TextStore.AllocationsSinceSweep.get -> int
+DotNetGE.Ecs.TextStore.Count.get -> int
+DotNetGE.Ecs.TextStore.Create(DotNetGE.Ecs.TextValue) -> DotNetGE.Ecs.TextHandle
+DotNetGE.Ecs.TextStore.Create(string) -> DotNetGE.Ecs.TextHandle
+DotNetGE.Ecs.TextStore.Create(string, System.ReadOnlySpan<DotNetGE.Ecs.TextSpan>) -> DotNetGE.Ecs.TextHandle
+DotNetGE.Ecs.TextStore.Get(DotNetGE.Ecs.TextHandle) -> DotNetGE.Ecs.TextValue
+DotNetGE.Ecs.TextStore.IsSweepDue.get -> bool
+DotNetGE.Ecs.TextStore.IsValid(DotNetGE.Ecs.TextHandle) -> bool
+DotNetGE.Ecs.TextStore.SweepThreshold.get -> int
+DotNetGE.Ecs.TextStore.SweepThreshold.set -> void
+DotNetGE.Ecs.TextStore.TryGet(DotNetGE.Ecs.TextHandle, out DotNetGE.Ecs.TextValue) -> bool
+DotNetGE.Ecs.TextValue
+DotNetGE.Ecs.TextValue.Equals(DotNetGE.Ecs.TextValue?) -> bool
+DotNetGE.Ecs.TextValue.Equals(object?) -> bool
+DotNetGE.Ecs.TextValue.GetHashCode() -> int
+DotNetGE.Ecs.TextValue.Spans.get -> System.ReadOnlySpan<DotNetGE.Ecs.TextSpan>
+DotNetGE.Ecs.TextValue.Text.get -> string
+DotNetGE.Ecs.TextValue.TextValue(string, System.ReadOnlySpan<DotNetGE.Ecs.TextSpan>) -> void
+DotNetGE.Ecs.TextValue.ToString() -> string
 DotNetGE.Ecs.World
 DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity) -> void
 DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity, in T) -> void
@@ -73,6 +129,10 @@ DotNetGE.Ecs.World.GetArchetype(int) -> DotNetGE.Ecs.Archetype
 DotNetGE.Ecs.World.Has<T>(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.IsAlive(DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.World.Remove<T>(DotNetGE.Ecs.Entity) -> bool
+DotNetGE.Ecs.World.Restore(DotNetGE.Ecs.Snapshot, System.Collections.Generic.IEnumerable<DotNetGE.Ecs.ComponentDescriptor>) -> DotNetGE.Ecs.World
+DotNetGE.Ecs.World.SweepText(params System.ReadOnlySpan<DotNetGE.Ecs.CommandBuffer>) -> int
+DotNetGE.Ecs.World.TakeSnapshot() -> DotNetGE.Ecs.Snapshot
+DotNetGE.Ecs.World.Text.get -> DotNetGE.Ecs.TextStore
 DotNetGE.Ecs.World.TryGet<T>(DotNetGE.Ecs.Entity, out T) -> bool
 DotNetGE.Ecs.World.World() -> void
 DotNetGE.Hosting.Game
