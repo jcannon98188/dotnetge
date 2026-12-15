@@ -4,6 +4,18 @@
       "value": 0,
       "reason": "The collision layer (math, geometry, hull, distance, manifolds, mover, dynamic tree) is ported operation for operation in binary32 with no fused multiply-add, so every output must equal Box2D v3.1.1's bit for bit. A difference is a porting bug, not a tolerance to widen."
     },
+    "naive-integration-relative": {
+      "value": 0.0001,
+      "reason": "The reference integrates a polygon with 4000 horizontal midpoint strips, exact inside a strip, so its own error is second order in the strip height (about 1e-6 relative here); the port's binary32 triangle sums add rounding of a few parts in 1e6. Mass and inertia are compared relative to the integral, the centroid relative to the polygon's bounding box diagonal."
+    },
+    "naive-fraction": {
+      "value": 0.00001,
+      "reason": "A cast callback returns its fraction as a binary32, which differs from the double precision entry fraction by at most one part in 1e7 of a value no larger than 1."
+    },
+    "hull-containment-m": {
+      "value": 0.04,
+      "reason": "b2ComputeHull welds a point closer than 4 linear slops (0.02 m) to an earlier point and drops a point within 2 linear slops (0.01 m) of a hull edge, so an input point may lie outside the returned hull by that much by design; 8 linear slops covers both with slack."
+    },
     "manifold-position-m": {
       "value": 0.0001,
       "reason": "Both sides compute manifolds in single precision with the same algorithm; contact points and separations may differ by rounding order only."
