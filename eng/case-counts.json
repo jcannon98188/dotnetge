@@ -64,7 +64,7 @@
       "name": "Physics2D",
       "host": "tests/DotNetGE.Physics2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Physics2D.Cases.Host.Wasm",
-      "expectedCount": 4
+      "expectedCount": 109
     }
   ]
 }
