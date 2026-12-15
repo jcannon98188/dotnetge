@@ -18,6 +18,7 @@ public sealed class ComponentGenerator : IIncrementalGenerator
     private const string ComponentAttributeMetadataName = "DotNetGE.Ecs.ComponentAttribute";
     private const string DescriptorMetadataName = "DotNetGE.Ecs.ComponentDescriptor";
     private const string TextHandleMetadataName = "DotNetGE.Ecs.TextHandle";
+    private const string ReplicatedMetadataName = "DotNetGE.Ecs.ReplicatedAttribute";
 
     private static readonly DiagnosticDescriptor NotPartial = new(
         "DNGECO001",
@@ -121,7 +122,74 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         var isTag = !symbol.GetMembers().OfType<IFieldSymbol>().Any(f => !f.IsStatic && !f.IsConst);
         var containers = string.Join("\u0001", chain.Take(chain.Count - 1).Select(t => Keyword(t) + " " + t.Name));
         var ns = symbol.ContainingNamespace is { IsGlobalNamespace: false } n ? n.ToDisplayString() : string.Empty;
-        return new ComponentInfo(name, ns, containers, symbol.Name, isTag, location, null, string.Join("\u0001", paths));
+
+        var fields = new List<string>();
+        CollectFields(context.SemanticModel.Compilation, symbol, symbol, string.Empty, string.Empty, fields);
+        var replicated = symbol.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == ReplicatedMetadataName);
+        return new ComponentInfo(name, ns, containers, symbol.Name, isTag, location, null, string.Join("\u0001", paths), string.Join("\u0001", fields), replicated);
+    }
+
+    /// <summary>
+    /// Lists the settable fields of <paramref name="type"/> for Scenes and JSON Schemas (ADR 0023): one entry per primitive, enum, <c>Entity</c>, <c>AssetRef&lt;T&gt;</c> and
+    /// <c>TextHandle</c> field, following nested structs. Each entry is <c>kind U+0002 display-path U+0002 code-path U+0002 type</c>. A field the generated code cannot reach, or one of another
+    /// type (a fixed buffer, a pointer), is left out and keeps its default when a Scene spawns.
+    /// </summary>
+    private static void CollectFields(Compilation compilation, INamedTypeSymbol root, INamedTypeSymbol type, string displayPrefix, string codePrefix, List<string> fields)
+    {
+        foreach (var field in type.GetMembers().OfType<IFieldSymbol>())
+        {
+            if (field.IsStatic || field.IsConst || field.IsFixedSizeBuffer || field.AssociatedSymbol is not null || !compilation.IsSymbolAccessibleWithin(field, root))
+            {
+                continue;
+            }
+
+            var display = displayPrefix + (displayPrefix.Length == 0 ? string.Empty : ".") + field.Name;
+            var code = codePrefix + (codePrefix.Length == 0 ? string.Empty : ".") + Identifier(field.Name);
+            var fieldType = field.Type;
+            var kind = KindOf(fieldType);
+            if (kind is not null)
+            {
+                fields.Add(kind + "\u0002" + display + "\u0002" + code + "\u0002" + fieldType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+            }
+            else if (fieldType is INamedTypeSymbol { TypeKind: TypeKind.Struct, SpecialType: SpecialType.None } nested
+                && !nested.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "System.Runtime.CompilerServices.InlineArrayAttribute"))
+            {
+                CollectFields(compilation, root, nested, display, code, fields);
+            }
+        }
+    }
+
+    private static string? KindOf(ITypeSymbol type)
+    {
+        if (type.TypeKind == TypeKind.Enum && type is INamedTypeSymbol { EnumUnderlyingType: { } underlying })
+        {
+            type = underlying;
+        }
+
+        switch (type.SpecialType)
+        {
+            case SpecialType.System_Boolean: return "Bool";
+            case SpecialType.System_SByte: return "Int8";
+            case SpecialType.System_Byte: return "UInt8";
+            case SpecialType.System_Int16: return "Int16";
+            case SpecialType.System_UInt16:
+            case SpecialType.System_Char: return "UInt16";
+            case SpecialType.System_Int32: return "Int32";
+            case SpecialType.System_UInt32: return "UInt32";
+            case SpecialType.System_Int64: return "Int64";
+            case SpecialType.System_UInt64: return "UInt64";
+            case SpecialType.System_Single: return "Single";
+            case SpecialType.System_Double: return "Double";
+        }
+
+        var original = type.OriginalDefinition.ToDisplayString();
+        return original switch
+        {
+            "DotNetGE.Ecs.Entity" => "Entity",
+            "DotNetGE.Ecs.TextHandle" => "TextHandle",
+            "DotNetGE.Assets.AssetRef<T>" => "AssetRef",
+            _ => null,
+        };
     }
 
     /// <summary>
@@ -249,15 +317,51 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         text.Append(indent).Append("        0x").Append(info.StableId.ToString("X16")).Append("UL,\n");
         text.Append(indent).Append("        ").Append(Literal(info.Name)).Append(",\n");
         text.Append(indent).Append("        ").Append(size).Append(",\n");
-        if (info.TextPaths.Length == 0)
+        var hasFields = info.Fields.Length > 0 || info.IsReplicated;
+        if (info.TextPaths.Length == 0 && !hasFields)
         {
             text.Append(indent).Append("        ").Append(info.IsTag ? "true" : "false").Append(");\n");
         }
         else
         {
             text.Append(indent).Append("        ").Append(info.IsTag ? "true" : "false").Append(",\n");
-            text.Append(indent).Append("        DotNetGETextHandleOffsets());\n\n");
-            text.Append(indent).Append("    // Where the TextHandle fields sit, measured on a real value so the layout is the runtime's, never a guess (ADR 0018).\n");
+            if (hasFields)
+            {
+                text.Append(indent).Append("        ").Append(info.TextPaths.Length == 0 ? "null" : "DotNetGETextHandleOffsets()").Append(",\n");
+                text.Append(indent).Append("        ").Append(info.Fields.Length == 0 ? "null" : "DotNetGEFields()").Append(",\n");
+                text.Append(indent).Append("        ").Append(info.IsReplicated ? "true" : "false").Append(");\n");
+            }
+            else
+            {
+                text.Append(indent).Append("        DotNetGETextHandleOffsets());\n");
+            }
+        }
+
+        if (info.Fields.Length > 0)
+        {
+            text.Append("\n").Append(indent).Append("    // The settable fields with their offsets measured on a real value, so the layout is the runtime's, never a guess (ADR 0023).\n");
+            text.Append(indent).Append("    private static global::DotNetGE.Ecs.ComponentField[] DotNetGEFields()\n");
+            text.Append(indent).Append("    {\n");
+            text.Append(indent).Append("        var value = default(").Append(full).Append(");\n");
+            text.Append(indent).Append("        ref var start = ref global::System.Runtime.CompilerServices.Unsafe.As<").Append(full).Append(", byte>(ref value);\n");
+            text.Append(indent).Append("        return new global::DotNetGE.Ecs.ComponentField[]\n");
+            text.Append(indent).Append("        {\n");
+            foreach (var entry in info.Fields.Split('\u0001'))
+            {
+                var parts = entry.Split('\u0002');
+                text.Append(indent).Append("            new global::DotNetGE.Ecs.ComponentField(")
+                    .Append(Literal(parts[1])).Append(", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<")
+                    .Append(parts[3]).Append(", byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value.").Append(parts[2]).Append("))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<")
+                    .Append(parts[3]).Append(">(), global::DotNetGE.Ecs.ComponentFieldKind.").Append(parts[0]).Append("),\n");
+            }
+
+            text.Append(indent).Append("        };\n");
+            text.Append(indent).Append("    }\n");
+        }
+
+        if (info.TextPaths.Length > 0)
+        {
+            text.Append("\n").Append(indent).Append("    // Where the TextHandle fields sit, measured on a real value so the layout is the runtime's, never a guess (ADR 0018).\n");
             text.Append(indent).Append("    private static int[] DotNetGETextHandleOffsets()\n");
             text.Append(indent).Append("    {\n");
             text.Append(indent).Append("        var value = default(").Append(full).Append(");\n");
@@ -337,9 +441,11 @@ public sealed class ComponentGenerator : IIncrementalGenerator
 
     private sealed class ComponentInfo : IEquatable<ComponentInfo>
     {
-        public ComponentInfo(string name, string ns, string containers, string identifier, bool isTag, Location location, DiagnosticDescriptor? error, string textPaths = "")
+        public ComponentInfo(string name, string ns, string containers, string identifier, bool isTag, Location location, DiagnosticDescriptor? error, string textPaths = "", string fields = "", bool isReplicated = false)
         {
             TextPaths = textPaths;
+            Fields = fields;
+            IsReplicated = isReplicated;
             Name = name;
             Namespace = ns;
             Containers = containers;
@@ -364,6 +470,11 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         /// <summary>The field paths of the <c>TextHandle</c>s, joined with U+0001 so the value compares by content.</summary>
         public string TextPaths { get; }
 
+        /// <summary>The settable fields, entries joined with U+0001 and parts with U+0002 so the value compares by content.</summary>
+        public string Fields { get; }
+
+        public bool IsReplicated { get; }
+
         public Location Location { get; }
 
         public DiagnosticDescriptor? Error { get; }
@@ -373,7 +484,7 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         public static ComponentInfo Invalid(DiagnosticDescriptor error, string name, Location location) => new(name, string.Empty, string.Empty, name, false, location, error);
 
         public bool Equals(ComponentInfo? other) =>
-            other is not null && Name == other.Name && Namespace == other.Namespace && Containers == other.Containers && IsTag == other.IsTag && TextPaths == other.TextPaths && Error == other.Error && Location.Equals(other.Location);
+            other is not null && Name == other.Name && Namespace == other.Namespace && Containers == other.Containers && IsTag == other.IsTag && TextPaths == other.TextPaths && Fields == other.Fields && IsReplicated == other.IsReplicated && Error == other.Error && Location.Equals(other.Location);
 
         public override bool Equals(object? obj) => Equals(obj as ComponentInfo);
 

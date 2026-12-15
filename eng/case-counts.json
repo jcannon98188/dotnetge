@@ -59,6 +59,12 @@
       "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
       "expectedCount": 21
+    },
+    {
+      "name": "Scenes",
+      "host": "tests/DotNetGE.Scenes.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Scenes.Cases.Host.Wasm",
+      "expectedCount": 49
     }
   ]
 }

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using DotNetGE.Assets;
+using DotNetGE.Scenes;
 
 namespace DotNetGE.Ecs;
 
@@ -26,7 +28,9 @@ public sealed unsafe class CommandBuffer
     internal const byte OpDestroy = 2;
     internal const byte OpAdd = 3;
     internal const byte OpRemove = 4;
+    internal const byte OpSpawn = 5;
 
+    private readonly List<SpawnRequest> _spawns = [];
     private readonly List<ComponentDescriptor> _descriptors = [];
     private readonly Dictionary<ulong, int> _descriptorIndex = [];
     private readonly List<Entity> _created = [];
@@ -45,7 +49,33 @@ public sealed unsafe class CommandBuffer
         return Entity.Deferred(_createdCount++);
     }
 
-    /// <summary>Records the destruction of <paramref name="entity"/>.</summary>
+    /// <summary>
+    /// Records spawning <paramref name="scene"/> (ADR 0023) and returns a deferred handle for its root Entity, which <see cref="Resolve"/> maps to the real Entity after
+    /// <see cref="World.Apply"/>. The Entities of the Scene are made when the buffer is applied, in the order the Scene lists them, so what a Scene spawns is the same on every run.
+    /// A spawn that cannot complete (see <see cref="SceneSpawnEvent"/>) leaves no Entity behind and counts as skipped.
+    /// </summary>
+    /// <param name="scene">The loaded Scene.</param>
+    /// <param name="options">Where and how it spawns; null spawns it at the top level with no overrides.</param>
+    [UnstableApi]
+    public Entity Spawn(Scene scene, SceneSpawnOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        return RecordSpawn(new SpawnRequest(scene, default, options?.Parent ?? default, options?.Overrides.ToArray() ?? []));
+    }
+
+    /// <summary>
+    /// Records spawning the Scene Asset <paramref name="scene"/>. When the Asset is not loaded yet, the spawn holds it, loads it, and completes at the start of the first Frame where it is Ready; until then the returned
+    /// root is a bare Entity. The World's <see cref="SceneSpawner.Events"/> report the outcome.
+    /// </summary>
+    /// <param name="scene">The Scene Asset.</param>
+    /// <param name="options">Where and how it spawns; null spawns it at the top level with no overrides.</param>
+    [UnstableApi]
+    public Entity Spawn(AssetRef<Scene> scene, SceneSpawnOptions? options = null)
+    {
+        return RecordSpawn(new SpawnRequest(null, scene, options?.Parent ?? default, options?.Overrides.ToArray() ?? []));
+    }
+
+    /// <summary>Records the destruction of <paramref name="entity"/>. Destroying the root of a Scene instance destroys the whole instance.</summary>
     public void Destroy(Entity entity)
     {
         RequireRecording();
@@ -118,10 +148,13 @@ public sealed unsafe class CommandBuffer
         Count = 0;
         _createdCount = 0;
         _created.Clear();
+        _spawns.Clear();
         _applied = false;
     }
 
     internal int Length { get; private set; }
+
+    internal List<SpawnRequest> Spawns => _spawns;
 
     internal byte[] Data => _data;
 
@@ -143,6 +176,9 @@ public sealed unsafe class CommandBuffer
             {
                 case OpCreate:
                     at += 1;
+                    break;
+                case OpSpawn:
+                    at += 5;
                     break;
                 case OpDestroy:
                     at += 9;
@@ -175,6 +211,20 @@ public sealed unsafe class CommandBuffer
 
     internal static T Read<T>(byte[] data, int at)
         where T : unmanaged => Unsafe.ReadUnaligned<T>(ref data[at]);
+
+    private Entity RecordSpawn(SpawnRequest request)
+    {
+        RequireRecording();
+        if (!request.Parent.IsNull)
+        {
+            CheckTarget(request.Parent);
+        }
+
+        var at = Begin(OpSpawn, 5);
+        Write(at + 1, _spawns.Count);
+        _spawns.Add(request);
+        return Entity.Deferred(_createdCount++);
+    }
 
     private void RequireRecording()
     {
@@ -227,4 +277,24 @@ public sealed unsafe class CommandBuffer
     }
 
     private void Write(int at, int value) => Unsafe.WriteUnaligned(ref _data[at], value);
+
+    /// <summary>One recorded Scene spawn: a loaded Scene or a Scene Asset, where it hangs, and its overrides.</summary>
+    internal sealed class SpawnRequest
+    {
+        public SpawnRequest(Scene? scene, AssetRef<Scene> reference, Entity parent, SceneOverride[] overrides)
+        {
+            Scene = scene;
+            Reference = reference;
+            Parent = parent;
+            Overrides = overrides;
+        }
+
+        public Scene? Scene { get; }
+
+        public AssetRef<Scene> Reference { get; }
+
+        public Entity Parent { get; }
+
+        public SceneOverride[] Overrides { get; }
+    }
 }
