@@ -15,6 +15,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 ## Decisions so far
 
 - [Repo skeleton, build script and Merge Gate](tickets/01-repo-skeleton-build-script-and-merge-gate.md): Skeleton, build script and Merge Gate landed; Linux/arm64 lanes unverified locally.
+- [Case model and runner](tickets/02-case-model-and-runner.md): Case model, runner and cases lane (CoreCLR/NativeAOT/WASM) landed; Linux lanes unverified.
 
 ## Not yet specified
 
