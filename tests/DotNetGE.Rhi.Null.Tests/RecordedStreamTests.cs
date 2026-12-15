@@ -14,7 +14,7 @@ public sealed class RecordedStreamTests
     private static (Device Device, NullBackend Backend) NewDevice(NullBackendOptions? options = null, DeviceOptions? deviceOptions = null)
     {
         var backend = new NullBackend(options);
-        return (new Device(backend, deviceOptions), backend);
+        return (DeviceFactory.Create(backend, deviceOptions), backend);
     }
 
     private static TextureHandle Target(Device device) =>

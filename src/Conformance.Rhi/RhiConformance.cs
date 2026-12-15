@@ -76,7 +76,7 @@ public static class RhiConformance
 
     /// <summary>A Device on a fresh Backend from the factory given to <see cref="Use"/>, for the Cases to drive.</summary>
     internal static Device NewDevice(DeviceOptions? options = null) =>
-        new(s_factory?.Invoke() ?? throw new InvalidOperationException("No Backend chosen: call RhiConformance.Use or RhiConformance.Run first."), options);
+        DeviceFactory.Create(s_factory?.Invoke() ?? throw new InvalidOperationException("No Backend chosen: call RhiConformance.Use or RhiConformance.Run first."), options);
 
     /// <summary>Takes the Device's diagnostics and asserts they are exactly <paramref name="expected"/>, in order.</summary>
     internal static void Reported(Device device, params ValidationError[] expected)

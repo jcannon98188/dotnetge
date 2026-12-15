@@ -18,6 +18,7 @@ namespace DotNetGE.Rhi;
 /// <see cref="IsPipelineReady(RenderPipelineHandle)"/> reports readiness.
 /// </para>
 /// </remarks>
+[UnstableApi]
 public interface IBackend
 {
     /// <summary>A short name for diagnostics, such as <c>Null</c> or <c>Vulkan</c>.</summary>
@@ -106,6 +107,7 @@ public interface IBackend
 }
 
 /// <summary>A Backend's recorder for one Command Encoder. Calls arrive already validated and in recording order.</summary>
+[UnstableApi]
 public interface IBackendEncoder
 {
     /// <summary>Begins a render pass.</summary>

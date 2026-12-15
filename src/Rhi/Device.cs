@@ -44,8 +44,8 @@ public sealed partial class Device
     internal readonly ResourceTable<RenderPipelineInfo> RenderPipelines;
     internal readonly ResourceTable<ComputePipelineInfo> ComputePipelines;
 
-    /// <summary>Creates the Device over a Backend.</summary>
-    public Device(IBackend backend, DeviceOptions? options = null)
+    /// <summary>Creates the Device over a Backend. Public construction goes through <see cref="DeviceFactory"/>, which is Unstable because it names the Backend SPI.</summary>
+    internal Device(IBackend backend, DeviceOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(backend);
         options ??= new DeviceOptions();

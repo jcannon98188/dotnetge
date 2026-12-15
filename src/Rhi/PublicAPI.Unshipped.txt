@@ -1,0 +1,543 @@
+DotNetGE.Rhi.AddressMode
+DotNetGE.Rhi.AddressMode.ClampToEdge = 1 -> DotNetGE.Rhi.AddressMode
+DotNetGE.Rhi.AddressMode.MirrorRepeat = 3 -> DotNetGE.Rhi.AddressMode
+DotNetGE.Rhi.AddressMode.Repeat = 2 -> DotNetGE.Rhi.AddressMode
+DotNetGE.Rhi.BackendCapabilities
+DotNetGE.Rhi.BackendCapabilities.BackendCapabilities(DotNetGE.Rhi.Limits, System.Collections.Generic.IReadOnlyList<string>, bool) -> void
+DotNetGE.Rhi.BackendCapabilities.ExecutesGpuWork.get -> bool
+DotNetGE.Rhi.BackendCapabilities.ExecutesGpuWork.init -> void
+DotNetGE.Rhi.BackendCapabilities.Features.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Rhi.BackendCapabilities.Features.init -> void
+DotNetGE.Rhi.BackendCapabilities.Limits.get -> DotNetGE.Rhi.Limits
+DotNetGE.Rhi.BackendCapabilities.Limits.init -> void
+DotNetGE.Rhi.BindGroupDescriptor
+DotNetGE.Rhi.BindGroupDescriptor.BindGroupDescriptor(DotNetGE.Rhi.BindGroupLayoutHandle, System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupEntry>, string?) -> void
+DotNetGE.Rhi.BindGroupDescriptor.Entries.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupEntry>
+DotNetGE.Rhi.BindGroupDescriptor.Entries.init -> void
+DotNetGE.Rhi.BindGroupDescriptor.Label.get -> string?
+DotNetGE.Rhi.BindGroupDescriptor.Label.init -> void
+DotNetGE.Rhi.BindGroupDescriptor.Layout.get -> DotNetGE.Rhi.BindGroupLayoutHandle
+DotNetGE.Rhi.BindGroupDescriptor.Layout.init -> void
+DotNetGE.Rhi.BindGroupEntry
+DotNetGE.Rhi.BindGroupEntry.BindGroupEntry() -> void
+DotNetGE.Rhi.BindGroupEntry.BindGroupEntry(uint, DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.SamplerHandle, ulong, ulong) -> void
+DotNetGE.Rhi.BindGroupEntry.Binding.get -> uint
+DotNetGE.Rhi.BindGroupEntry.Binding.init -> void
+DotNetGE.Rhi.BindGroupEntry.Buffer.get -> DotNetGE.Rhi.BufferHandle
+DotNetGE.Rhi.BindGroupEntry.Buffer.init -> void
+DotNetGE.Rhi.BindGroupEntry.ForBuffer(uint, DotNetGE.Rhi.BufferHandle, ulong, ulong) -> DotNetGE.Rhi.BindGroupEntry
+DotNetGE.Rhi.BindGroupEntry.ForSampler(uint, DotNetGE.Rhi.SamplerHandle) -> DotNetGE.Rhi.BindGroupEntry
+DotNetGE.Rhi.BindGroupEntry.ForTexture(uint, DotNetGE.Rhi.TextureHandle) -> DotNetGE.Rhi.BindGroupEntry
+DotNetGE.Rhi.BindGroupEntry.Offset.get -> ulong
+DotNetGE.Rhi.BindGroupEntry.Offset.init -> void
+DotNetGE.Rhi.BindGroupEntry.Sampler.get -> DotNetGE.Rhi.SamplerHandle
+DotNetGE.Rhi.BindGroupEntry.Sampler.init -> void
+DotNetGE.Rhi.BindGroupEntry.Size.get -> ulong
+DotNetGE.Rhi.BindGroupEntry.Size.init -> void
+DotNetGE.Rhi.BindGroupEntry.Texture.get -> DotNetGE.Rhi.TextureHandle
+DotNetGE.Rhi.BindGroupEntry.Texture.init -> void
+DotNetGE.Rhi.BindGroupHandle
+DotNetGE.Rhi.BindGroupHandle.BindGroupHandle() -> void
+DotNetGE.Rhi.BindGroupHandle.BindGroupHandle(ulong) -> void
+DotNetGE.Rhi.BindGroupHandle.IsNull.get -> bool
+DotNetGE.Rhi.BindGroupHandle.ToString() -> string
+DotNetGE.Rhi.BindGroupHandle.Value.get -> ulong
+DotNetGE.Rhi.BindGroupHandle.Value.init -> void
+DotNetGE.Rhi.BindGroupLayoutDescriptor
+DotNetGE.Rhi.BindGroupLayoutDescriptor.BindGroupLayoutDescriptor(System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupLayoutEntry>, string?) -> void
+DotNetGE.Rhi.BindGroupLayoutDescriptor.Entries.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupLayoutEntry>
+DotNetGE.Rhi.BindGroupLayoutDescriptor.Entries.init -> void
+DotNetGE.Rhi.BindGroupLayoutDescriptor.Label.get -> string?
+DotNetGE.Rhi.BindGroupLayoutDescriptor.Label.init -> void
+DotNetGE.Rhi.BindGroupLayoutEntry
+DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry() -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry(uint, DotNetGE.Rhi.ShaderStage, DotNetGE.Rhi.BindingKind, bool, ulong) -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.Binding.get -> uint
+DotNetGE.Rhi.BindGroupLayoutEntry.Binding.init -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.HasDynamicOffset.get -> bool
+DotNetGE.Rhi.BindGroupLayoutEntry.HasDynamicOffset.init -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.Kind.get -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BindGroupLayoutEntry.Kind.init -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.MinBindingSize.get -> ulong
+DotNetGE.Rhi.BindGroupLayoutEntry.MinBindingSize.init -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.Visibility.get -> DotNetGE.Rhi.ShaderStage
+DotNetGE.Rhi.BindGroupLayoutEntry.Visibility.init -> void
+DotNetGE.Rhi.BindGroupLayoutHandle
+DotNetGE.Rhi.BindGroupLayoutHandle.BindGroupLayoutHandle() -> void
+DotNetGE.Rhi.BindGroupLayoutHandle.BindGroupLayoutHandle(ulong) -> void
+DotNetGE.Rhi.BindGroupLayoutHandle.IsNull.get -> bool
+DotNetGE.Rhi.BindGroupLayoutHandle.ToString() -> string
+DotNetGE.Rhi.BindGroupLayoutHandle.Value.get -> ulong
+DotNetGE.Rhi.BindGroupLayoutHandle.Value.init -> void
+DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BindingKind.ReadOnlyStorageBuffer = 3 -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BindingKind.SampledTexture = 5 -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BindingKind.Sampler = 4 -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BindingKind.StorageBuffer = 2 -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BindingKind.StorageTexture = 6 -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BindingKind.UniformBuffer = 1 -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BufferDescriptor
+DotNetGE.Rhi.BufferDescriptor.BufferDescriptor(ulong, DotNetGE.Rhi.BufferUsage, string?) -> void
+DotNetGE.Rhi.BufferDescriptor.Label.get -> string?
+DotNetGE.Rhi.BufferDescriptor.Label.init -> void
+DotNetGE.Rhi.BufferDescriptor.Size.get -> ulong
+DotNetGE.Rhi.BufferDescriptor.Size.init -> void
+DotNetGE.Rhi.BufferDescriptor.Usage.get -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferDescriptor.Usage.init -> void
+DotNetGE.Rhi.BufferHandle
+DotNetGE.Rhi.BufferHandle.BufferHandle() -> void
+DotNetGE.Rhi.BufferHandle.BufferHandle(ulong) -> void
+DotNetGE.Rhi.BufferHandle.IsNull.get -> bool
+DotNetGE.Rhi.BufferHandle.ToString() -> string
+DotNetGE.Rhi.BufferHandle.Value.get -> ulong
+DotNetGE.Rhi.BufferHandle.Value.init -> void
+DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferUsage.CopyDst = 2 -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferUsage.CopySrc = 1 -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferUsage.Index = 4 -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferUsage.None = 0 -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferUsage.Storage = 32 -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferUsage.Uniform = 16 -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.BufferUsage.Vertex = 8 -> DotNetGE.Rhi.BufferUsage
+DotNetGE.Rhi.Color
+DotNetGE.Rhi.Color.A.get -> float
+DotNetGE.Rhi.Color.A.init -> void
+DotNetGE.Rhi.Color.B.get -> float
+DotNetGE.Rhi.Color.B.init -> void
+DotNetGE.Rhi.Color.Color() -> void
+DotNetGE.Rhi.Color.Color(float, float, float, float) -> void
+DotNetGE.Rhi.Color.G.get -> float
+DotNetGE.Rhi.Color.G.init -> void
+DotNetGE.Rhi.Color.R.get -> float
+DotNetGE.Rhi.Color.R.init -> void
+DotNetGE.Rhi.CommandEncoder
+DotNetGE.Rhi.CommandEncoder.BeginComputePass(string?) -> DotNetGE.Rhi.ComputePassEncoder
+DotNetGE.Rhi.CommandEncoder.BeginRenderPass(DotNetGE.Rhi.RenderPassDescriptor) -> DotNetGE.Rhi.RenderPassEncoder
+DotNetGE.Rhi.CommandEncoder.CopyBufferToBuffer(DotNetGE.Rhi.BufferHandle, ulong, DotNetGE.Rhi.BufferHandle, ulong, ulong) -> void
+DotNetGE.Rhi.CommandEncoder.Finish() -> void
+DotNetGE.Rhi.CommandEncoder.IsInvalid.get -> bool
+DotNetGE.Rhi.CommandEncoder.Label.get -> string?
+DotNetGE.Rhi.ComputePassEncoder
+DotNetGE.Rhi.ComputePassEncoder.Dispatch(uint, uint, uint) -> void
+DotNetGE.Rhi.ComputePassEncoder.End() -> void
+DotNetGE.Rhi.ComputePassEncoder.SetBindGroup(uint, DotNetGE.Rhi.BindGroupHandle, System.ReadOnlySpan<uint>) -> void
+DotNetGE.Rhi.ComputePassEncoder.SetPipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
+DotNetGE.Rhi.ComputePipelineDescriptor
+DotNetGE.Rhi.ComputePipelineDescriptor.Compute.get -> DotNetGE.Rhi.ProgrammableStage
+DotNetGE.Rhi.ComputePipelineDescriptor.Compute.init -> void
+DotNetGE.Rhi.ComputePipelineDescriptor.ComputePipelineDescriptor(DotNetGE.Rhi.PipelineLayoutHandle, DotNetGE.Rhi.ProgrammableStage, string?) -> void
+DotNetGE.Rhi.ComputePipelineDescriptor.Label.get -> string?
+DotNetGE.Rhi.ComputePipelineDescriptor.Label.init -> void
+DotNetGE.Rhi.ComputePipelineDescriptor.Layout.get -> DotNetGE.Rhi.PipelineLayoutHandle
+DotNetGE.Rhi.ComputePipelineDescriptor.Layout.init -> void
+DotNetGE.Rhi.ComputePipelineHandle
+DotNetGE.Rhi.ComputePipelineHandle.ComputePipelineHandle() -> void
+DotNetGE.Rhi.ComputePipelineHandle.ComputePipelineHandle(ulong) -> void
+DotNetGE.Rhi.ComputePipelineHandle.IsNull.get -> bool
+DotNetGE.Rhi.ComputePipelineHandle.ToString() -> string
+DotNetGE.Rhi.ComputePipelineHandle.Value.get -> ulong
+DotNetGE.Rhi.ComputePipelineHandle.Value.init -> void
+DotNetGE.Rhi.Device
+DotNetGE.Rhi.Device.BackendName.get -> string
+DotNetGE.Rhi.Device.CreateBindGroup(DotNetGE.Rhi.BindGroupDescriptor) -> DotNetGE.Rhi.BindGroupHandle
+DotNetGE.Rhi.Device.CreateBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutDescriptor) -> DotNetGE.Rhi.BindGroupLayoutHandle
+DotNetGE.Rhi.Device.CreateBuffer(DotNetGE.Rhi.BufferDescriptor) -> DotNetGE.Rhi.BufferHandle
+DotNetGE.Rhi.Device.CreateCommandEncoder(string?) -> DotNetGE.Rhi.CommandEncoder
+DotNetGE.Rhi.Device.CreateComputePipeline(DotNetGE.Rhi.ComputePipelineDescriptor) -> DotNetGE.Rhi.ComputePipelineHandle
+DotNetGE.Rhi.Device.CreatePipelineLayout(DotNetGE.Rhi.PipelineLayoutDescriptor) -> DotNetGE.Rhi.PipelineLayoutHandle
+DotNetGE.Rhi.Device.CreateRenderPipeline(DotNetGE.Rhi.RenderPipelineDescriptor) -> DotNetGE.Rhi.RenderPipelineHandle
+DotNetGE.Rhi.Device.CreateSampler(DotNetGE.Rhi.SamplerDescriptor) -> DotNetGE.Rhi.SamplerHandle
+DotNetGE.Rhi.Device.CreateShaderModule(DotNetGE.Rhi.ShaderModuleDescriptor) -> DotNetGE.Rhi.ShaderModuleHandle
+DotNetGE.Rhi.Device.CreateTexture(DotNetGE.Rhi.TextureDescriptor) -> DotNetGE.Rhi.TextureHandle
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.BindGroupHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.BindGroupLayoutHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.BufferHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.ComputePipelineHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.PipelineLayoutHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.RenderPipelineHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.SamplerHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.ShaderModuleHandle) -> void
+DotNetGE.Rhi.Device.Destroy(DotNetGE.Rhi.TextureHandle) -> void
+DotNetGE.Rhi.Device.EndFrame() -> void
+DotNetGE.Rhi.Device.Features.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Rhi.Device.FrameIndex.get -> ulong
+DotNetGE.Rhi.Device.FramesInFlight.get -> int
+DotNetGE.Rhi.Device.Limits.get -> DotNetGE.Rhi.Limits
+DotNetGE.Rhi.Device.Queue.get -> DotNetGE.Rhi.Queue
+DotNetGE.Rhi.Device.TakeDiagnostics() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.ValidationDiagnostic>
+DotNetGE.Rhi.DeviceOptions
+DotNetGE.Rhi.DeviceOptions.DeviceOptions() -> void
+DotNetGE.Rhi.DeviceOptions.DiagnosticSink.get -> System.Action<DotNetGE.Rhi.ValidationDiagnostic>?
+DotNetGE.Rhi.DeviceOptions.DiagnosticSink.init -> void
+DotNetGE.Rhi.DeviceOptions.FramesInFlight.get -> int
+DotNetGE.Rhi.DeviceOptions.FramesInFlight.init -> void
+DotNetGE.Rhi.DeviceOptions.Validation.get -> bool
+DotNetGE.Rhi.DeviceOptions.Validation.init -> void
+DotNetGE.Rhi.FilterMode
+DotNetGE.Rhi.FilterMode.Linear = 2 -> DotNetGE.Rhi.FilterMode
+DotNetGE.Rhi.FilterMode.Nearest = 1 -> DotNetGE.Rhi.FilterMode
+DotNetGE.Rhi.GpuHandle
+DotNetGE.Rhi.GpuHandle.Generation(ulong) -> uint
+DotNetGE.Rhi.GpuHandle.Pack(uint, uint) -> ulong
+DotNetGE.Rhi.GpuHandle.Slot(ulong) -> uint
+DotNetGE.Rhi.IndexFormat
+DotNetGE.Rhi.IndexFormat.Uint16 = 1 -> DotNetGE.Rhi.IndexFormat
+DotNetGE.Rhi.IndexFormat.Uint32 = 2 -> DotNetGE.Rhi.IndexFormat
+DotNetGE.Rhi.Limits
+DotNetGE.Rhi.Limits.Baseline.get -> DotNetGE.Rhi.Limits
+DotNetGE.Rhi.Limits.Limits() -> void
+DotNetGE.Rhi.Limits.MaxBindGroups.get -> uint
+DotNetGE.Rhi.Limits.MaxBindGroups.init -> void
+DotNetGE.Rhi.Limits.MaxBindingsPerBindGroup.get -> uint
+DotNetGE.Rhi.Limits.MaxBindingsPerBindGroup.init -> void
+DotNetGE.Rhi.Limits.MaxBufferSize.get -> ulong
+DotNetGE.Rhi.Limits.MaxBufferSize.init -> void
+DotNetGE.Rhi.Limits.MaxColorAttachments.get -> uint
+DotNetGE.Rhi.Limits.MaxColorAttachments.init -> void
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupsPerDimension.get -> uint
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupsPerDimension.init -> void
+DotNetGE.Rhi.Limits.MaxDynamicStorageBuffersPerPipelineLayout.get -> uint
+DotNetGE.Rhi.Limits.MaxDynamicStorageBuffersPerPipelineLayout.init -> void
+DotNetGE.Rhi.Limits.MaxDynamicUniformBuffersPerPipelineLayout.get -> uint
+DotNetGE.Rhi.Limits.MaxDynamicUniformBuffersPerPipelineLayout.init -> void
+DotNetGE.Rhi.Limits.MaxStorageBufferBindingSize.get -> ulong
+DotNetGE.Rhi.Limits.MaxStorageBufferBindingSize.init -> void
+DotNetGE.Rhi.Limits.MaxTextureArrayLayers.get -> uint
+DotNetGE.Rhi.Limits.MaxTextureArrayLayers.init -> void
+DotNetGE.Rhi.Limits.MaxTextureDimension2D.get -> uint
+DotNetGE.Rhi.Limits.MaxTextureDimension2D.init -> void
+DotNetGE.Rhi.Limits.MaxUniformBufferBindingSize.get -> ulong
+DotNetGE.Rhi.Limits.MaxUniformBufferBindingSize.init -> void
+DotNetGE.Rhi.Limits.MaxVertexBuffers.get -> uint
+DotNetGE.Rhi.Limits.MaxVertexBuffers.init -> void
+DotNetGE.Rhi.Limits.MinStorageBufferOffsetAlignment.get -> uint
+DotNetGE.Rhi.Limits.MinStorageBufferOffsetAlignment.init -> void
+DotNetGE.Rhi.Limits.MinUniformBufferOffsetAlignment.get -> uint
+DotNetGE.Rhi.Limits.MinUniformBufferOffsetAlignment.init -> void
+DotNetGE.Rhi.LoadOp
+DotNetGE.Rhi.LoadOp.Clear = 2 -> DotNetGE.Rhi.LoadOp
+DotNetGE.Rhi.LoadOp.Load = 1 -> DotNetGE.Rhi.LoadOp
+DotNetGE.Rhi.PipelineLayoutDescriptor
+DotNetGE.Rhi.PipelineLayoutDescriptor.BindGroupLayouts.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupLayoutHandle>
+DotNetGE.Rhi.PipelineLayoutDescriptor.BindGroupLayouts.init -> void
+DotNetGE.Rhi.PipelineLayoutDescriptor.Label.get -> string?
+DotNetGE.Rhi.PipelineLayoutDescriptor.Label.init -> void
+DotNetGE.Rhi.PipelineLayoutDescriptor.PipelineLayoutDescriptor(System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupLayoutHandle>, string?) -> void
+DotNetGE.Rhi.PipelineLayoutHandle
+DotNetGE.Rhi.PipelineLayoutHandle.IsNull.get -> bool
+DotNetGE.Rhi.PipelineLayoutHandle.PipelineLayoutHandle() -> void
+DotNetGE.Rhi.PipelineLayoutHandle.PipelineLayoutHandle(ulong) -> void
+DotNetGE.Rhi.PipelineLayoutHandle.ToString() -> string
+DotNetGE.Rhi.PipelineLayoutHandle.Value.get -> ulong
+DotNetGE.Rhi.PipelineLayoutHandle.Value.init -> void
+DotNetGE.Rhi.PrimitiveTopology
+DotNetGE.Rhi.PrimitiveTopology.LineList = 3 -> DotNetGE.Rhi.PrimitiveTopology
+DotNetGE.Rhi.PrimitiveTopology.LineStrip = 4 -> DotNetGE.Rhi.PrimitiveTopology
+DotNetGE.Rhi.PrimitiveTopology.PointList = 5 -> DotNetGE.Rhi.PrimitiveTopology
+DotNetGE.Rhi.PrimitiveTopology.TriangleList = 1 -> DotNetGE.Rhi.PrimitiveTopology
+DotNetGE.Rhi.PrimitiveTopology.TriangleStrip = 2 -> DotNetGE.Rhi.PrimitiveTopology
+DotNetGE.Rhi.ProgrammableStage
+DotNetGE.Rhi.ProgrammableStage.EntryPoint.get -> string
+DotNetGE.Rhi.ProgrammableStage.EntryPoint.init -> void
+DotNetGE.Rhi.ProgrammableStage.Module.get -> DotNetGE.Rhi.ShaderModuleHandle
+DotNetGE.Rhi.ProgrammableStage.Module.init -> void
+DotNetGE.Rhi.ProgrammableStage.ProgrammableStage() -> void
+DotNetGE.Rhi.ProgrammableStage.ProgrammableStage(DotNetGE.Rhi.ShaderModuleHandle, string) -> void
+DotNetGE.Rhi.Queue
+DotNetGE.Rhi.Queue.Submit(DotNetGE.Rhi.CommandEncoder) -> void
+DotNetGE.Rhi.Queue.Submit(System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.CommandEncoder>) -> void
+DotNetGE.Rhi.Queue.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
+DotNetGE.Rhi.Queue.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
+DotNetGE.Rhi.RenderPassColorAttachment
+DotNetGE.Rhi.RenderPassColorAttachment.ClearValue.get -> DotNetGE.Rhi.Color
+DotNetGE.Rhi.RenderPassColorAttachment.ClearValue.init -> void
+DotNetGE.Rhi.RenderPassColorAttachment.LoadOp.get -> DotNetGE.Rhi.LoadOp
+DotNetGE.Rhi.RenderPassColorAttachment.LoadOp.init -> void
+DotNetGE.Rhi.RenderPassColorAttachment.RenderPassColorAttachment() -> void
+DotNetGE.Rhi.RenderPassColorAttachment.RenderPassColorAttachment(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.LoadOp, DotNetGE.Rhi.StoreOp, DotNetGE.Rhi.Color) -> void
+DotNetGE.Rhi.RenderPassColorAttachment.StoreOp.get -> DotNetGE.Rhi.StoreOp
+DotNetGE.Rhi.RenderPassColorAttachment.StoreOp.init -> void
+DotNetGE.Rhi.RenderPassColorAttachment.Texture.get -> DotNetGE.Rhi.TextureHandle
+DotNetGE.Rhi.RenderPassColorAttachment.Texture.init -> void
+DotNetGE.Rhi.RenderPassDepthAttachment
+DotNetGE.Rhi.RenderPassDepthAttachment.ClearDepth.get -> float
+DotNetGE.Rhi.RenderPassDepthAttachment.ClearDepth.init -> void
+DotNetGE.Rhi.RenderPassDepthAttachment.LoadOp.get -> DotNetGE.Rhi.LoadOp
+DotNetGE.Rhi.RenderPassDepthAttachment.LoadOp.init -> void
+DotNetGE.Rhi.RenderPassDepthAttachment.RenderPassDepthAttachment() -> void
+DotNetGE.Rhi.RenderPassDepthAttachment.RenderPassDepthAttachment(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.LoadOp, DotNetGE.Rhi.StoreOp, float) -> void
+DotNetGE.Rhi.RenderPassDepthAttachment.StoreOp.get -> DotNetGE.Rhi.StoreOp
+DotNetGE.Rhi.RenderPassDepthAttachment.StoreOp.init -> void
+DotNetGE.Rhi.RenderPassDepthAttachment.Texture.get -> DotNetGE.Rhi.TextureHandle
+DotNetGE.Rhi.RenderPassDepthAttachment.Texture.init -> void
+DotNetGE.Rhi.RenderPassDescriptor
+DotNetGE.Rhi.RenderPassDescriptor.ColorAttachments.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.RenderPassColorAttachment>
+DotNetGE.Rhi.RenderPassDescriptor.ColorAttachments.init -> void
+DotNetGE.Rhi.RenderPassDescriptor.Depth.get -> DotNetGE.Rhi.RenderPassDepthAttachment?
+DotNetGE.Rhi.RenderPassDescriptor.Depth.init -> void
+DotNetGE.Rhi.RenderPassDescriptor.Label.get -> string?
+DotNetGE.Rhi.RenderPassDescriptor.Label.init -> void
+DotNetGE.Rhi.RenderPassDescriptor.RenderPassDescriptor(System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.RenderPassColorAttachment>, DotNetGE.Rhi.RenderPassDepthAttachment?, string?) -> void
+DotNetGE.Rhi.RenderPassEncoder
+DotNetGE.Rhi.RenderPassEncoder.Draw(uint, uint, uint, uint) -> void
+DotNetGE.Rhi.RenderPassEncoder.DrawIndexed(uint, uint, uint, int, uint) -> void
+DotNetGE.Rhi.RenderPassEncoder.End() -> void
+DotNetGE.Rhi.RenderPassEncoder.SetBindGroup(uint, DotNetGE.Rhi.BindGroupHandle, System.ReadOnlySpan<uint>) -> void
+DotNetGE.Rhi.RenderPassEncoder.SetIndexBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.IndexFormat, ulong, ulong) -> void
+DotNetGE.Rhi.RenderPassEncoder.SetPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
+DotNetGE.Rhi.RenderPassEncoder.SetVertexBuffer(uint, DotNetGE.Rhi.BufferHandle, ulong, ulong) -> void
+DotNetGE.Rhi.RenderPipelineDescriptor
+DotNetGE.Rhi.RenderPipelineDescriptor.ColorFormats.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.TextureFormat>
+DotNetGE.Rhi.RenderPipelineDescriptor.ColorFormats.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.DepthFormat.get -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.RenderPipelineDescriptor.DepthFormat.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.Fragment.get -> DotNetGE.Rhi.ProgrammableStage?
+DotNetGE.Rhi.RenderPipelineDescriptor.Fragment.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.Label.get -> string?
+DotNetGE.Rhi.RenderPipelineDescriptor.Label.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.Layout.get -> DotNetGE.Rhi.PipelineLayoutHandle
+DotNetGE.Rhi.RenderPipelineDescriptor.Layout.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.RenderPipelineDescriptor(DotNetGE.Rhi.PipelineLayoutHandle, DotNetGE.Rhi.ProgrammableStage) -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.Topology.get -> DotNetGE.Rhi.PrimitiveTopology
+DotNetGE.Rhi.RenderPipelineDescriptor.Topology.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.Vertex.get -> DotNetGE.Rhi.ProgrammableStage
+DotNetGE.Rhi.RenderPipelineDescriptor.Vertex.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.VertexBuffers.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.VertexBufferLayout>
+DotNetGE.Rhi.RenderPipelineDescriptor.VertexBuffers.init -> void
+DotNetGE.Rhi.RenderPipelineHandle
+DotNetGE.Rhi.RenderPipelineHandle.IsNull.get -> bool
+DotNetGE.Rhi.RenderPipelineHandle.RenderPipelineHandle() -> void
+DotNetGE.Rhi.RenderPipelineHandle.RenderPipelineHandle(ulong) -> void
+DotNetGE.Rhi.RenderPipelineHandle.ToString() -> string
+DotNetGE.Rhi.RenderPipelineHandle.Value.get -> ulong
+DotNetGE.Rhi.RenderPipelineHandle.Value.init -> void
+DotNetGE.Rhi.SamplerDescriptor
+DotNetGE.Rhi.SamplerDescriptor.AddressModeU.get -> DotNetGE.Rhi.AddressMode
+DotNetGE.Rhi.SamplerDescriptor.AddressModeU.init -> void
+DotNetGE.Rhi.SamplerDescriptor.AddressModeV.get -> DotNetGE.Rhi.AddressMode
+DotNetGE.Rhi.SamplerDescriptor.AddressModeV.init -> void
+DotNetGE.Rhi.SamplerDescriptor.AddressModeW.get -> DotNetGE.Rhi.AddressMode
+DotNetGE.Rhi.SamplerDescriptor.AddressModeW.init -> void
+DotNetGE.Rhi.SamplerDescriptor.Label.get -> string?
+DotNetGE.Rhi.SamplerDescriptor.Label.init -> void
+DotNetGE.Rhi.SamplerDescriptor.MagFilter.get -> DotNetGE.Rhi.FilterMode
+DotNetGE.Rhi.SamplerDescriptor.MagFilter.init -> void
+DotNetGE.Rhi.SamplerDescriptor.MinFilter.get -> DotNetGE.Rhi.FilterMode
+DotNetGE.Rhi.SamplerDescriptor.MinFilter.init -> void
+DotNetGE.Rhi.SamplerDescriptor.MipmapFilter.get -> DotNetGE.Rhi.FilterMode
+DotNetGE.Rhi.SamplerDescriptor.MipmapFilter.init -> void
+DotNetGE.Rhi.SamplerDescriptor.SamplerDescriptor() -> void
+DotNetGE.Rhi.SamplerHandle
+DotNetGE.Rhi.SamplerHandle.IsNull.get -> bool
+DotNetGE.Rhi.SamplerHandle.SamplerHandle() -> void
+DotNetGE.Rhi.SamplerHandle.SamplerHandle(ulong) -> void
+DotNetGE.Rhi.SamplerHandle.ToString() -> string
+DotNetGE.Rhi.SamplerHandle.Value.get -> ulong
+DotNetGE.Rhi.SamplerHandle.Value.init -> void
+DotNetGE.Rhi.ShaderFormat
+DotNetGE.Rhi.ShaderFormat.Dxil = 2 -> DotNetGE.Rhi.ShaderFormat
+DotNetGE.Rhi.ShaderFormat.Msl = 4 -> DotNetGE.Rhi.ShaderFormat
+DotNetGE.Rhi.ShaderFormat.SpirV = 1 -> DotNetGE.Rhi.ShaderFormat
+DotNetGE.Rhi.ShaderFormat.Undefined = 0 -> DotNetGE.Rhi.ShaderFormat
+DotNetGE.Rhi.ShaderFormat.Wgsl = 3 -> DotNetGE.Rhi.ShaderFormat
+DotNetGE.Rhi.ShaderModuleDescriptor
+DotNetGE.Rhi.ShaderModuleDescriptor.Code.get -> System.ReadOnlyMemory<byte>
+DotNetGE.Rhi.ShaderModuleDescriptor.Code.init -> void
+DotNetGE.Rhi.ShaderModuleDescriptor.Format.get -> DotNetGE.Rhi.ShaderFormat
+DotNetGE.Rhi.ShaderModuleDescriptor.Format.init -> void
+DotNetGE.Rhi.ShaderModuleDescriptor.Label.get -> string?
+DotNetGE.Rhi.ShaderModuleDescriptor.Label.init -> void
+DotNetGE.Rhi.ShaderModuleDescriptor.ShaderModuleDescriptor(DotNetGE.Rhi.ShaderFormat, System.ReadOnlyMemory<byte>, string?) -> void
+DotNetGE.Rhi.ShaderModuleHandle
+DotNetGE.Rhi.ShaderModuleHandle.IsNull.get -> bool
+DotNetGE.Rhi.ShaderModuleHandle.ShaderModuleHandle() -> void
+DotNetGE.Rhi.ShaderModuleHandle.ShaderModuleHandle(ulong) -> void
+DotNetGE.Rhi.ShaderModuleHandle.ToString() -> string
+DotNetGE.Rhi.ShaderModuleHandle.Value.get -> ulong
+DotNetGE.Rhi.ShaderModuleHandle.Value.init -> void
+DotNetGE.Rhi.ShaderStage
+DotNetGE.Rhi.ShaderStage.Compute = 4 -> DotNetGE.Rhi.ShaderStage
+DotNetGE.Rhi.ShaderStage.Fragment = 2 -> DotNetGE.Rhi.ShaderStage
+DotNetGE.Rhi.ShaderStage.None = 0 -> DotNetGE.Rhi.ShaderStage
+DotNetGE.Rhi.ShaderStage.Vertex = 1 -> DotNetGE.Rhi.ShaderStage
+DotNetGE.Rhi.StoreOp
+DotNetGE.Rhi.StoreOp.Discard = 2 -> DotNetGE.Rhi.StoreOp
+DotNetGE.Rhi.StoreOp.Store = 1 -> DotNetGE.Rhi.StoreOp
+DotNetGE.Rhi.TextureDescriptor
+DotNetGE.Rhi.TextureDescriptor.DepthOrArrayLayers.get -> uint
+DotNetGE.Rhi.TextureDescriptor.DepthOrArrayLayers.init -> void
+DotNetGE.Rhi.TextureDescriptor.Format.get -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureDescriptor.Format.init -> void
+DotNetGE.Rhi.TextureDescriptor.Height.get -> uint
+DotNetGE.Rhi.TextureDescriptor.Height.init -> void
+DotNetGE.Rhi.TextureDescriptor.Label.get -> string?
+DotNetGE.Rhi.TextureDescriptor.Label.init -> void
+DotNetGE.Rhi.TextureDescriptor.MipLevelCount.get -> uint
+DotNetGE.Rhi.TextureDescriptor.MipLevelCount.init -> void
+DotNetGE.Rhi.TextureDescriptor.TextureDescriptor(uint, uint, DotNetGE.Rhi.TextureFormat, DotNetGE.Rhi.TextureUsage, uint, uint, string?) -> void
+DotNetGE.Rhi.TextureDescriptor.Usage.get -> DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureDescriptor.Usage.init -> void
+DotNetGE.Rhi.TextureDescriptor.Width.get -> uint
+DotNetGE.Rhi.TextureDescriptor.Width.init -> void
+DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bgra8Unorm = 5 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bgra8UnormSrgb = 6 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Depth24Plus = 11 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Depth32Float = 12 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.R16Float = 7 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.R32Float = 9 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.R8Unorm = 1 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Rg8Unorm = 2 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Rgba16Float = 8 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Rgba32Float = 10 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Rgba8Unorm = 3 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Rgba8UnormSrgb = 4 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Undefined = 0 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormats
+DotNetGE.Rhi.TextureFormats.BytesPerTexel(DotNetGE.Rhi.TextureFormat) -> uint
+DotNetGE.Rhi.TextureFormats.IsDepth(DotNetGE.Rhi.TextureFormat) -> bool
+DotNetGE.Rhi.TextureHandle
+DotNetGE.Rhi.TextureHandle.IsNull.get -> bool
+DotNetGE.Rhi.TextureHandle.TextureHandle() -> void
+DotNetGE.Rhi.TextureHandle.TextureHandle(ulong) -> void
+DotNetGE.Rhi.TextureHandle.ToString() -> string
+DotNetGE.Rhi.TextureHandle.Value.get -> ulong
+DotNetGE.Rhi.TextureHandle.Value.init -> void
+DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureUsage.CopyDst = 2 -> DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureUsage.CopySrc = 1 -> DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureUsage.None = 0 -> DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureUsage.RenderAttachment = 16 -> DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureUsage.StorageBinding = 8 -> DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureUsage.TextureBinding = 4 -> DotNetGE.Rhi.TextureUsage
+DotNetGE.Rhi.TextureWriteRegion
+DotNetGE.Rhi.TextureWriteRegion.BytesPerRow.get -> uint
+DotNetGE.Rhi.TextureWriteRegion.BytesPerRow.init -> void
+DotNetGE.Rhi.TextureWriteRegion.Height.get -> uint
+DotNetGE.Rhi.TextureWriteRegion.Height.init -> void
+DotNetGE.Rhi.TextureWriteRegion.MipLevel.get -> uint
+DotNetGE.Rhi.TextureWriteRegion.MipLevel.init -> void
+DotNetGE.Rhi.TextureWriteRegion.OriginX.get -> uint
+DotNetGE.Rhi.TextureWriteRegion.OriginX.init -> void
+DotNetGE.Rhi.TextureWriteRegion.OriginY.get -> uint
+DotNetGE.Rhi.TextureWriteRegion.OriginY.init -> void
+DotNetGE.Rhi.TextureWriteRegion.TextureWriteRegion() -> void
+DotNetGE.Rhi.TextureWriteRegion.TextureWriteRegion(uint, uint, uint, uint, uint, uint) -> void
+DotNetGE.Rhi.TextureWriteRegion.Width.get -> uint
+DotNetGE.Rhi.TextureWriteRegion.Width.init -> void
+DotNetGE.Rhi.ValidationDiagnostic
+DotNetGE.Rhi.ValidationDiagnostic.Error.get -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationDiagnostic.Error.init -> void
+DotNetGE.Rhi.ValidationDiagnostic.Message.get -> string
+DotNetGE.Rhi.ValidationDiagnostic.Message.init -> void
+DotNetGE.Rhi.ValidationDiagnostic.Name.get -> string
+DotNetGE.Rhi.ValidationDiagnostic.ToString() -> string
+DotNetGE.Rhi.ValidationDiagnostic.ValidationDiagnostic(DotNetGE.Rhi.ValidationError, string) -> void
+DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.BindGroupIncompatibleWithPipeline = 32 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.BindGroupIndexOutOfRange = 30 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.BindGroupLayoutMismatch = 10 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.BindGroupNotSet = 31 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.BindingOutOfBounds = 11 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.BufferOutOfBounds = 16 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.BufferUsageMismatch = 14 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.CopyRangeInvalid = 19 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.DispatchTooLarge = 38 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.DoubleDestroy = 3 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.DynamicOffsetCountMismatch = 33 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.DynamicOffsetMisaligned = 34 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.EncoderAlreadySubmitted = 22 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.EncoderFinished = 20 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.EncoderInvalid = 23 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.EncoderNotFinished = 21 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.IndexBufferNotSet = 37 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidBindGroupLayout = 8 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidBufferDescriptor = 4 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidComputePipeline = 13 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidPipelineLayout = 9 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidRenderPass = 26 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidRenderPipeline = 12 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidSamplerDescriptor = 6 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidShaderModule = 7 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.InvalidTextureDescriptor = 5 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.NullHandle = 0 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.PassEnded = 25 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.PassOpen = 24 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.PipelineAttachmentMismatch = 29 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.PipelineNotReady = 28 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.PipelineNotSet = 27 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.StaleHandle = 1 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.TextureRegionInvalid = 18 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.TextureUsageMismatch = 15 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.UseAfterDestroy = 2 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.VertexBufferNotSet = 36 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.VertexBufferSlotOutOfRange = 35 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.ValidationError.WriteRangeInvalid = 17 -> DotNetGE.Rhi.ValidationError
+DotNetGE.Rhi.VertexAttribute
+DotNetGE.Rhi.VertexAttribute.Format.get -> DotNetGE.Rhi.VertexFormat
+DotNetGE.Rhi.VertexAttribute.Format.init -> void
+DotNetGE.Rhi.VertexAttribute.Offset.get -> ulong
+DotNetGE.Rhi.VertexAttribute.Offset.init -> void
+DotNetGE.Rhi.VertexAttribute.ShaderLocation.get -> uint
+DotNetGE.Rhi.VertexAttribute.ShaderLocation.init -> void
+DotNetGE.Rhi.VertexAttribute.VertexAttribute() -> void
+DotNetGE.Rhi.VertexAttribute.VertexAttribute(DotNetGE.Rhi.VertexFormat, ulong, uint) -> void
+DotNetGE.Rhi.VertexBufferLayout
+DotNetGE.Rhi.VertexBufferLayout.ArrayStride.get -> ulong
+DotNetGE.Rhi.VertexBufferLayout.ArrayStride.init -> void
+DotNetGE.Rhi.VertexBufferLayout.Attributes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.VertexAttribute>
+DotNetGE.Rhi.VertexBufferLayout.Attributes.init -> void
+DotNetGE.Rhi.VertexBufferLayout.VertexBufferLayout(ulong, System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.VertexAttribute>) -> void
+DotNetGE.Rhi.VertexFormat
+DotNetGE.Rhi.VertexFormat.Float32 = 1 -> DotNetGE.Rhi.VertexFormat
+DotNetGE.Rhi.VertexFormat.Float32x2 = 2 -> DotNetGE.Rhi.VertexFormat
+DotNetGE.Rhi.VertexFormat.Float32x3 = 3 -> DotNetGE.Rhi.VertexFormat
+DotNetGE.Rhi.VertexFormat.Float32x4 = 4 -> DotNetGE.Rhi.VertexFormat
+DotNetGE.Rhi.VertexFormat.Uint32 = 5 -> DotNetGE.Rhi.VertexFormat
+DotNetGE.Rhi.VertexFormat.Unorm8x4 = 6 -> DotNetGE.Rhi.VertexFormat
+[unstable] DotNetGE.Rhi.DeviceFactory
+[unstable] DotNetGE.Rhi.DeviceFactory.Create(DotNetGE.Rhi.IBackend, DotNetGE.Rhi.DeviceOptions?) -> DotNetGE.Rhi.Device
+[unstable] DotNetGE.Rhi.IBackend
+[unstable] DotNetGE.Rhi.IBackend.Capabilities.get -> DotNetGE.Rhi.BackendCapabilities
+[unstable] DotNetGE.Rhi.IBackend.CompletedFrameCount.get -> ulong
+[unstable] DotNetGE.Rhi.IBackend.CreateBindGroup(DotNetGE.Rhi.BindGroupHandle, DotNetGE.Rhi.BindGroupDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle, DotNetGE.Rhi.BindGroupLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.BufferDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateComputePipeline(DotNetGE.Rhi.ComputePipelineHandle, DotNetGE.Rhi.ComputePipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateEncoder(string?) -> DotNetGE.Rhi.IBackendEncoder
+[unstable] DotNetGE.Rhi.IBackend.CreatePipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle, DotNetGE.Rhi.PipelineLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle, DotNetGE.Rhi.RenderPipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateSampler(DotNetGE.Rhi.SamplerHandle, DotNetGE.Rhi.SamplerDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateShaderModule(DotNetGE.Rhi.ShaderModuleHandle, DotNetGE.Rhi.ShaderModuleDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.CreateTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyBindGroup(DotNetGE.Rhi.BindGroupHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyBuffer(DotNetGE.Rhi.BufferHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyComputePipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyPipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroySampler(DotNetGE.Rhi.SamplerHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyShaderModule(DotNetGE.Rhi.ShaderModuleHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.DestroyTexture(DotNetGE.Rhi.TextureHandle) -> void
+[unstable] DotNetGE.Rhi.IBackend.EndFrame(ulong) -> void
+[unstable] DotNetGE.Rhi.IBackend.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.IBackend.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.IBackend.Name.get -> string
+[unstable] DotNetGE.Rhi.IBackend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
+[unstable] DotNetGE.Rhi.IBackend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.IBackend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder
+[unstable] DotNetGE.Rhi.IBackendEncoder.BeginComputePass(string?) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.BeginRenderPass(DotNetGE.Rhi.RenderPassDescriptor) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.CopyBufferToBuffer(DotNetGE.Rhi.BufferHandle, ulong, DotNetGE.Rhi.BufferHandle, ulong, ulong) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.Dispatch(uint, uint, uint) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.Draw(uint, uint, uint, uint) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.DrawIndexed(uint, uint, uint, int, uint) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.EndComputePass() -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.EndRenderPass() -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.Finish() -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.SetBindGroup(uint, DotNetGE.Rhi.BindGroupHandle, System.ReadOnlySpan<uint>) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.SetIndexBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.IndexFormat, ulong, ulong) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.SetPipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.SetPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
+[unstable] DotNetGE.Rhi.IBackendEncoder.SetVertexBuffer(uint, DotNetGE.Rhi.BufferHandle, ulong, ulong) -> void
