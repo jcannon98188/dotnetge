@@ -90,6 +90,8 @@
     <Project Path="tests/DotNetGE.Rhi.CommandStream.Tests/DotNetGE.Rhi.CommandStream.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Tests/DotNetGE.Rhi.Null.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Host/DotNetGE.Rhi.Null.Host.csproj" />
+    <Project Path="tests/DotNetGE.Scenes.Cases/DotNetGE.Scenes.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Scenes.Cases.Host/DotNetGE.Scenes.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases/DotNetGE.Shaders.Compiler.Cases.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases.Host/DotNetGE.Shaders.Compiler.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Text.Unicode.Cases/DotNetGE.Text.Unicode.Cases.csproj" />

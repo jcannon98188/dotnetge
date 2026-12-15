@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DotNetGE.Assets;
 using DotNetGE.Ecs;
+using DotNetGE.Scenes;
 using DotNetGE.Systems;
 
 namespace DotNetGE.Hosting;
@@ -44,6 +45,12 @@ public sealed partial class Game : IDisposable
         {
             Assets = new AssetService(contentArea, options.AssetBudget, options.ExpectedContentBuildId);
             Services.Add(Assets);
+            if (options.Components is { } components)
+            {
+                Scenes = new SceneService(Assets, new ComponentCatalog(components));
+                Services.Add(Scenes);
+            }
+
             Assets.Mount();
         }
 
@@ -56,6 +63,10 @@ public sealed partial class Game : IDisposable
     /// <summary>The Asset Service, or null when the Game was created without a <see cref="GameOptions.ContentArea"/>. It is also in <see cref="Services"/>.</summary>
     [UnstableApi]
     public AssetService? Assets { get; }
+
+    /// <summary>The Scene Service, or null when the Game was created without both a <see cref="GameOptions.ContentArea"/> and <see cref="GameOptions.Components"/>. It is also in <see cref="Services"/>.</summary>
+    [UnstableApi]
+    public SceneService? Scenes { get; }
 
     /// <summary>The default World, the first one the Game was created with.</summary>
     public World World => _worlds[0];
@@ -74,6 +85,11 @@ public sealed partial class Game : IDisposable
         ThrowIfDisposed();
         var schedule = new Schedule(systems);
         var world = new World();
+        if (Scenes is not null)
+        {
+            world.Scenes.Host = Scenes;
+        }
+
         _worlds.Add(world);
         _slots.Add(new WorldSlot(world, schedule));
         return world;
@@ -111,6 +127,12 @@ public sealed partial class Game : IDisposable
 
             // Asset loading advances here, before any System runs, so a Frame sees one consistent set of Asset states (ADR 0017).
             Assets?.Pump();
+            foreach (var world in _worlds)
+            {
+                world.SceneSpawnerIfCreated?.BeginFrame();
+            }
+
+            Scenes?.Pump(_worlds);
 
             foreach (var slot in _slots)
             {
