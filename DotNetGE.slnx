@@ -63,6 +63,8 @@
     <Project Path="tests/DotNetGE.Core.Cases.Host/DotNetGE.Core.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Core.Tests/DotNetGE.Core.Tests.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
+    <Project Path="tests/DotNetGE.Text.Shaping.Cases/DotNetGE.Text.Shaping.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Text.Shaping.Cases.Host/DotNetGE.Text.Shaping.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Tests/DotNetGE.Testing.Cases.Tests.csproj" />
   </Folder>

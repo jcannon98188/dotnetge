@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The shaping types are internal until the text API is designed (ADR 0015); the portable shaping suite tests them directly. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Text.Shaping.Cases" />
+  </ItemGroup>
 </Project>

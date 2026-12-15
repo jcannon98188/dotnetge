@@ -35,6 +35,147 @@
           "executable": "bin/glslang"
         }
       ]
+    },
+    {
+      "name": "harfbuzz",
+      "tool": "HarfBuzz hb-shape (the reference shaper; its text output is a recorded Oracle output)",
+      "kind": "tool",
+      "version": "15.2.0",
+      "artifacts": [
+        {
+          "platform": "win-x64",
+          "source": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-win64-15.2.0.zip",
+          "sha256": "43c087782785cb87eb487e4347daa48952983551ab66a497fef680717c43f671",
+          "archive": "zip",
+          "executable": "harfbuzz-win64/hb-shape.exe"
+        }
+      ]
+    },
+    {
+      "name": "font-lato-regular",
+      "tool": "Lato Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/lato/Lato-Regular.ttf",
+          "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+          "file": "Lato-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-gentium-plus-regular",
+      "tool": "Gentium Plus Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/gentiumplus/GentiumPlus-Regular.ttf",
+          "sha256": "845e06bb4673a908a5f3b3b4ac9f38841750a07faa9aa45bfcb5796893346f0b",
+          "file": "GentiumPlus-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-charis-sil-regular",
+      "tool": "Charis SIL Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/charissil/CharisSIL-Regular.ttf",
+          "sha256": "346337374aa347d64ee015b26d441f1970d8631914e2f3941b00e1c4761e28c5",
+          "file": "CharisSIL-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-spectral-regular",
+      "tool": "Spectral Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/spectral/Spectral-Regular.ttf",
+          "sha256": "c89021dc20720c8d0dcf40b0b2f6e00c13665fa8041717f581396f51b8c78f5d",
+          "file": "Spectral-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-crimson-text-regular",
+      "tool": "Crimson Text Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/crimsontext/CrimsonText-Regular.ttf",
+          "sha256": "48e6c5d5ad1d01599d374ecb817e15890d1feb3b8a3a88e527d44c90389e1f06",
+          "file": "CrimsonText-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-cardo-regular",
+      "tool": "Cardo Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/cardo/Cardo-Regular.ttf",
+          "sha256": "bcb81f376f1c3892c7026dabf2beafbd1a7ee8ae95d132ee7d4ff7d7c3988261",
+          "file": "Cardo-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-source-sans-3-regular",
+      "tool": "Source Sans 3 Regular, CFF OpenType (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "source-sans-6ff242b",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/adobe-fonts/source-sans/6ff242b93a9b863cbe55a27630e0d2d26bcc11de/OTF/SourceSans3-Regular.otf",
+          "sha256": "08df266400933d3178d081a45f94a08814c3e55b4b7dd2e0ff69cb1329f13ab6",
+          "file": "SourceSans3-Regular.otf"
+        }
+      ]
+    },
+    {
+      "name": "unicode-data",
+      "tool": "UnicodeData.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "18.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/18.0.0/ucd/UnicodeData.txt",
+          "sha256": "0736451de439ae7baf1425136617da495e09ee5afbe6e394374db7009ea08950",
+          "file": "UnicodeData.txt"
+        }
+      ]
+    },
+    {
+      "name": "unicode-derived-normalization-props",
+      "tool": "DerivedNormalizationProps.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "18.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/18.0.0/ucd/DerivedNormalizationProps.txt",
+          "sha256": "98ac7f67d985fe781e317f6182e885e94cabb0c314769e6dd73e48b226931ccd",
+          "file": "DerivedNormalizationProps.txt"
+        }
+      ]
     }
   ]
 }
