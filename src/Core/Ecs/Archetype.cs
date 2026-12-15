@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+
+namespace DotNetGE.Ecs;
+
+/// <summary>
+/// The set of Entities that have exactly the same Components, stored together in <see cref="Chunk"/>s. An Entity moves to another
+/// archetype when a Component is added or removed (ADR 0002). Component types are kept in stable-id order, so the chunk layout
+/// depends only on which Components the archetype has, never on the order they were first used.
+/// </summary>
+public sealed class Archetype
+{
+    internal const int ColumnAlignment = 16;
+    private readonly ComponentDescriptor[] _types;
+    private readonly int[] _columnOffsets;
+    private readonly List<Chunk> _chunks = [];
+
+    internal Archetype(int id, ComponentDescriptor[] sortedTypes, int[] worldIndices)
+    {
+        Id = id;
+        _types = sortedTypes;
+        WorldIndices = worldIndices;
+        _columnOffsets = new int[sortedTypes.Length];
+        Capacity = Layout(sortedTypes, _columnOffsets);
+    }
+
+    /// <summary>The position of this archetype in <see cref="World.GetArchetype"/>; archetypes are numbered in creation order.</summary>
+    public int Id { get; }
+
+    /// <summary>The Component types of this archetype, sorted by stable id.</summary>
+    public ReadOnlySpan<ComponentDescriptor> Types => _types;
+
+    /// <summary>The number of Entities stored.</summary>
+    public int EntityCount { get; internal set; }
+
+    /// <summary>The number of rows each chunk holds.</summary>
+    public int Capacity { get; }
+
+    /// <summary>The number of chunks in use.</summary>
+    public int ChunkCount => _chunks.Count;
+
+    /// <summary>The chunk at <paramref name="index"/>.</summary>
+    public Chunk GetChunk(int index) => _chunks[index];
+
+    /// <summary>True when the archetype has the Component (or Tag) <paramref name="descriptor"/>.</summary>
+    public bool Has(ComponentDescriptor descriptor) => IndexOf(descriptor.StableId) >= 0;
+
+    /// <summary>The world-local component indices of <see cref="Types"/>, in the same order.</summary>
+    internal int[] WorldIndices { get; }
+
+    /// <summary>Cache of the archetype reached by adding the Component with each world-local index, filled lazily.</summary>
+    internal Archetype?[] AddEdges = [];
+
+    /// <summary>Cache of the archetype reached by removing the Component with each world-local index, filled lazily.</summary>
+    internal Archetype?[] RemoveEdges = [];
+
+    internal List<Chunk> Chunks => _chunks;
+
+    internal int IndexOf(ulong stableId)
+    {
+        for (var i = 0; i < _types.Length; i++)
+        {
+            if (_types[i].StableId == stableId)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>The byte offset of the column of <paramref name="descriptor"/> inside every chunk.</summary>
+    internal int ColumnOffset(ComponentDescriptor descriptor)
+    {
+        var index = IndexOf(descriptor.StableId);
+        if (index < 0 || _types[index].IsTag)
+        {
+            throw new InvalidOperationException(index < 0
+                ? $"Archetype {Id} has no {descriptor.Name} column."
+                : $"{descriptor.Name} is a Tag and has no column.");
+        }
+
+        return _columnOffsets[index];
+    }
+
+    internal int ColumnOffsetAt(int typeIndex) => _columnOffsets[typeIndex];
+
+    private static int Layout(ComponentDescriptor[] types, int[] offsets)
+    {
+        var rowBytes = sizeof(ulong);
+        foreach (var type in types)
+        {
+            rowBytes += type.Size;
+        }
+
+        var capacity = Chunk.Size / rowBytes;
+        while (capacity > 0)
+        {
+            var end = capacity * sizeof(ulong);
+            for (var i = 0; i < types.Length; i++)
+            {
+                if (types[i].IsTag)
+                {
+                    offsets[i] = -1;
+                    continue;
+                }
+
+                end = (end + ColumnAlignment - 1) & ~(ColumnAlignment - 1);
+                offsets[i] = end;
+                end += capacity * types[i].Size;
+            }
+
+            if (end <= Chunk.Size)
+            {
+                return capacity;
+            }
+
+            capacity--;
+        }
+
+        throw new ArgumentException($"The Components {string.Join(", ", (IEnumerable<ComponentDescriptor>)types)} together are too large for one {Chunk.Size}-byte chunk row.");
+    }
+}
