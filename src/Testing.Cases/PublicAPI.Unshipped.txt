@@ -8,6 +8,7 @@ DotNetGE.Testing.Cases.Assert.NotEqual<T>(T, T, string?) -> void
 DotNetGE.Testing.Cases.Assert.NotNull(object?, string?) -> void
 DotNetGE.Testing.Cases.Assert.Null(object?, string?) -> void
 DotNetGE.Testing.Cases.Assert.SequenceEqual<T>(System.Collections.Generic.IEnumerable<T>, System.Collections.Generic.IEnumerable<T>, string?) -> void
+DotNetGE.Testing.Cases.Assert.Skip(string) -> void
 DotNetGE.Testing.Cases.Assert.Throws<TException>(System.Action) -> TException
 DotNetGE.Testing.Cases.Assert.True(bool, string?, string?) -> void
 DotNetGE.Testing.Cases.Case
@@ -34,7 +35,7 @@ DotNetGE.Testing.Cases.CaseOutcome.Passed = 0 -> DotNetGE.Testing.Cases.CaseOutc
 DotNetGE.Testing.Cases.CaseOutcome.Skipped = 2 -> DotNetGE.Testing.Cases.CaseOutcome
 DotNetGE.Testing.Cases.CaseResult
 DotNetGE.Testing.Cases.CaseResult.CaseResult() -> void
-DotNetGE.Testing.Cases.CaseResult.CaseResult(string, DotNetGE.Testing.Cases.CaseOutcome, string?, string?, double) -> void
+DotNetGE.Testing.Cases.CaseResult.CaseResult(string, DotNetGE.Testing.Cases.CaseOutcome, string?, string?, double, ulong?, string?) -> void
 DotNetGE.Testing.Cases.CaseResult.Detail.get -> string?
 DotNetGE.Testing.Cases.CaseResult.Detail.init -> void
 DotNetGE.Testing.Cases.CaseResult.DurationMs.get -> double
@@ -45,6 +46,10 @@ DotNetGE.Testing.Cases.CaseResult.Name.get -> string
 DotNetGE.Testing.Cases.CaseResult.Name.init -> void
 DotNetGE.Testing.Cases.CaseResult.Outcome.get -> DotNetGE.Testing.Cases.CaseOutcome
 DotNetGE.Testing.Cases.CaseResult.Outcome.init -> void
+DotNetGE.Testing.Cases.CaseResult.Rerun.get -> string?
+DotNetGE.Testing.Cases.CaseResult.Rerun.init -> void
+DotNetGE.Testing.Cases.CaseResult.Seed.get -> ulong?
+DotNetGE.Testing.Cases.CaseResult.Seed.init -> void
 DotNetGE.Testing.Cases.CaseRunOptions
 DotNetGE.Testing.Cases.CaseRunOptions.Capabilities.get -> System.Collections.Generic.IReadOnlyCollection<string>
 DotNetGE.Testing.Cases.CaseRunOptions.Capabilities.init -> void
@@ -72,3 +77,33 @@ DotNetGE.Testing.Cases.CaseRunSummary.Total.init -> void
 DotNetGE.Testing.Cases.CaseRunner
 DotNetGE.Testing.Cases.CaseRunner.Execute(DotNetGE.Testing.Cases.Case, System.Collections.Generic.IReadOnlyCollection<string>) -> DotNetGE.Testing.Cases.CaseResult
 DotNetGE.Testing.Cases.CaseRunner.Run(System.Collections.Generic.IReadOnlyList<DotNetGE.Testing.Cases.Case>, DotNetGE.Testing.Cases.CaseRunOptions, System.IO.TextWriter) -> DotNetGE.Testing.Cases.CaseRunSummary
+DotNetGE.Testing.Cases.CaseSeed
+DotNetGE.Testing.Cases.CaseSeed.Derive(string, string) -> ulong
+DotNetGE.Testing.Cases.CaseSeed.Override.get -> ulong?
+DotNetGE.Testing.Cases.CaseSeed.Override.set -> void
+DotNetGE.Testing.Cases.CaseSeed.RerunCommand(string, ulong) -> string
+DotNetGE.Testing.Cases.CaseSeed.SaltVariable = "DOTNETGE_SEED_SALT" -> string
+DotNetGE.Testing.Cases.CaseSeed.SeedVariable = "DOTNETGE_SEED" -> string
+DotNetGE.Testing.Cases.CaseSeed.Use() -> ulong
+DotNetGE.Testing.Cases.CaseSkippedException
+DotNetGE.Testing.Cases.CaseSkippedException.CaseSkippedException(string) -> void
+DotNetGE.Testing.Cases.OracleCache
+DotNetGE.Testing.Cases.OracleCache.CacheVariable = "DOTNETGE_ORACLE_CACHE" -> string
+DotNetGE.Testing.Cases.OracleCache.DefaultCacheRoot() -> string?
+DotNetGE.Testing.Cases.OracleCache.FetchCommand = "dotnet run --project eng/Build -- oracles fetch" -> string
+DotNetGE.Testing.Cases.OracleCache.Find(string, string?) -> string?
+DotNetGE.Testing.Cases.OracleCache.IsCi.get -> bool
+DotNetGE.Testing.Cases.OracleCache.MarkerFile = ".oracle.json" -> string
+DotNetGE.Testing.Cases.OracleCache.Require(string) -> string
+DotNetGE.Testing.Cases.OracleCache.Require(string, string?, bool) -> string
+DotNetGE.Testing.Cases.OracleCache.RequireExecutable(string) -> string
+DotNetGE.Testing.Cases.OracleCache.RequireExecutable(string, string?, bool) -> string
+DotNetGE.Testing.Cases.SeededRandom
+DotNetGE.Testing.Cases.SeededRandom.NextDouble() -> double
+DotNetGE.Testing.Cases.SeededRandom.NextInt(int) -> int
+DotNetGE.Testing.Cases.SeededRandom.NextUInt64() -> ulong
+DotNetGE.Testing.Cases.SeededRandom.SeededRandom() -> void
+DotNetGE.Testing.Cases.SeededRandom.SeededRandom(ulong) -> void
+DotNetGE.Testing.Cases.ToleranceFile
+DotNetGE.Testing.Cases.ToleranceFile.Load(string) -> DotNetGE.Testing.Cases.ToleranceFile
+DotNetGE.Testing.Cases.ToleranceFile.this[string].get -> double
