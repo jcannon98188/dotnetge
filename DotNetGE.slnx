@@ -72,6 +72,8 @@
     <Project Path="tests/DotNetGE.Launcher.Generators.Tests/DotNetGE.Launcher.Generators.Tests.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases/DotNetGE.Gui.Cases.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Physics2D.Cases/DotNetGE.Physics2D.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Physics2D.Cases.Host/DotNetGE.Physics2D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Cases/DotNetGE.Platform.Browser.Cases.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Cases.Host/DotNetGE.Platform.Browser.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Conformance.Host/DotNetGE.Platform.Browser.Conformance.Host.csproj" />
