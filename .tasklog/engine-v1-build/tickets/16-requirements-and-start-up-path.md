@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Requirements and start-up path
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [6, 15]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T18:44:42Z
 ---
 
 ## Question

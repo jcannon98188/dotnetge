@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Content Packs, bake and async loader
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [6]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T18:44:42Z
 ---
 
 ## Question

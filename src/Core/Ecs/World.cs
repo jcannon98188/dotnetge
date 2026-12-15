@@ -10,7 +10,7 @@ namespace DotNetGE.Ecs;
 /// (ADR 0003) never call structural methods directly, they record into a <see cref="CommandBuffer"/> that is applied at a sync
 /// point. A World owns raw memory and must be disposed.
 /// </summary>
-public sealed unsafe class World : IDisposable
+public sealed unsafe partial class World : IDisposable
 {
     private const int BlockAlignment = 64;
 
@@ -30,6 +30,9 @@ public sealed unsafe class World : IDisposable
     {
         GetOrCreateArchetype([], []);
     }
+
+    /// <summary>The World's Text Store: the immutable text values its Components refer to by <see cref="TextHandle"/> (ADR 0018).</summary>
+    public TextStore Text { get; private set; } = new();
 
     /// <summary>The number of live Entities.</summary>
     public int EntityCount { get; private set; }
