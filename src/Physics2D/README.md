@@ -11,4 +11,4 @@ The managed 2D physics engine.
 - Known limits: a dynamic Body with a parent is not rejected yet, because no parent Component exists; Contact Events are read with `PhysicsQueries2D.ContactEvents` until the Events facility lands.
 - Collision layer (ported from Box2D v3.1.1, all `internal`, verified bit for bit against recorded Box2D outputs in `tests/recordings/box2d/` and against naive references): math, shapes and geometry (mass, AABB, point tests, ray and shape casts, mover planes), convex hull, segment distance, GJK distance, shape cast and time of impact, all twelve manifold functions, the plane solver, and the dynamic AABB tree. The oracle harness is `eng/oracles/box2d/`.
 
-Allowed references: `DotNetGE.Core`, `DotNetGE.Physics.Common`
+Allowed references: `DotNetGE.Core`, `DotNetGE.Core.Generators`, `DotNetGE.Physics.Common`

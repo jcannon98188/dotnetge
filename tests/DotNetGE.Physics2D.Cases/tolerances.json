@@ -1,8 +1,8 @@
 {
   "tolerances": {
     "box2d-exact": {
-      "value": 0,
-      "reason": "The collision layer (math, geometry, hull, distance, manifolds, mover, dynamic tree) is ported operation for operation in binary32 with no fused multiply-add, so every output must equal Box2D v3.1.1's bit for bit. A difference is a porting bug, not a tolerance to widen."
+      "value": 1e-30,
+      "reason": "The collision layer (math, geometry, hull, distance, manifolds, mover, dynamic tree) is ported operation for operation in binary32 with no fused multiply-add, so every output must equal Box2D v3.1.1's bit for bit. The value is the smallest positive number the tolerance check accepts, far below the spacing of any binary32 number the corpus produces, so it demands equality. A difference is a porting bug, not a tolerance to widen."
     },
     "naive-integration-relative": {
       "value": 0.0001,
