@@ -62,6 +62,33 @@ public sealed class OracleChecksTests
     }
 
     [TestMethod]
+    public void The_game_Recording_corpus_must_stay_within_its_total_budget()
+    {
+        using var repo = NewRepo();
+        for (var i = 0; i < 5; i++)
+        {
+            repo.Write($"tests/recordings/game/part{i}.dnrec", "x");
+            File.WriteAllBytes(Path.Combine(repo.Root, "tests", "recordings", "game", $"part{i}.dnrec"), new byte[60 * 1024]);
+        }
+
+        var diagnostics = RepoChecks.Run(repo.Root);
+
+        var over = diagnostics.Single();
+        Assert.AreEqual("DNGE0025", over.Id);
+        StringAssert.Contains(over.Message, "tests/recordings/game");
+    }
+
+    [TestMethod]
+    public void A_small_game_Recording_corpus_is_within_budget()
+    {
+        using var repo = NewRepo();
+        repo.Write("tests/recordings/game/small.dnrec", "x");
+        File.WriteAllBytes(Path.Combine(repo.Root, "tests", "recordings", "game", "small.dnrec"), new byte[10 * 1024]);
+
+        Assert.AreEqual(0, RepoChecks.Run(repo.Root).Count);
+    }
+
+    [TestMethod]
     public void Git_LFS_is_not_used()
     {
         using var repo = NewRepo();

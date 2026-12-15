@@ -74,6 +74,9 @@
     <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Cases/DotNetGE.Platform.Headless.Cases.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Cases.Host/DotNetGE.Platform.Headless.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Recordings.Cases/DotNetGE.Recordings.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Recordings.Cases.Host/DotNetGE.Recordings.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Recordings.Tests/DotNetGE.Recordings.Tests.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Conformance.Host/DotNetGE.Platform.Headless.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Conformance.Platform.Tests/DotNetGE.Conformance.Platform.Tests.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />

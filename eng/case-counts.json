@@ -65,6 +65,12 @@
       "host": "tests/DotNetGE.Audio.Cases.Host",
       "wasmHost": "tests/DotNetGE.Audio.Cases.Host.Wasm",
       "expectedCount": 55
+    },
+    {
+      "name": "Recordings",
+      "host": "tests/DotNetGE.Recordings.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Recordings.Cases.Host.Wasm",
+      "expectedCount": 17
     }
   ]
 }
