@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DotNetGEAllowNativeLibraryLoad>true</DotNetGEAllowNativeLibraryLoad>
     <DotNetGEBrowserFamily>true</DotNetGEBrowserFamily>
     <DotNetGEExemptionReason>Browser family: the only assemblies allowed to use JSImport and JSExport (ADR 0029).</DotNetGEExemptionReason>

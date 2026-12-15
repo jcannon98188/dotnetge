@@ -1,3 +1,14 @@
+[unstable] DotNetGE.Platform.Browser.BrowserHost
+[unstable] DotNetGE.Platform.Browser.BrowserHost.Attach(DotNetGE.Platform.Browser.BrowserPlatformLayer) -> void
+[unstable] DotNetGE.Platform.Browser.BrowserHost.CompleteRead(int, int, byte[]) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserHost.CompleteWrite(int, int) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserHost.Frame(double) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserHost.InterfaceVersion() -> int
+[unstable] DotNetGE.Platform.Browser.BrowserHost.Layer.get -> DotNetGE.Platform.Browser.BrowserPlatformLayer?
+[unstable] DotNetGE.Platform.Browser.BrowserHost.Post(byte[]) -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserHost.ProtocolVersion() -> int
+[unstable] DotNetGE.Platform.Browser.BrowserHost.QuitRequested() -> bool
+[unstable] DotNetGE.Platform.Browser.BrowserHost.Start(DotNetGE.Hosting.Game) -> DotNetGE.Platform.Browser.BrowserPlatformLayer
 [unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer
 [unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.BrowserPlatformLayer(DotNetGE.Hosting.SurfaceDescription?) -> void
 [unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.Clock.get -> System.TimeSpan
