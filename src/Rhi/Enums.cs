@@ -1,0 +1,266 @@
+using System;
+
+namespace DotNetGE.Rhi;
+
+/// <summary>What a buffer may be used for.</summary>
+[Flags]
+public enum BufferUsage : uint
+{
+    /// <summary>No usage; never valid.</summary>
+    None = 0,
+
+    /// <summary>Source of a copy.</summary>
+    CopySrc = 1,
+
+    /// <summary>Destination of a copy or a Queue write.</summary>
+    CopyDst = 2,
+
+    /// <summary>Bound as an index buffer.</summary>
+    Index = 4,
+
+    /// <summary>Bound as a vertex buffer.</summary>
+    Vertex = 8,
+
+    /// <summary>Bound as a uniform buffer.</summary>
+    Uniform = 16,
+
+    /// <summary>Bound as a storage buffer.</summary>
+    Storage = 32,
+}
+
+/// <summary>What a texture may be used for.</summary>
+[Flags]
+public enum TextureUsage : uint
+{
+    /// <summary>No usage; never valid.</summary>
+    None = 0,
+
+    /// <summary>Source of a copy.</summary>
+    CopySrc = 1,
+
+    /// <summary>Destination of a copy or a Queue write.</summary>
+    CopyDst = 2,
+
+    /// <summary>Sampled in a shader.</summary>
+    TextureBinding = 4,
+
+    /// <summary>Written as a storage texture.</summary>
+    StorageBinding = 8,
+
+    /// <summary>A color or depth attachment of a render pass.</summary>
+    RenderAttachment = 16,
+}
+
+/// <summary>Texture formats; the Baseline subset of WebGPU's required formats the engine uses (ADR 0008).</summary>
+public enum TextureFormat : uint
+{
+    /// <summary>No format; never valid for a texture, and "none" for an optional attachment format.</summary>
+    Undefined = 0,
+
+    /// <summary>8-bit normalised red.</summary>
+    R8Unorm = 1,
+
+    /// <summary>Two 8-bit normalised channels.</summary>
+    Rg8Unorm = 2,
+
+    /// <summary>Four 8-bit normalised channels.</summary>
+    Rgba8Unorm = 3,
+
+    /// <summary>Four 8-bit channels, sRGB encoded.</summary>
+    Rgba8UnormSrgb = 4,
+
+    /// <summary>Blue-green-red-alpha 8-bit normalised.</summary>
+    Bgra8Unorm = 5,
+
+    /// <summary>Blue-green-red-alpha 8-bit, sRGB encoded.</summary>
+    Bgra8UnormSrgb = 6,
+
+    /// <summary>16-bit float red.</summary>
+    R16Float = 7,
+
+    /// <summary>Four 16-bit float channels.</summary>
+    Rgba16Float = 8,
+
+    /// <summary>32-bit float red.</summary>
+    R32Float = 9,
+
+    /// <summary>Four 32-bit float channels.</summary>
+    Rgba32Float = 10,
+
+    /// <summary>A depth format of at least 24 bits.</summary>
+    Depth24Plus = 11,
+
+    /// <summary>32-bit float depth.</summary>
+    Depth32Float = 12,
+}
+
+/// <summary>Facts about <see cref="TextureFormat"/> values.</summary>
+public static class TextureFormats
+{
+    /// <summary>True for the depth formats.</summary>
+    public static bool IsDepth(TextureFormat format) => format is TextureFormat.Depth24Plus or TextureFormat.Depth32Float;
+
+    /// <summary>The size of one texel in bytes, or 0 for <see cref="TextureFormat.Undefined"/>.</summary>
+    public static uint BytesPerTexel(TextureFormat format) => format switch
+    {
+        TextureFormat.R8Unorm => 1,
+        TextureFormat.Rg8Unorm or TextureFormat.R16Float => 2,
+        TextureFormat.Rgba8Unorm or TextureFormat.Rgba8UnormSrgb or TextureFormat.Bgra8Unorm or TextureFormat.Bgra8UnormSrgb
+            or TextureFormat.R32Float or TextureFormat.Depth24Plus or TextureFormat.Depth32Float => 4,
+        TextureFormat.Rgba16Float => 8,
+        TextureFormat.Rgba32Float => 16,
+        _ => 0,
+    };
+}
+
+/// <summary>The shader stages a binding is visible to.</summary>
+[Flags]
+public enum ShaderStage : uint
+{
+    /// <summary>No stage; never valid.</summary>
+    None = 0,
+
+    /// <summary>The vertex stage.</summary>
+    Vertex = 1,
+
+    /// <summary>The fragment stage.</summary>
+    Fragment = 2,
+
+    /// <summary>The compute stage.</summary>
+    Compute = 4,
+}
+
+/// <summary>What a bind group layout entry binds.</summary>
+public enum BindingKind : uint
+{
+    /// <summary>A uniform buffer.</summary>
+    UniformBuffer = 1,
+
+    /// <summary>A read-write storage buffer.</summary>
+    StorageBuffer = 2,
+
+    /// <summary>A read-only storage buffer.</summary>
+    ReadOnlyStorageBuffer = 3,
+
+    /// <summary>A sampler.</summary>
+    Sampler = 4,
+
+    /// <summary>A sampled texture.</summary>
+    SampledTexture = 5,
+
+    /// <summary>A storage texture.</summary>
+    StorageTexture = 6,
+}
+
+/// <summary>The format tag of a precompiled shader module blob (ADR 0008): the RHI never compiles shaders.</summary>
+public enum ShaderFormat : uint
+{
+    /// <summary>No format; never valid.</summary>
+    Undefined = 0,
+
+    /// <summary>SPIR-V words (Vulkan).</summary>
+    SpirV = 1,
+
+    /// <summary>DXIL (D3D12).</summary>
+    Dxil = 2,
+
+    /// <summary>WGSL source (browser WebGPU).</summary>
+    Wgsl = 3,
+
+    /// <summary>MSL source (the Metal Backend, designed for and not built in V1).</summary>
+    Msl = 4,
+}
+
+/// <summary>What a render pass does with an attachment's contents at the start.</summary>
+public enum LoadOp : uint
+{
+    /// <summary>Keep the existing contents.</summary>
+    Load = 1,
+
+    /// <summary>Clear to the attachment's clear value.</summary>
+    Clear = 2,
+}
+
+/// <summary>What a render pass does with an attachment's contents at the end.</summary>
+public enum StoreOp : uint
+{
+    /// <summary>Write the results back.</summary>
+    Store = 1,
+
+    /// <summary>Discard the results.</summary>
+    Discard = 2,
+}
+
+/// <summary>The element type of an index buffer.</summary>
+public enum IndexFormat : uint
+{
+    /// <summary>16-bit indices.</summary>
+    Uint16 = 1,
+
+    /// <summary>32-bit indices.</summary>
+    Uint32 = 2,
+}
+
+/// <summary>How vertices form primitives.</summary>
+public enum PrimitiveTopology : uint
+{
+    /// <summary>Independent triangles.</summary>
+    TriangleList = 1,
+
+    /// <summary>A triangle strip.</summary>
+    TriangleStrip = 2,
+
+    /// <summary>Independent lines.</summary>
+    LineList = 3,
+
+    /// <summary>A line strip.</summary>
+    LineStrip = 4,
+
+    /// <summary>Points.</summary>
+    PointList = 5,
+}
+
+/// <summary>The format of one vertex attribute.</summary>
+public enum VertexFormat : uint
+{
+    /// <summary>One 32-bit float.</summary>
+    Float32 = 1,
+
+    /// <summary>Two 32-bit floats.</summary>
+    Float32x2 = 2,
+
+    /// <summary>Three 32-bit floats.</summary>
+    Float32x3 = 3,
+
+    /// <summary>Four 32-bit floats.</summary>
+    Float32x4 = 4,
+
+    /// <summary>One 32-bit unsigned integer.</summary>
+    Uint32 = 5,
+
+    /// <summary>Four 8-bit normalised channels.</summary>
+    Unorm8x4 = 6,
+}
+
+/// <summary>How a sampler treats coordinates outside 0 to 1.</summary>
+public enum AddressMode : uint
+{
+    /// <summary>Clamp to the edge texel.</summary>
+    ClampToEdge = 1,
+
+    /// <summary>Repeat.</summary>
+    Repeat = 2,
+
+    /// <summary>Repeat, mirrored.</summary>
+    MirrorRepeat = 3,
+}
+
+/// <summary>A sampler's filter.</summary>
+public enum FilterMode : uint
+{
+    /// <summary>The nearest texel.</summary>
+    Nearest = 1,
+
+    /// <summary>Linear interpolation.</summary>
+    Linear = 2,
+}

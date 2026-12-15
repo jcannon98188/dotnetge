@@ -10,6 +10,41 @@
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'DotNetGE.Sdk'">
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
+
+  <!--
+    Every project under src/ is a published package at the one Engine Version (ADR 0030): symbol packages, SourceLink,
+    deterministic builds. The release lane (eng/Build, ReleaseLane) checks the packed result.
+  -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Authors>DotNetGE contributors</Authors>
+    <Description>$(MSBuildProjectName), a package of the DotNetGE engine. All DotNetGE packages version in lockstep: use one version for all of them.</Description>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" Visible="false" Condition="Exists('$(MSBuildProjectDirectory)/README.md')" />
+  </ItemGroup>
+
+  <!--
+    The public-API check and the Stable and Unstable tiers (ADR 0030). The analyzer compares the package's exposed API with
+    PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt next to the project (absent files count as empty) and flags a Stable API that
+    exposes an Unstable type. [DotNetGE.UnstableApi] marks the Unstable tier; each assembly gets its own internal copy of the attribute.
+    Generators are build machinery, not API, and the Sdk has no assembly.
+  -->
+  <PropertyGroup>
+    <DotNetGEApiSurface Condition="'$(DotNetGEApiSurface)' == '' and '$(MSBuildProjectName)' != 'DotNetGE.Sdk' and !$(MSBuildProjectName.EndsWith('.Generators'))">true</DotNetGEApiSurface>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DotNetGEApiSurface)' == 'true'">
+    <ProjectReference Include="$(RepoRoot)eng/Api.Analyzers/DotNetGE.Api.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <Compile Include="$(RepoRoot)eng/Api.Analyzers/UnstableApiAttribute.cs" Visible="false" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" Condition="Exists('$(MSBuildProjectDirectory)/PublicAPI.Shipped.txt')" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" Condition="Exists('$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt')" />
+  </ItemGroup>
   <Import Project="$(MSBuildThisFileDirectory)Sdk/build/DotNetGE.Sdk.props" Condition="'$(MSBuildProjectName)' != 'DotNetGE.Sdk'" />
   <Import Project="$(MSBuildThisFileDirectory)Sdk/build/DotNetGE.Sdk.targets" Condition="'$(MSBuildProjectName)' != 'DotNetGE.Sdk'" />
 </Project>

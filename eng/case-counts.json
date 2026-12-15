@@ -11,6 +11,12 @@
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
       "expectedCount": 69
+    },
+    {
+      "name": "Rhi.Null",
+      "host": "tests/DotNetGE.Rhi.Null.Host",
+      "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
+      "expectedCount": 46
     }
   ]
 }

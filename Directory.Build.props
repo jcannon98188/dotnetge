@@ -14,5 +14,20 @@
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
   </PropertyGroup>
 
+  <!--
+    The Engine Version (ADR 0030): the one version every published package carries, tagged vX.Y.Z. This is the version of the
+    NEXT release; the Change Fragment gate reads it to decide which kinds of change may land (eng/Build, FragmentGate), and the
+    release lane refuses a tag that differs from it. A release or a nightly overrides the full version with -p:Version=.
+  -->
+  <PropertyGroup>
+    <EngineVersion>0.1.0</EngineVersion>
+    <Version>$(EngineVersion)</Version>
+  </PropertyGroup>
+
+  <!-- Only src/ projects are packages (src/Directory.Build.props turns packing on). -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
   <!-- V1 declares no iOS or Android runtime identifiers or native packs (ADR 0033). Do not add RuntimeIdentifier(s) for them. -->
 </Project>
