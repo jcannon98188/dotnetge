@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Transport, loopback and replication
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [9, 12]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T23:36:20Z
 ---
 
 ## Question
