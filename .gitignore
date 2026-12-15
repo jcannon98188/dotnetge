@@ -9,3 +9,6 @@ artifacts/
 
 # Oracle cache (ADR 0029)
 eng/oracles/.cache/
+
+# Files the recorded Oracles write beside their input while a recording is made (ADR 0020)
+tests/recordings/**/*.spv

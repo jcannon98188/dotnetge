@@ -4,7 +4,7 @@
       "name": "Smoke",
       "host": "tests/DotNetGE.Testing.Cases.Host",
       "wasmHost": "tests/DotNetGE.Testing.Cases.Host.Wasm",
-      "expectedCount": 4
+      "expectedCount": 5
     }
   ]
 }

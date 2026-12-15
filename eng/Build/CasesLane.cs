@@ -48,10 +48,39 @@ public static class CasesLane
         return os + "-" + arch;
     }
 
-    /// <summary>Runs the suites on the chosen hosts and returns the number of failed runs.</summary>
-    public static int Run(string repo, string configuration, IReadOnlyCollection<string> hosts, TextWriter output)
+    /// <summary>The Case names in the output of a host run with <c>--list</c>.</summary>
+    public static IReadOnlyList<string> ListedNames(string ndjson)
+    {
+        var names = new List<string>();
+        foreach (var line in ndjson.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            using var doc = JsonDocument.Parse(line);
+            if (doc.RootElement.TryGetProperty("event", out var kind) && kind.GetString() == "list")
+            {
+                names.Add(doc.RootElement.GetProperty("name").GetString()!);
+            }
+        }
+
+        return names;
+    }
+
+    /// <summary>
+    /// Runs the suites on the chosen hosts and returns the number of failed runs. With <paramref name="caseName"/> only the suite that lists that Case runs,
+    /// and only that Case; <paramref name="seed"/> forces the seed of a random Case (ADR 0020).
+    /// </summary>
+    public static int Run(string repo, string configuration, IReadOnlyCollection<string> hosts, TextWriter output, string? caseName = null, ulong? seed = null)
     {
         var suites = LoadSuites(repo);
+        if (caseName is not null)
+        {
+            suites = suites.Where(s => SuiteListsCase(repo, configuration, s, caseName, output)).ToArray();
+            if (suites.Count == 0)
+            {
+                output.WriteLine($"No suite in {CountsPath} lists a Case named {caseName}.");
+                return 1;
+            }
+        }
+
         var artifacts = Path.Combine(repo, "artifacts", "cases");
         Directory.CreateDirectory(artifacts);
         var failures = 0;
@@ -65,7 +94,7 @@ public static class CasesLane
                 bool ok;
                 try
                 {
-                    ok = RunHost(repo, configuration, suite, host, artifacts, output);
+                    ok = RunHost(repo, configuration, suite, host, artifacts, output, caseName, seed);
                 }
                 catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException or InvalidOperationException or FormatException)
                 {
@@ -82,11 +111,29 @@ public static class CasesLane
         return failures;
     }
 
-    private static bool RunHost(string repo, string configuration, Suite suite, string host, string artifacts, TextWriter output)
+    private static bool SuiteListsCase(string repo, string configuration, Suite suite, string caseName, TextWriter output)
+    {
+        var hostDir = Path.Combine(repo, suite.Host.Replace('/', Path.DirectorySeparatorChar));
+        var dll = Path.Combine(hostDir, "bin", configuration, "net11.0", Path.GetFileName(hostDir) + ".dll");
+        var (_, stdout) = Capture(repo, "dotnet", [dll, "--list"], output);
+        return ListedNames(stdout).Contains(caseName);
+    }
+
+    private static bool RunHost(string repo, string configuration, Suite suite, string host, string artifacts, TextWriter output, string? caseName, ulong? seed)
     {
         var work = Path.Combine(artifacts, suite.Name);
         Directory.CreateDirectory(work);
-        var expect = new[] { "--expect-count", suite.ExpectedCount.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        var expect = new List<string> { "--expect-count", suite.ExpectedCount.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        if (caseName is not null)
+        {
+            expect.AddRange(["--case", caseName]);
+        }
+
+        if (seed is { } forced)
+        {
+            expect.AddRange(["--seed", forced.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+        }
+
         var hostDir = Path.Combine(repo, suite.Host.Replace('/', Path.DirectorySeparatorChar));
         var hostName = Path.GetFileName(hostDir);
         int exit;
