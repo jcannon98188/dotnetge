@@ -3,8 +3,10 @@
 The managed text stack: shaping, line breaking, glyph atlases.
 
 - Layer: `src/` (runtime).
-- ADRs: 0015, 0024 (see `docs/adr/`).
+- ADRs: 0015, 0024, 0026 (see `docs/adr/`).
 - Target: net11.0.
-- Skeleton only: the implementation arrives with its engine-v1-build ticket. Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
+- Implemented so far: the Unicode algorithms in `Unicode/` (grapheme, word and line segmentation and the bidirectional algorithm; see `Unicode/README.md`). Shaping, glyph atlases and the rest arrive with their engine-v1-build tickets.
+- The Unicode data is generated at build time by `DotNetGE.Text.Generators` from the pinned UCD files in `Unicode/ucd`, referenced as an analyzer.
+- Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
 
-Allowed references: none
+Allowed references: `DotNetGE.Text.Generators`
