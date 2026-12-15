@@ -16,6 +16,7 @@
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Info.get -> DotNetGE.Hosting.PlatformInfo
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.InterfaceVersion.get -> int
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.IsSuspended.get -> bool
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Play(DotNetGE.Recordings.RecordedFrame) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Present(DotNetGE.Hosting.StartupFailure) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.QuitRequested.get -> bool
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.ReadStored(DotNetGE.Hosting.StorageArea, string) -> byte[]?
@@ -33,3 +34,20 @@
 [unstable] DotNetGE.Platform.Headless.MemoryContentArea.MemoryContentArea(int) -> void
 [unstable] DotNetGE.Platform.Headless.MemoryContentArea.Read(string, long, int) -> DotNetGE.Assets.IContentRead
 [unstable] DotNetGE.Platform.Headless.MemoryContentArea.Reads.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Platform.Headless.ContentReadRecord>
+[unstable] DotNetGE.Platform.Headless.RecordingReplayer
+[unstable] DotNetGE.Platform.Headless.RecordingReplayer.Replay(DotNetGE.Recordings.Recording, System.Func<DotNetGE.Hosting.GameOptions, DotNetGE.Hosting.Game>, System.Collections.Generic.IEnumerable<DotNetGE.Ecs.ComponentDescriptor>?) -> DotNetGE.Platform.Headless.ReplayResult
+[unstable] DotNetGE.Platform.Headless.ReplayMismatch
+[unstable] DotNetGE.Platform.Headless.ReplayMismatch.ActualHash.get -> ulong?
+[unstable] DotNetGE.Platform.Headless.ReplayMismatch.Detail.get -> string
+[unstable] DotNetGE.Platform.Headless.ReplayMismatch.ExpectedHash.get -> ulong?
+[unstable] DotNetGE.Platform.Headless.ReplayMismatch.FrameIndex.get -> int
+[unstable] DotNetGE.Platform.Headless.ReplayMismatch.Kind.get -> DotNetGE.Platform.Headless.ReplayMismatchKind
+[unstable] DotNetGE.Platform.Headless.ReplayMismatchKind
+[unstable] DotNetGE.Platform.Headless.ReplayMismatchKind.Commands = 0 -> DotNetGE.Platform.Headless.ReplayMismatchKind
+[unstable] DotNetGE.Platform.Headless.ReplayMismatchKind.WorldHash = 1 -> DotNetGE.Platform.Headless.ReplayMismatchKind
+[unstable] DotNetGE.Platform.Headless.ReplayResult
+[unstable] DotNetGE.Platform.Headless.ReplayResult.CheckpointsVerified.get -> int
+[unstable] DotNetGE.Platform.Headless.ReplayResult.CommandSetsVerified.get -> int
+[unstable] DotNetGE.Platform.Headless.ReplayResult.FramesReplayed.get -> int
+[unstable] DotNetGE.Platform.Headless.ReplayResult.Mismatch.get -> DotNetGE.Platform.Headless.ReplayMismatch?
+[unstable] DotNetGE.Platform.Headless.ReplayResult.Succeeded.get -> bool

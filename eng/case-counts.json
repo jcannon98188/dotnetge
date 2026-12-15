@@ -87,6 +87,12 @@
       "expectedCount": 12,
       "hosts": ["wasm"],
       "wasmArgs": ["--shim"]
+    },
+    {
+      "name": "Recordings",
+      "host": "tests/DotNetGE.Recordings.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Recordings.Cases.Host.Wasm",
+      "expectedCount": 17
     }
   ]
 }

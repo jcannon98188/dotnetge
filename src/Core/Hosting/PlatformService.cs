@@ -63,6 +63,9 @@ public sealed class PlatformService
         return id;
     }
 
+    /// <summary>The commands issued since the last drain, in order, without draining them (the recorder reads them at the end of a Frame).</summary>
+    internal IReadOnlyList<PlatformCommand> Pending => _commands;
+
     /// <summary>Moves the commands recorded since the last drain, in the order issued, to the end of <paramref name="into"/> and clears them.</summary>
     /// <returns>How many commands were moved.</returns>
     public int DrainCommands(List<PlatformCommand> into)

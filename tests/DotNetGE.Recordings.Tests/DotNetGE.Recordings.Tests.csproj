@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the Recording recorder and the committed corpus (MSTest, ADR 0020). The recorder is a dev tool that is compiled only where
+    DOTNETGE_RECORDER is defined (every configuration but Release, see DotNetGE.Sdk.props), so these tests are too: a Release run of this project has
+    none of the recorder tests. The portable Cases (DotNetGE.Recordings.Cases) cover the format and the replay without the recorder.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_RECORDER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\DotNetGE.Recordings.Cases\DotNetGE.Recordings.Cases.csproj" />
+  </ItemGroup>
+</Project>
