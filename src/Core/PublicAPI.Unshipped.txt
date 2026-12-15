@@ -93,11 +93,48 @@ DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.set -> void
 DotNetGE.Hosting.GameOptions.GameOptions() -> void
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.get -> int
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.set -> void
+DotNetGE.Hosting.LimitShortfall
+DotNetGE.Hosting.LimitShortfall.Actual.get -> ulong
+DotNetGE.Hosting.LimitShortfall.Actual.init -> void
+DotNetGE.Hosting.LimitShortfall.LimitShortfall() -> void
+DotNetGE.Hosting.LimitShortfall.LimitShortfall(string, ulong, ulong) -> void
+DotNetGE.Hosting.LimitShortfall.Name.get -> string
+DotNetGE.Hosting.LimitShortfall.Name.init -> void
+DotNetGE.Hosting.LimitShortfall.Required.get -> ulong
+DotNetGE.Hosting.LimitShortfall.Required.init -> void
+DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.BootFailed = 6 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.DeviceLost = 4 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.FeatureMissing = 2 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.LimitTooLow = 3 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.NoGpuApi = 0 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.NoSuitableAdapter = 1 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.VersionMismatch = 5 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCodeNames
+DotNetGE.Hosting.ReasonCodeNames.ToName(DotNetGE.Hosting.ReasonCode) -> string
 DotNetGE.Hosting.Services
 DotNetGE.Hosting.Services.Add<T>(T) -> void
 DotNetGE.Hosting.Services.Get<T>() -> T
 DotNetGE.Hosting.Services.Services() -> void
 DotNetGE.Hosting.Services.TryGet<T>(out T) -> bool
+DotNetGE.Hosting.StartupFailedException
+DotNetGE.Hosting.StartupFailedException.Code.get -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.StartupFailedException.Failure.get -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailedException.StartupFailedException(DotNetGE.Hosting.StartupFailure) -> void
+DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.BootFailed(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.Code.get -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.StartupFailure.Describe() -> string
+DotNetGE.Hosting.StartupFailure.Detail.get -> string?
+DotNetGE.Hosting.StartupFailure.DeviceLost(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.FeatureMissing(System.Collections.Generic.IReadOnlyList<string>, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>?, string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.LimitShortfalls.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>
+DotNetGE.Hosting.StartupFailure.LimitTooLow(System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>, string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.MissingFeatures.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Hosting.StartupFailure.NoGpuApi(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.NoSuitableAdapter(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.StartupFailure(DotNetGE.Hosting.ReasonCode, string?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>?) -> void
+DotNetGE.Hosting.StartupFailure.VersionMismatch(string, int, int) -> DotNetGE.Hosting.StartupFailure
 DotNetGE.Hosting.TimeService
 DotNetGE.Hosting.TimeService.Delta.get -> System.TimeSpan
 DotNetGE.Hosting.TimeService.FixedDeltaSeconds.get -> double
@@ -185,6 +222,8 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.IPlatformLayer.Info.get -> DotNetGE.Hosting.PlatformInfo
 [unstable] DotNetGE.Hosting.IPlatformLayer.InterfaceVersion.get -> int
 [unstable] DotNetGE.Hosting.IPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
+[unstable] DotNetGE.Hosting.IStartupPresenter
+[unstable] DotNetGE.Hosting.IStartupPresenter.Present(DotNetGE.Hosting.StartupFailure) -> void
 [unstable] DotNetGE.Hosting.InputBatch
 [unstable] DotNetGE.Hosting.InputBatch.Empty.get -> DotNetGE.Hosting.InputBatch
 [unstable] DotNetGE.Hosting.InputBatch.Events.get -> System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>
@@ -242,6 +281,9 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.PlatformService.Quit() -> void
 [unstable] DotNetGE.Hosting.PlatformService.Request.get -> DotNetGE.Hosting.FrameRequest
 [unstable] DotNetGE.Hosting.PlatformService.SetWindowTitle(string) -> void
+[unstable] DotNetGE.Hosting.StartupPresenter
+[unstable] DotNetGE.Hosting.StartupPresenter.Present(DotNetGE.Hosting.IPlatformLayer, DotNetGE.Hosting.StartupFailure) -> void
+[unstable] DotNetGE.Hosting.StartupPresenter.VerifyInterfaceVersion(DotNetGE.Hosting.IPlatformLayer) -> void
 [unstable] DotNetGE.Hosting.SurfaceDescription
 [unstable] DotNetGE.Hosting.SurfaceDescription.DisplayScale.get -> float
 [unstable] DotNetGE.Hosting.SurfaceDescription.Generation.get -> uint

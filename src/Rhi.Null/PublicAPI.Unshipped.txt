@@ -21,7 +21,9 @@
 [unstable] DotNetGE.Rhi.Null.NullBackend.DestroyShaderModule(DotNetGE.Rhi.ShaderModuleHandle) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackend.DestroyTexture(DotNetGE.Rhi.TextureHandle) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackend.EndFrame(ulong) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.EnumerateAdapters() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.AdapterInfo>
 [unstable] DotNetGE.Rhi.Null.NullBackend.Frames.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.Null.RecordedFrame>
+[unstable] DotNetGE.Rhi.Null.NullBackend.GraphicsApiAvailable.get -> bool
 [unstable] DotNetGE.Rhi.Null.NullBackend.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
 [unstable] DotNetGE.Rhi.Null.NullBackend.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
 [unstable] DotNetGE.Rhi.Null.NullBackend.LastFrame.get -> DotNetGE.Rhi.Null.RecordedFrame
@@ -32,8 +34,12 @@
 [unstable] DotNetGE.Rhi.Null.NullBackend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.Adapters.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.AdapterInfo>?
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.Adapters.init -> void
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.Features.get -> System.Collections.Generic.IReadOnlyList<string>
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.Features.init -> void
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.GraphicsApiAvailable.get -> bool
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.GraphicsApiAvailable.init -> void
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.Limits.get -> DotNetGE.Rhi.Limits
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.Limits.init -> void
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.NullBackendOptions() -> void

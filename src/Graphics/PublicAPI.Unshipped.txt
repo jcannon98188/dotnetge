@@ -1,0 +1,16 @@
+DotNetGE.Graphics.AdapterSelection
+DotNetGE.Graphics.AdapterSelection.Adapter.get -> DotNetGE.Rhi.AdapterInfo
+DotNetGE.Graphics.AdapterSelection.Features.get -> DotNetGE.Rhi.FeatureSet
+DotNetGE.Graphics.AdapterSelection.Limits.get -> DotNetGE.Rhi.Limits
+DotNetGE.Graphics.AdapterSelection.Warnings.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Graphics.PowerPreference
+DotNetGE.Graphics.PowerPreference.HighPerformance = 0 -> DotNetGE.Graphics.PowerPreference
+DotNetGE.Graphics.PowerPreference.LowPower = 1 -> DotNetGE.Graphics.PowerPreference
+DotNetGE.Graphics.StartupOptions
+DotNetGE.Graphics.StartupOptions.AdapterOverride.get -> string?
+DotNetGE.Graphics.StartupOptions.AdapterOverride.init -> void
+DotNetGE.Graphics.StartupOptions.Preference.get -> DotNetGE.Graphics.PowerPreference
+DotNetGE.Graphics.StartupOptions.Preference.init -> void
+DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
+[unstable] DotNetGE.Graphics.StartupCheck
+[unstable] DotNetGE.Graphics.StartupCheck.Select(DotNetGE.Rhi.RequirementSet, DotNetGE.Rhi.IAdapterSource, DotNetGE.Graphics.StartupOptions?) -> DotNetGE.Graphics.AdapterSelection
