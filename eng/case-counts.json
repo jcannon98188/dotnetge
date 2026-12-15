@@ -13,6 +13,12 @@
       "expectedCount": 69
     },
     {
+      "name": "Platform.Headless",
+      "host": "tests/DotNetGE.Platform.Headless.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Platform.Headless.Cases.Host.Wasm",
+      "expectedCount": 32
+    },
+    {
       "name": "Rhi.Null",
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
