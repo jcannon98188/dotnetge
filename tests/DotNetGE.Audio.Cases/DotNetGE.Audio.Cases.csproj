@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Audio suite (ADR 0025, ADR 0033, ADR 0020): the WAV decoder, the Mixer asset, the Audio Service on the Null and Offline Backends and the pause-all
+    and Audio Lock behaviour, driven through public API on CoreCLR, NativeAOT and Mono WASM. The tolerances are embedded so every host reads the same values.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Audio\DotNetGE.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+  </ItemGroup>
+</Project>

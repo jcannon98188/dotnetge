@@ -59,6 +59,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Audio.Cases/DotNetGE.Audio.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Audio.Cases.Host/DotNetGE.Audio.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Content.Cases/DotNetGE.Content.Cases.csproj" />
     <Project Path="tests/DotNetGE.Content.Cases.Host/DotNetGE.Content.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Content.Tests/DotNetGE.Content.Tests.csproj" />
