@@ -1,0 +1,22 @@
+{
+  "recordings": [
+    {
+      "name": "glslang-sample-vert",
+      "oracle": "glslang",
+      "args": [
+        "-H",
+        "-o",
+        "sample.spv",
+        "{input}"
+      ],
+      "input": "tests/recordings/glslang/sample.vert",
+      "output": "tests/recordings/glslang/sample.vert.disasm.txt",
+      "recorded": {
+        "oracleVersion": "16.7.0",
+        "inputSha256": "d3760663940f2d5d14a5e1b72dca130d958a537f82f877bf92fe4c25dd081775",
+        "outputSha256": "b7a9a06e3e23d5357acf581773fe4c0502300ef57b78597d3cd9afe604461448",
+        "exitCode": 0
+      }
+    }
+  ]
+}

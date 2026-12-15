@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/eng/">
+    <Project Path="eng/Api.Analyzers/DotNetGE.Api.Analyzers.csproj" />
     <Project Path="eng/Build/DotNetGE.Build.csproj" />
   </Folder>
   <Folder Name="/src/">
@@ -58,6 +59,9 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Core.Cases/DotNetGE.Core.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Core.Cases.Host/DotNetGE.Core.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Core.Tests/DotNetGE.Core.Tests.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Tests/DotNetGE.Testing.Cases.Tests.csproj" />

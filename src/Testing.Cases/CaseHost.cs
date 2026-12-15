@@ -45,8 +45,12 @@ public static class CaseHost
                 case "--case" when i + 1 < args.Length:
                     filter = args[++i];
                     break;
+                case "--seed" when i + 1 < args.Length && ulong.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out var seed):
+                    CaseSeed.Override = seed;
+                    i++;
+                    break;
                 default:
-                    CaseRunner.WriteError(output, "bad argument: " + args[i] + " (flags: --expect-count N, --capability TAG, --case NAME, --list)");
+                    CaseRunner.WriteError(output, "bad argument: " + args[i] + " (flags: --expect-count N, --capability TAG, --case NAME, --seed N, --list)");
                     output.Flush();
                     return 2;
             }
