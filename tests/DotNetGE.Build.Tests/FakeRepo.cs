@@ -51,7 +51,11 @@ internal sealed class FakeRepo : IDisposable
     {
         try
         {
-            // Git writes read-only object files; clear the flag first or Windows refuses the delete.
+            Directory.Delete(Root, true);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // git writes read-only object files; clear the attribute and retry.
             foreach (var file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
             {
                 File.SetAttributes(file, FileAttributes.Normal);
@@ -59,7 +63,7 @@ internal sealed class FakeRepo : IDisposable
 
             Directory.Delete(Root, true);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (IOException)
         {
         }
     }

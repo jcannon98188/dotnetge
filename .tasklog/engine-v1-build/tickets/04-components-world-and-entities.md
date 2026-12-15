@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Components, World and Entities
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [2]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T17:37:31Z
 ---
 
 ## Question

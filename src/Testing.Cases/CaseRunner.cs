@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 
 namespace DotNetGE.Testing.Cases;
@@ -19,7 +20,8 @@ public enum CaseOutcome
 }
 
 /// <summary>The result of running one Case. <see cref="Detail"/> is the full exception text for failures that are not assertion failures.</summary>
-public readonly record struct CaseResult(string Name, CaseOutcome Outcome, string? Message, string? Detail, double DurationMs);
+/// <remarks><see cref="Seed"/> is set when the Case drew one from <see cref="CaseSeed"/>; <see cref="Rerun"/> (the one-line command that reruns that seed) when such a Case failed.</remarks>
+public readonly record struct CaseResult(string Name, CaseOutcome Outcome, string? Message, string? Detail, double DurationMs, ulong? Seed = null, string? Rerun = null);
 
 /// <summary>What a run should do.</summary>
 public sealed class CaseRunOptions
@@ -63,11 +65,40 @@ public static class CaseRunner
             return new CaseResult(@case.Name, CaseOutcome.Skipped, "requires capability: " + string.Join(", ", missing), null, 0);
         }
 
+        var scope = CaseSeed.Begin(@case.Name);
+        try
+        {
+            var result = ExecuteBody(@case);
+            if (scope.Seed is not { } seed)
+            {
+                return result;
+            }
+
+            if (result.Outcome != CaseOutcome.Failed)
+            {
+                return result with { Seed = seed };
+            }
+
+            var rerun = CaseSeed.RerunCommand(@case.Name, seed);
+            return result with { Message = result.Message + $" [seed {seed.ToString(CultureInfo.InvariantCulture)}; rerun: {rerun}]", Seed = seed, Rerun = rerun };
+        }
+        finally
+        {
+            CaseSeed.End(scope);
+        }
+    }
+
+    private static CaseResult ExecuteBody(Case @case)
+    {
         var start = Stopwatch.GetTimestamp();
         try
         {
             @case.Body();
             return new CaseResult(@case.Name, CaseOutcome.Passed, null, null, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+        catch (CaseSkippedException e)
+        {
+            return new CaseResult(@case.Name, CaseOutcome.Skipped, e.Message, null, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
         }
         catch (CaseAssertionException e)
         {
@@ -145,6 +176,17 @@ public static class CaseRunner
             var line = new NdjsonLine("case").String("name", result.Name).Strings("capabilities", @case.Capabilities)
                 .String("outcome", result.Outcome switch { CaseOutcome.Passed => "passed", CaseOutcome.Failed => "failed", _ => "skipped" })
                 .Fixed("durationMs", result.DurationMs);
+            if (result.Seed is { } seed)
+            {
+                // A string, not a number: a 64-bit seed does not survive a JSON reader that parses numbers as doubles.
+                line.String("seed", seed.ToString(CultureInfo.InvariantCulture));
+            }
+
+            if (result.Rerun is not null)
+            {
+                line.String("rerun", result.Rerun);
+            }
+
             if (result.Message is not null)
             {
                 line.String("message", result.Message);

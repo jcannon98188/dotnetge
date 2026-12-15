@@ -1,0 +1,26 @@
+# Oracles
+
+The Oracle infrastructure of ADR 0020, stored as ADR 0029 says. Native Oracles run in CI and development only, are never shipped and are never required on an author's machine.
+
+- `manifest.json`: every native Oracle and every corpus above about 1 MB, by name, tool, kind (`tool` or `corpus`), version, https source and SHA-256, per platform (`win-x64`, `linux-x64`, `linux-arm64`, or `any`). Nothing is vendored and nothing is built from source. This is also the hash-pinned store for large corpora (no Git LFS): a corpus is an Oracle of kind `corpus`.
+- `.cache/` (git-ignored): where `oracles fetch` puts them. Each Oracle is a directory with a `.oracle.json` marker, written last, after the SHA-256 was verified.
+- `recordings.json`: the Recorded Oracle Outputs. Each entry names an Oracle, its arguments (`{input}` is the input file name; the tool runs in the input's directory), the input and the committed output. Recordings and corpora under about 1 MB are committed under `tests/`; the CI size budget (`DNGE0022`) fails a larger file.
+
+Commands (run from anywhere in the repo; `build.cmd` or `./build.sh` take the same arguments):
+
+```
+dotnet run --project eng/Build -- oracles fetch [name...]       # download and hash-verify into .cache
+dotnet run --project eng/Build -- oracles record [name...]      # regenerate recordings from the live Oracles
+dotnet run --project eng/Build -- oracles drift [name...]       # rerun live Oracles and fail if a recording drifted
+dotnet run --project eng/Build -- oracles check-tolerances --base origin/main
+```
+
+How it fits together:
+
+- A test that needs an Oracle calls `OracleCache.Require("name")` (or `RequireExecutable`). Missing: skipped loudly on a developer machine, a failure when `CI=true`. The `ci` lane runs `oracles fetch` first, so the Merge Gate has every Oracle that exists for its platform.
+- A Recorded Oracle Output is never edited by hand. `oracles record` writes the output and stamps the hashes of the input, the output and the Oracle version into `recordings.json`; the `check` lane (`DNGE0021`) fails when any of them no longer matches, so there is no silent update path. Review the diff of a re-record like any other change.
+- The nightly workflow `.github/workflows/oracle-drift.yml` runs `oracles drift`: it reruns each live Oracle and fails when a recording has drifted.
+- Tolerance files (`tolerances.json` beside a test, read with `ToleranceFile.Load`) hold named tolerances, each with a reason. Tightening needs no review. Loosening needs a new `loosened` entry (`from`, `to`, `reason`), which `oracles check-tolerances --base <ref>` enforces against the base branch.
+- Random inputs: a Case calls `CaseSeed.Use()`. The seed is logged in the NDJSON report, and a failing Case prints a one-line `dotnet run --project eng/Build -- cases --hosts coreclr --case "<name>" --seed <n>` that reruns it. Seeds are fixed per commit in CI (derived from `GITHUB_SHA`) and fresh per nightly run (`DOTNETGE_SEED_SALT`).
+
+Check ids: `DNGE0020` manifest, `DNGE0021` recordings, `DNGE0022` size budget, `DNGE0023` Git LFS, `DNGE0024` tolerances.
