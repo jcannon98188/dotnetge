@@ -15,7 +15,7 @@ build.cmd ci        # Windows
 
 Lanes (`eng/Build`, the managed build program that both shims run):
 
-- `check`: repo checks only, no compile. The dependency allow-list (`eng/dependencies.json`, deny by default), dependency cycles, per-project READMEs and the "no iOS or Android" guard, reported as `DNGE0001` to `DNGE0007` and `DNGE0020` to `DNGE0024` (Oracle manifest, recordings, size budget, Git LFS, tolerances).
+- `check`: repo checks only, no compile. The dependency allow-list (`eng/dependencies.json`, deny by default), dependency cycles, per-project READMEs and the "no iOS or Android" guard, reported as `DNGE0001` to `DNGE0007` and `DNGE0020` to `DNGE0025` (Oracle manifest, recordings, size budget, Git LFS, tolerances, the game Recording corpus budget).
 - `build` (default): `check`, then build `DotNetGE.slnx` with the analyzers. Warnings are errors.
 - `test`: `build`, then every test project.
 - `cases`: `build`, then every Case suite in `eng/case-counts.json` on CoreCLR, as a NativeAOT executable and on Mono WASM under Node (`--hosts coreclr,aot,wasm` picks a subset). Each host is told the expected Case count, so a silently missed Case fails the run. NDJSON, TRX and JUnit reports land in `artifacts/cases`.

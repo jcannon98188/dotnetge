@@ -3,4 +3,11 @@
     <!-- Chunks are raw memory (ADR 0002): the storage code uses pointers and NativeMemory. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <!--
+    The recorder's public API (ADR 0020) is declared in its own API file, which the analyzer reads only where the recorder is compiled
+    (everything but Release, see DOTNETGE_RECORDER in DotNetGE.Sdk.props): a Release build has no recorder and so no lines to match.
+  -->
+  <ItemGroup Condition="'$(Configuration)' != 'Release'">
+    <AdditionalFiles Include="Recordings/Recorder/PublicAPI.Unshipped.txt" />
+  </ItemGroup>
 </Project>
