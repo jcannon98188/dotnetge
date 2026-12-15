@@ -18,6 +18,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Case model and runner](tickets/02-case-model-and-runner.md): Case model, runner and cases lane (CoreCLR/NativeAOT/WASM) landed; Linux lanes unverified.
 - [Oracle manifest, fetch script and recorded-output store](tickets/03-oracle-manifest-fetch-script-and-recorded-output-store.md): Oracle manifest, fetch and recorded-output store landed (two Oracles; win-x64 verified).
 - [Components, World and Entities](tickets/04-components-world-and-entities.md): Components, World and Entities landed with model-based random Cases on all three runtimes.
+- [Packaging, versioning and release pipeline](tickets/53-packaging-versioning-and-release-pipeline.md): Packaging, lockstep versioning, API-tier and fragment gates, trusted-publishing release workflow landed (publish unverified).
 
 ## Not yet specified
 
