@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/eng/">
+    <Project Path="eng/Api.Analyzers/DotNetGE.Api.Analyzers.csproj" />
     <Project Path="eng/Build/DotNetGE.Build.csproj" />
   </Folder>
   <Folder Name="/src/">
