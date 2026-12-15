@@ -31,6 +31,12 @@
       "expectedCount": 7
     },
     {
+      "name": "Graphics.Startup",
+      "host": "tests/DotNetGE.Graphics.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
+      "expectedCount": 16
+    },
+    {
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",

@@ -10,7 +10,7 @@ namespace DotNetGE.Platform.Headless;
 /// tests, dedicated servers and Recordings use. <see cref="Run"/> returns at once; the Game thread is whichever thread calls <see cref="Step(TimeSpan)"/>.
 /// </summary>
 [UnstableApi]
-public sealed class HeadlessPlatformLayer : IPlatformLayer
+public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
 {
     private readonly List<Scripted> _script = [];
     private readonly List<PlatformCommand> _commands = [];
@@ -57,6 +57,10 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer
         _game = game;
         _platform = game.Services.Get<PlatformService>();
     }
+
+    /// <summary>The headless layer has no screen, so it reports a Start-up Failure (ADR 0022) by throwing <see cref="StartupFailedException"/> with its Reason Code and detail.</summary>
+    /// <exception cref="StartupFailedException">Always.</exception>
+    public void Present(StartupFailure failure) => throw new StartupFailedException(failure);
 
     /// <summary>
     /// Scripts an input event: it is delivered in the first Frame whose Frame Request time has reached <paramref name="at"/>, in time order

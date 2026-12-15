@@ -1,3 +1,17 @@
+DotNetGE.Rhi.AdapterInfo
+DotNetGE.Rhi.AdapterInfo.AdapterInfo(string, DotNetGE.Rhi.AdapterKind, DotNetGE.Rhi.FeatureSet, DotNetGE.Rhi.Limits) -> void
+DotNetGE.Rhi.AdapterInfo.Features.get -> DotNetGE.Rhi.FeatureSet
+DotNetGE.Rhi.AdapterInfo.Features.init -> void
+DotNetGE.Rhi.AdapterInfo.Kind.get -> DotNetGE.Rhi.AdapterKind
+DotNetGE.Rhi.AdapterInfo.Kind.init -> void
+DotNetGE.Rhi.AdapterInfo.Limits.get -> DotNetGE.Rhi.Limits
+DotNetGE.Rhi.AdapterInfo.Limits.init -> void
+DotNetGE.Rhi.AdapterInfo.Name.get -> string
+DotNetGE.Rhi.AdapterInfo.Name.init -> void
+DotNetGE.Rhi.AdapterKind
+DotNetGE.Rhi.AdapterKind.Discrete = 0 -> DotNetGE.Rhi.AdapterKind
+DotNetGE.Rhi.AdapterKind.Integrated = 1 -> DotNetGE.Rhi.AdapterKind
+DotNetGE.Rhi.AdapterKind.Software = 2 -> DotNetGE.Rhi.AdapterKind
 DotNetGE.Rhi.AddressMode
 DotNetGE.Rhi.AddressMode.ClampToEdge = 1 -> DotNetGE.Rhi.AddressMode
 DotNetGE.Rhi.AddressMode.MirrorRepeat = 3 -> DotNetGE.Rhi.AddressMode
@@ -10,6 +24,9 @@ DotNetGE.Rhi.BackendCapabilities.Features.get -> System.Collections.Generic.IRea
 DotNetGE.Rhi.BackendCapabilities.Features.init -> void
 DotNetGE.Rhi.BackendCapabilities.Limits.get -> DotNetGE.Rhi.Limits
 DotNetGE.Rhi.BackendCapabilities.Limits.init -> void
+DotNetGE.Rhi.BackendFeaturesAttribute
+DotNetGE.Rhi.BackendFeaturesAttribute.BackendFeaturesAttribute(params DotNetGE.Rhi.Feature[]) -> void
+DotNetGE.Rhi.BackendFeaturesAttribute.Features.get -> DotNetGE.Rhi.Feature[]
 DotNetGE.Rhi.BindGroupDescriptor
 DotNetGE.Rhi.BindGroupDescriptor.BindGroupDescriptor(DotNetGE.Rhi.BindGroupLayoutHandle, System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupEntry>, string?) -> void
 DotNetGE.Rhi.BindGroupDescriptor.Entries.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.BindGroupEntry>
@@ -173,6 +190,30 @@ DotNetGE.Rhi.DeviceOptions.FramesInFlight.get -> int
 DotNetGE.Rhi.DeviceOptions.FramesInFlight.init -> void
 DotNetGE.Rhi.DeviceOptions.Validation.get -> bool
 DotNetGE.Rhi.DeviceOptions.Validation.init -> void
+DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.ClipDistances = 8 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.Depth32FloatStencil8 = 1 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.DepthClipControl = 0 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.DualSourceBlending = 9 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.Float32Blendable = 6 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.Float32Filterable = 5 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.IndirectFirstInstance = 4 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.PersistentMappedStaging = 10 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.Rg11B10UfloatRenderable = 7 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.TextureCompressionAstc = 11 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.TextureCompressionBc = 2 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.TextureCompressionEtc2 = 12 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.Feature.TimestampQuery = 3 -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.FeatureNames
+DotNetGE.Rhi.FeatureNames.All.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.Feature>
+DotNetGE.Rhi.FeatureNames.ToName(DotNetGE.Rhi.Feature) -> string
+DotNetGE.Rhi.FeatureNames.TryParse(string, out DotNetGE.Rhi.Feature) -> bool
+DotNetGE.Rhi.FeatureNames.V1.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.Feature>
+DotNetGE.Rhi.FeatureSet
+DotNetGE.Rhi.FeatureSet.Count.get -> int
+DotNetGE.Rhi.FeatureSet.FeatureSet(System.Collections.Generic.IEnumerable<DotNetGE.Rhi.Feature>) -> void
+DotNetGE.Rhi.FeatureSet.GetEnumerator() -> System.Collections.Generic.IEnumerator<DotNetGE.Rhi.Feature>
+DotNetGE.Rhi.FeatureSet.Has(DotNetGE.Rhi.Feature) -> bool
 DotNetGE.Rhi.FilterMode
 DotNetGE.Rhi.FilterMode.Linear = 2 -> DotNetGE.Rhi.FilterMode
 DotNetGE.Rhi.FilterMode.Nearest = 1 -> DotNetGE.Rhi.FilterMode
@@ -183,37 +224,123 @@ DotNetGE.Rhi.GpuHandle.Slot(ulong) -> uint
 DotNetGE.Rhi.IndexFormat
 DotNetGE.Rhi.IndexFormat.Uint16 = 1 -> DotNetGE.Rhi.IndexFormat
 DotNetGE.Rhi.IndexFormat.Uint32 = 2 -> DotNetGE.Rhi.IndexFormat
+DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxBindGroups = 4 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxBindGroupsPlusVertexBuffers = 5 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxBindingsPerBindGroup = 6 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxBufferSize = 23 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxColorAttachmentBytesPerSample = 28 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxColorAttachments = 27 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxComputeInvocationsPerWorkgroup = 30 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxComputeWorkgroupSizeX = 31 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxComputeWorkgroupSizeY = 32 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxComputeWorkgroupSizeZ = 33 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxComputeWorkgroupStorageSize = 29 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxComputeWorkgroupsPerDimension = 34 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxDynamicStorageBuffersPerPipelineLayout = 8 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxDynamicUniformBuffersPerPipelineLayout = 7 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxInterStageShaderVariables = 26 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxSampledTexturesPerShaderStage = 9 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxSamplersPerShaderStage = 10 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxStorageBufferBindingSize = 19 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxStorageBuffersInFragmentStage = 13 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxStorageBuffersInVertexStage = 12 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxStorageBuffersPerShaderStage = 11 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxStorageTexturesInFragmentStage = 16 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxStorageTexturesInVertexStage = 15 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxStorageTexturesPerShaderStage = 14 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxTextureArrayLayers = 3 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxTextureDimension1D = 0 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxTextureDimension2D = 1 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxTextureDimension3D = 2 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxUniformBufferBindingSize = 18 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxUniformBuffersPerShaderStage = 17 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxVertexAttributes = 24 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxVertexBufferArrayStride = 25 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MaxVertexBuffers = 22 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MinStorageBufferOffsetAlignment = 21 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.Limit.MinUniformBufferOffsetAlignment = 20 -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.LimitNames
+DotNetGE.Rhi.LimitNames.All.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.Limit>
+DotNetGE.Rhi.LimitNames.Count = 35 -> int
+DotNetGE.Rhi.LimitNames.IsLowerBetter(DotNetGE.Rhi.Limit) -> bool
+DotNetGE.Rhi.LimitNames.IsMet(DotNetGE.Rhi.Limit, ulong, ulong) -> bool
+DotNetGE.Rhi.LimitNames.ToName(DotNetGE.Rhi.Limit) -> string
 DotNetGE.Rhi.Limits
 DotNetGE.Rhi.Limits.Baseline.get -> DotNetGE.Rhi.Limits
+DotNetGE.Rhi.Limits.Get(DotNetGE.Rhi.Limit) -> ulong
 DotNetGE.Rhi.Limits.Limits() -> void
 DotNetGE.Rhi.Limits.MaxBindGroups.get -> uint
 DotNetGE.Rhi.Limits.MaxBindGroups.init -> void
+DotNetGE.Rhi.Limits.MaxBindGroupsPlusVertexBuffers.get -> uint
+DotNetGE.Rhi.Limits.MaxBindGroupsPlusVertexBuffers.init -> void
 DotNetGE.Rhi.Limits.MaxBindingsPerBindGroup.get -> uint
 DotNetGE.Rhi.Limits.MaxBindingsPerBindGroup.init -> void
 DotNetGE.Rhi.Limits.MaxBufferSize.get -> ulong
 DotNetGE.Rhi.Limits.MaxBufferSize.init -> void
+DotNetGE.Rhi.Limits.MaxColorAttachmentBytesPerSample.get -> uint
+DotNetGE.Rhi.Limits.MaxColorAttachmentBytesPerSample.init -> void
 DotNetGE.Rhi.Limits.MaxColorAttachments.get -> uint
 DotNetGE.Rhi.Limits.MaxColorAttachments.init -> void
+DotNetGE.Rhi.Limits.MaxComputeInvocationsPerWorkgroup.get -> uint
+DotNetGE.Rhi.Limits.MaxComputeInvocationsPerWorkgroup.init -> void
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupSizeX.get -> uint
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupSizeX.init -> void
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupSizeY.get -> uint
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupSizeY.init -> void
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupSizeZ.get -> uint
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupSizeZ.init -> void
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupStorageSize.get -> uint
+DotNetGE.Rhi.Limits.MaxComputeWorkgroupStorageSize.init -> void
 DotNetGE.Rhi.Limits.MaxComputeWorkgroupsPerDimension.get -> uint
 DotNetGE.Rhi.Limits.MaxComputeWorkgroupsPerDimension.init -> void
 DotNetGE.Rhi.Limits.MaxDynamicStorageBuffersPerPipelineLayout.get -> uint
 DotNetGE.Rhi.Limits.MaxDynamicStorageBuffersPerPipelineLayout.init -> void
 DotNetGE.Rhi.Limits.MaxDynamicUniformBuffersPerPipelineLayout.get -> uint
 DotNetGE.Rhi.Limits.MaxDynamicUniformBuffersPerPipelineLayout.init -> void
+DotNetGE.Rhi.Limits.MaxInterStageShaderVariables.get -> uint
+DotNetGE.Rhi.Limits.MaxInterStageShaderVariables.init -> void
+DotNetGE.Rhi.Limits.MaxSampledTexturesPerShaderStage.get -> uint
+DotNetGE.Rhi.Limits.MaxSampledTexturesPerShaderStage.init -> void
+DotNetGE.Rhi.Limits.MaxSamplersPerShaderStage.get -> uint
+DotNetGE.Rhi.Limits.MaxSamplersPerShaderStage.init -> void
 DotNetGE.Rhi.Limits.MaxStorageBufferBindingSize.get -> ulong
 DotNetGE.Rhi.Limits.MaxStorageBufferBindingSize.init -> void
+DotNetGE.Rhi.Limits.MaxStorageBuffersInFragmentStage.get -> uint
+DotNetGE.Rhi.Limits.MaxStorageBuffersInFragmentStage.init -> void
+DotNetGE.Rhi.Limits.MaxStorageBuffersInVertexStage.get -> uint
+DotNetGE.Rhi.Limits.MaxStorageBuffersInVertexStage.init -> void
+DotNetGE.Rhi.Limits.MaxStorageBuffersPerShaderStage.get -> uint
+DotNetGE.Rhi.Limits.MaxStorageBuffersPerShaderStage.init -> void
+DotNetGE.Rhi.Limits.MaxStorageTexturesInFragmentStage.get -> uint
+DotNetGE.Rhi.Limits.MaxStorageTexturesInFragmentStage.init -> void
+DotNetGE.Rhi.Limits.MaxStorageTexturesInVertexStage.get -> uint
+DotNetGE.Rhi.Limits.MaxStorageTexturesInVertexStage.init -> void
+DotNetGE.Rhi.Limits.MaxStorageTexturesPerShaderStage.get -> uint
+DotNetGE.Rhi.Limits.MaxStorageTexturesPerShaderStage.init -> void
 DotNetGE.Rhi.Limits.MaxTextureArrayLayers.get -> uint
 DotNetGE.Rhi.Limits.MaxTextureArrayLayers.init -> void
+DotNetGE.Rhi.Limits.MaxTextureDimension1D.get -> uint
+DotNetGE.Rhi.Limits.MaxTextureDimension1D.init -> void
 DotNetGE.Rhi.Limits.MaxTextureDimension2D.get -> uint
 DotNetGE.Rhi.Limits.MaxTextureDimension2D.init -> void
+DotNetGE.Rhi.Limits.MaxTextureDimension3D.get -> uint
+DotNetGE.Rhi.Limits.MaxTextureDimension3D.init -> void
 DotNetGE.Rhi.Limits.MaxUniformBufferBindingSize.get -> ulong
 DotNetGE.Rhi.Limits.MaxUniformBufferBindingSize.init -> void
+DotNetGE.Rhi.Limits.MaxUniformBuffersPerShaderStage.get -> uint
+DotNetGE.Rhi.Limits.MaxUniformBuffersPerShaderStage.init -> void
+DotNetGE.Rhi.Limits.MaxVertexAttributes.get -> uint
+DotNetGE.Rhi.Limits.MaxVertexAttributes.init -> void
+DotNetGE.Rhi.Limits.MaxVertexBufferArrayStride.get -> uint
+DotNetGE.Rhi.Limits.MaxVertexBufferArrayStride.init -> void
 DotNetGE.Rhi.Limits.MaxVertexBuffers.get -> uint
 DotNetGE.Rhi.Limits.MaxVertexBuffers.init -> void
 DotNetGE.Rhi.Limits.MinStorageBufferOffsetAlignment.get -> uint
 DotNetGE.Rhi.Limits.MinStorageBufferOffsetAlignment.init -> void
 DotNetGE.Rhi.Limits.MinUniformBufferOffsetAlignment.get -> uint
 DotNetGE.Rhi.Limits.MinUniformBufferOffsetAlignment.init -> void
+DotNetGE.Rhi.Limits.With(DotNetGE.Rhi.Limit, ulong) -> DotNetGE.Rhi.Limits
 DotNetGE.Rhi.LoadOp
 DotNetGE.Rhi.LoadOp.Clear = 2 -> DotNetGE.Rhi.LoadOp
 DotNetGE.Rhi.LoadOp.Load = 1 -> DotNetGE.Rhi.LoadOp
@@ -311,6 +438,21 @@ DotNetGE.Rhi.RenderPipelineHandle.RenderPipelineHandle(ulong) -> void
 DotNetGE.Rhi.RenderPipelineHandle.ToString() -> string
 DotNetGE.Rhi.RenderPipelineHandle.Value.get -> ulong
 DotNetGE.Rhi.RenderPipelineHandle.Value.init -> void
+DotNetGE.Rhi.RequireFeatureAttribute
+DotNetGE.Rhi.RequireFeatureAttribute.Feature.get -> DotNetGE.Rhi.Feature
+DotNetGE.Rhi.RequireFeatureAttribute.Optional.get -> bool
+DotNetGE.Rhi.RequireFeatureAttribute.Optional.set -> void
+DotNetGE.Rhi.RequireFeatureAttribute.RequireFeatureAttribute(DotNetGE.Rhi.Feature) -> void
+DotNetGE.Rhi.RequireLimitAttribute
+DotNetGE.Rhi.RequireLimitAttribute.Limit.get -> DotNetGE.Rhi.Limit
+DotNetGE.Rhi.RequireLimitAttribute.RequireLimitAttribute(DotNetGE.Rhi.Limit, ulong) -> void
+DotNetGE.Rhi.RequireLimitAttribute.Value.get -> ulong
+DotNetGE.Rhi.RequirementSet
+DotNetGE.Rhi.RequirementSet.MinimumLimits.get -> System.Collections.Generic.IReadOnlyDictionary<DotNetGE.Rhi.Limit, ulong>
+DotNetGE.Rhi.RequirementSet.None.get -> DotNetGE.Rhi.RequirementSet
+DotNetGE.Rhi.RequirementSet.OptionalFeatures.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.Feature>
+DotNetGE.Rhi.RequirementSet.RequiredFeatures.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.Feature>
+DotNetGE.Rhi.RequirementSet.RequirementSet(System.Collections.Generic.IEnumerable<DotNetGE.Rhi.Feature>, System.Collections.Generic.IEnumerable<DotNetGE.Rhi.Feature>, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<DotNetGE.Rhi.Limit, ulong>>) -> void
 DotNetGE.Rhi.SamplerDescriptor
 DotNetGE.Rhi.SamplerDescriptor.AddressModeU.get -> DotNetGE.Rhi.AddressMode
 DotNetGE.Rhi.SamplerDescriptor.AddressModeU.init -> void
@@ -497,6 +639,9 @@ DotNetGE.Rhi.VertexFormat.Uint32 = 5 -> DotNetGE.Rhi.VertexFormat
 DotNetGE.Rhi.VertexFormat.Unorm8x4 = 6 -> DotNetGE.Rhi.VertexFormat
 [unstable] DotNetGE.Rhi.DeviceFactory
 [unstable] DotNetGE.Rhi.DeviceFactory.Create(DotNetGE.Rhi.IBackend, DotNetGE.Rhi.DeviceOptions?) -> DotNetGE.Rhi.Device
+[unstable] DotNetGE.Rhi.IAdapterSource
+[unstable] DotNetGE.Rhi.IAdapterSource.EnumerateAdapters() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.AdapterInfo>
+[unstable] DotNetGE.Rhi.IAdapterSource.GraphicsApiAvailable.get -> bool
 [unstable] DotNetGE.Rhi.IBackend
 [unstable] DotNetGE.Rhi.IBackend.Capabilities.get -> DotNetGE.Rhi.BackendCapabilities
 [unstable] DotNetGE.Rhi.IBackend.CompletedFrameCount.get -> ulong

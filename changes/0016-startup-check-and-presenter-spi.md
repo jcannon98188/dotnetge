@@ -1,0 +1,5 @@
+---
+kind: spi
+packages: DotNetGE.Rhi, DotNetGE.Core, DotNetGE.Graphics, DotNetGE.Rhi.Null, DotNetGE.Platform.Headless
+---
+The Backend SPI gains `IAdapterSource` (with `AdapterInfo` and `AdapterKind`), through which a Backend lists the adapters the start-up check chooses from. The Platform Layer SPI gains `IStartupPresenter`, the one start-up-time presenter outside the Frame data flow, and `StartupPresenter` to report a `StartupFailure` through it. `DotNetGE.Graphics` adds `StartupCheck.Select`, which drops adapters that fail a Requirement, ranks the rest (discrete, integrated, then software with a dev-only warning), honours a power preference and a dev adapter override, and throws a `StartupFailedException` with the right Reason Code when nothing fits. `NullBackend` implements `IAdapterSource` with a scriptable fake adapter profile and `HeadlessPlatformLayer` implements `IStartupPresenter` by throwing `StartupFailedException`. The Launcher's `RequirementsGenerator` (not API) merges every declared Requirement, checks required Features against the linked Backends at build time (`DNGELG001`) and emits the merged set and the Boot Manifest JSON.

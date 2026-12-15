@@ -5,4 +5,8 @@
     <IsAotCompatible Condition="'$(IsAotCompatible)' == ''">true</IsAotCompatible>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The Launcher's texture-compression setting (ADR 0023): BC (the default), ASTC, ETC2 or None. The Requirements generator reads it and adds the matching required Feature (ADR 0022). -->
+    <CompilerVisibleProperty Include="TextureCompression" />
+  </ItemGroup>
 </Project>
