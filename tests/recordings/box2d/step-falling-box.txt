@@ -1,0 +1,227 @@
+# DotNetGE Physics2D step recording, produced by eng/oracles/box2d/dump_step.c. Do not edit by hand; see eng/oracles/box2d/README.md.
+format 1
+oracle Box2D v3.1.1, tag v3.1.1, commit 8c661469c9507d3ad6fbd2fea3f1aa71669c2fe3, float
+scene falling-box
+dt 0.0166666675
+steps 150
+settings 0 -10 4 1 400 30 10 60 2 3 1 1
+samples 1 2 3 5 10 20 30 40 45 50 60 90 120 150
+manifolds 1 2 3 5 10 20 30 40 45 50 60 90 120 150
+bodies 2
+body 0 1 0 -0.5 1 0 0 0 0 0 0 1 0.0500000007
+body 2 1 0 4 0.955336511 0.295520216 0 0 0 0 0 1 0.0500000007
+shapes 2
+shape 0 2 0 4 0 1 0.600000024 0 0 1 18446744073709551615 0 4 -20 -0.5 20 -0.5 20 0.5 -20 0.5
+shape 1 2 0 4 0 1 0.600000024 0 0 1 18446744073709551615 0 4 -0.5 -0.5 0.5 -0.5 0.5 0.5 -0.5 0.5
+joints 0
+awake 1 01
+state 1
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 3.99826384 0.955336511 0.295520216 0 -0.166666672 0 1
+contacts 1 0
+awake 2 01
+state 2
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 3.99374986 0.955336511 0.295520216 0 -0.333333313 0 1
+contacts 2 0
+awake 3 01
+state 3
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 3.9864583 0.955336511 0.295520216 0 -0.49999994 0 1
+contacts 3 0
+awake 4 01
+awake 5 01
+state 5
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 3.96354175 0.955336511 0.295520216 0 -0.833333433 0 1
+contacts 5 0
+awake 6 01
+awake 7 01
+awake 8 01
+awake 9 01
+awake 10 01
+state 10
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 3.85763884 0.955336511 0.295520216 0 -1.66666615 0 1
+contacts 10 0
+awake 11 01
+awake 12 01
+awake 13 01
+awake 14 01
+awake 15 01
+awake 16 01
+awake 17 01
+awake 18 01
+awake 19 01
+awake 20 01
+state 20
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 3.4375 0.955336511 0.295520216 0 -3.33333492 0 1
+contacts 20 0
+awake 21 01
+awake 22 01
+awake 23 01
+awake 24 01
+awake 25 01
+awake 26 01
+awake 27 01
+awake 28 01
+awake 29 01
+awake 30 01
+state 30
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 2.73958302 0.955336511 0.295520216 0 -4.99999905 0 1
+contacts 30 0
+awake 31 01
+awake 32 01
+awake 33 01
+awake 34 01
+awake 35 01
+awake 36 01
+awake 37 01
+awake 38 01
+awake 39 01
+awake 40 01
+state 40
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 1.76388931 0.955336511 0.295520216 0 -6.66665936 0 1
+contacts 40 0
+awake 41 01
+awake 42 01
+awake 43 01
+awake 44 01
+awake 45 01
+state 45
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 1.17187619 0.955336511 0.295520216 0 -7.49998951 0 1
+contacts 45 0
+awake 46 01
+awake 47 01
+awake 48 01
+awake 49 01
+awake 50 01
+state 50
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0 0.510418713 0.955336511 0.295520216 0 -8.33332348 0 1
+contacts 50 0
+awake 51 01
+awake 52 01
+awake 53 01
+awake 54 01
+awake 55 01
+awake 56 01
+awake 57 01
+awake 58 01
+awake 59 01
+awake 60 01
+state 60
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0.315663636 0.552481711 0.993811607 -0.111078665 1.2314539 0.438645184 -0.989362776 1
+contacts 60 1
+c 0 1 2 0 1 0.745407104 2.0980835e-05 4.20808792e-05 0.0284556039 -0.250152588 0.0470809937 0.0941621065 0
+awake 61 01
+awake 62 01
+awake 63 01
+awake 64 01
+awake 65 01
+awake 66 01
+awake 67 01
+awake 68 01
+awake 69 01
+awake 70 01
+awake 71 01
+awake 72 01
+awake 73 01
+awake 74 01
+awake 75 01
+awake 76 01
+awake 77 01
+awake 78 01
+awake 79 01
+awake 80 01
+awake 81 01
+awake 82 01
+awake 83 01
+awake 84 01
+awake 85 01
+awake 86 01
+awake 87 01
+awake 88 01
+awake 89 01
+awake 90 01
+state 90
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0.381159395 0.547341704 0.99503541 -0.099522315 -0.740108132 -0.589944184 1.32919526 1
+contacts 90 1
+c 0 1 2 0 1 0.829019547 2.64644623e-05 5.29289246e-05 0.0245135967 -0.163646698 0.0604768991 0.120953798 0
+awake 91 01
+awake 92 01
+awake 93 01
+awake 94 01
+awake 95 01
+awake 96 01
+awake 97 01
+awake 98 01
+awake 99 01
+awake 100 01
+awake 101 01
+awake 102 01
+awake 103 01
+awake 104 01
+awake 105 01
+awake 106 01
+awake 107 01
+awake 108 01
+awake 109 01
+awake 110 01
+awake 111 01
+awake 112 01
+awake 113 01
+awake 114 01
+awake 115 01
+awake 116 01
+awake 117 01
+awake 118 01
+awake 119 01
+awake 120 01
+state 120
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0.327071637 0.499912947 1 -1.20585298e-06 -3.31923366e-06 -2.31340528e-06 6.64029267e-06 1
+contacts 120 1
+c 0 1 2 0 1 0.827072144 -4.37498093e-05 -8.74996185e-05 0.0208331198 -0.172927856 -4.30345535e-05 -8.60691071e-05 0.0208337046
+awake 121 01
+awake 122 01
+awake 123 01
+awake 124 01
+awake 125 01
+awake 126 01
+awake 127 01
+awake 128 01
+awake 129 01
+awake 130 01
+awake 131 01
+awake 132 00
+awake 133 00
+awake 134 00
+awake 135 00
+awake 136 00
+awake 137 00
+awake 138 00
+awake 139 00
+awake 140 00
+awake 141 00
+awake 142 00
+awake 143 00
+awake 144 00
+awake 145 00
+awake 146 00
+awake 147 00
+awake 148 00
+awake 149 00
+awake 150 00
+state 150
+b 0 0 -0.5 1 0 0 0 0 0
+b 1 0.327071041 0.499912083 1 -1.08835678e-07 0 0 0 0
+contacts 150 1
+c 0 1 2 0 1 0.827070236 -4.39882278e-05 -8.80360603e-05 0.0208333768 -0.172929764 -4.39882278e-05 -8.7916851e-05 0.0208332855
+end
