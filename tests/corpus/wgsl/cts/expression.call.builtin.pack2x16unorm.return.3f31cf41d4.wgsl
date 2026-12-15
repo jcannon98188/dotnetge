@@ -1,0 +1,1 @@
+const c: f32 = pack2x16unorm(vec2f());

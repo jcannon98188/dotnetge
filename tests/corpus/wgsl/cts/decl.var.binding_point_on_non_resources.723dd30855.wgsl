@@ -1,0 +1,1 @@
+@group(0)  var<workgroup> foo : i32;

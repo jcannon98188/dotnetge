@@ -121,6 +121,28 @@
       ]
     },
     {
+      "name": "tint",
+      "tool": "Tint (Dawn's WGSL compiler; its accept or reject verdict is a recorded Oracle output)",
+      "kind": "tool",
+      "version": "dawn-v20261214.194255",
+      "artifacts": [
+        {
+          "platform": "win-x64",
+          "source": "https://github.com/google/dawn/releases/download/v20261214.194255/Dawn-32afbe9853baed1343f5b8cc6e892e000c0f5f98-windows-latest-Release.tar.gz",
+          "sha256": "f8629c86d018e9acfa553df3be9b65fa70100fab89dd01d290aba75225f62a41",
+          "archive": "tar.gz",
+          "executable": "Dawn-32afbe9853baed1343f5b8cc6e892e000c0f5f98-windows-latest-Release/bin/tint.exe"
+        },
+        {
+          "platform": "linux-x64",
+          "source": "https://github.com/google/dawn/releases/download/v20261214.194255/Dawn-32afbe9853baed1343f5b8cc6e892e000c0f5f98-ubuntu-latest-Release.tar.gz",
+          "sha256": "de9b039a516f2e24a8111789d82307d09c206640fbd93b434d4b68b1c82a4ff0",
+          "archive": "tar.gz",
+          "executable": "Dawn-32afbe9853baed1343f5b8cc6e892e000c0f5f98-ubuntu-latest-Release/bin/tint"
+        }
+      ]
+    },
+    {
       "name": "chrome-headless-shell",
       "tool": "Chrome for Testing headless shell (Chromium's layout engine; the differential Oracle for GUI layout, ADR 0012 and ADR 0020)",
       "kind": "tool",

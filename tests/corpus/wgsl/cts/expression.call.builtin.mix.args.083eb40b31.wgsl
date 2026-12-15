@@ -1,0 +1,1 @@
+const c = mix(vec3(1), vec3u(1), vec3(0.5));

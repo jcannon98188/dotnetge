@@ -1,0 +1,12 @@
+{
+  "tolerances": {
+    "mix-sample": {
+      "value": 0.000002,
+      "reason": "The mixer accumulates float gains, a linear ramp and interpolation in float; a reference computed in double differs by a few units in the last place of values no larger than 1, about 1e-7 each, and a 256-step gain ramp adds up to ten of them."
+    },
+    "doppler-pitch": {
+      "value": 0.001,
+      "reason": "The Doppler ratio is computed in single precision from a velocity taken as a difference of two float positions over a float time step, which carries about 1e-5 relative error."
+    }
+  }
+}

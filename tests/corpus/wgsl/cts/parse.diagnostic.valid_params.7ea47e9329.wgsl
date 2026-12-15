@@ -1,0 +1,1 @@
+@diagnostic(warning, subgroup_uniformity) fn foo() { }

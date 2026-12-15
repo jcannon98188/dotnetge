@@ -1,0 +1,1 @@
+const c = length(1u);

@@ -1,0 +1,1 @@
+@group(0) @binding(0) var<private> t: texture_depth_2d_array;

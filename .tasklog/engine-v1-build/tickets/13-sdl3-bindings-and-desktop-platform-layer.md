@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: SDL3 bindings and desktop Platform Layer
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [10]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T19:34:39Z
 ---
 
 ## Question

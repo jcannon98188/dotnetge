@@ -1,0 +1,1 @@
+const c = quantizeToF16(1h);

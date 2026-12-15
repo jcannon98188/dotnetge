@@ -1,0 +1,1 @@
+fn f() { pack2x16float(vec2f()); }

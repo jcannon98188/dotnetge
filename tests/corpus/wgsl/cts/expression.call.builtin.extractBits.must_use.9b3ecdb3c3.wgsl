@@ -1,0 +1,1 @@
+fn f() { _ = extractBits(1u,0u,1u); }

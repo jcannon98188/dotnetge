@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The wire-format suite of the browser Platform Layer (ADR 0021, ADR 0020): round trips, golden vectors and fuzzing of the Input Batch,
+    Shim message and Platform Command codecs. Portable: runs on CoreCLR, NativeAOT and Mono WASM, so the vectors are embedded.
+    The same vectors are read by the JS side (the Shim and Worker Host cases in headless Chromium), which pins both halves to one layout.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="wire-vectors.json" LogicalName="wire-vectors.json" />
+  </ItemGroup>
+</Project>

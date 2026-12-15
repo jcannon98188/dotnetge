@@ -1,0 +1,1 @@
+alias T = ptr<storage, u32, read>;

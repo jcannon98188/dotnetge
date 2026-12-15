@@ -1,0 +1,1 @@
+fn f() { _ = insertBits(0u,1u,0u,1u); }

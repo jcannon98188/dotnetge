@@ -30,6 +30,9 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Platform Layer Conformance Suite and out-of-tree sample](tickets/10-platform-layer-conformance-suite-and-out-of-tree-sample.md): Platform Layer Conformance Suite and out-of-tree stub sample landed; defects caught.
 - [Change Versions and Prediction Sets](tickets/08-change-versions-and-prediction-sets.md): Change Versions and Prediction Sets landed with model-checked filters and re-simulation Cases.
 - [Content Packs, bake and async loader](tickets/11-content-packs-bake-and-async-loader.md): Content Packs, bake and budgeted async loader landed with 39 Cases on all runtimes.
+- [Recordings and replay](tickets/09-recordings-and-replay.md): Recordings and replay landed; recorder absent from Release builds; 17 Cases on all runtimes.
+- [WGSL front-end and IR](tickets/17-wgsl-front-end-and-ir.md): WGSL front-end and IR landed; agrees with Tint on 3816/3888 corpus programs with exact divergence list.
+- [Audio Service and offline mixing](tickets/45-audio-service-and-offline-mixing.md): Audio Service and offline mixing landed; 55 Cases on all runtimes, no real device.
 
 ## Not yet specified
 

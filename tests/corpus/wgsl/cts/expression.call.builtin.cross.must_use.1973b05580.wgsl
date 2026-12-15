@@ -1,0 +1,1 @@
+fn f() { _ = cross(vec3(0), vec3(1)); }

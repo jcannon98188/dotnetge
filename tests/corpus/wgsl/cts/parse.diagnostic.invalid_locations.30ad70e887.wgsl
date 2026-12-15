@@ -1,0 +1,1 @@
+ struct S { diagnostic(info, subgroup_uniformity) x : u32 }

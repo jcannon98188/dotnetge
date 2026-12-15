@@ -1,0 +1,1 @@
+const c = inverseSqrt(vec2u());

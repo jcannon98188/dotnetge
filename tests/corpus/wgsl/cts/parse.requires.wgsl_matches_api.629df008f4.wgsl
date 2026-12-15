@@ -1,0 +1,1 @@
+requires texture_and_sampler_let;

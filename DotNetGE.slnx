@@ -59,6 +59,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Audio.Cases/DotNetGE.Audio.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Audio.Cases.Host/DotNetGE.Audio.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Content.Cases/DotNetGE.Content.Cases.csproj" />
     <Project Path="tests/DotNetGE.Content.Cases.Host/DotNetGE.Content.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Content.Tests/DotNetGE.Content.Tests.csproj" />
@@ -70,8 +72,14 @@
     <Project Path="tests/DotNetGE.Launcher.Generators.Tests/DotNetGE.Launcher.Generators.Tests.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases/DotNetGE.Gui.Cases.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Platform.Browser.Cases/DotNetGE.Platform.Browser.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Platform.Browser.Cases.Host/DotNetGE.Platform.Browser.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Platform.Browser.Conformance.Host/DotNetGE.Platform.Browser.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Cases/DotNetGE.Platform.Headless.Cases.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Cases.Host/DotNetGE.Platform.Headless.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Recordings.Cases/DotNetGE.Recordings.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Recordings.Cases.Host/DotNetGE.Recordings.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Recordings.Tests/DotNetGE.Recordings.Tests.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Conformance.Host/DotNetGE.Platform.Headless.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Conformance.Platform.Tests/DotNetGE.Conformance.Platform.Tests.csproj" />
     <Project Path="tests/DotNetGE.Bindings.Sdl3.Tests/DotNetGE.Bindings.Sdl3.Tests.csproj" />
@@ -84,6 +92,8 @@
     <Project Path="tests/DotNetGE.Rhi.CommandStream.Tests/DotNetGE.Rhi.CommandStream.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Tests/DotNetGE.Rhi.Null.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Host/DotNetGE.Rhi.Null.Host.csproj" />
+    <Project Path="tests/DotNetGE.Shaders.Compiler.Cases/DotNetGE.Shaders.Compiler.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Shaders.Compiler.Cases.Host/DotNetGE.Shaders.Compiler.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Text.Unicode.Cases/DotNetGE.Text.Unicode.Cases.csproj" />
     <Project Path="tests/DotNetGE.Text.Unicode.Cases.Host/DotNetGE.Text.Unicode.Cases.Host.csproj" />
   </Folder>

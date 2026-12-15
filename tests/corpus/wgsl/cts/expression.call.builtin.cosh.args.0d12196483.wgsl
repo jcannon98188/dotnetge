@@ -1,0 +1,1 @@
+const c = cosh(vec2u());
