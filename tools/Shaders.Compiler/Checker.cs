@@ -428,7 +428,7 @@ internal sealed partial class Checker
                 case "size":
                 case "align":
                     {
-                        var value = AttributeInt(attribute, 1, 1);
+                        var value = AttributeInt(attribute, 1, int.MaxValue);
                         if (value is null)
                         {
                             break;
@@ -845,6 +845,11 @@ internal sealed partial class Checker
         if (isResource && space != AddressSpace.Handle)
         {
             CheckHostLayout(type, space, decl.Type.Span);
+        }
+
+        if (space == AddressSpace.Storage && access != AccessMode.ReadWrite && Types.ContainsAtomic(type))
+        {
+            Err(Diagnostics.InvalidAccessMode, decl.NameSpan, "A storage variable that contains atomics must use the read_write access mode.");
         }
 
         _module.Globals.Add(variable);

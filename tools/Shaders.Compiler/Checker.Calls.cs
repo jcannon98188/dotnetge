@@ -569,6 +569,12 @@ internal sealed partial class Checker
 
         if (best is null)
         {
+            if (!Builtins.Overloads(name).Any(o => o.Params.Length == args.Count))
+            {
+                Err(Diagnostics.WrongArgumentCount, call.Span, $"'{name}' does not take {args.Count} argument(s).");
+                return null;
+            }
+
             Err(Diagnostics.NoMatchingOverload, call.Span, $"No overload of '{name}' accepts {Describe(args)}.");
             return null;
         }
