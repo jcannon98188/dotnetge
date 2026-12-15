@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: Repo skeleton, build script and Merge Gate
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T17:08:34Z
 ---
 
 ## Question
