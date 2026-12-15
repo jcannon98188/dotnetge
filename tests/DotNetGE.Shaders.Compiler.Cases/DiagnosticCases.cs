@@ -29,6 +29,7 @@ public static class DiagnosticCases
         "WGSL6001:UnknownDirective", "WGSL6002:MalformedDirective", "WGSL6003:ImportNotFound", "WGSL6004:ImportCycle", "WGSL6005:UnknownFeature",
         "WGSL6006:DuplicateToggle", "WGSL6007:UnbalancedConditional", "WGSL6008:UnknownToggle", "WGSL6009:MissingFallbackVariant", "WGSL6010:DuplicateVariant",
         "WGSL6011:FeatureNotAvailable", "WGSL6012:FeatureNotDeclared", "WGSL6013:ShadowedVariant", "WGSL6014:InconsistentVariantLayout",
+        "WGSL7001:UnsupportedConstruct", "WGSL7002:UnsupportedType", "WGSL7003:UnsupportedBuiltin", "WGSL7004:MissingOverrideDefault",
     ];
 
     [Case]

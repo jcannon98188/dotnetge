@@ -220,4 +220,10 @@ public static class Diagnostics
     internal static readonly DiagnosticDescriptor FeatureNotDeclared = E("WGSL6012", "FeatureNotDeclared", "Declare the Feature with '#require' or '#optional' and remove the 'enable' line; the compiler writes it.");
     internal static readonly DiagnosticDescriptor ShadowedVariant = E("WGSL6013", "ShadowedVariant", "Move the Variant before the one that beats it, or remove it; the first Variant whose Features are all present wins, so this one can never be chosen.");
     internal static readonly DiagnosticDescriptor InconsistentVariantLayout = E("WGSL6014", "InconsistentVariantLayout", "Make the Variants agree on the type, group and binding of each resource and on the location and type of each vertex input.");
+
+    // 7xxx: the SPIR-V backend (WGSL the compiler accepts but does not lower to SPIR-V in V1)
+    internal static readonly DiagnosticDescriptor UnsupportedConstruct = E("WGSL7001", "UnsupportedConstruct", "Rewrite the code without the construct; the V1 SPIR-V backend does not lower it.");
+    internal static readonly DiagnosticDescriptor UnsupportedType = E("WGSL7002", "UnsupportedType", "Use a type the V1 SPIR-V backend supports; f16 and its extension are not available because shader-f16 is no Feature.");
+    internal static readonly DiagnosticDescriptor UnsupportedBuiltin = E("WGSL7003", "UnsupportedBuiltin", "Use another builtin function or built-in value; the V1 SPIR-V backend does not lower this one.");
+    internal static readonly DiagnosticDescriptor MissingOverrideDefault = E("WGSL7004", "MissingOverrideDefault", "Give the override an initial value; V1 has no pipeline-overridable constants (ADR 0009), so every override is its default.");
 }
