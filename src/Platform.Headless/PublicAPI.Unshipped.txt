@@ -1,3 +1,11 @@
+[unstable] DotNetGE.Platform.Headless.ContentReadRecord
+[unstable] DotNetGE.Platform.Headless.ContentReadRecord.ContentReadRecord() -> void
+[unstable] DotNetGE.Platform.Headless.ContentReadRecord.Length.get -> int
+[unstable] DotNetGE.Platform.Headless.ContentReadRecord.Name.get -> string
+[unstable] DotNetGE.Platform.Headless.ContentReadRecord.Offset.get -> long
+[unstable] DotNetGE.Platform.Headless.DirectoryContentArea
+[unstable] DotNetGE.Platform.Headless.DirectoryContentArea.DirectoryContentArea(string) -> void
+[unstable] DotNetGE.Platform.Headless.DirectoryContentArea.Read(string, long, int) -> DotNetGE.Assets.IContentRead
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Clock.get -> System.TimeSpan
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Commands.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.PlatformCommand>
@@ -13,3 +21,9 @@
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.ScriptText(System.TimeSpan, string) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Step(System.TimeSpan) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Surface.get -> DotNetGE.Hosting.SurfaceDescription
+[unstable] DotNetGE.Platform.Headless.MemoryContentArea
+[unstable] DotNetGE.Platform.Headless.MemoryContentArea.Add(string, byte[]) -> void
+[unstable] DotNetGE.Platform.Headless.MemoryContentArea.FailReadsAfterIndex(string) -> void
+[unstable] DotNetGE.Platform.Headless.MemoryContentArea.MemoryContentArea(int) -> void
+[unstable] DotNetGE.Platform.Headless.MemoryContentArea.Read(string, long, int) -> DotNetGE.Assets.IContentRead
+[unstable] DotNetGE.Platform.Headless.MemoryContentArea.Reads.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Platform.Headless.ContentReadRecord>

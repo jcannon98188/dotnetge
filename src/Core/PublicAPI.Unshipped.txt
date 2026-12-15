@@ -1,3 +1,131 @@
+[unstable] DotNetGE.Assets.AssetBudget
+[unstable] DotNetGE.Assets.AssetBudget.AssetBudget() -> void
+[unstable] DotNetGE.Assets.AssetBudget.MaxDecodeBytesPerPump.get -> long
+[unstable] DotNetGE.Assets.AssetBudget.MaxDecodeBytesPerPump.set -> void
+[unstable] DotNetGE.Assets.AssetBudget.MaxUploadsPerPump.get -> int
+[unstable] DotNetGE.Assets.AssetBudget.MaxUploadsPerPump.set -> void
+[unstable] DotNetGE.Assets.AssetDecodeContext
+[unstable] DotNetGE.Assets.AssetDecodeContext.Data.get -> System.ReadOnlySpan<byte>
+[unstable] DotNetGE.Assets.AssetDecodeContext.Dependencies.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>
+[unstable] DotNetGE.Assets.AssetDecodeContext.GetDependency<TDependency>(DotNetGE.Assets.AssetId) -> TDependency
+[unstable] DotNetGE.Assets.AssetDecodeContext.Id.get -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Assets.AssetEvent
+[unstable] DotNetGE.Assets.AssetEvent.AssetEvent() -> void
+[unstable] DotNetGE.Assets.AssetEvent.Failure.get -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetEvent.Id.get -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Assets.AssetEvent.State.get -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.BuildMismatch = 7 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.DecodeFailed = 4 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.DependencyFailed = 6 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.Missing = 1 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.MountFailed = 8 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.NoLoader = 2 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.None = 0 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.ReadFailed = 3 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.UploadFailed = 5 -> DotNetGE.Assets.AssetFailure
+DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetId.AssetId() -> void
+DotNetGE.Assets.AssetId.AssetId(ulong) -> void
+DotNetGE.Assets.AssetId.CompareTo(DotNetGE.Assets.AssetId) -> int
+DotNetGE.Assets.AssetId.Equals(DotNetGE.Assets.AssetId) -> bool
+DotNetGE.Assets.AssetId.Equals(object?) -> bool
+DotNetGE.Assets.AssetId.FromPath(string, string?) -> DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetId.GetHashCode() -> int
+DotNetGE.Assets.AssetId.IsNull.get -> bool
+DotNetGE.Assets.AssetId.ToString() -> string
+DotNetGE.Assets.AssetId.Value.get -> ulong
+DotNetGE.Assets.AssetId.operator !=(DotNetGE.Assets.AssetId, DotNetGE.Assets.AssetId) -> bool
+DotNetGE.Assets.AssetId.operator ==(DotNetGE.Assets.AssetId, DotNetGE.Assets.AssetId) -> bool
+[unstable] DotNetGE.Assets.AssetLoader<T>
+[unstable] DotNetGE.Assets.AssetLoader<T>.AssetLoader() -> void
+[unstable] DotNetGE.Assets.AssetLoader<T>.Decode(DotNetGE.Assets.AssetDecodeContext) -> T
+[unstable] DotNetGE.Assets.AssetLoader<T>.Kind.get -> string
+[unstable] DotNetGE.Assets.AssetLoader<T>.Release(T) -> void
+[unstable] DotNetGE.Assets.AssetLoader<T>.Upload(T) -> void
+DotNetGE.Assets.AssetPaths
+DotNetGE.Assets.AssetPaths.FragmentSeparator = '#' -> char
+DotNetGE.Assets.AssetPaths.Hash(string, string?) -> ulong
+DotNetGE.Assets.AssetPaths.Normalize(string) -> string
+DotNetGE.Assets.AssetPaths.Validate(string) -> string?
+DotNetGE.Assets.AssetRef<T>
+DotNetGE.Assets.AssetRef<T>.AssetRef() -> void
+DotNetGE.Assets.AssetRef<T>.AssetRef(DotNetGE.Assets.AssetId) -> void
+DotNetGE.Assets.AssetRef<T>.Equals(DotNetGE.Assets.AssetRef<T>) -> bool
+DotNetGE.Assets.AssetRef<T>.Equals(object?) -> bool
+DotNetGE.Assets.AssetRef<T>.GetHashCode() -> int
+DotNetGE.Assets.AssetRef<T>.Id.get -> DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetRef<T>.IsNull.get -> bool
+DotNetGE.Assets.AssetRef<T>.ToString() -> string
+DotNetGE.Assets.AssetRef<T>.operator !=(DotNetGE.Assets.AssetRef<T>, DotNetGE.Assets.AssetRef<T>) -> bool
+DotNetGE.Assets.AssetRef<T>.operator ==(DotNetGE.Assets.AssetRef<T>, DotNetGE.Assets.AssetRef<T>) -> bool
+[unstable] DotNetGE.Assets.AssetService
+[unstable] DotNetGE.Assets.AssetService.AssetService(DotNetGE.Assets.IContentArea, DotNetGE.Assets.AssetBudget?, ulong?) -> void
+[unstable] DotNetGE.Assets.AssetService.Events.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetEvent>
+[unstable] DotNetGE.Assets.AssetService.GetReferenceCount(DotNetGE.Assets.AssetId) -> int
+[unstable] DotNetGE.Assets.AssetService.GetReferenceCount(DotNetGE.Assets.AssetSetRef) -> int
+[unstable] DotNetGE.Assets.AssetService.GetSetStatus(DotNetGE.Assets.AssetSetRef) -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.GetStatus(DotNetGE.Assets.AssetId) -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.GetStatus<T>(DotNetGE.Assets.AssetRef<T>) -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.IsMountSettled.get -> bool
+[unstable] DotNetGE.Assets.AssetService.Load(DotNetGE.Assets.AssetSetRef) -> void
+[unstable] DotNetGE.Assets.AssetService.Load<T>(DotNetGE.Assets.AssetRef<T>) -> void
+[unstable] DotNetGE.Assets.AssetService.LoadingCount.get -> int
+[unstable] DotNetGE.Assets.AssetService.ManifestName = "content.manifest" -> string
+[unstable] DotNetGE.Assets.AssetService.MemoryWarningCount.get -> int
+[unstable] DotNetGE.Assets.AssetService.Mount() -> void
+[unstable] DotNetGE.Assets.AssetService.MountStatus.get -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.NotifyMemoryWarning() -> void
+[unstable] DotNetGE.Assets.AssetService.Pump() -> void
+[unstable] DotNetGE.Assets.AssetService.RegisterLoader<T>(DotNetGE.Assets.AssetLoader<T>) -> void
+[unstable] DotNetGE.Assets.AssetService.TryGet<T>(DotNetGE.Assets.AssetRef<T>, out T?) -> bool
+[unstable] DotNetGE.Assets.AssetService.Unload(DotNetGE.Assets.AssetSetRef) -> void
+[unstable] DotNetGE.Assets.AssetService.Unload<T>(DotNetGE.Assets.AssetRef<T>) -> void
+DotNetGE.Assets.AssetSetRef
+DotNetGE.Assets.AssetSetRef.AssetSetRef() -> void
+DotNetGE.Assets.AssetSetRef.AssetSetRef(DotNetGE.Assets.AssetId) -> void
+DotNetGE.Assets.AssetSetRef.Equals(DotNetGE.Assets.AssetSetRef) -> bool
+DotNetGE.Assets.AssetSetRef.Equals(object?) -> bool
+DotNetGE.Assets.AssetSetRef.GetHashCode() -> int
+DotNetGE.Assets.AssetSetRef.Id.get -> DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetSetRef.ToString() -> string
+DotNetGE.Assets.AssetSetRef.operator !=(DotNetGE.Assets.AssetSetRef, DotNetGE.Assets.AssetSetRef) -> bool
+DotNetGE.Assets.AssetSetRef.operator ==(DotNetGE.Assets.AssetSetRef, DotNetGE.Assets.AssetSetRef) -> bool
+[unstable] DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.Failed = 3 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.Loading = 1 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.NotLoaded = 0 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.Ready = 2 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetStatus.AssetStatus() -> void
+[unstable] DotNetGE.Assets.AssetStatus.Equals(DotNetGE.Assets.AssetStatus) -> bool
+[unstable] DotNetGE.Assets.AssetStatus.Equals(object?) -> bool
+[unstable] DotNetGE.Assets.AssetStatus.Failure.get -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetStatus.GetHashCode() -> int
+[unstable] DotNetGE.Assets.AssetStatus.Message.get -> string
+[unstable] DotNetGE.Assets.AssetStatus.State.get -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetStatus.ToString() -> string
+[unstable] DotNetGE.Assets.AssetStatus.operator !=(DotNetGE.Assets.AssetStatus, DotNetGE.Assets.AssetStatus) -> bool
+[unstable] DotNetGE.Assets.AssetStatus.operator ==(DotNetGE.Assets.AssetStatus, DotNetGE.Assets.AssetStatus) -> bool
+[unstable] DotNetGE.Assets.ContentManifestBuilder
+[unstable] DotNetGE.Assets.ContentManifestBuilder.AddPack(string, byte[]) -> void
+[unstable] DotNetGE.Assets.ContentManifestBuilder.AddSet(DotNetGE.Assets.AssetSetRef, string, System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>) -> void
+[unstable] DotNetGE.Assets.ContentManifestBuilder.Build() -> byte[]
+[unstable] DotNetGE.Assets.ContentManifestBuilder.ContentManifestBuilder(ulong, string, string) -> void
+[unstable] DotNetGE.Assets.ContentPackBuilder
+[unstable] DotNetGE.Assets.ContentPackBuilder.Add(DotNetGE.Assets.AssetId, string, byte[], System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>?) -> void
+[unstable] DotNetGE.Assets.ContentPackBuilder.Build() -> byte[]
+[unstable] DotNetGE.Assets.ContentPackBuilder.ContentPackBuilder(ulong, int) -> void
+[unstable] DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.ContentReadStatus.Complete = 1 -> DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.ContentReadStatus.Failed = 2 -> DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.ContentReadStatus.Pending = 0 -> DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.IContentArea
+[unstable] DotNetGE.Assets.IContentArea.Read(string, long, int) -> DotNetGE.Assets.IContentRead
+[unstable] DotNetGE.Assets.IContentRead
+[unstable] DotNetGE.Assets.IContentRead.Data.get -> byte[]
+[unstable] DotNetGE.Assets.IContentRead.Error.get -> string
+[unstable] DotNetGE.Assets.IContentRead.Poll() -> DotNetGE.Assets.ContentReadStatus
 DotNetGE.Ecs.Archetype
 DotNetGE.Ecs.Archetype.Capacity.get -> int
 DotNetGE.Ecs.Archetype.ChunkCount.get -> int
@@ -77,6 +205,7 @@ DotNetGE.Ecs.World.TryGet<T>(DotNetGE.Ecs.Entity, out T) -> bool
 DotNetGE.Ecs.World.World() -> void
 DotNetGE.Hosting.Game
 DotNetGE.Hosting.Game.AddWorld(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>) -> DotNetGE.Ecs.World
+[unstable] DotNetGE.Hosting.Game.Assets.get -> DotNetGE.Assets.AssetService?
 DotNetGE.Hosting.Game.Dispose() -> void
 DotNetGE.Hosting.Game.Game(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>, DotNetGE.Hosting.GameOptions?) -> void
 DotNetGE.Hosting.Game.Services.get -> DotNetGE.Hosting.Services
@@ -84,10 +213,16 @@ DotNetGE.Hosting.Game.Shutdown() -> void
 DotNetGE.Hosting.Game.World.get -> DotNetGE.Ecs.World
 DotNetGE.Hosting.Game.Worlds.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.World>
 DotNetGE.Hosting.GameOptions
+[unstable] DotNetGE.Hosting.GameOptions.AssetBudget.get -> DotNetGE.Assets.AssetBudget?
+[unstable] DotNetGE.Hosting.GameOptions.AssetBudget.set -> void
+[unstable] DotNetGE.Hosting.GameOptions.ContentArea.get -> DotNetGE.Assets.IContentArea?
+[unstable] DotNetGE.Hosting.GameOptions.ContentArea.set -> void
 DotNetGE.Hosting.GameOptions.DefaultFixedUpdatesPerSecond = 60 -> int
 DotNetGE.Hosting.GameOptions.DefaultMaxFixedUpdatesPerFrame = 5 -> int
 DotNetGE.Hosting.GameOptions.Executor.get -> DotNetGE.Systems.ISystemExecutor?
 DotNetGE.Hosting.GameOptions.Executor.set -> void
+[unstable] DotNetGE.Hosting.GameOptions.ExpectedContentBuildId.get -> ulong?
+[unstable] DotNetGE.Hosting.GameOptions.ExpectedContentBuildId.set -> void
 DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.get -> int
 DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.set -> void
 DotNetGE.Hosting.GameOptions.GameOptions() -> void
