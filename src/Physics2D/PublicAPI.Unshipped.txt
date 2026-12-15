@@ -23,6 +23,17 @@ DotNetGE.Physics2D.BodyFlags.Disabled = 128 -> DotNetGE.Physics2D.BodyFlags
 DotNetGE.Physics2D.BodyFlags.FixedRotation = 4 -> DotNetGE.Physics2D.BodyFlags
 DotNetGE.Physics2D.BodyFlags.None = 0 -> DotNetGE.Physics2D.BodyFlags
 DotNetGE.Physics2D.BodyFlags.SensorEvents = 32 -> DotNetGE.Physics2D.BodyFlags
+DotNetGE.Physics2D.CharacterController2D
+DotNetGE.Physics2D.CharacterController2D.Move(DotNetGE.Ecs.World, System.Numerics.Vector2, System.Numerics.Vector2, float, float, float, DotNetGE.Physics.CollisionFilter, float) -> DotNetGE.Physics2D.CharacterMove2D
+DotNetGE.Physics2D.CharacterMove2D
+DotNetGE.Physics2D.CharacterMove2D.CharacterMove2D() -> void
+DotNetGE.Physics2D.CharacterMove2D.CharacterMove2D(System.Numerics.Vector2, System.Numerics.Vector2, bool, System.Numerics.Vector2, DotNetGE.Ecs.Entity, int) -> void
+DotNetGE.Physics2D.CharacterMove2D.Ground.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics2D.CharacterMove2D.GroundNormal.get -> System.Numerics.Vector2
+DotNetGE.Physics2D.CharacterMove2D.OnGround.get -> bool
+DotNetGE.Physics2D.CharacterMove2D.PlaneCount.get -> int
+DotNetGE.Physics2D.CharacterMove2D.Position.get -> System.Numerics.Vector2
+DotNetGE.Physics2D.CharacterMove2D.Velocity.get -> System.Numerics.Vector2
 DotNetGE.Physics2D.Collider2D
 DotNetGE.Physics2D.Collider2D.Body -> DotNetGE.Ecs.Entity
 DotNetGE.Physics2D.Collider2D.Box(float, float, System.Numerics.Vector2, float, float) -> DotNetGE.Physics2D.Collider2D
