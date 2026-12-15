@@ -15,16 +15,22 @@ public static class Cli
     private const string HeaderDirectory = "tools/Tools.Bindgen/headers/sdl3";
     private const string BindingDirectory = "src/Bindings.Sdl3/Generated";
     private const string LayoutDirectory = "tests/DotNetGE.Bindings.Sdl3.Tests/Generated";
+    private const string VulkanConfigPath = "tools/Tools.Bindgen/vulkan.bindgen.json";
+    private const string VulkanHeaderDirectory = "tools/Tools.Bindgen/headers/vulkan";
+    private const string VulkanBindingDirectory = "src/Bindings.Vulkan/Generated";
+    private const string VulkanLayoutDirectory = "tests/DotNetGE.Bindings.Vulkan.Tests/Generated";
 
     /// <summary>Runs the command line; returns the process exit code (0 done or no drift, 1 drift or a failure, 2 bad arguments).</summary>
     public static int Run(string[] args, TextWriter output)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(output);
-        if (args.Length == 0 || args[0] != "sdl3")
+        if (args.Length == 0 || args[0] is not ("sdl3" or "vulkan"))
         {
             return Usage(output);
         }
+
+        var vulkan = args[0] == "vulkan";
 
         var check = false;
         string? repo = null;
@@ -47,7 +53,7 @@ public static class Cli
         try
         {
             repo ??= FindRepo(Directory.GetCurrentDirectory());
-            return Sdl3(Path.GetFullPath(repo), check, output);
+            return vulkan ? Vulkan(Path.GetFullPath(repo), check, output) : Sdl3(Path.GetFullPath(repo), check, output);
         }
         catch (BindgenException error)
         {
@@ -63,7 +69,7 @@ public static class Cli
 
     private static int Usage(TextWriter output)
     {
-        output.WriteLine("usage: Bindgen sdl3 [--check] [--repo <path>]");
+        output.WriteLine("usage: Bindgen <sdl3|vulkan> [--check] [--repo <path>]");
         return 2;
     }
 
@@ -94,6 +100,27 @@ public static class Cli
 
         files.Add((Path.Combine(repo, LayoutDirectory, generated.LayoutFile.Name), generated.LayoutFile.Content));
 
+        return Apply(repo, files, check, "sdl3", "SDL3", output);
+    }
+
+    private static int Vulkan(string repo, bool check, TextWriter output)
+    {
+        var config = VulkanBindgenConfig.Load(Path.Combine(repo, VulkanConfigPath));
+        var headers = Path.Combine(repo, VulkanHeaderDirectory);
+        var generated = VulkanGenerator.Generate(config, name => ReadHeader(headers, name));
+
+        var files = new List<(string Path, string Content)>();
+        foreach (var file in generated.BindingFiles)
+        {
+            files.Add((Path.Combine(repo, VulkanBindingDirectory, file.Name), file.Content));
+        }
+
+        files.Add((Path.Combine(repo, VulkanLayoutDirectory, generated.LayoutFile.Name), generated.LayoutFile.Content));
+        return Apply(repo, files, check, "vulkan", "Vulkan", output);
+    }
+
+    private static int Apply(string repo, List<(string Path, string Content)> files, bool check, string command, string label, TextWriter output)
+    {
         var drift = 0;
         foreach (var (path, content) in files)
         {
@@ -110,8 +137,8 @@ public static class Cli
             {
                 drift++;
                 output.WriteLine(exists
-                    ? $"{relative} is out of date: regenerate with `dotnet run --project tools/Tools.Bindgen -- sdl3` and commit the result."
-                    : $"{relative} is missing: generate it with `dotnet run --project tools/Tools.Bindgen -- sdl3` and commit it.");
+                    ? $"{relative} is out of date: regenerate with `dotnet run --project tools/Tools.Bindgen -- {command}` and commit the result."
+                    : $"{relative} is missing: generate it with `dotnet run --project tools/Tools.Bindgen -- {command}` and commit it.");
             }
             else
             {
@@ -127,7 +154,7 @@ public static class Cli
             return 1;
         }
 
-        output.WriteLine(check ? "The SDL3 bindings are up to date." : "The SDL3 bindings are up to date (written files listed above).");
+        output.WriteLine(check ? $"The {label} bindings are up to date." : $"The {label} bindings are up to date (written files listed above).");
         return 0;
     }
 

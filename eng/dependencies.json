@@ -10,6 +10,7 @@
     "DotNetGE.Bindings.Sdl3": { "projects": [], "packages": [] },
     "DotNetGE.Bindings.Sdl3.Tests": { "projects": ["DotNetGE.Bindings.Sdl3", "DotNetGE.Tools.Bindgen"], "packages": ["MSTest"] },
     "DotNetGE.Bindings.Vulkan": { "projects": [], "packages": [] },
+    "DotNetGE.Bindings.Vulkan.Tests": { "projects": ["DotNetGE.Bindings.Vulkan", "DotNetGE.Tools.Bindgen"], "packages": ["MSTest"] },
     "DotNetGE.Build.Tests": { "projects": ["DotNetGE.Api.Analyzers", "DotNetGE.Build"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
     "DotNetGE.Conformance.Audio": { "projects": ["DotNetGE.Audio", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Conformance.Net": { "projects": ["DotNetGE.Net", "DotNetGE.Testing.Cases"], "packages": [] },
