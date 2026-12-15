@@ -63,7 +63,7 @@ internal static class RecordingFormat
             Append(output, FrameType, FrameVersion, WriteFrame(frame));
 
             // The display density (ADR 0033) is its own record, written only when it is not the default, so a Recording of a Game that never sees one is byte for byte what it was.
-            if (frame.Request.Surface.PhysicalDpi != SurfaceDescription.DefaultPhysicalDpi)
+            if (frame.Request.Surface.PhysicalDpi != 0f)
             {
                 var dpi = new ByteWriter();
                 dpi.F32(frame.Request.Surface.PhysicalDpi);
@@ -219,7 +219,7 @@ internal static class RecordingFormat
             if (done.Dpi is { } dpi)
             {
                 var surface = request.Surface;
-                request = new FrameRequest(request.Timestamp, new SurfaceDescription(surface.Width, surface.Height, surface.DisplayScale, surface.Generation, dpi), request.Lifecycle);
+                request = new FrameRequest(request.Timestamp, new SurfaceDescription(surface.Width, surface.Height, surface.DisplayScale, surface.Generation, surface.Orientation, dpi), request.Lifecycle);
             }
 
             frames.Add(new RecordedFrame(request, done.Events, done.Text, done.Data, done.Commands, done.Hash));

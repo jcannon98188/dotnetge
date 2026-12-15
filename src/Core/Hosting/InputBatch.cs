@@ -86,10 +86,13 @@ public enum InputEventKind
     /// <summary>Not an event; a zeroed record.</summary>
     None = 0,
 
-    /// <summary>A key went down. <c>A</c> is the physical scancode, <c>B</c> the layout-dependent logical key.</summary>
+    /// <summary>
+    /// A key went down. <c>A</c> is the physical scancode (USB HID usage), <c>B</c> the layout-dependent logical key, <c>C</c> the modifiers held (a
+    /// <see cref="KeyModifiers"/> mask) and <c>D</c> flags: bit 0 is set when the event is a key repeat.
+    /// </summary>
     KeyDown = 1,
 
-    /// <summary>A key went up. Same payload as <see cref="KeyDown"/>.</summary>
+    /// <summary>A key went up. Same payload as <see cref="KeyDown"/> (the repeat flag is never set).</summary>
     KeyUp = 2,
 
     /// <summary>Committed text. <c>A</c> is the offset into the batch's text arena and <c>B</c> the length.</summary>
@@ -98,7 +101,10 @@ public enum InputEventKind
     /// <summary>The pointer moved. <c>A</c> and <c>B</c> are X and Y in physical Surface pixels, Y down.</summary>
     PointerMove = 4,
 
-    /// <summary>A pointer button went down. <c>A</c> is the button, <c>B</c> and <c>C</c> are X and Y and <c>D</c> the platform's click count (1 for a first click, 2 for a second in quick succession; zero from a layer that does not count).</summary>
+    /// <summary>
+    /// A pointer button went down. <c>A</c> is the button (0 primary, 1 middle, 2 secondary, 3 back, 4 forward: the DOM numbering), <c>B</c> and <c>C</c> are X
+    /// and Y, and <c>D</c> is the click count the platform reports (1 for a single click, 2 for a double click; zero when it does not say).
+    /// </summary>
     PointerDown = 5,
 
     /// <summary>A pointer button went up. Same payload as <see cref="PointerDown"/>.</summary>
@@ -122,8 +128,12 @@ public enum InputEventKind
     /// <summary>A Storage read finished. <c>A</c> is the read's id, <c>B</c> a <see cref="StorageStatus"/>, and <c>C</c> and <c>D</c> the offset and length of the bytes in the batch's data arena (zero length unless the status is Ok).</summary>
     StorageReadCompleted = 12,
 
-    /// <summary>The wheel turned. <c>A</c> is the horizontal and <c>B</c> the vertical movement, in hundredths of a notch (positive is right and away from the user).</summary>
-    PointerWheel = 13,
+    /// <summary>
+    /// The pointer wheel (or a trackpad's scroll) moved. <c>A</c> and <c>B</c> are the horizontal and vertical movement in thousandths of a notch (a notch is one
+    /// click of a wheel; a smooth-scrolling device reports fractions), positive to the right and positive away from the user (scrolling up). <c>C</c> and <c>D</c>
+    /// are the pointer's X and Y in physical Surface pixels.
+    /// </summary>
+    Wheel = 13,
 
     /// <summary>Relative pointer motion while the pointer is locked (see <see cref="PlatformCommandKind.PointerLock"/>). <c>A</c> and <c>B</c> are the movement in physical pixels, Y down.</summary>
     PointerDelta = 14,
@@ -157,4 +167,25 @@ public enum InputEventKind
 
     /// <summary>The platform answered a <see cref="PlatformCommandKind.PointerLock"/> command. <c>A</c> is 1 when the pointer is now locked and 0 when it is not.</summary>
     PointerLockChanged = 24,
+}
+
+/// <summary>The modifier keys held when a key event happened: the mask in <c>C</c> of <see cref="InputEventKind.KeyDown"/> and <see cref="InputEventKind.KeyUp"/>.</summary>
+[UnstableApi]
+[Flags]
+public enum KeyModifiers
+{
+    /// <summary>No modifier is held.</summary>
+    None = 0,
+
+    /// <summary>Either Shift key.</summary>
+    Shift = 1,
+
+    /// <summary>Either Control key.</summary>
+    Control = 2,
+
+    /// <summary>Either Alt (Option) key.</summary>
+    Alt = 4,
+
+    /// <summary>Either Meta key (the Windows key, the Command key, the Super key).</summary>
+    Meta = 8,
 }

@@ -1,0 +1,5 @@
+---
+kind: spi
+packages: DotNetGE.Platform.Browser
+---
+`DotNetGE.Platform.Browser` adds the browser Platform Layer. `BrowserPlatformLayer` implements `IPlatformLayer` over a versioned binary protocol (`BrowserProtocol`, `InputMessageCodec`, `ShimMessageCodec`, `PlatformCommandCodec`): input the page posts at event time is batched into the next Frame, Surface and visibility messages drive Surface changes and Suspending and Resuming, recorded Platform Commands go back as one message per Frame, and Storage completes asynchronously. `BrowserHost` is the Mono WASM entry (`JSExport` for the Worker Host, `JSImport` for the commands it sends back). The package also ships the JavaScript half in its `dotnetge-browser` folder: the Shim (`shim.mjs`: DOM input, Surface, visibility, a plain Start-up Failure page, Web Worker placement with a same-thread fallback), the Worker Host (`worker.mjs`, `worker-host.mjs`: the versioned handshake that rejects a mismatched Shim with the `version-mismatch` Reason Code, runtime boot, the frame loop) and IndexedDB Storage (`storage.mjs`).

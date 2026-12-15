@@ -107,6 +107,9 @@ public readonly struct GestureEvent
 [UnstableApi]
 public sealed class GestureSettings
 {
+    /// <summary>The density Gestures are measured at when the Surface does not know its own (<see cref="DotNetGE.Hosting.SurfaceDescription.PhysicalDpi"/> is zero): 96 physical pixels per inch.</summary>
+    internal const float FallbackPhysicalDpi = 96f;
+
     private double _dragThresholdMm = 2.5;
     private double _pinchThresholdMm = 3.0;
     private double _rotateThresholdDegrees = 10.0;

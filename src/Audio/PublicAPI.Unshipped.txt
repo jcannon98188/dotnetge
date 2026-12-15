@@ -1,0 +1,223 @@
+[unstable] DotNetGE.Audio.AudioClip
+[unstable] DotNetGE.Audio.AudioClip.AudioClip(short[], int, int) -> void
+[unstable] DotNetGE.Audio.AudioClip.Channels.get -> int
+[unstable] DotNetGE.Audio.AudioClip.Duration.get -> System.TimeSpan
+[unstable] DotNetGE.Audio.AudioClip.FrameCount.get -> int
+[unstable] DotNetGE.Audio.AudioClip.IsReleased.get -> bool
+[unstable] DotNetGE.Audio.AudioClip.SampleRate.get -> int
+[unstable] DotNetGE.Audio.AudioClip.Samples.get -> System.ReadOnlySpan<short>
+[unstable] DotNetGE.Audio.AudioClipFormat
+[unstable] DotNetGE.Audio.AudioClipFormat.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip
+[unstable] DotNetGE.Audio.AudioClipFormat.Encode(DotNetGE.Audio.AudioClip) -> byte[]
+[unstable] DotNetGE.Audio.AudioClipFormat.FromWav(System.ReadOnlySpan<byte>) -> byte[]
+[unstable] DotNetGE.Audio.AudioClipFormat.Kind = "audio-clip" -> string
+[unstable] DotNetGE.Audio.AudioClipLoader
+[unstable] DotNetGE.Audio.AudioClipLoader.AudioClipLoader() -> void
+[unstable] DotNetGE.Audio.AudioClipLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Audio.AudioClip
+[unstable] DotNetGE.Audio.AudioClipLoader.Kind.get -> string
+[unstable] DotNetGE.Audio.AudioClipLoader.Release(DotNetGE.Audio.AudioClip) -> void
+[unstable] DotNetGE.Audio.AudioCommand
+[unstable] DotNetGE.Audio.AudioCommand.AudioCommand() -> void
+[unstable] DotNetGE.Audio.AudioCommand.Clip -> int
+[unstable] DotNetGE.Audio.AudioCommand.Flags -> DotNetGE.Audio.AudioCommandFlags
+[unstable] DotNetGE.Audio.AudioCommand.Gains -> DotNetGE.Audio.AudioGains
+[unstable] DotNetGE.Audio.AudioCommand.Kind -> DotNetGE.Audio.AudioCommandKind
+[unstable] DotNetGE.Audio.AudioCommand.Pitch -> float
+[unstable] DotNetGE.Audio.AudioCommand.Ticks -> long
+[unstable] DotNetGE.Audio.AudioCommand.Voice -> ulong
+[unstable] DotNetGE.Audio.AudioCommandFlags
+[unstable] DotNetGE.Audio.AudioCommandFlags.Loop = 1 -> DotNetGE.Audio.AudioCommandFlags
+[unstable] DotNetGE.Audio.AudioCommandFlags.None = 0 -> DotNetGE.Audio.AudioCommandFlags
+[unstable] DotNetGE.Audio.AudioCommandKind
+[unstable] DotNetGE.Audio.AudioCommandKind.PauseAll = 3 -> DotNetGE.Audio.AudioCommandKind
+[unstable] DotNetGE.Audio.AudioCommandKind.ResumeAll = 4 -> DotNetGE.Audio.AudioCommandKind
+[unstable] DotNetGE.Audio.AudioCommandKind.StartVoice = 0 -> DotNetGE.Audio.AudioCommandKind
+[unstable] DotNetGE.Audio.AudioCommandKind.StopVoice = 1 -> DotNetGE.Audio.AudioCommandKind
+[unstable] DotNetGE.Audio.AudioCommandKind.UpdateVoice = 2 -> DotNetGE.Audio.AudioCommandKind
+[unstable] DotNetGE.Audio.AudioCompletion
+[unstable] DotNetGE.Audio.AudioCompletion.AudioCompletion() -> void
+[unstable] DotNetGE.Audio.AudioCompletion.Frame -> long
+[unstable] DotNetGE.Audio.AudioCompletion.Kind -> DotNetGE.Audio.AudioCompletionKind
+[unstable] DotNetGE.Audio.AudioCompletion.Value -> int
+[unstable] DotNetGE.Audio.AudioCompletion.Voice -> ulong
+[unstable] DotNetGE.Audio.AudioCompletionKind
+[unstable] DotNetGE.Audio.AudioCompletionKind.DeviceChanged = 2 -> DotNetGE.Audio.AudioCompletionKind
+[unstable] DotNetGE.Audio.AudioCompletionKind.LockChanged = 1 -> DotNetGE.Audio.AudioCompletionKind
+[unstable] DotNetGE.Audio.AudioCompletionKind.VoiceFinished = 0 -> DotNetGE.Audio.AudioCompletionKind
+[unstable] DotNetGE.Audio.AudioCompletionQueue
+[unstable] DotNetGE.Audio.AudioCompletionQueue.AudioCompletionQueue(int) -> void
+[unstable] DotNetGE.Audio.AudioCompletionQueue.DroppedCount.get -> int
+[unstable] DotNetGE.Audio.AudioCompletionQueue.TryDequeue(out DotNetGE.Audio.AudioCompletion) -> bool
+[unstable] DotNetGE.Audio.AudioCompletionQueue.TryEnqueue(in DotNetGE.Audio.AudioCompletion) -> bool
+[unstable] DotNetGE.Audio.AudioDecodeException
+[unstable] DotNetGE.Audio.AudioDecodeException.AudioDecodeException(string) -> void
+[unstable] DotNetGE.Audio.AudioEvent
+[unstable] DotNetGE.Audio.AudioEvent.AudioEvent() -> void
+[unstable] DotNetGE.Audio.AudioEvent.Channels.get -> int
+[unstable] DotNetGE.Audio.AudioEvent.Entity.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Audio.AudioEvent.Kind.get -> DotNetGE.Audio.AudioEventKind
+[unstable] DotNetGE.Audio.AudioEvent.Locked.get -> bool
+[unstable] DotNetGE.Audio.AudioEvent.Voice.get -> DotNetGE.Audio.Voice
+[unstable] DotNetGE.Audio.AudioEventKind
+[unstable] DotNetGE.Audio.AudioEventKind.AudioDeviceChanged = 2 -> DotNetGE.Audio.AudioEventKind
+[unstable] DotNetGE.Audio.AudioEventKind.AudioLockChanged = 1 -> DotNetGE.Audio.AudioEventKind
+[unstable] DotNetGE.Audio.AudioEventKind.SoundFinished = 0 -> DotNetGE.Audio.AudioEventKind
+[unstable] DotNetGE.Audio.AudioFormat
+[unstable] DotNetGE.Audio.AudioFormat.ChannelCount(DotNetGE.Audio.AudioLayout) -> int
+[unstable] DotNetGE.Audio.AudioFormat.FramesFromTicks(long) -> long
+[unstable] DotNetGE.Audio.AudioFormat.MaxChannels = 8 -> int
+[unstable] DotNetGE.Audio.AudioFormat.MixBlockFrames = 256 -> int
+[unstable] DotNetGE.Audio.AudioFormat.MixRate = 48000 -> int
+[unstable] DotNetGE.Audio.AudioFormat.SpeedOfSound = 343 -> float
+[unstable] DotNetGE.Audio.AudioGains
+[unstable] DotNetGE.Audio.AudioGains.AudioGains() -> void
+[unstable] DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.AudioLayout.Mono = 1 -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.AudioLayout.Stereo = 2 -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.AudioLayout.Surround51 = 6 -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.AudioLayout.Surround71 = 8 -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.AudioListener
+[unstable] DotNetGE.Audio.AudioListener.AudioListener() -> void
+[unstable] DotNetGE.Audio.AudioListener.Create() -> DotNetGE.Audio.AudioListener
+[unstable] DotNetGE.Audio.AudioListener.Forward -> System.Numerics.Vector3
+[unstable] DotNetGE.Audio.AudioListener.Gain -> float
+[unstable] DotNetGE.Audio.AudioListener.Position -> System.Numerics.Vector3
+[unstable] DotNetGE.Audio.AudioListener.Up -> System.Numerics.Vector3
+[unstable] DotNetGE.Audio.AudioListener.Velocity -> System.Numerics.Vector3
+[unstable] DotNetGE.Audio.AudioOptions
+[unstable] DotNetGE.Audio.AudioOptions.AudioOptions() -> void
+[unstable] DotNetGE.Audio.AudioOptions.DopplerFactor.get -> float
+[unstable] DotNetGE.Audio.AudioOptions.DopplerFactor.set -> void
+[unstable] DotNetGE.Audio.AudioOptions.LockedOneShotMaxAge.get -> System.TimeSpan
+[unstable] DotNetGE.Audio.AudioOptions.LockedOneShotMaxAge.set -> void
+[unstable] DotNetGE.Audio.AudioOptions.MaxVoices.get -> int
+[unstable] DotNetGE.Audio.AudioOptions.MaxVoices.set -> void
+[unstable] DotNetGE.Audio.AudioOptions.Mixer.get -> DotNetGE.Audio.Mixer?
+[unstable] DotNetGE.Audio.AudioOptions.Mixer.set -> void
+[unstable] DotNetGE.Audio.AudioService
+[unstable] DotNetGE.Audio.AudioService.Assets.get -> DotNetGE.Assets.AssetService?
+[unstable] DotNetGE.Audio.AudioService.Assets.set -> void
+[unstable] DotNetGE.Audio.AudioService.AudioService(DotNetGE.Audio.IAudioBackend, DotNetGE.Audio.AudioOptions?) -> void
+[unstable] DotNetGE.Audio.AudioService.Clock.get -> System.TimeSpan
+[unstable] DotNetGE.Audio.AudioService.Dispose() -> void
+[unstable] DotNetGE.Audio.AudioService.Events.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Audio.AudioEvent>
+[unstable] DotNetGE.Audio.AudioService.GetBusGain(string) -> float
+[unstable] DotNetGE.Audio.AudioService.IsLocked.get -> bool
+[unstable] DotNetGE.Audio.AudioService.IsPaused.get -> bool
+[unstable] DotNetGE.Audio.AudioService.IsPlaying(DotNetGE.Audio.Voice) -> bool
+[unstable] DotNetGE.Audio.AudioService.IsReRun.get -> bool
+[unstable] DotNetGE.Audio.AudioService.IsReRun.set -> void
+[unstable] DotNetGE.Audio.AudioService.Mixer.get -> DotNetGE.Audio.Mixer
+[unstable] DotNetGE.Audio.AudioService.Play(DotNetGE.Audio.AudioClip) -> DotNetGE.Audio.Voice
+[unstable] DotNetGE.Audio.AudioService.Play(DotNetGE.Audio.AudioClip, in DotNetGE.Audio.PlayParameters) -> DotNetGE.Audio.Voice
+[unstable] DotNetGE.Audio.AudioService.SetBusGain(string, float) -> void
+[unstable] DotNetGE.Audio.AudioService.SetBusMuted(string, bool) -> void
+[unstable] DotNetGE.Audio.AudioService.SetGain(DotNetGE.Audio.Voice, float) -> void
+[unstable] DotNetGE.Audio.AudioService.SetListener(System.Numerics.Vector3, System.Numerics.Vector3, System.Numerics.Vector3, System.Numerics.Vector3, float) -> void
+[unstable] DotNetGE.Audio.AudioService.SetMixer(DotNetGE.Audio.Mixer) -> void
+[unstable] DotNetGE.Audio.AudioService.SetPitch(DotNetGE.Audio.Voice, float) -> void
+[unstable] DotNetGE.Audio.AudioService.SetPosition(DotNetGE.Audio.Voice, System.Numerics.Vector3) -> void
+[unstable] DotNetGE.Audio.AudioService.Stop(DotNetGE.Audio.Voice) -> void
+[unstable] DotNetGE.Audio.AudioService.Update(DotNetGE.Hosting.Game) -> void
+[unstable] DotNetGE.Audio.AudioService.Update(System.TimeSpan, DotNetGE.Hosting.LifecycleState, DotNetGE.Ecs.World?) -> void
+[unstable] DotNetGE.Audio.AudioService.VoiceCount.get -> int
+[unstable] DotNetGE.Audio.AudioSource
+[unstable] DotNetGE.Audio.AudioSource.AudioSource() -> void
+[unstable] DotNetGE.Audio.AudioSource.Bus -> int
+[unstable] DotNetGE.Audio.AudioSource.Clip -> DotNetGE.Assets.AssetRef<DotNetGE.Audio.AudioClip>
+[unstable] DotNetGE.Audio.AudioSource.Create(DotNetGE.Assets.AssetRef<DotNetGE.Audio.AudioClip>) -> DotNetGE.Audio.AudioSource
+[unstable] DotNetGE.Audio.AudioSource.Flags -> DotNetGE.Audio.AudioSourceFlags
+[unstable] DotNetGE.Audio.AudioSource.Gain -> float
+[unstable] DotNetGE.Audio.AudioSource.MaxDistance -> float
+[unstable] DotNetGE.Audio.AudioSource.MinDistance -> float
+[unstable] DotNetGE.Audio.AudioSource.Pan -> float
+[unstable] DotNetGE.Audio.AudioSource.Pitch -> float
+[unstable] DotNetGE.Audio.AudioSource.Position -> System.Numerics.Vector3
+[unstable] DotNetGE.Audio.AudioSource.Priority -> int
+[unstable] DotNetGE.Audio.AudioSource.Rolloff -> float
+[unstable] DotNetGE.Audio.AudioSourceFlags
+[unstable] DotNetGE.Audio.AudioSourceFlags.Loop = 2 -> DotNetGE.Audio.AudioSourceFlags
+[unstable] DotNetGE.Audio.AudioSourceFlags.None = 0 -> DotNetGE.Audio.AudioSourceFlags
+[unstable] DotNetGE.Audio.AudioSourceFlags.Playing = 1 -> DotNetGE.Audio.AudioSourceFlags
+[unstable] DotNetGE.Audio.AudioSourceFlags.Spatial = 4 -> DotNetGE.Audio.AudioSourceFlags
+[unstable] DotNetGE.Audio.IAudioBackend
+[unstable] DotNetGE.Audio.IAudioBackend.AddClip(int, DotNetGE.Audio.AudioClip) -> void
+[unstable] DotNetGE.Audio.IAudioBackend.Completions.get -> DotNetGE.Audio.AudioCompletionQueue
+[unstable] DotNetGE.Audio.IAudioBackend.Layout.get -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.IAudioBackend.RemoveClip(int) -> void
+[unstable] DotNetGE.Audio.IAudioBackend.Submit(System.ReadOnlySpan<DotNetGE.Audio.AudioCommand>, long) -> void
+[unstable] DotNetGE.Audio.Mixer
+[unstable] DotNetGE.Audio.Mixer.Buses.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Audio.MixerBus>
+[unstable] DotNetGE.Audio.Mixer.Default.get -> DotNetGE.Audio.Mixer
+[unstable] DotNetGE.Audio.Mixer.IndexOf(string) -> int
+[unstable] DotNetGE.Audio.Mixer.Mixer(System.Collections.Generic.IEnumerable<DotNetGE.Audio.MixerBus>) -> void
+[unstable] DotNetGE.Audio.MixerBus
+[unstable] DotNetGE.Audio.MixerBus.DuckGain.get -> float
+[unstable] DotNetGE.Audio.MixerBus.DuckedBy.get -> int
+[unstable] DotNetGE.Audio.MixerBus.Gain.get -> float
+[unstable] DotNetGE.Audio.MixerBus.MixerBus(string, int, float, bool, int, float) -> void
+[unstable] DotNetGE.Audio.MixerBus.Muted.get -> bool
+[unstable] DotNetGE.Audio.MixerBus.Name.get -> string
+[unstable] DotNetGE.Audio.MixerBus.Parent.get -> int
+[unstable] DotNetGE.Audio.MixerFormat
+[unstable] DotNetGE.Audio.MixerFormat.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.Mixer
+[unstable] DotNetGE.Audio.MixerFormat.Encode(DotNetGE.Audio.Mixer) -> byte[]
+[unstable] DotNetGE.Audio.MixerFormat.Kind = "audio-mixer" -> string
+[unstable] DotNetGE.Audio.MixerLoader
+[unstable] DotNetGE.Audio.MixerLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Audio.Mixer
+[unstable] DotNetGE.Audio.MixerLoader.Kind.get -> string
+[unstable] DotNetGE.Audio.MixerLoader.MixerLoader() -> void
+[unstable] DotNetGE.Audio.MixerLoader.Release(DotNetGE.Audio.Mixer) -> void
+[unstable] DotNetGE.Audio.NullAudioBackend
+[unstable] DotNetGE.Audio.NullAudioBackend.AddClip(int, DotNetGE.Audio.AudioClip) -> void
+[unstable] DotNetGE.Audio.NullAudioBackend.Completions.get -> DotNetGE.Audio.AudioCompletionQueue
+[unstable] DotNetGE.Audio.NullAudioBackend.Dispose() -> void
+[unstable] DotNetGE.Audio.NullAudioBackend.Layout.get -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.NullAudioBackend.MixClock.get -> long
+[unstable] DotNetGE.Audio.NullAudioBackend.NullAudioBackend(DotNetGE.Audio.AudioLayout) -> void
+[unstable] DotNetGE.Audio.NullAudioBackend.RemoveClip(int) -> void
+[unstable] DotNetGE.Audio.NullAudioBackend.SetOutputDenied(bool) -> void
+[unstable] DotNetGE.Audio.NullAudioBackend.Submit(System.ReadOnlySpan<DotNetGE.Audio.AudioCommand>, long) -> void
+[unstable] DotNetGE.Audio.NullAudioBackend.VoiceCount.get -> int
+[unstable] DotNetGE.Audio.OfflineAudioBackend
+[unstable] DotNetGE.Audio.OfflineAudioBackend.AddClip(int, DotNetGE.Audio.AudioClip) -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.Channels.get -> int
+[unstable] DotNetGE.Audio.OfflineAudioBackend.Completions.get -> DotNetGE.Audio.AudioCompletionQueue
+[unstable] DotNetGE.Audio.OfflineAudioBackend.Dispose() -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.Layout.get -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.OfflineAudioBackend.MixClock.get -> long
+[unstable] DotNetGE.Audio.OfflineAudioBackend.OfflineAudioBackend(DotNetGE.Audio.AudioLayout) -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.RemoveClip(int) -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.Render(System.Span<float>, int) -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.Render(int) -> float[]
+[unstable] DotNetGE.Audio.OfflineAudioBackend.RenderPcm16(int) -> short[]
+[unstable] DotNetGE.Audio.OfflineAudioBackend.SetOutputDenied(bool) -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.Submit(System.ReadOnlySpan<DotNetGE.Audio.AudioCommand>, long) -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.VoiceCount.get -> int
+[unstable] DotNetGE.Audio.PlayParameters
+[unstable] DotNetGE.Audio.PlayParameters.Bus -> string?
+[unstable] DotNetGE.Audio.PlayParameters.Default.get -> DotNetGE.Audio.PlayParameters
+[unstable] DotNetGE.Audio.PlayParameters.Gain -> float
+[unstable] DotNetGE.Audio.PlayParameters.Loop -> bool
+[unstable] DotNetGE.Audio.PlayParameters.MaxDistance -> float
+[unstable] DotNetGE.Audio.PlayParameters.MinDistance -> float
+[unstable] DotNetGE.Audio.PlayParameters.Pan -> float
+[unstable] DotNetGE.Audio.PlayParameters.Pitch -> float
+[unstable] DotNetGE.Audio.PlayParameters.PlayParameters() -> void
+[unstable] DotNetGE.Audio.PlayParameters.Position -> System.Numerics.Vector3
+[unstable] DotNetGE.Audio.PlayParameters.Priority -> int
+[unstable] DotNetGE.Audio.PlayParameters.Rolloff -> float
+[unstable] DotNetGE.Audio.PlayParameters.Spatial -> bool
+[unstable] DotNetGE.Audio.Voice
+[unstable] DotNetGE.Audio.Voice.Equals(DotNetGE.Audio.Voice) -> bool
+[unstable] DotNetGE.Audio.Voice.Equals(object?) -> bool
+[unstable] DotNetGE.Audio.Voice.GetHashCode() -> int
+[unstable] DotNetGE.Audio.Voice.IsNone.get -> bool
+[unstable] DotNetGE.Audio.Voice.None.get -> DotNetGE.Audio.Voice
+[unstable] DotNetGE.Audio.Voice.ToString() -> string
+[unstable] DotNetGE.Audio.Voice.Value.get -> ulong
+[unstable] DotNetGE.Audio.Voice.Voice() -> void
+[unstable] DotNetGE.Audio.Voice.operator !=(DotNetGE.Audio.Voice, DotNetGE.Audio.Voice) -> bool
+[unstable] DotNetGE.Audio.Voice.operator ==(DotNetGE.Audio.Voice, DotNetGE.Audio.Voice) -> bool
+[unstable] DotNetGE.Audio.WavDecoder
+[unstable] DotNetGE.Audio.WavDecoder.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip

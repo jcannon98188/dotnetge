@@ -281,7 +281,7 @@ public sealed class Rig : IDisposable
     public void PointerMove(double atMs, int x, int y) => At(atMs, InputEventKind.PointerMove, x, y);
 
     public void PointerButton(double atMs, int button, bool down, int x, int y, int clicks = 1) =>
-        At(atMs, down ? InputEventKind.PointerDown : InputEventKind.PointerUp, button, x, y, clicks);
+        At(atMs, down ? InputEventKind.PointerDown : InputEventKind.PointerUp, button - 1, x, y, clicks); // the platform numbers buttons from zero (primary), the Bindings from one (Left)
 
     public void PadButton(double atMs, int pad, int button, bool down) =>
         At(atMs, down ? InputEventKind.GamepadButtonDown : InputEventKind.GamepadButtonUp, pad, button);

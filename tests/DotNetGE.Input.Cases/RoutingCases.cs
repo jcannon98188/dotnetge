@@ -87,15 +87,15 @@ public static class RoutingCases
     }
 
     [Case]
-    public static void The_wheel_is_read_in_hundredths_and_is_the_GUI_s_while_it_captures_the_pointer()
+    public static void The_wheel_is_read_in_thousandths_of_a_notch_and_is_the_GUI_s_while_it_captures_the_pointer()
     {
         using var rig = new Rig(bindings: WheelBindings);
 
         rig.Step(0);
-        rig.At(10, InputEventKind.PointerWheel, 0, 250);
+        rig.At(10, InputEventKind.Wheel, 0, 2500);
         rig.Step(20);
         rig.Input.PointerCaptured = true;
-        rig.At(30, InputEventKind.PointerWheel, 0, 100);
+        rig.At(30, InputEventKind.Wheel, 0, 1000);
         rig.Step(20);
 
         Assert.Equal(2.5f, rig.Ticks[0].Throttle);
@@ -193,5 +193,21 @@ public static class RoutingCases
 
         Assert.Equal("PRPR", Rig.Pattern(rig.Ticks, s => s.Fire), "the physical binding does not care what the key types");
         Assert.Equal("..PR", Rig.Pattern(rig.Ticks, s => s.Jump), "the logical binding follows the character");
+    }
+
+    [Case]
+    public static void A_key_repeat_is_not_a_new_press_and_a_late_one_after_the_release_does_not_hold_the_key()
+    {
+        using var rig = new Rig();
+
+        rig.Step(0);
+        rig.KeyDown(10, Keys.Space);
+        rig.At(30, InputEventKind.KeyDown, Keys.Space, 0, (int)KeyModifiers.Shift, 1);
+        rig.At(50, InputEventKind.KeyDown, Keys.Space, 0, (int)KeyModifiers.Shift, 1);
+        rig.KeyUp(70, Keys.Space);
+        rig.At(90, InputEventKind.KeyDown, Keys.Space, 0, 0, 1);
+        rig.Step(20, 6);
+
+        Assert.Equal("PHHR..", Rig.Pattern(rig.Ticks, s => s.Jump), "the repeats at 30 and 50 ms add nothing, and the one at 90 ms (after the release) is not a press");
     }
 }

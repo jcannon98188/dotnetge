@@ -59,6 +59,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      # SDL ships no Linux binaries: packing DotNetGE.Platform.Desktop.Native.linux-x64 builds libSDL3.so.0 from the pinned source (eng/Sdl3Native.targets).
+      - name: Install the packages the SDL3 build needs
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake build-essential pkg-config
+          libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev
+          libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libegl1-mesa-dev
+          libwayland-dev wayland-protocols libdecor-0-dev
       - name: Exchange the OIDC token for a short-lived NuGet API key
         id: login
         uses: NuGet/login@v1

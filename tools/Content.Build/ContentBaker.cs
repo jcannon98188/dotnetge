@@ -70,6 +70,7 @@ public static class ContentBaker
         }
 
         var diagnostics = new List<BakeDiagnostic>();
+        CheckTextureCompression(request, diagnostics);
         var importers = IndexImporters(request, diagnostics);
         var assets = IndexAssets(request, diagnostics);
 
@@ -96,7 +97,7 @@ public static class ContentBaker
         {
             try
             {
-                var baked = importers[asset.Source.Kind].Import(new ImportContext(asset.Path, asset.Fragment, asset.Source.Source, request.TargetProfile));
+                var baked = importers[asset.Source.Kind].Import(new ImportContext(asset.Path, asset.Fragment, asset.Source.Source, request.TargetProfile, request.TextureCompression));
                 if (baked is null)
                 {
                     diagnostics.Add(new BakeDiagnostic("DNGEBK008", "The '" + asset.Source.Kind + "' importer returned no bytes for '" + asset.Key + "'."));
@@ -116,6 +117,23 @@ public static class ContentBaker
 
         var buildId = ComputeBuildId(request, importers, assets, sets);
         return Layout(request, buildId, assets, sets);
+    }
+
+    /// <summary>
+    /// A Target Profile bakes its textures into one block format (ADR 0023, ADR 0033). A format the baker has no encoder for fails the bake whether or not the
+    /// content holds a texture, so a profile cannot quietly ship uncompressed or wrongly compressed textures.
+    /// </summary>
+    private static void CheckTextureCompression(BakeRequest request, List<BakeDiagnostic> diagnostics)
+    {
+        var compression = request.TextureCompression;
+        if (!compression.IsKnown)
+        {
+            diagnostics.Add(new BakeDiagnostic("DNGEBK012", "Target Profile '" + request.TargetProfile + "' selects TextureCompression '" + compression.Name + "', which is not one of BC, ASTC, ETC2 or None."));
+        }
+        else if (!compression.HasEncoder)
+        {
+            diagnostics.Add(new BakeDiagnostic("DNGEBK011", "Target Profile '" + request.TargetProfile + "' selects TextureCompression " + compression.Name + ", which has no encoder yet; only BC and None can be baked. Choose BC or None for this profile."));
+        }
     }
 
     private static Dictionary<string, IAssetImporter> IndexImporters(BakeRequest request, List<BakeDiagnostic> diagnostics)

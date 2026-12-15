@@ -545,7 +545,7 @@ public sealed class InputService
         _gestureEvents.Clear();
         _playerChanges.Clear();
         _rebindResults.Clear();
-        _gestures.Dpi = request.Surface.PhysicalDpi;
+        _gestures.Dpi = request.Surface.PhysicalDpi > 0f ? request.Surface.PhysicalDpi : GestureSettings.FallbackPhysicalDpi;
         ApplyRebindRequests();
         if (_stateList.Count > 0 && _overridesRead == 0)
         {
@@ -745,7 +745,7 @@ public sealed class InputService
             case InputEventKind.PointerDown:
                 _gestures.Advance(ts);
                 MovePointer(ts, e.B, e.C);
-                if (Press(InputDevice.KeyboardMouse, InputControl.PointerButton(e.A), ts, true) == Owner.Game && e.A == 1)
+                if (Press(InputDevice.KeyboardMouse, InputControl.PointerButton(e.A + 1), ts, true) == Owner.Game && e.A == 0)
                 {
                     _gestures.Down(-1, ts, e.B, e.C);
                 }
@@ -754,14 +754,14 @@ public sealed class InputService
             case InputEventKind.PointerUp:
                 _gestures.Advance(ts);
                 MovePointer(ts, e.B, e.C);
-                Release(InputDevice.KeyboardMouse, InputControl.PointerButton(e.A), ts, true);
-                if (e.A == 1)
+                Release(InputDevice.KeyboardMouse, InputControl.PointerButton(e.A + 1), ts, true);
+                if (e.A == 0)
                 {
                     _gestures.Up(-1, ts, e.B, e.C, e.D);
                 }
 
                 break;
-            case InputEventKind.PointerWheel:
+            case InputEventKind.Wheel:
                 if (PointerReadable())
                 {
                     Wheel(ts, InputControl.WheelX, e.A);
@@ -840,6 +840,12 @@ public sealed class InputService
 
     private void KeyDown(in InputEvent e, long ts)
     {
+        if ((e.D & 1) != 0)
+        {
+            // A key repeat (ADR 0033 flags bit 0): the key is already down and a repeat is neither a press nor a new key.
+            return;
+        }
+
         var owner = Press(InputDevice.KeyboardMouse, InputControl.Key(e.A), ts, true);
         if (owner == Owner.None || e.B == 0)
         {
@@ -1074,11 +1080,11 @@ public sealed class InputService
         _gestures.Move(-1, ts, x, y);
     }
 
-    private void Wheel(long ts, InputControl control, int hundredths)
+    private void Wheel(long ts, InputControl control, int thousandths)
     {
-        if (hundredths != 0)
+        if (thousandths != 0)
         {
-            Emit(new RoutedEvent(ts, InputDevice.KeyboardMouse, control, RoutedKind.Delta, hundredths / 100f));
+            Emit(new RoutedEvent(ts, InputDevice.KeyboardMouse, control, RoutedKind.Delta, thousandths / 1000f));
         }
     }
 

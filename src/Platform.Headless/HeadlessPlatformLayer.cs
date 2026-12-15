@@ -98,7 +98,7 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
         ArgumentOutOfRangeException.ThrowIfNegative(width);
         ArgumentOutOfRangeException.ThrowIfNegative(height);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(displayScale, 0f);
-        Surface = new SurfaceDescription(width, height, displayScale, Surface.Generation + 1, Surface.PhysicalDpi);
+        Surface = new SurfaceDescription(width, height, displayScale, Surface.Generation + 1, Surface.Orientation, Surface.PhysicalDpi);
     }
 
     /// <summary>Sets the display density the Surface reports from the next Frame on (ADR 0033), so a Game's Gesture thresholds can be exercised at a phone's density and a desktop's. The Surface generation does not change: nothing has to be recreated.</summary>
@@ -106,7 +106,7 @@ public sealed class HeadlessPlatformLayer : IPlatformLayer, IStartupPresenter
     public void SetPhysicalDpi(float physicalDpi)
     {
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(physicalDpi, 0f);
-        Surface = new SurfaceDescription(Surface.Width, Surface.Height, Surface.DisplayScale, Surface.Generation, physicalDpi);
+        Surface = new SurfaceDescription(Surface.Width, Surface.Height, Surface.DisplayScale, Surface.Generation, Surface.Orientation, physicalDpi);
     }
 
     /// <summary>
