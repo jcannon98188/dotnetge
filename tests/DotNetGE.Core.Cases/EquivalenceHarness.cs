@@ -102,21 +102,29 @@ internal static class EquivalenceHarness
 
     /// <summary>
     /// Runs <paramref name="scenario"/> uninterrupted under the serial executor, and again under <paramref name="candidate"/> with a Snapshot restore after
-    /// <paramref name="restoreAfterTick"/> ticks. Null means the restored run continued identically.
+    /// <paramref name="restoreAfterTick"/> ticks. Null means the restored run continued identically. Change Versions are not compared: a restored World
+    /// starts with fresh versions (a Snapshot holds no stamps, so a reloaded module sees every chunk as changed), which is not a difference in what it computes.
     /// </summary>
     public static string? CheckRestore(Scenario scenario, ISystemExecutor candidate, int restoreAfterTick)
     {
         using var expected = scenario.Run(new SerialExecutor());
         using var actual = scenario.RunWithRestore(candidate, restoreAfterTick);
-        return Compare(expected, actual);
+        return Compare(expected, actual, versions: false);
     }
 
     /// <summary>
     /// Compares two Worlds: Entity count, archetypes and their Component sets, every byte of every chunk, and then their whole Snapshots, which add the Entity
-    /// slots (generations, free list) and the Text Store slot for slot. Null means identical.
+    /// slots (generations, free list) and the Text Store slot for slot. With <paramref name="versions"/> (the default) it also compares the World's Change Version
+    /// counter and every per-column Change Version stamp of every chunk, so a candidate executor that tracked changes differently from the serial one is caught
+    /// even when the bytes agree (ADR 0013). Null means identical.
     /// </summary>
-    public static string? Compare(World expected, World actual)
+    public static string? Compare(World expected, World actual, bool versions = true)
     {
+        if (versions && expected.ChangeVersion != actual.ChangeVersion)
+        {
+            return $"Change Version counter {expected.ChangeVersion} against {actual.ChangeVersion}";
+        }
+
         if (expected.EntityCount != actual.EntityCount)
         {
             return $"Entity count {expected.EntityCount} against {actual.EntityCount}";
@@ -143,6 +151,24 @@ internal static class EquivalenceHarness
 
             for (var c = 0; c < x.ChunkCount; c++)
             {
+                if (versions)
+                {
+                    foreach (var type in x.Types)
+                    {
+                        if (type.IsTag)
+                        {
+                            continue; // a Tag has no column and so no stamp
+                        }
+
+                        var leftVersion = x.GetChunk(c).GetVersion(type);
+                        var rightVersion = y.GetChunk(c).GetVersion(type);
+                        if (leftVersion != rightVersion)
+                        {
+                            return $"archetype {a} [{Names(x)}] chunk {c} has {type.Name} stamped at version {leftVersion} against {rightVersion}";
+                        }
+                    }
+                }
+
                 var left = x.GetChunk(c).Memory;
                 var right = y.GetChunk(c).Memory;
                 var at = left.CommonPrefixLength(right);

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the Platform Layer Conformance Suite itself (MSTest, ADR 0020): they compile the source of samples/PlatformLayer.Stub
+    (the callback-driven stub layer, minus its Program.cs) against the in-repo suite and check that the correct layer passes every Case and that a
+    layer with each deliberate bug fails the Case named for it. The sample proper does the same from the packed packages (the sample lane of eng/Build).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\samples\PlatformLayer.Stub\StubDefects.cs" Link="Stub\StubDefects.cs" />
+    <Compile Include="..\..\samples\PlatformLayer.Stub\StubDisk.cs" Link="Stub\StubDisk.cs" />
+    <Compile Include="..\..\samples\PlatformLayer.Stub\StubPlatformLayer.cs" Link="Stub\StubPlatformLayer.cs" />
+    <Compile Include="..\..\samples\PlatformLayer.Stub\StubHarness.cs" Link="Stub\StubHarness.cs" />
+    <Compile Include="..\..\samples\PlatformLayer.Stub\DefectCheck.cs" Link="Stub\DefectCheck.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\Conformance.Platform\DotNetGE.Conformance.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+  </ItemGroup>
+</Project>

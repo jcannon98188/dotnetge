@@ -1,3 +1,131 @@
+[unstable] DotNetGE.Assets.AssetBudget
+[unstable] DotNetGE.Assets.AssetBudget.AssetBudget() -> void
+[unstable] DotNetGE.Assets.AssetBudget.MaxDecodeBytesPerPump.get -> long
+[unstable] DotNetGE.Assets.AssetBudget.MaxDecodeBytesPerPump.set -> void
+[unstable] DotNetGE.Assets.AssetBudget.MaxUploadsPerPump.get -> int
+[unstable] DotNetGE.Assets.AssetBudget.MaxUploadsPerPump.set -> void
+[unstable] DotNetGE.Assets.AssetDecodeContext
+[unstable] DotNetGE.Assets.AssetDecodeContext.Data.get -> System.ReadOnlySpan<byte>
+[unstable] DotNetGE.Assets.AssetDecodeContext.Dependencies.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>
+[unstable] DotNetGE.Assets.AssetDecodeContext.GetDependency<TDependency>(DotNetGE.Assets.AssetId) -> TDependency
+[unstable] DotNetGE.Assets.AssetDecodeContext.Id.get -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Assets.AssetEvent
+[unstable] DotNetGE.Assets.AssetEvent.AssetEvent() -> void
+[unstable] DotNetGE.Assets.AssetEvent.Failure.get -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetEvent.Id.get -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Assets.AssetEvent.State.get -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.BuildMismatch = 7 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.DecodeFailed = 4 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.DependencyFailed = 6 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.Missing = 1 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.MountFailed = 8 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.NoLoader = 2 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.None = 0 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.ReadFailed = 3 -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetFailure.UploadFailed = 5 -> DotNetGE.Assets.AssetFailure
+DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetId.AssetId() -> void
+DotNetGE.Assets.AssetId.AssetId(ulong) -> void
+DotNetGE.Assets.AssetId.CompareTo(DotNetGE.Assets.AssetId) -> int
+DotNetGE.Assets.AssetId.Equals(DotNetGE.Assets.AssetId) -> bool
+DotNetGE.Assets.AssetId.Equals(object?) -> bool
+DotNetGE.Assets.AssetId.FromPath(string, string?) -> DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetId.GetHashCode() -> int
+DotNetGE.Assets.AssetId.IsNull.get -> bool
+DotNetGE.Assets.AssetId.ToString() -> string
+DotNetGE.Assets.AssetId.Value.get -> ulong
+DotNetGE.Assets.AssetId.operator !=(DotNetGE.Assets.AssetId, DotNetGE.Assets.AssetId) -> bool
+DotNetGE.Assets.AssetId.operator ==(DotNetGE.Assets.AssetId, DotNetGE.Assets.AssetId) -> bool
+[unstable] DotNetGE.Assets.AssetLoader<T>
+[unstable] DotNetGE.Assets.AssetLoader<T>.AssetLoader() -> void
+[unstable] DotNetGE.Assets.AssetLoader<T>.Decode(DotNetGE.Assets.AssetDecodeContext) -> T
+[unstable] DotNetGE.Assets.AssetLoader<T>.Kind.get -> string
+[unstable] DotNetGE.Assets.AssetLoader<T>.Release(T) -> void
+[unstable] DotNetGE.Assets.AssetLoader<T>.Upload(T) -> void
+DotNetGE.Assets.AssetPaths
+DotNetGE.Assets.AssetPaths.FragmentSeparator = '#' -> char
+DotNetGE.Assets.AssetPaths.Hash(string, string?) -> ulong
+DotNetGE.Assets.AssetPaths.Normalize(string) -> string
+DotNetGE.Assets.AssetPaths.Validate(string) -> string?
+DotNetGE.Assets.AssetRef<T>
+DotNetGE.Assets.AssetRef<T>.AssetRef() -> void
+DotNetGE.Assets.AssetRef<T>.AssetRef(DotNetGE.Assets.AssetId) -> void
+DotNetGE.Assets.AssetRef<T>.Equals(DotNetGE.Assets.AssetRef<T>) -> bool
+DotNetGE.Assets.AssetRef<T>.Equals(object?) -> bool
+DotNetGE.Assets.AssetRef<T>.GetHashCode() -> int
+DotNetGE.Assets.AssetRef<T>.Id.get -> DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetRef<T>.IsNull.get -> bool
+DotNetGE.Assets.AssetRef<T>.ToString() -> string
+DotNetGE.Assets.AssetRef<T>.operator !=(DotNetGE.Assets.AssetRef<T>, DotNetGE.Assets.AssetRef<T>) -> bool
+DotNetGE.Assets.AssetRef<T>.operator ==(DotNetGE.Assets.AssetRef<T>, DotNetGE.Assets.AssetRef<T>) -> bool
+[unstable] DotNetGE.Assets.AssetService
+[unstable] DotNetGE.Assets.AssetService.AssetService(DotNetGE.Assets.IContentArea, DotNetGE.Assets.AssetBudget?, ulong?) -> void
+[unstable] DotNetGE.Assets.AssetService.Events.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetEvent>
+[unstable] DotNetGE.Assets.AssetService.GetReferenceCount(DotNetGE.Assets.AssetId) -> int
+[unstable] DotNetGE.Assets.AssetService.GetReferenceCount(DotNetGE.Assets.AssetSetRef) -> int
+[unstable] DotNetGE.Assets.AssetService.GetSetStatus(DotNetGE.Assets.AssetSetRef) -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.GetStatus(DotNetGE.Assets.AssetId) -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.GetStatus<T>(DotNetGE.Assets.AssetRef<T>) -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.IsMountSettled.get -> bool
+[unstable] DotNetGE.Assets.AssetService.Load(DotNetGE.Assets.AssetSetRef) -> void
+[unstable] DotNetGE.Assets.AssetService.Load<T>(DotNetGE.Assets.AssetRef<T>) -> void
+[unstable] DotNetGE.Assets.AssetService.LoadingCount.get -> int
+[unstable] DotNetGE.Assets.AssetService.ManifestName = "content.manifest" -> string
+[unstable] DotNetGE.Assets.AssetService.MemoryWarningCount.get -> int
+[unstable] DotNetGE.Assets.AssetService.Mount() -> void
+[unstable] DotNetGE.Assets.AssetService.MountStatus.get -> DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetService.NotifyMemoryWarning() -> void
+[unstable] DotNetGE.Assets.AssetService.Pump() -> void
+[unstable] DotNetGE.Assets.AssetService.RegisterLoader<T>(DotNetGE.Assets.AssetLoader<T>) -> void
+[unstable] DotNetGE.Assets.AssetService.TryGet<T>(DotNetGE.Assets.AssetRef<T>, out T?) -> bool
+[unstable] DotNetGE.Assets.AssetService.Unload(DotNetGE.Assets.AssetSetRef) -> void
+[unstable] DotNetGE.Assets.AssetService.Unload<T>(DotNetGE.Assets.AssetRef<T>) -> void
+DotNetGE.Assets.AssetSetRef
+DotNetGE.Assets.AssetSetRef.AssetSetRef() -> void
+DotNetGE.Assets.AssetSetRef.AssetSetRef(DotNetGE.Assets.AssetId) -> void
+DotNetGE.Assets.AssetSetRef.Equals(DotNetGE.Assets.AssetSetRef) -> bool
+DotNetGE.Assets.AssetSetRef.Equals(object?) -> bool
+DotNetGE.Assets.AssetSetRef.GetHashCode() -> int
+DotNetGE.Assets.AssetSetRef.Id.get -> DotNetGE.Assets.AssetId
+DotNetGE.Assets.AssetSetRef.ToString() -> string
+DotNetGE.Assets.AssetSetRef.operator !=(DotNetGE.Assets.AssetSetRef, DotNetGE.Assets.AssetSetRef) -> bool
+DotNetGE.Assets.AssetSetRef.operator ==(DotNetGE.Assets.AssetSetRef, DotNetGE.Assets.AssetSetRef) -> bool
+[unstable] DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.Failed = 3 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.Loading = 1 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.NotLoaded = 0 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetState.Ready = 2 -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetStatus
+[unstable] DotNetGE.Assets.AssetStatus.AssetStatus() -> void
+[unstable] DotNetGE.Assets.AssetStatus.Equals(DotNetGE.Assets.AssetStatus) -> bool
+[unstable] DotNetGE.Assets.AssetStatus.Equals(object?) -> bool
+[unstable] DotNetGE.Assets.AssetStatus.Failure.get -> DotNetGE.Assets.AssetFailure
+[unstable] DotNetGE.Assets.AssetStatus.GetHashCode() -> int
+[unstable] DotNetGE.Assets.AssetStatus.Message.get -> string
+[unstable] DotNetGE.Assets.AssetStatus.State.get -> DotNetGE.Assets.AssetState
+[unstable] DotNetGE.Assets.AssetStatus.ToString() -> string
+[unstable] DotNetGE.Assets.AssetStatus.operator !=(DotNetGE.Assets.AssetStatus, DotNetGE.Assets.AssetStatus) -> bool
+[unstable] DotNetGE.Assets.AssetStatus.operator ==(DotNetGE.Assets.AssetStatus, DotNetGE.Assets.AssetStatus) -> bool
+[unstable] DotNetGE.Assets.ContentManifestBuilder
+[unstable] DotNetGE.Assets.ContentManifestBuilder.AddPack(string, byte[]) -> void
+[unstable] DotNetGE.Assets.ContentManifestBuilder.AddSet(DotNetGE.Assets.AssetSetRef, string, System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>) -> void
+[unstable] DotNetGE.Assets.ContentManifestBuilder.Build() -> byte[]
+[unstable] DotNetGE.Assets.ContentManifestBuilder.ContentManifestBuilder(ulong, string, string) -> void
+[unstable] DotNetGE.Assets.ContentPackBuilder
+[unstable] DotNetGE.Assets.ContentPackBuilder.Add(DotNetGE.Assets.AssetId, string, byte[], System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetId>?) -> void
+[unstable] DotNetGE.Assets.ContentPackBuilder.Build() -> byte[]
+[unstable] DotNetGE.Assets.ContentPackBuilder.ContentPackBuilder(ulong, int) -> void
+[unstable] DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.ContentReadStatus.Complete = 1 -> DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.ContentReadStatus.Failed = 2 -> DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.ContentReadStatus.Pending = 0 -> DotNetGE.Assets.ContentReadStatus
+[unstable] DotNetGE.Assets.IContentArea
+[unstable] DotNetGE.Assets.IContentArea.Read(string, long, int) -> DotNetGE.Assets.IContentRead
+[unstable] DotNetGE.Assets.IContentRead
+[unstable] DotNetGE.Assets.IContentRead.Data.get -> byte[]
+[unstable] DotNetGE.Assets.IContentRead.Error.get -> string
+[unstable] DotNetGE.Assets.IContentRead.Poll() -> DotNetGE.Assets.ContentReadStatus
 DotNetGE.Ecs.Archetype
 DotNetGE.Ecs.Archetype.Capacity.get -> int
 DotNetGE.Ecs.Archetype.ChunkCount.get -> int
@@ -9,9 +137,13 @@ DotNetGE.Ecs.Archetype.Types.get -> System.ReadOnlySpan<DotNetGE.Ecs.ComponentDe
 DotNetGE.Ecs.Chunk
 DotNetGE.Ecs.Chunk.Archetype.get -> DotNetGE.Ecs.Archetype
 DotNetGE.Ecs.Chunk.Capacity.get -> int
+DotNetGE.Ecs.Chunk.Changed(DotNetGE.Ecs.ComponentDescriptor, ulong) -> bool
+DotNetGE.Ecs.Chunk.Changed<T>(ulong) -> bool
 DotNetGE.Ecs.Chunk.Count.get -> int
 DotNetGE.Ecs.Chunk.Entities.get -> System.ReadOnlySpan<DotNetGE.Ecs.Entity>
 DotNetGE.Ecs.Chunk.GetColumn<T>() -> System.Span<T>
+DotNetGE.Ecs.Chunk.GetVersion(DotNetGE.Ecs.ComponentDescriptor) -> ulong
+DotNetGE.Ecs.Chunk.GetVersion<T>() -> ulong
 DotNetGE.Ecs.Chunk.Memory.get -> System.ReadOnlySpan<byte>
 DotNetGE.Ecs.Chunk.Size = 16384 -> int
 DotNetGE.Ecs.CommandBuffer
@@ -58,6 +190,21 @@ DotNetGE.Ecs.Entity.operator !=(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> boo
 DotNetGE.Ecs.Entity.operator ==(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> bool
 DotNetGE.Ecs.IComponent
 DotNetGE.Ecs.IComponent.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+DotNetGE.Ecs.Predicted
+DotNetGE.Ecs.Predicted.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+DotNetGE.Ecs.Predicted.Predicted() -> void
+[unstable] DotNetGE.Ecs.RewindRing
+[unstable] DotNetGE.Ecs.RewindRing.Capture(DotNetGE.Ecs.World, long) -> void
+[unstable] DotNetGE.Ecs.RewindRing.Clear() -> void
+[unstable] DotNetGE.Ecs.RewindRing.Columns.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+[unstable] DotNetGE.Ecs.RewindRing.Contains(long) -> bool
+[unstable] DotNetGE.Ecs.RewindRing.Count.get -> int
+[unstable] DotNetGE.Ecs.RewindRing.DefaultDepth = 60 -> int
+[unstable] DotNetGE.Ecs.RewindRing.Depth.get -> int
+[unstable] DotNetGE.Ecs.RewindRing.NewestTick.get -> long
+[unstable] DotNetGE.Ecs.RewindRing.OldestTick.get -> long
+[unstable] DotNetGE.Ecs.RewindRing.RewindRing(System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>, int) -> void
+[unstable] DotNetGE.Ecs.RewindRing.TryRestore(DotNetGE.Ecs.World, long) -> bool
 DotNetGE.Ecs.Snapshot
 DotNetGE.Ecs.Snapshot.Bytes.get -> System.ReadOnlySpan<byte>
 DotNetGE.Ecs.Snapshot.FromBytes(System.ReadOnlySpan<byte>) -> DotNetGE.Ecs.Snapshot
@@ -120,6 +267,7 @@ DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity) -> void
 DotNetGE.Ecs.World.Add<T>(DotNetGE.Ecs.Entity, in T) -> void
 DotNetGE.Ecs.World.Apply(DotNetGE.Ecs.CommandBuffer) -> DotNetGE.Ecs.CommandBufferResult
 DotNetGE.Ecs.World.ArchetypeCount.get -> int
+DotNetGE.Ecs.World.ChangeVersion.get -> ulong
 DotNetGE.Ecs.World.Create() -> DotNetGE.Ecs.Entity
 DotNetGE.Ecs.World.Destroy(DotNetGE.Ecs.Entity) -> void
 DotNetGE.Ecs.World.Dispose() -> void
@@ -133,10 +281,13 @@ DotNetGE.Ecs.World.Restore(DotNetGE.Ecs.Snapshot, System.Collections.Generic.IEn
 DotNetGE.Ecs.World.SweepText(params System.ReadOnlySpan<DotNetGE.Ecs.CommandBuffer>) -> int
 DotNetGE.Ecs.World.TakeSnapshot() -> DotNetGE.Ecs.Snapshot
 DotNetGE.Ecs.World.Text.get -> DotNetGE.Ecs.TextStore
+DotNetGE.Ecs.World.TickVersionCapacity = 1024 -> int
 DotNetGE.Ecs.World.TryGet<T>(DotNetGE.Ecs.Entity, out T) -> bool
+DotNetGE.Ecs.World.TryGetTickVersion(long, out ulong) -> bool
 DotNetGE.Ecs.World.World() -> void
 DotNetGE.Hosting.Game
 DotNetGE.Hosting.Game.AddWorld(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>) -> DotNetGE.Ecs.World
+[unstable] DotNetGE.Hosting.Game.Assets.get -> DotNetGE.Assets.AssetService?
 DotNetGE.Hosting.Game.Dispose() -> void
 DotNetGE.Hosting.Game.Game(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>, DotNetGE.Hosting.GameOptions?) -> void
 DotNetGE.Hosting.Game.Services.get -> DotNetGE.Hosting.Services
@@ -144,20 +295,63 @@ DotNetGE.Hosting.Game.Shutdown() -> void
 DotNetGE.Hosting.Game.World.get -> DotNetGE.Ecs.World
 DotNetGE.Hosting.Game.Worlds.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.World>
 DotNetGE.Hosting.GameOptions
+[unstable] DotNetGE.Hosting.GameOptions.AssetBudget.get -> DotNetGE.Assets.AssetBudget?
+[unstable] DotNetGE.Hosting.GameOptions.AssetBudget.set -> void
+[unstable] DotNetGE.Hosting.GameOptions.ContentArea.get -> DotNetGE.Assets.IContentArea?
+[unstable] DotNetGE.Hosting.GameOptions.ContentArea.set -> void
 DotNetGE.Hosting.GameOptions.DefaultFixedUpdatesPerSecond = 60 -> int
 DotNetGE.Hosting.GameOptions.DefaultMaxFixedUpdatesPerFrame = 5 -> int
 DotNetGE.Hosting.GameOptions.Executor.get -> DotNetGE.Systems.ISystemExecutor?
 DotNetGE.Hosting.GameOptions.Executor.set -> void
+[unstable] DotNetGE.Hosting.GameOptions.ExpectedContentBuildId.get -> ulong?
+[unstable] DotNetGE.Hosting.GameOptions.ExpectedContentBuildId.set -> void
 DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.get -> int
 DotNetGE.Hosting.GameOptions.FixedUpdatesPerSecond.set -> void
 DotNetGE.Hosting.GameOptions.GameOptions() -> void
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.get -> int
 DotNetGE.Hosting.GameOptions.MaxFixedUpdatesPerFrame.set -> void
+DotNetGE.Hosting.LimitShortfall
+DotNetGE.Hosting.LimitShortfall.Actual.get -> ulong
+DotNetGE.Hosting.LimitShortfall.Actual.init -> void
+DotNetGE.Hosting.LimitShortfall.LimitShortfall() -> void
+DotNetGE.Hosting.LimitShortfall.LimitShortfall(string, ulong, ulong) -> void
+DotNetGE.Hosting.LimitShortfall.Name.get -> string
+DotNetGE.Hosting.LimitShortfall.Name.init -> void
+DotNetGE.Hosting.LimitShortfall.Required.get -> ulong
+DotNetGE.Hosting.LimitShortfall.Required.init -> void
+DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.BootFailed = 6 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.DeviceLost = 4 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.FeatureMissing = 2 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.LimitTooLow = 3 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.NoGpuApi = 0 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.NoSuitableAdapter = 1 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCode.VersionMismatch = 5 -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.ReasonCodeNames
+DotNetGE.Hosting.ReasonCodeNames.ToName(DotNetGE.Hosting.ReasonCode) -> string
 DotNetGE.Hosting.Services
 DotNetGE.Hosting.Services.Add<T>(T) -> void
 DotNetGE.Hosting.Services.Get<T>() -> T
 DotNetGE.Hosting.Services.Services() -> void
 DotNetGE.Hosting.Services.TryGet<T>(out T) -> bool
+DotNetGE.Hosting.StartupFailedException
+DotNetGE.Hosting.StartupFailedException.Code.get -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.StartupFailedException.Failure.get -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailedException.StartupFailedException(DotNetGE.Hosting.StartupFailure) -> void
+DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.BootFailed(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.Code.get -> DotNetGE.Hosting.ReasonCode
+DotNetGE.Hosting.StartupFailure.Describe() -> string
+DotNetGE.Hosting.StartupFailure.Detail.get -> string?
+DotNetGE.Hosting.StartupFailure.DeviceLost(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.FeatureMissing(System.Collections.Generic.IReadOnlyList<string>, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>?, string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.LimitShortfalls.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>
+DotNetGE.Hosting.StartupFailure.LimitTooLow(System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>, string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.MissingFeatures.get -> System.Collections.Generic.IReadOnlyList<string>
+DotNetGE.Hosting.StartupFailure.NoGpuApi(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.NoSuitableAdapter(string?) -> DotNetGE.Hosting.StartupFailure
+DotNetGE.Hosting.StartupFailure.StartupFailure(DotNetGE.Hosting.ReasonCode, string?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.LimitShortfall>?) -> void
+DotNetGE.Hosting.StartupFailure.VersionMismatch(string, int, int) -> DotNetGE.Hosting.StartupFailure
 DotNetGE.Hosting.TimeService
 DotNetGE.Hosting.TimeService.Delta.get -> System.TimeSpan
 DotNetGE.Hosting.TimeService.FixedDeltaSeconds.get -> double
@@ -173,6 +367,8 @@ DotNetGE.Systems.AfterAttribute.Target.get -> string
 DotNetGE.Systems.BeforeAttribute
 DotNetGE.Systems.BeforeAttribute.BeforeAttribute(string) -> void
 DotNetGE.Systems.BeforeAttribute.Target.get -> string
+DotNetGE.Systems.ChangedAttribute<T>
+DotNetGE.Systems.ChangedAttribute<T>.ChangedAttribute() -> void
 DotNetGE.Systems.ISystemExecutor
 DotNetGE.Systems.ISystemExecutor.Execute(DotNetGE.Systems.SystemBatch, DotNetGE.Ecs.World) -> void
 DotNetGE.Systems.InSetAttribute
@@ -189,11 +385,17 @@ DotNetGE.Systems.Phase.Render = 4 -> DotNetGE.Systems.Phase
 DotNetGE.Systems.Phase.Shutdown = 5 -> DotNetGE.Systems.Phase
 DotNetGE.Systems.Phase.Startup = 0 -> DotNetGE.Systems.Phase
 DotNetGE.Systems.Phase.Update = 3 -> DotNetGE.Systems.Phase
+[unstable] DotNetGE.Systems.PredictionRunner
+[unstable] DotNetGE.Systems.PredictionRunner.PredictionRunner(DotNetGE.Systems.Schedule, DotNetGE.Ecs.World, System.TimeSpan, DotNetGE.Systems.ISystemExecutor?) -> void
+[unstable] DotNetGE.Systems.PredictionRunner.Run(string, long, long, DotNetGE.Ecs.RewindRing?) -> void
 DotNetGE.Systems.Schedule
 DotNetGE.Systems.Schedule.Batches(DotNetGE.Systems.Phase) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemBatch>
+[unstable] DotNetGE.Systems.Schedule.CreateRewindRing(string, int) -> DotNetGE.Ecs.RewindRing
 DotNetGE.Systems.Schedule.Order(DotNetGE.Systems.Phase) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Systems.Schedule.PredictionColumns(string) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.Schedule.PredictionSets.get -> System.Collections.Generic.IReadOnlyCollection<string>
 DotNetGE.Systems.Schedule.Run(DotNetGE.Systems.Phase, DotNetGE.Ecs.World, DotNetGE.Systems.ISystemExecutor?) -> void
-DotNetGE.Systems.Schedule.Schedule(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>) -> void
+DotNetGE.Systems.Schedule.Schedule(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>, System.Collections.Generic.IEnumerable<string>?) -> void
 DotNetGE.Systems.ScheduleException
 DotNetGE.Systems.ScheduleException.Code.get -> string
 DotNetGE.Systems.ScheduleException.DuplicateName = "DNGECO019" -> string
@@ -213,6 +415,11 @@ DotNetGE.Systems.SystemBatch
 DotNetGE.Systems.SystemBatch.DependenciesOf(int) -> System.Collections.Generic.IReadOnlyList<int>
 DotNetGE.Systems.SystemBatch.Run(DotNetGE.Ecs.World, int) -> void
 DotNetGE.Systems.SystemBatch.Systems.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Systems.SystemContext
+DotNetGE.Systems.SystemContext.AllowsWrite(DotNetGE.Ecs.Archetype) -> bool
+DotNetGE.Systems.SystemContext.IsReRun.get -> bool
+DotNetGE.Systems.SystemContext.LastRunVersion.get -> ulong
+DotNetGE.Systems.SystemContext.Time.get -> DotNetGE.Systems.TickTime
 DotNetGE.Systems.SystemDescriptor
 DotNetGE.Systems.SystemDescriptor.After.get -> System.Collections.Generic.IReadOnlyList<string>
 DotNetGE.Systems.SystemDescriptor.Before.get -> System.Collections.Generic.IReadOnlyList<string>
@@ -230,6 +437,11 @@ DotNetGE.Systems.SystemDescriptor.UsesCommands.get -> bool
 DotNetGE.Systems.SystemDescriptor.Writes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
 DotNetGE.Systems.SystemExecutors
 DotNetGE.Systems.SystemExecutors.Default.get -> DotNetGE.Systems.ISystemExecutor
+DotNetGE.Systems.TickTime
+DotNetGE.Systems.TickTime.FixedStep.get -> System.TimeSpan
+DotNetGE.Systems.TickTime.Tick.get -> long
+DotNetGE.Systems.TickTime.TickTime() -> void
+DotNetGE.Systems.TickTime.TickTime(long, System.TimeSpan) -> void
 DotNetGE.Systems.WithAttribute<T>
 DotNetGE.Systems.WithAttribute<T>.WithAttribute() -> void
 DotNetGE.Systems.WithoutAttribute<T>
@@ -245,11 +457,15 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.IPlatformLayer.Info.get -> DotNetGE.Hosting.PlatformInfo
 [unstable] DotNetGE.Hosting.IPlatformLayer.InterfaceVersion.get -> int
 [unstable] DotNetGE.Hosting.IPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
+[unstable] DotNetGE.Hosting.IStartupPresenter
+[unstable] DotNetGE.Hosting.IStartupPresenter.Present(DotNetGE.Hosting.StartupFailure) -> void
 [unstable] DotNetGE.Hosting.InputBatch
+[unstable] DotNetGE.Hosting.InputBatch.DataArena.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Hosting.InputBatch.DataOf(in DotNetGE.Hosting.InputEvent) -> System.ReadOnlySpan<byte>
 [unstable] DotNetGE.Hosting.InputBatch.Empty.get -> DotNetGE.Hosting.InputBatch
 [unstable] DotNetGE.Hosting.InputBatch.Events.get -> System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>
 [unstable] DotNetGE.Hosting.InputBatch.InputBatch() -> void
-[unstable] DotNetGE.Hosting.InputBatch.InputBatch(System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>, System.ReadOnlyMemory<char>) -> void
+[unstable] DotNetGE.Hosting.InputBatch.InputBatch(System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>, System.ReadOnlyMemory<char>, System.ReadOnlyMemory<byte>) -> void
 [unstable] DotNetGE.Hosting.InputBatch.TextArena.get -> System.ReadOnlyMemory<char>
 [unstable] DotNetGE.Hosting.InputBatch.TextOf(in DotNetGE.Hosting.InputEvent) -> System.ReadOnlySpan<char>
 [unstable] DotNetGE.Hosting.InputEvent
@@ -272,19 +488,28 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.InputEventKind.PointerMove = 4 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.InputEventKind.PointerUp = 6 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.InputEventKind.QuitRequested = 9 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.Resumed = 10 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.StorageReadCompleted = 12 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.StorageWriteCompleted = 11 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.InputEventKind.Text = 3 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.LifecycleState.Active = 0 -> DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.LifecycleState.Hidden = 1 -> DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.LifecycleState.Suspending = 2 -> DotNetGE.Hosting.LifecycleState
 [unstable] DotNetGE.Hosting.PlatformCommand
+[unstable] DotNetGE.Hosting.PlatformCommand.Area.get -> DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.PlatformCommand.Data.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Hosting.PlatformCommand.Id.get -> int
 [unstable] DotNetGE.Hosting.PlatformCommand.Kind.get -> DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand() -> void
 [unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand(DotNetGE.Hosting.PlatformCommandKind, string?) -> void
+[unstable] DotNetGE.Hosting.PlatformCommand.PlatformCommand(DotNetGE.Hosting.PlatformCommandKind, string?, DotNetGE.Hosting.StorageArea, int, System.ReadOnlyMemory<byte>) -> void
 [unstable] DotNetGE.Hosting.PlatformCommand.Text.get -> string?
 [unstable] DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformCommandKind.Quit = 0 -> DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformCommandKind.SetWindowTitle = 1 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.StorageRead = 3 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.StorageWrite = 2 -> DotNetGE.Hosting.PlatformCommandKind
 [unstable] DotNetGE.Hosting.PlatformInfo
 [unstable] DotNetGE.Hosting.PlatformInfo.Kind.get -> DotNetGE.Hosting.PlatformKind
 [unstable] DotNetGE.Hosting.PlatformInfo.Name.get -> string
@@ -300,8 +525,20 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.PlatformService.DrainCommands(System.Collections.Generic.List<DotNetGE.Hosting.PlatformCommand>) -> int
 [unstable] DotNetGE.Hosting.PlatformService.Input.get -> DotNetGE.Hosting.InputBatch
 [unstable] DotNetGE.Hosting.PlatformService.Quit() -> void
+[unstable] DotNetGE.Hosting.PlatformService.ReadStorage(DotNetGE.Hosting.StorageArea, string) -> int
 [unstable] DotNetGE.Hosting.PlatformService.Request.get -> DotNetGE.Hosting.FrameRequest
 [unstable] DotNetGE.Hosting.PlatformService.SetWindowTitle(string) -> void
+[unstable] DotNetGE.Hosting.PlatformService.WriteStorage(DotNetGE.Hosting.StorageArea, string, System.ReadOnlySpan<byte>) -> int
+[unstable] DotNetGE.Hosting.StartupPresenter
+[unstable] DotNetGE.Hosting.StartupPresenter.Present(DotNetGE.Hosting.IPlatformLayer, DotNetGE.Hosting.StartupFailure) -> void
+[unstable] DotNetGE.Hosting.StartupPresenter.VerifyInterfaceVersion(DotNetGE.Hosting.IPlatformLayer) -> void
+[unstable] DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.StorageArea.Cache = 1 -> DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.StorageArea.UserData = 0 -> DotNetGE.Hosting.StorageArea
+[unstable] DotNetGE.Hosting.StorageStatus
+[unstable] DotNetGE.Hosting.StorageStatus.Failed = 1 -> DotNetGE.Hosting.StorageStatus
+[unstable] DotNetGE.Hosting.StorageStatus.NotFound = 2 -> DotNetGE.Hosting.StorageStatus
+[unstable] DotNetGE.Hosting.StorageStatus.Ok = 0 -> DotNetGE.Hosting.StorageStatus
 [unstable] DotNetGE.Hosting.SurfaceDescription
 [unstable] DotNetGE.Hosting.SurfaceDescription.DisplayScale.get -> float
 [unstable] DotNetGE.Hosting.SurfaceDescription.Generation.get -> uint

@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Platform Layer SPI Conformance Suite (ADR 0020): ships as a package so out-of-tree layers run the same Cases. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>The Conformance Suite for the DotNetGE Platform Layer SPI: lifecycle, Storage Area and Surface Cases an out-of-tree layer runs against itself.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

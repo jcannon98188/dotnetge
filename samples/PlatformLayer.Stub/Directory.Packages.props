@@ -1,0 +1,6 @@
+<Project>
+  <!-- Out-of-tree: the sample versions its own package references, not through the engine's central package versions. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

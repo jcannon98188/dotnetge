@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DotNetGE.Assets;
 using DotNetGE.Ecs;
 using DotNetGE.Systems;
 
@@ -39,11 +40,22 @@ public sealed class Game : IDisposable
         Services.Add(_time);
         _platform = new PlatformService();
         Services.Add(_platform);
+        if (options.ContentArea is { } contentArea)
+        {
+            Assets = new AssetService(contentArea, options.AssetBudget, options.ExpectedContentBuildId);
+            Services.Add(Assets);
+            Assets.Mount();
+        }
+
         AddWorld(systems);
     }
 
     /// <summary>The Services every World of this Game shares.</summary>
     public Services Services { get; }
+
+    /// <summary>The Asset Service, or null when the Game was created without a <see cref="GameOptions.ContentArea"/>. It is also in <see cref="Services"/>.</summary>
+    [UnstableApi]
+    public AssetService? Assets { get; }
 
     /// <summary>The default World, the first one the Game was created with.</summary>
     public World World => _worlds[0];
@@ -96,6 +108,9 @@ public sealed class Game : IDisposable
             _platform.Request = request;
             _platform.Input = input;
 
+            // Asset loading advances here, before any System runs, so a Frame sees one consistent set of Asset states (ADR 0017).
+            Assets?.Pump();
+
             foreach (var slot in _slots)
             {
                 if (!slot.Started)
@@ -112,6 +127,10 @@ public sealed class Game : IDisposable
             {
                 _time.FixedUpdateCount++;
                 RunPhase(Phase.FixedUpdate);
+                foreach (var slot in _slots)
+                {
+                    slot.World.RecordTick(_time.FixedUpdateCount);
+                }
             }
 
             _time.InterpolationAlpha = (double)_accumulator / TimeSpan.TicksPerSecond;

@@ -1,0 +1,1 @@
+{"requiredFeatures":["timestamp-query","texture-compression-astc"],"optionalFeatures":["float32-filterable"],"minimumLimits":{"maxStorageBuffersPerShaderStage":10}}

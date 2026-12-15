@@ -13,4 +13,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
   </ItemGroup>
+  <!-- The Asset catalog generator computes Asset Ids with the runtime's own rules: the file is linked as an internal type and avoids APIs newer than netstandard2.0. -->
+  <ItemGroup>
+    <Compile Include="..\Core\Assets\AssetIdentity.cs" Link="Shared\AssetIdentity.cs" />
+  </ItemGroup>
 </Project>

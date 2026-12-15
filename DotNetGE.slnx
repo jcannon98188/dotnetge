@@ -59,13 +59,21 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Content.Cases/DotNetGE.Content.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Content.Cases.Host/DotNetGE.Content.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Content.Tests/DotNetGE.Content.Tests.csproj" />
     <Project Path="tests/DotNetGE.Core.Cases/DotNetGE.Core.Cases.csproj" />
     <Project Path="tests/DotNetGE.Core.Cases.Host/DotNetGE.Core.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Core.Tests/DotNetGE.Core.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Graphics.Cases/DotNetGE.Graphics.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Graphics.Cases.Host/DotNetGE.Graphics.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Launcher.Generators.Tests/DotNetGE.Launcher.Generators.Tests.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases/DotNetGE.Gui.Cases.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Cases/DotNetGE.Platform.Headless.Cases.csproj" />
     <Project Path="tests/DotNetGE.Platform.Headless.Cases.Host/DotNetGE.Platform.Headless.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Platform.Headless.Conformance.Host/DotNetGE.Platform.Headless.Conformance.Host.csproj" />
+    <Project Path="tests/DotNetGE.Conformance.Platform.Tests/DotNetGE.Conformance.Platform.Tests.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
     <Project Path="tests/DotNetGE.Text.Shaping.Cases/DotNetGE.Text.Shaping.Cases.csproj" />
     <Project Path="tests/DotNetGE.Text.Shaping.Cases.Host/DotNetGE.Text.Shaping.Cases.Host.csproj" />

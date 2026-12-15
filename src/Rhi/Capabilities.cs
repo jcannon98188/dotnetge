@@ -6,7 +6,7 @@ namespace DotNetGE.Rhi;
 /// The limits a Device was created with (ADR 0008). The defaults are the Baseline: WebGPU's default limits, which every Backend
 /// guarantees. A Backend requests exactly the larger of each declared minimum and the Baseline.
 /// </summary>
-public sealed record Limits
+public sealed partial record Limits
 {
     /// <summary>The Baseline.</summary>
     public static Limits Baseline { get; } = new();

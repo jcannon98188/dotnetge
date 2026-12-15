@@ -24,6 +24,14 @@ public sealed unsafe partial class World : IDisposable
     private uint[] _freeIndices = new uint[16];
     private int _freeCount;
     private bool _disposed;
+    private ulong _changeVersion;
+    private ulong _structureVersion;
+    private readonly Dictionary<long, ulong> _tickVersions = [];
+    private readonly Queue<long> _tickOrder = new();
+    private readonly Dictionary<object, ulong[]> _lastRun = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>How many Fixed Update ticks the tick-to-version table remembers.</summary>
+    public const int TickVersionCapacity = 1024;
 
     /// <summary>Creates an empty World.</summary>
     public World()
@@ -36,6 +44,18 @@ public sealed unsafe partial class World : IDisposable
 
     /// <summary>The number of live Entities.</summary>
     public int EntityCount { get; private set; }
+
+    /// <summary>
+    /// The World's Change Version counter (ADR 0013): the last version handed out, 0 for a World nothing has changed in. It advances once per System
+    /// the scheduler runs, in the schedule's serial order (so every executor assigns the same values), and once per structural change.
+    /// </summary>
+    public ulong ChangeVersion => _changeVersion;
+
+    /// <summary>
+    /// Looks up the counter's value at the end of Fixed Update tick <paramref name="tick"/>, so "changed since tick T" can be asked as "changed
+    /// since version V". The table keeps the latest <see cref="TickVersionCapacity"/> ticks; re-runs of a Prediction Set never touch it.
+    /// </summary>
+    public bool TryGetTickVersion(long tick, out ulong version) => _tickVersions.TryGetValue(tick, out version);
 
     /// <summary>The number of archetypes created so far. Archetypes are never removed, so the number only grows.</summary>
     public int ArchetypeCount => _archetypes.Count;
@@ -83,6 +103,7 @@ public sealed unsafe partial class World : IDisposable
     public void Destroy(Entity entity)
     {
         RequireAlive(entity);
+        _structureVersion = ++_changeVersion;
         ref var slot = ref _slots[entity.Index];
         RemoveRow(_archetypes[slot.Archetype], slot.Row);
         slot.Alive = false;
@@ -282,6 +303,81 @@ public sealed unsafe partial class World : IDisposable
         _freeBlocks.Clear();
     }
 
+    /// <summary>Hands out <paramref name="count"/> consecutive Change Versions and returns the first. Only the scheduler's serial part (a batch's start) calls it.</summary>
+    internal ulong ReserveVersions(int count)
+    {
+        var first = _changeVersion + 1;
+        _changeVersion += (ulong)count;
+        return first;
+    }
+
+    /// <summary>The per-System "last ran at" versions of <paramref name="owner"/> (a batch), zero until a System first runs, kept per World.</summary>
+    internal ulong[] LastRunSlots(object owner, int count)
+    {
+        if (!_lastRun.TryGetValue(owner, out var slots))
+        {
+            slots = new ulong[count];
+            _lastRun.Add(owner, slots);
+        }
+
+        return slots;
+    }
+
+    /// <summary>Records the version at the end of Fixed Update <paramref name="tick"/> in the tick-to-version table.</summary>
+    internal void RecordTick(long tick)
+    {
+        if (_tickVersions.TryAdd(tick, _changeVersion))
+        {
+            _tickOrder.Enqueue(tick);
+            if (_tickOrder.Count > TickVersionCapacity)
+            {
+                _tickVersions.Remove(_tickOrder.Dequeue());
+            }
+        }
+        else
+        {
+            _tickVersions[tick] = _changeVersion;
+        }
+    }
+
+    /// <summary>
+    /// Overwrites the value of <paramref name="descriptor"/> on a live <paramref name="entity"/> with <paramref name="value"/> and stamps the column's
+    /// chunk with <paramref name="version"/>; returns false, writing nothing, when the Entity is gone or lacks the Component.
+    /// </summary>
+    internal bool TryWriteRaw(Entity entity, ComponentDescriptor descriptor, ReadOnlySpan<byte> value, ulong version)
+    {
+        if (!IsAlive(entity) || descriptor.IsTag)
+        {
+            return false;
+        }
+
+        var slot = _slots[entity.Index];
+        var archetype = _archetypes[slot.Archetype];
+        var typeIndex = archetype.IndexOf(descriptor.StableId);
+        if (typeIndex < 0)
+        {
+            return false;
+        }
+
+        value[..descriptor.Size].CopyTo(new Span<byte>(CellAddress(archetype, slot.Row, archetype.ColumnOffsetAt(typeIndex), descriptor.Size), descriptor.Size));
+        archetype.Chunks[slot.Row / archetype.Capacity].Bump(typeIndex, version);
+        return true;
+    }
+
+    /// <summary>The address of the value of <paramref name="descriptor"/> on a live <paramref name="entity"/>, or null when the Entity is gone or lacks the Component.</summary>
+    internal byte* TryGetRaw(Entity entity, ComponentDescriptor descriptor)
+    {
+        if (!IsAlive(entity) || descriptor.IsTag)
+        {
+            return null;
+        }
+
+        var slot = _slots[entity.Index];
+        var archetype = _archetypes[slot.Archetype];
+        var typeIndex = archetype.IndexOf(descriptor.StableId);
+        return typeIndex < 0 ? null : CellAddress(archetype, slot.Row, archetype.ColumnOffsetAt(typeIndex), descriptor.Size);
+    }
+
     internal void AddRaw(Entity entity, ComponentDescriptor descriptor, void* data)
     {
         RequireAlive(entity);
@@ -289,9 +385,15 @@ public sealed unsafe partial class World : IDisposable
         var from = _archetypes[slot.Archetype];
         if (!from.Has(descriptor))
         {
+            _structureVersion = ++_changeVersion;
             var to = ArchetypeWith(from, descriptor);
             MoveRow(entity, ref slot, from, to);
             from = to;
+        }
+        else if (!descriptor.IsTag)
+        {
+            _structureVersion = ++_changeVersion;
+            from.Chunks[slot.Row / from.Capacity].Bump(from.IndexOf(descriptor.StableId), _structureVersion);
         }
 
         if (!descriptor.IsTag)
@@ -311,6 +413,7 @@ public sealed unsafe partial class World : IDisposable
             return false;
         }
 
+        _structureVersion = ++_changeVersion;
         MoveRow(entity, ref slot, from, ArchetypeWithout(from, descriptor));
         return true;
     }
@@ -443,10 +546,11 @@ public sealed unsafe partial class World : IDisposable
         var row = archetype.EntityCount;
         if (row == archetype.ChunkCount * archetype.Capacity)
         {
-            archetype.Chunks.Add(new Chunk(archetype, RentBlock()));
+            archetype.Chunks.Add(new Chunk(archetype, RentBlock(), _structureVersion));
         }
 
         var chunk = archetype.Chunks[row / archetype.Capacity];
+        chunk.BumpAll(_structureVersion);
         ((Entity*)chunk.Base)[row % archetype.Capacity] = entity;
         chunk.Count++;
         archetype.EntityCount++;
@@ -457,10 +561,12 @@ public sealed unsafe partial class World : IDisposable
     private void RemoveRow(Archetype archetype, int row)
     {
         var last = archetype.EntityCount - 1;
+        archetype.Chunks[row / archetype.Capacity].BumpAll(_structureVersion);
         if (row != last)
         {
             var source = archetype.Chunks[last / archetype.Capacity];
             var target = archetype.Chunks[row / archetype.Capacity];
+            source.BumpAll(_structureVersion);
             var sourceRow = last % archetype.Capacity;
             var targetRow = row % archetype.Capacity;
             var moved = ((Entity*)source.Base)[sourceRow];

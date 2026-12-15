@@ -10,13 +10,25 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 101
+      "expectedCount": 119
+    },
+    {
+      "name": "Content",
+      "host": "tests/DotNetGE.Content.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
+      "expectedCount": 39
     },
     {
       "name": "Platform.Headless",
       "host": "tests/DotNetGE.Platform.Headless.Cases.Host",
       "wasmHost": "tests/DotNetGE.Platform.Headless.Cases.Host.Wasm",
-      "expectedCount": 32
+      "expectedCount": 46
+    },
+    {
+      "name": "Platform.Conformance.Headless",
+      "host": "tests/DotNetGE.Platform.Headless.Conformance.Host",
+      "wasmHost": "tests/DotNetGE.Platform.Headless.Conformance.Host.Wasm",
+      "expectedCount": 16
     },
     {
       "name": "Rhi.Null",
@@ -29,6 +41,12 @@
       "host": "tests/DotNetGE.Text.Unicode.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Unicode.Cases.Host.Wasm",
       "expectedCount": 7
+    },
+    {
+      "name": "Graphics.Startup",
+      "host": "tests/DotNetGE.Graphics.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
+      "expectedCount": 16
     },
     {
       "name": "GuiLayout",

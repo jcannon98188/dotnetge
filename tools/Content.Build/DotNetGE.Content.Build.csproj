@@ -1,5 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <!-- The baker is a build-time library an MSBuild task wraps, so it targets netstandard2.0 like every build-time component (ADR 0029). -->
   </PropertyGroup>
+  <!--
+    The Asset Id rules and the Content Pack byte format are compiled from the runtime's own source, so the ids and bytes the baker writes are the ones
+    the runtime reads. DotNetGE.Core targets net11.0 and cannot be referenced from here, so the shared files are linked as internal types; they avoid
+    APIs newer than netstandard2.0.
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Core\Assets\AssetIdentity.cs" Link="Shared\AssetIdentity.cs" />
+    <Compile Include="..\..\src\Core\Assets\ContentPackFormat.cs" Link="Shared\ContentPackFormat.cs" />
+  </ItemGroup>
 </Project>

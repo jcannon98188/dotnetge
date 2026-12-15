@@ -14,12 +14,19 @@ public readonly struct InputBatch
     /// <summary>A batch with no events.</summary>
     public static InputBatch Empty => default;
 
-    /// <summary>Creates a batch over <paramref name="events"/> and <paramref name="textArena"/>. The batch does not copy them.</summary>
-    public InputBatch(ReadOnlyMemory<InputEvent> events, ReadOnlyMemory<char> textArena = default)
+    /// <summary>Creates a batch over <paramref name="events"/>, <paramref name="textArena"/> and <paramref name="dataArena"/>. The batch does not copy them.</summary>
+    public InputBatch(ReadOnlyMemory<InputEvent> events, ReadOnlyMemory<char> textArena = default, ReadOnlyMemory<byte> dataArena = default)
     {
         Events = events;
         TextArena = textArena;
+        DataArena = dataArena;
     }
+
+    /// <summary>The bytes the <see cref="InputEventKind.StorageReadCompleted"/> events refer to.</summary>
+    public ReadOnlyMemory<byte> DataArena { get; }
+
+    /// <summary>The bytes of a <see cref="InputEventKind.StorageReadCompleted"/> event: <see cref="InputEvent.C"/> is the offset into the data arena and <see cref="InputEvent.D"/> the length.</summary>
+    public ReadOnlySpan<byte> DataOf(in InputEvent inputEvent) => DataArena.Span.Slice(inputEvent.C, inputEvent.D);
 
     /// <summary>The events in arrival order.</summary>
     public ReadOnlyMemory<InputEvent> Events { get; }
@@ -105,4 +112,13 @@ public enum InputEventKind
 
     /// <summary>The user asked to close the application; the Game decides whether to send a quit Platform Command.</summary>
     QuitRequested = 9,
+
+    /// <summary>The application is running again after a <see cref="LifecycleState.Suspending"/> Frame. Delivered in the first Frame after the layer resumes.</summary>
+    Resumed = 10,
+
+    /// <summary>A Storage write finished. <c>A</c> is the write's id and <c>B</c> a <see cref="StorageStatus"/>. Delivered in a Frame after the one that issued the write.</summary>
+    StorageWriteCompleted = 11,
+
+    /// <summary>A Storage read finished. <c>A</c> is the read's id, <c>B</c> a <see cref="StorageStatus"/>, and <c>C</c> and <c>D</c> the offset and length of the bytes in the batch's data arena (zero length unless the status is Ok).</summary>
+    StorageReadCompleted = 12,
 }
