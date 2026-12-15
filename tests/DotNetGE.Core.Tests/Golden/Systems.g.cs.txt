@@ -51,6 +51,15 @@ namespace Sample
                 hasQuery: true,
                 isExclusive: false,
                 usesCommands: false),
+            new global::DotNetGE.Systems.SystemDescriptor(
+                "Sample.Tracking.Mirror",
+                global::DotNetGE.Systems.Phase.Update,
+                Run5,
+                reads: new global::DotNetGE.Ecs.ComponentDescriptor[] { global::Sample.Position.Descriptor },
+                writes: new global::DotNetGE.Ecs.ComponentDescriptor[] { global::Sample.Health.Descriptor },
+                hasQuery: true,
+                isExclusive: false,
+                usesCommands: false),
         };
 
         private static void Run0(global::DotNetGE.Ecs.World world, global::DotNetGE.Ecs.CommandBuffer? commands)
@@ -95,7 +104,7 @@ namespace Sample
             for (var a = 0; a < archetypeCount; a++)
             {
                 var archetype = world.GetArchetype(a);
-                if (!archetype.Has(global::Sample.Position.Descriptor) || !archetype.Has(global::Sample.Velocity.Descriptor) || archetype.Has(global::Sample.Frozen.Descriptor))
+                if (!archetype.Has(global::Sample.Position.Descriptor) || !archetype.Has(global::Sample.Velocity.Descriptor) || archetype.Has(global::Sample.Frozen.Descriptor) || !global::DotNetGE.Systems.SystemContext.AllowsWrite(archetype))
                 {
                     continue;
                 }
@@ -136,6 +145,37 @@ namespace Sample
                     for (var i = 0; i < count; i++)
                     {
                         global::Sample.Render.Draw(in column0[i], in column1[i]);
+                    }
+                }
+            }
+        }
+
+        private static void Run5(global::DotNetGE.Ecs.World world, global::DotNetGE.Ecs.CommandBuffer? commands)
+        {
+            var archetypeCount = world.ArchetypeCount;
+            for (var a = 0; a < archetypeCount; a++)
+            {
+                var archetype = world.GetArchetype(a);
+                if (!archetype.Has(global::Sample.Health.Descriptor) || !archetype.Has(global::Sample.Position.Descriptor) || !global::DotNetGE.Systems.SystemContext.AllowsWrite(archetype))
+                {
+                    continue;
+                }
+
+                var chunkCount = archetype.ChunkCount;
+                for (var c = 0; c < chunkCount; c++)
+                {
+                    var chunk = archetype.GetChunk(c);
+                    if (!chunk.Changed<global::Sample.Position>(global::DotNetGE.Systems.SystemContext.LastRunVersion))
+                    {
+                        continue;
+                    }
+
+                    var count = chunk.Count;
+                    var column0 = chunk.GetColumn<global::Sample.Position>();
+                    var column1 = chunk.GetColumn<global::Sample.Health>();
+                    for (var i = 0; i < count; i++)
+                    {
+                        global::Sample.Tracking.Mirror(in column0[i], ref column1[i]);
                     }
                 }
             }

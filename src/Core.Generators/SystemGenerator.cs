@@ -159,6 +159,9 @@ public sealed class SystemGenerator : IIncrementalGenerator
                 case "WithoutAttribute" when attributeClass.TypeArguments.Length == 1:
                     info.Without.Add(ComponentName(attributeClass.TypeArguments[0]));
                     break;
+                case "ChangedAttribute" when attributeClass.TypeArguments.Length == 1:
+                    info.Changed.Add(ComponentName(attributeClass.TypeArguments[0]));
+                    break;
             }
         }
 
@@ -303,9 +306,9 @@ public sealed class SystemGenerator : IIncrementalGenerator
                 extras.Add("an Entity parameter");
             }
 
-            if (info.With.Count + info.Without.Count > 0)
+            if (info.With.Count + info.Without.Count + info.Changed.Count > 0)
             {
-                extras.Add("[With]/[Without] filters");
+                extras.Add("[With]/[Without]/[Changed] filters");
             }
 
             if (extras.Count > 0)
@@ -534,12 +537,18 @@ public sealed class SystemGenerator : IIncrementalGenerator
             return;
         }
 
-        var required = system.Reads.Concat(system.Writes).Concat(system.With).Distinct().OrderBy(c => c, StringComparer.Ordinal).ToList();
+        var required = system.Reads.Concat(system.Writes).Concat(system.With).Concat(system.Changed).Distinct().OrderBy(c => c, StringComparer.Ordinal).ToList();
         var hasEntity = system.Parameters.Any(p => p.Kind == ParameterKind.Entity);
         text.Append("            var archetypeCount = world.ArchetypeCount;\n");
         text.Append("            for (var a = 0; a < archetypeCount; a++)\n            {\n");
         text.Append("                var archetype = world.GetArchetype(a);\n");
         var conditions = required.Select(c => "!archetype.Has(global::" + c + ".Descriptor)").Concat(system.Without.Select(c => "archetype.Has(global::" + c + ".Descriptor)")).ToList();
+        if (system.Writes.Count > 0)
+        {
+            // While a Prediction Set is re-run, a write Query only visits Predicted Entities (ADR 0013).
+            conditions.Add("!global::DotNetGE.Systems.SystemContext.AllowsWrite(archetype)");
+        }
+
         if (conditions.Count > 0)
         {
             text.Append("                if (").Append(string.Join(" || ", conditions)).Append(")\n                {\n                    continue;\n                }\n\n");
@@ -548,6 +557,12 @@ public sealed class SystemGenerator : IIncrementalGenerator
         text.Append("                var chunkCount = archetype.ChunkCount;\n");
         text.Append("                for (var c = 0; c < chunkCount; c++)\n                {\n");
         text.Append("                    var chunk = archetype.GetChunk(c);\n");
+        foreach (var changed in system.Changed)
+        {
+            // The Changed filter (ADR 0013): skip the chunk unless the column was stamped after this System last ran.
+            text.Append("                    if (!chunk.Changed<global::").Append(changed).Append(">(global::DotNetGE.Systems.SystemContext.LastRunVersion))\n                    {\n                        continue;\n                    }\n\n");
+        }
+
         text.Append("                    var count = chunk.Count;\n");
         if (hasEntity)
         {
@@ -640,6 +655,8 @@ public sealed class SystemGenerator : IIncrementalGenerator
 
         public List<string> Without { get; } = [];
 
+        public List<string> Changed { get; } = [];
+
         public List<string> Sets { get; } = [];
 
         public List<string> Before { get; } = [];
@@ -654,7 +671,7 @@ public sealed class SystemGenerator : IIncrementalGenerator
 
         public bool UsesCommands => Parameters.Any(p => p.Kind == ParameterKind.Commands);
 
-        public bool HasQuery => IsExclusive || Reads.Count + Writes.Count + With.Count + Without.Count > 0 || Parameters.Any(p => p.Kind == ParameterKind.Entity);
+        public bool HasQuery => IsExclusive || Reads.Count + Writes.Count + With.Count + Without.Count + Changed.Count > 0 || Parameters.Any(p => p.Kind == ParameterKind.Entity);
 
         public void Add(Diagnostic diagnostic) => Diagnostics.Add(diagnostic);
 
@@ -668,6 +685,7 @@ public sealed class SystemGenerator : IIncrementalGenerator
                 string.Join(",", Writes),
                 string.Join(",", With),
                 string.Join(",", Without),
+                string.Join(",", Changed),
                 string.Join(",", Sets),
                 string.Join(",", Before),
                 string.Join(",", After),

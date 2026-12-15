@@ -23,7 +23,7 @@ public static class SnapshotCases
         var snapshot = original.TakeSnapshot();
         using var restored = World.Restore(snapshot, GeneratedComponents.All);
 
-        var difference = EquivalenceHarness.Compare(original, restored);
+        var difference = EquivalenceHarness.Compare(original, restored, versions: false);
         Assert.True(difference is null, difference ?? string.Empty);
         Assert.Equal(original.EntityCount, restored.EntityCount);
     }
@@ -100,7 +100,7 @@ public static class SnapshotCases
         var copy = Snapshot.FromBytes(snapshot.Bytes);
         using var restored = World.Restore(copy, GeneratedComponents.All);
 
-        var difference = EquivalenceHarness.Compare(world, restored);
+        var difference = EquivalenceHarness.Compare(world, restored, versions: false);
         Assert.True(difference is null, difference ?? string.Empty);
     }
 
@@ -201,7 +201,7 @@ public static class SnapshotCases
         // A restore after which the World is changed once (one extra text), as a faulty Snapshot that lost or invented state would leave it.
         using var lossy = scenario.RunWithRestore(new SerialExecutor(), 3, damage: world => world.Text.Create("an extra text the original never had"));
 
-        var difference = EquivalenceHarness.Compare(uninterrupted, lossy);
+        var difference = EquivalenceHarness.Compare(uninterrupted, lossy, versions: false);
         Assert.True(difference is not null, "the harness did not notice that the restored World diverged");
     }
 

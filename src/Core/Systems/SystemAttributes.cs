@@ -79,6 +79,19 @@ public sealed class WithAttribute<T> : Attribute
 {
 }
 
+/// <summary>
+/// Narrows a System's Query to chunks whose <typeparamref name="T"/> column was written since this System last ran (ADR 0013). It is a
+/// chunk-granular, conservative hint: it can report a chunk that did not really change, never miss one, and a System that itself writes
+/// <typeparamref name="T"/> always sees its own chunks as changed. It also requires the Component, like <see cref="WithAttribute{T}"/>, and adds no
+/// data access: use a <c>ref</c> or <c>in</c> parameter to read or write the value. The Component must have data, not be a Tag.
+/// </summary>
+/// <typeparam name="T">A Component.</typeparam>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true, Inherited = false)]
+public sealed class ChangedAttribute<T> : Attribute
+    where T : unmanaged, IComponent
+{
+}
+
 /// <summary>Narrows a System's Query to Entities that do not have <typeparamref name="T"/>.</summary>
 /// <typeparam name="T">A Component or Tag.</typeparam>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = true, Inherited = false)]

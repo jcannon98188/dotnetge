@@ -14,10 +14,16 @@ namespace DotNetGE.Systems;
 public sealed class Schedule
 {
     private readonly PhasePlan[] _plans;
+    private readonly Dictionary<string, SubSchedule> _predictionSets = new(StringComparer.Ordinal);
 
     /// <summary>Resolves the constraints of <paramref name="systems"/> and fixes every Phase's order.</summary>
-    /// <exception cref="ScheduleException">Two Systems share a name, a constraint names nothing or only Systems of other Phases, or constraints form a cycle.</exception>
-    public Schedule(IEnumerable<SystemDescriptor> systems)
+    /// <param name="systems">The Systems, in registration order.</param>
+    /// <param name="predictionSets">
+    /// The names of the System Sets that are Prediction Sets (ADR 0013). The scheduler precompiles each into a sub-schedule that keeps the
+    /// main schedule's ordering restricted to the set's members, ready for <see cref="PredictionRunner"/> to re-run.
+    /// </param>
+    /// <exception cref="ScheduleException">Two Systems share a name, a constraint names nothing or only Systems of other Phases, constraints form a cycle, or a Prediction Set has no member.</exception>
+    public Schedule(IEnumerable<SystemDescriptor> systems, IEnumerable<string>? predictionSets = null)
     {
         ArgumentNullException.ThrowIfNull(systems);
         var all = new List<SystemDescriptor>(systems);
@@ -36,6 +42,103 @@ public sealed class Schedule
         {
             _plans[(int)phase] = Plan(all, phase);
         }
+
+        if (predictionSets is not null)
+        {
+            foreach (var name in predictionSets)
+            {
+                if (!_predictionSets.ContainsKey(name))
+                {
+                    _predictionSets.Add(name, CompileSubSchedule(name));
+                }
+            }
+        }
+    }
+
+    /// <summary>The names of the Prediction Sets, in the order they were given.</summary>
+    public IReadOnlyCollection<string> PredictionSets => _predictionSets.Keys;
+
+    /// <summary>
+    /// The Components every System of Prediction Set <paramref name="set"/> may write: what a Client must rewind for the set (ADR 0013), without
+    /// Tags, in stable-id order.
+    /// </summary>
+    /// <exception cref="ArgumentException">There is no such Prediction Set.</exception>
+    public IReadOnlyList<ComponentDescriptor> PredictionColumns(string set) => Find(set).Columns;
+
+    /// <summary>Creates the Rewind Ring for Prediction Set <paramref name="set"/>: it holds exactly the columns the set writes.</summary>
+    /// <exception cref="ArgumentException">There is no such Prediction Set.</exception>
+    [UnstableApi]
+    public RewindRing CreateRewindRing(string set, int depth = RewindRing.DefaultDepth) => new(Find(set).Columns, depth);
+
+    /// <summary>The batches of Prediction Set <paramref name="set"/>, Phase by Phase. They hold no sync points and are not the batches of the main schedule.</summary>
+    internal IReadOnlyList<SystemBatch> PredictionBatches(string set) => Find(set).Batches;
+
+    private static bool InSet(SystemDescriptor system, string set)
+    {
+        foreach (var name in system.Sets)
+        {
+            if (name == set)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private SubSchedule Find(string set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        return _predictionSets.TryGetValue(set, out var found)
+            ? found
+            : throw new ArgumentException($"'{set}' is not a Prediction Set of this Schedule.", nameof(set));
+    }
+
+    /// <summary>
+    /// Builds the sub-schedule of a set: for each Phase, the main order restricted to the set's members as one batch whose dependencies come
+    /// from the same constraints and access conflicts, with no sync points between members.
+    /// </summary>
+    private SubSchedule CompileSubSchedule(string set)
+    {
+        var batches = new List<SystemBatch>();
+        var columns = new SortedDictionary<ulong, ComponentDescriptor>();
+        var found = false;
+        foreach (var plan in _plans)
+        {
+            var order = new List<SystemDescriptor>();
+            var orderIndex = new List<int>();
+            for (var at = 0; at < plan.Order.Length; at++)
+            {
+                var system = plan.Order[at];
+                if (!InSet(system, set))
+                {
+                    continue;
+                }
+
+                found = true;
+                order.Add(system);
+                orderIndex.Add(plan.OrderIndex[at]);
+                foreach (var written in system.Writes)
+                {
+                    if (!written.IsTag)
+                    {
+                        columns[written.StableId] = written;
+                    }
+                }
+            }
+
+            if (order.Count > 0)
+            {
+                batches.Add(MakeBatch([.. order], [.. orderIndex], plan.MustPrecede, 0, order.Count));
+            }
+        }
+
+        if (!found)
+        {
+            throw new ScheduleException(ScheduleException.UnknownTarget, $"'{set}' is marked as a Prediction Set but no System is in a System Set of that name.");
+        }
+
+        return new SubSchedule([.. batches], [.. columns.Values]);
     }
 
     /// <summary>The Systems of <paramref name="phase"/> in the order a serial run executes them.</summary>
@@ -58,7 +161,7 @@ public sealed class Schedule
         executor ??= SystemExecutors.Default;
         foreach (var batch in _plans[(int)phase].Batches)
         {
-            batch.Begin();
+            batch.Begin(world);
             executor.Execute(batch, world);
             batch.Finish(world);
         }
@@ -131,7 +234,7 @@ public sealed class Schedule
             orderIndex[next] = pick;
         }
 
-        return new PhasePlan(order, MakeBatches(order, orderIndex, mustPrecede));
+        return new PhasePlan(order, MakeBatches(order, orderIndex, mustPrecede), orderIndex, mustPrecede);
     }
 
     /// <summary>
@@ -258,15 +361,36 @@ public sealed class Schedule
 
     private sealed class PhasePlan
     {
-        public PhasePlan(SystemDescriptor[] order, SystemBatch[] batches)
+        public PhasePlan(SystemDescriptor[] order, SystemBatch[] batches, int[] orderIndex, bool[,] mustPrecede)
         {
             Order = order;
             Batches = batches;
+            OrderIndex = orderIndex;
+            MustPrecede = mustPrecede;
         }
 
         public SystemDescriptor[] Order { get; }
 
         public SystemBatch[] Batches { get; }
+
+        /// <summary>For each position in <see cref="Order"/>, the System's index among the Phase's members in registration order.</summary>
+        public int[] OrderIndex { get; }
+
+        /// <summary>Which member (by registration index) must precede which.</summary>
+        public bool[,] MustPrecede { get; }
+    }
+
+    private sealed class SubSchedule
+    {
+        public SubSchedule(SystemBatch[] batches, ComponentDescriptor[] columns)
+        {
+            Batches = batches;
+            Columns = columns;
+        }
+
+        public SystemBatch[] Batches { get; }
+
+        public ComponentDescriptor[] Columns { get; }
     }
 }
 

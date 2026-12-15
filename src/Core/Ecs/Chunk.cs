@@ -9,10 +9,14 @@ namespace DotNetGE.Ecs;
 /// </summary>
 public sealed unsafe class Chunk
 {
-    internal Chunk(Archetype archetype, byte* memory)
+    private readonly ulong[] _versions;
+
+    internal Chunk(Archetype archetype, byte* memory, ulong version)
     {
         Archetype = archetype;
         Base = memory;
+        _versions = new ulong[archetype.Types.Length];
+        Array.Fill(_versions, version);
     }
 
     /// <summary>The size in bytes of every chunk.</summary>
@@ -34,6 +38,37 @@ public sealed unsafe class Chunk
 
     /// <summary>The whole chunk block as bytes, unused rows included (they are kept zeroed), so a snapshot or a test can compare or copy it.</summary>
     public ReadOnlySpan<byte> Memory => new(Base, Size);
+
+    /// <summary>
+    /// The Change Version of the column of <paramref name="descriptor"/> (ADR 0013): the World's version counter when the column was last
+    /// possibly written. It is a conservative stamp, so a column can report a version later than its last real write, never earlier.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The archetype has no such Component, or it is a Tag.</exception>
+    public ulong GetVersion(ComponentDescriptor descriptor)
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+        _ = Archetype.ColumnOffset(descriptor);
+        return _versions[Archetype.IndexOf(descriptor.StableId)];
+    }
+
+    /// <summary>The Change Version of the column of Component <typeparamref name="T"/>; see <see cref="GetVersion(ComponentDescriptor)"/>.</summary>
+    public ulong GetVersion<T>()
+        where T : unmanaged, IComponent => GetVersion(T.Descriptor);
+
+    /// <summary>
+    /// The <c>Changed</c> filter (ADR 0013): true when the column of <typeparamref name="T"/> may have been written after version
+    /// <paramref name="since"/>. A System passes <see cref="Systems.SystemContext.LastRunVersion"/> to see what changed since it last ran. The filter
+    /// is chunk-granular and conservative: it can report a change that did not happen but never misses one.
+    /// </summary>
+    public bool Changed<T>(ulong since)
+        where T : unmanaged, IComponent => GetVersion(T.Descriptor) > since;
+
+    /// <summary>The <c>Changed</c> filter for the Component <paramref name="descriptor"/>; see <see cref="Changed{T}(ulong)"/>.</summary>
+    public bool Changed(ComponentDescriptor descriptor, ulong since) => GetVersion(descriptor) > since;
+
+    internal void Bump(int typeIndex, ulong version) => _versions[typeIndex] = version;
+
+    internal void BumpAll(ulong version) => Array.Fill(_versions, version);
 
     /// <summary>The values of Component <typeparamref name="T"/> in the used rows. The span is valid until the next structural change.</summary>
     /// <exception cref="InvalidOperationException">The archetype has no such Component, or it is a Tag.</exception>

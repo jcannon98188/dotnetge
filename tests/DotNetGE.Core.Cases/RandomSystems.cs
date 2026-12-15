@@ -32,7 +32,8 @@ internal sealed record SystemSpec(
     IReadOnlyList<int> Writes,
     bool UsesCommands,
     bool WithoutMarker,
-    IReadOnlyList<string> After);
+    IReadOnlyList<string> After,
+    int ChangedChannel = -1);
 
 /// <summary>
 /// Builds random Systems and scenario Worlds for the Equivalence Harness. The Systems do arithmetic that does not commute (each written value
@@ -170,6 +171,36 @@ internal static class RandomSystems
         return new Scenario("seed " + seed.ToString(CultureInfo.InvariantCulture), () => MakeWorld(seed, entities), schedule, EveryTick(ticks));
     }
 
+    /// <summary>
+    /// Like <see cref="RandomScenario"/> with the same Systems, except that about half of the Query Systems visit only the chunks of one of
+    /// their Components that were written since they last ran (the <c>Changed</c> filter, ADR 0013), so the result depends on the Change Versions.
+    /// With <paramref name="filtered"/> false the filters are left off and the scenario is the plain one.
+    /// </summary>
+    public static Scenario RandomChangeScenario(ulong seed, int entities, bool filtered = true, int ticks = 5)
+    {
+        var random = new SeededRandom(seed * 7919UL + 13UL);
+        var specs = RandomSpecs(ref random, 4, 9);
+        if (filtered)
+        {
+            var pick = new SeededRandom((seed * 104729UL) + 7UL);
+            for (var i = 0; i < specs.Count; i++)
+            {
+                var spec = specs[i];
+                if (spec.Kind != SystemKind.Query || pick.NextInt(2) == 0)
+                {
+                    continue;
+                }
+
+                var touched = new List<int>(spec.Reads);
+                touched.AddRange(spec.Writes);
+                specs[i] = spec with { ChangedChannel = touched[pick.NextInt(touched.Count)] };
+            }
+        }
+
+        var schedule = new Schedule(specs.ConvertAll(Describe));
+        return new Scenario("change seed " + seed.ToString(CultureInfo.InvariantCulture), () => MakeWorld(seed, entities), schedule, EveryTick(ticks));
+    }
+
     public static Phase[][] EveryTick(int ticks)
     {
         var result = new Phase[ticks][];
@@ -237,6 +268,11 @@ internal static class RandomSystems
             for (var c = 0; c < chunkCount; c++)
             {
                 var chunk = archetype.GetChunk(c);
+                if (spec.ChangedChannel >= 0 && !chunk.Changed(s_channels[spec.ChangedChannel], SystemContext.LastRunVersion))
+                {
+                    continue;
+                }
+
                 var positions = archetype.Has(Position.Descriptor) ? chunk.GetColumn<Position>() : default;
                 var healths = archetype.Has(Health.Descriptor) ? chunk.GetColumn<Health>() : default;
                 var smalls = archetype.Has(Small.Descriptor) ? chunk.GetColumn<Small>() : default;

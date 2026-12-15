@@ -192,6 +192,9 @@ public sealed unsafe partial class World
             throw new InvalidDataException("The Snapshot is damaged: it lists a Component twice.");
         }
 
+        // A Snapshot holds no Change Versions: the restored World starts counting afresh and stamps every chunk with one structural version, so a System that
+        // has not run on it yet (last run 0) sees everything as changed (ADR 0013).
+        _structureVersion = ++_changeVersion;
         var archetypeCount = reader.Count(8);
         var entities = 0;
         for (var a = 0; a < archetypeCount; a++)
@@ -243,7 +246,7 @@ public sealed unsafe partial class World
         for (var row = 0; row < count; row += archetype.Capacity)
         {
             var rows = Math.Min(archetype.Capacity, count - row);
-            var chunk = new Chunk(archetype, RentBlock());
+            var chunk = new Chunk(archetype, RentBlock(), _structureVersion);
             archetype.Chunks.Add(chunk);
             reader.Bytes(rows * sizeof(ulong)).CopyTo(new Span<byte>(chunk.Base, rows * sizeof(ulong)));
             for (var t = 0; t < archetype.Types.Length; t++)
