@@ -1,0 +1,1 @@
+const c = pack2x16snorm(0.1);

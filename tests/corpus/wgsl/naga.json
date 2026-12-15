@@ -1,0 +1,5 @@
+{
+  "tool": "naga-cli",
+  "version": "31.0.1",
+  "install": "cargo install naga-cli --version 31.0.1 --locked"
+}

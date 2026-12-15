@@ -1,0 +1,1 @@
+// Line commentconst invalid_outside_comment = should_fail

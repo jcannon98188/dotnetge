@@ -1,0 +1,1 @@
+fn f() { _ = countTrailingZeros(1u); }

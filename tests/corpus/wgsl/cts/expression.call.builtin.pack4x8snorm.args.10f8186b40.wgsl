@@ -1,0 +1,1 @@
+const c = pack4x8snorm();

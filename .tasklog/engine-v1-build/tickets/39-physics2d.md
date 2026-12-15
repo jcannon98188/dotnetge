@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Physics2D
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [3, 8]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-15T19:34:40Z
 ---
 
 ## Question

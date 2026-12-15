@@ -1,0 +1,1 @@
+const c = distance(vec3(0), vec4i());

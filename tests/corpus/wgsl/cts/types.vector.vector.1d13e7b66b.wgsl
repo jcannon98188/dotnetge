@@ -1,0 +1,1 @@
+alias T = vec3<u32>;

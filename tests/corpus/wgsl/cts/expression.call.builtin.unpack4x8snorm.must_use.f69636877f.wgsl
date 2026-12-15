@@ -1,0 +1,1 @@
+fn f() { _ = unpack4x8snorm(1u); }

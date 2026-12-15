@@ -335,6 +335,7 @@ DotNetGE.Hosting.Game.AddWorld(System.Collections.Generic.IEnumerable<DotNetGE.S
 [unstable] DotNetGE.Hosting.Game.Assets.get -> DotNetGE.Assets.AssetService?
 DotNetGE.Hosting.Game.Dispose() -> void
 DotNetGE.Hosting.Game.Game(System.Collections.Generic.IEnumerable<DotNetGE.Systems.SystemDescriptor>, DotNetGE.Hosting.GameOptions?) -> void
+[unstable] DotNetGE.Hosting.Game.RestoreWorld(DotNetGE.Ecs.Snapshot, System.Collections.Generic.IEnumerable<DotNetGE.Ecs.ComponentDescriptor>) -> void
 [unstable] DotNetGE.Hosting.Game.Scenes.get -> DotNetGE.Scenes.SceneService?
 DotNetGE.Hosting.Game.Services.get -> DotNetGE.Hosting.Services
 DotNetGE.Hosting.Game.Shutdown() -> void
@@ -409,6 +410,33 @@ DotNetGE.Hosting.TimeService.FixedUpdatesPerSecond.get -> int
 DotNetGE.Hosting.TimeService.FrameCount.get -> long
 DotNetGE.Hosting.TimeService.InterpolationAlpha.get -> double
 DotNetGE.Hosting.TimeService.Timestamp.get -> System.TimeSpan
+[unstable] DotNetGE.Recordings.RecordedFrame
+[unstable] DotNetGE.Recordings.RecordedFrame.DataArena.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Recordings.RecordedFrame.Events.get -> System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>
+[unstable] DotNetGE.Recordings.RecordedFrame.ExpectedCommands.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.PlatformCommand>?
+[unstable] DotNetGE.Recordings.RecordedFrame.Input.get -> DotNetGE.Hosting.InputBatch
+[unstable] DotNetGE.Recordings.RecordedFrame.RecordedFrame(DotNetGE.Hosting.FrameRequest, System.ReadOnlyMemory<DotNetGE.Hosting.InputEvent>, System.ReadOnlyMemory<char>, System.ReadOnlyMemory<byte>, System.Collections.Generic.IReadOnlyList<DotNetGE.Hosting.PlatformCommand>?, ulong?) -> void
+[unstable] DotNetGE.Recordings.RecordedFrame.Request.get -> DotNetGE.Hosting.FrameRequest
+[unstable] DotNetGE.Recordings.RecordedFrame.TextArena.get -> System.ReadOnlyMemory<char>
+[unstable] DotNetGE.Recordings.RecordedFrame.WorldHash.get -> ulong?
+[unstable] DotNetGE.Recordings.Recording
+[unstable] DotNetGE.Recordings.Recording.FormatVersion = 1 -> uint
+[unstable] DotNetGE.Recordings.Recording.Frames.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Recordings.RecordedFrame>
+[unstable] DotNetGE.Recordings.Recording.FromBytes(System.ReadOnlySpan<byte>) -> DotNetGE.Recordings.Recording
+[unstable] DotNetGE.Recordings.Recording.Recording(DotNetGE.Recordings.RecordingStart, System.Collections.Generic.IReadOnlyList<DotNetGE.Recordings.RecordedFrame>, int) -> void
+[unstable] DotNetGE.Recordings.Recording.SkippedRecords.get -> int
+[unstable] DotNetGE.Recordings.Recording.Start.get -> DotNetGE.Recordings.RecordingStart
+[unstable] DotNetGE.Recordings.Recording.ToBytes() -> byte[]
+[unstable] DotNetGE.Recordings.RecordingStart
+[unstable] DotNetGE.Recordings.RecordingStart.CreateOptions() -> DotNetGE.Hosting.GameOptions
+[unstable] DotNetGE.Recordings.RecordingStart.FixedUpdatesPerSecond.get -> int
+[unstable] DotNetGE.Recordings.RecordingStart.HasSnapshot.get -> bool
+[unstable] DotNetGE.Recordings.RecordingStart.MaxFixedUpdatesPerFrame.get -> int
+[unstable] DotNetGE.Recordings.RecordingStart.RecordingStart(int, int, System.ReadOnlyMemory<byte>) -> void
+[unstable] DotNetGE.Recordings.RecordingStart.Snapshot.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Recordings.WorldHash
+[unstable] DotNetGE.Recordings.WorldHash.Of(DotNetGE.Ecs.World) -> ulong
+[unstable] DotNetGE.Recordings.WorldHash.Of(DotNetGE.Hosting.Game) -> ulong
 [unstable] DotNetGE.Scenes.ComponentCatalog
 [unstable] DotNetGE.Scenes.ComponentCatalog.All.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
 [unstable] DotNetGE.Scenes.ComponentCatalog.ComponentCatalog(System.Collections.Generic.IEnumerable<DotNetGE.Ecs.ComponentDescriptor>) -> void

@@ -1,0 +1,1 @@
+fn f() { _ = pack4xU8(vec4u()); }

@@ -1,0 +1,1 @@
+const c = pack2x16float(vec2f());

@@ -1,0 +1,2 @@
+enable f16;
+const v  = length(vec3(0.00006103515625h, 65504.0h, 63.96875h));

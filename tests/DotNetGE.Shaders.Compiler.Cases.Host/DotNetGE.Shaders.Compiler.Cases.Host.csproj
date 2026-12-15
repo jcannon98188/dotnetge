@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A thin executable host for the Shader Compiler Cases: `dotnet run` runs them on CoreCLR. There is no NativeAOT or Mono WASM host: the compiler is CoreCLR-only build and dev tooling (ADR 0020). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\DotNetGE.Shaders.Compiler.Cases\DotNetGE.Shaders.Compiler.Cases.csproj" />
+  </ItemGroup>
+</Project>

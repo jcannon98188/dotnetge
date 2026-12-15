@@ -1,0 +1,1 @@
+fn foo() { if true { } else diagnostic(info, subgroup_uniformity) { } }

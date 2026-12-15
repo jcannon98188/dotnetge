@@ -60,7 +60,7 @@ public static class OracleRecordings
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
-    private sealed record Recording(string Name, string Oracle, IReadOnlyList<string> Args, string Input, string Output, RecordedStamp? Recorded);
+    private sealed record Recording(string Name, string Oracle, IReadOnlyList<string> Args, string Input, string Output, RecordedStamp? Recorded, bool IsVerdicts = false, string Pattern = "*");
 
     private sealed record RecordedStamp(string OracleVersion, string InputSha256, string OutputSha256, int ExitCode);
 
@@ -99,14 +99,14 @@ public static class OracleRecordings
             }
 
             var inputPath = FullPath(repo, recording.Input);
-            if (!File.Exists(inputPath))
+            if (!InputExists(recording, inputPath))
             {
                 output.WriteLine($"error: recording {recording.Name}: input {recording.Input} does not exist.");
                 failures++;
                 continue;
             }
 
-            var run = runner.Run(executable, Arguments(recording, inputPath), Path.GetDirectoryName(inputPath)!);
+            var run = Execute(recording, executable, inputPath, runner);
             var text = Normalise(run.Output);
             var outputPath = FullPath(repo, recording.Output);
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
@@ -114,7 +114,7 @@ public static class OracleRecordings
             nodes[i]!["recorded"] = new JsonObject
             {
                 ["oracleVersion"] = version,
-                ["inputSha256"] = HashFile(inputPath),
+                ["inputSha256"] = HashInput(recording, inputPath),
                 ["outputSha256"] = HashText(text),
                 ["exitCode"] = run.ExitCode,
             };
@@ -163,9 +163,9 @@ public static class OracleRecordings
             }
 
             var hint = $" Run: dotnet run --project eng/Build -- oracles record {r.Name}";
-            if (!File.Exists(FullPath(repo, r.Input)))
+            if (!InputExists(r, FullPath(repo, r.Input)))
             {
-                diagnostics.Add(Bad($"Recording {r.Name}: input file {r.Input} does not exist."));
+                diagnostics.Add(Bad($"Recording {r.Name}: input {r.Input} does not exist."));
                 continue;
             }
 
@@ -184,7 +184,7 @@ public static class OracleRecordings
                 diagnostics.Add(Bad($"Recording {r.Name}: the output {r.Output} was changed by hand; it may only be regenerated from the live Oracle." + hint));
             }
 
-            if (HashFile(FullPath(repo, r.Input)) != r.Recorded.InputSha256)
+            if (HashInput(r, FullPath(repo, r.Input)) != r.Recorded.InputSha256)
             {
                 diagnostics.Add(Bad($"Recording {r.Name}: the input {r.Input} changed since it was recorded." + hint));
             }
@@ -245,7 +245,7 @@ public static class OracleRecordings
             }
 
             var inputPath = FullPath(repo, recording.Input);
-            var run = runner.Run(executable, Arguments(recording, inputPath), Path.GetDirectoryName(inputPath)!);
+            var run = Execute(recording, executable, inputPath, runner);
             var live = Normalise(run.Output);
             var committed = Normalise(File.ReadAllText(FullPath(repo, recording.Output)));
             var problem = run.ExitCode != recording.Recorded.ExitCode
@@ -285,6 +285,38 @@ public static class OracleRecordings
 
     private static IReadOnlyList<string> Arguments(Recording recording, string inputPath) =>
         recording.Args.Select(a => a.Replace("{input}", Path.GetFileName(inputPath), StringComparison.Ordinal)).ToArray();
+
+    private static bool InputExists(Recording recording, string inputPath) => recording.IsVerdicts ? Directory.Exists(inputPath) : File.Exists(inputPath);
+
+    private static IReadOnlyList<string> InputFiles(Recording recording, string directory) =>
+        Directory.EnumerateFiles(directory, recording.Pattern, SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal).ToArray();
+
+    /// <summary>The hash of a recording input: the normalised file, or for a verdicts recording the sorted list of file names with their hashes.</summary>
+    private static string HashInput(Recording recording, string inputPath) =>
+        recording.IsVerdicts
+            ? HashText(string.Concat(InputFiles(recording, inputPath).Select(file => Path.GetFileName(file) + "\t" + HashFile(file) + "\n")))
+            : HashFile(inputPath);
+
+    /// <summary>
+    /// Runs the Oracle for a recording. A verdicts recording runs it once per file of the input directory and records one line per file:
+    /// <c>name TAB accept</c> for exit code 0, <c>name TAB reject</c> for exit code 1 and <c>name TAB error</c> for anything else (a crash is not a verdict).
+    /// </summary>
+    private static OracleRun Execute(Recording recording, string executable, string inputPath, IOracleRunner runner)
+    {
+        if (!recording.IsVerdicts)
+        {
+            return runner.Run(executable, Arguments(recording, inputPath), Path.GetDirectoryName(inputPath)!);
+        }
+
+        var text = new StringBuilder();
+        foreach (var file in InputFiles(recording, inputPath))
+        {
+            var run = runner.Run(executable, Arguments(recording, file), inputPath);
+            text.Append(Path.GetFileName(file)).Append('\t').Append(run.ExitCode switch { 0 => "accept", 1 => "reject", _ => "error" }).Append('\n');
+        }
+
+        return new OracleRun(0, text.ToString());
+    }
 
     private static bool TryLocateTool(string repo, OracleManifest manifest, string oracle, TextWriter output, out string executable, out string version)
     {
@@ -333,7 +365,9 @@ public static class OracleRecordings
             o["output"]!.GetValue<string>(),
             o["recorded"] is JsonObject r
                 ? new RecordedStamp(r["oracleVersion"]!.GetValue<string>(), r["inputSha256"]!.GetValue<string>(), r["outputSha256"]!.GetValue<string>(), r["exitCode"]!.GetValue<int>())
-                : null)).ToList();
+                : null,
+            o["mode"]?.GetValue<string>() == "verdicts",
+            o["pattern"]?.GetValue<string>() ?? "*")).ToList();
 
     private static string FullPath(string repo, string relative) => Path.Combine(repo, relative.Replace('/', Path.DirectorySeparatorChar));
 

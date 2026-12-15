@@ -1,0 +1,1 @@
+fn f() { refract(vec4(0), vec4(1), 2.0); }

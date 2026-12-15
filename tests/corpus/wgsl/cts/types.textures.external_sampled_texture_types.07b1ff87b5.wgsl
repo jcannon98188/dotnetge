@@ -1,0 +1,1 @@
+@group(0) @binding(0) var tex: texture_external;

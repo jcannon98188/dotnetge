@@ -21,7 +21,11 @@ public static class CasesLane
 
     public static readonly IReadOnlyList<string> AllHosts = ["coreclr", "aot", "wasm"];
 
-    public sealed record Suite(string Name, string Host, string WasmHost, int ExpectedCount);
+    /// <summary>One suite of <c>eng/case-counts.json</c>. A CoreCLR-only suite (the Shader Compiler, ADR 0020: build and dev tooling) has no <c>wasmHost</c> and runs on CoreCLR alone.</summary>
+    public sealed record Suite(string Name, string Host, string? WasmHost, int ExpectedCount)
+    {
+        public bool CoreClrOnly => WasmHost is null;
+    }
 
     public static IReadOnlyList<Suite> LoadSuites(string repo)
     {
@@ -31,7 +35,7 @@ public static class CasesLane
             .Select(s => new Suite(
                 s.GetProperty("name").GetString()!,
                 s.GetProperty("host").GetString()!,
-                s.GetProperty("wasmHost").GetString()!,
+                s.TryGetProperty("wasmHost", out var wasm) ? wasm.GetString() : null,
                 s.GetProperty("expectedCount").GetInt32()))
             .ToArray();
     }
@@ -87,7 +91,7 @@ public static class CasesLane
 
         foreach (var suite in suites)
         {
-            foreach (var host in AllHosts.Where(hosts.Contains))
+            foreach (var host in AllHosts.Where(hosts.Contains).Where(h => !suite.CoreClrOnly || h == "coreclr"))
             {
                 output.WriteLine($"== Cases: {suite.Name} on {host} (expecting {suite.ExpectedCount} Cases)");
                 output.Flush();
@@ -163,7 +167,7 @@ public static class CasesLane
 
             case "wasm":
             {
-                var wasmDir = Path.Combine(repo, suite.WasmHost.Replace('/', Path.DirectorySeparatorChar));
+                var wasmDir = Path.Combine(repo, suite.WasmHost!.Replace('/', Path.DirectorySeparatorChar));
                 var publish = Path.Combine(work, "wasm");
                 if (Dotnet(repo, output, "publish", wasmDir, "-c", "Release", "-o", publish, "-nologo") != 0)
                 {

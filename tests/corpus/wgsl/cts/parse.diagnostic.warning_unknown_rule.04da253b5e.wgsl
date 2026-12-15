@@ -1,0 +1,1 @@
+@diagnostic(info, blahblahblah) fn foo() { }

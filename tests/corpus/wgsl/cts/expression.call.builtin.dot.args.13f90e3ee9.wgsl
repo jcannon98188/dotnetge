@@ -1,0 +1,1 @@
+const c = dot(vec3(0), 0u);

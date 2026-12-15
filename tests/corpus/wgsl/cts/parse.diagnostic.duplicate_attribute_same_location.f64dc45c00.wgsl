@@ -1,0 +1,1 @@
+fn foo() { loop @diagnostic(error, derivative_uniformity) @diagnostic(off, another_diagnostic_rule) { break; } }

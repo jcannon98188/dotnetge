@@ -1,0 +1,1 @@
+const x = bitcast<mat2x2f>(0);

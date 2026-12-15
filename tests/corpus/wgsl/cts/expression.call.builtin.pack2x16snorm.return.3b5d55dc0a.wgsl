@@ -1,0 +1,1 @@
+const c: bool = pack2x16snorm(vec2f());
