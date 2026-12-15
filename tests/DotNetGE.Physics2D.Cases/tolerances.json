@@ -1,0 +1,32 @@
+{
+  "tolerances": {
+    "manifold-position-m": {
+      "value": 0.0001,
+      "reason": "Both sides compute manifolds in single precision with the same algorithm; contact points and separations may differ by rounding order only."
+    },
+    "manifold-normal": {
+      "value": 0.0001,
+      "reason": "Normals are unit vectors computed in single precision; rounding order is the only difference."
+    },
+    "mass-relative": {
+      "value": 0.00001,
+      "reason": "Mass, centroid and rotational inertia are single-precision sums over the same triangles."
+    },
+    "raycast-fraction": {
+      "value": 0.0001,
+      "reason": "Ray fractions are single-precision quotients; division order is the only difference."
+    },
+    "step-position-m": {
+      "value": 0.001,
+      "reason": "Step results differ from Box2D only by single-precision rounding order in the soft-step solver (the engine solves contacts through the scalar path, Box2D through a wide path), amplified by a few hundred substeps."
+    },
+    "step-velocity-ms": {
+      "value": 0.005,
+      "reason": "Velocities carry the same rounding differences as positions, divided by a substep."
+    },
+    "restore-position-m": {
+      "value": 0.01,
+      "reason": "The first step after a Snapshot restore has no warm starting (ADR 0019), so contacts settle by a different impulse sequence; a restored run must stay within this distance of an uninterrupted one."
+    }
+  }
+}

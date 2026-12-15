@@ -59,6 +59,12 @@
       "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
       "expectedCount": 21
+    },
+    {
+      "name": "Physics2D",
+      "host": "tests/DotNetGE.Physics2D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Physics2D.Cases.Host.Wasm",
+      "expectedCount": 4
     }
   ]
 }
