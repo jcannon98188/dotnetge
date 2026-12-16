@@ -99,14 +99,19 @@ public static class Goldens
         }
     }
 
-    /// <summary>The <c>record-goldens</c> command: renders every scene on the chosen adapter and writes the goldens.</summary>
-    public static int Record(TextWriter output)
+    /// <summary>The <c>record-goldens</c> command: renders every scene on the chosen adapter, or only the scenes named, and writes the goldens.</summary>
+    public static int Record(TextWriter output, params string[] only)
     {
         using var context = ImageContext.Open();
         output.WriteLine($"Recording goldens on {context.Adapter.Name} ({context.Adapter.Kind}).");
         Directory.CreateDirectory(Path.GetDirectoryName(PathOf(Scenes.All[0]))!);
         foreach (var scene in Scenes.All)
         {
+            if (only.Length > 0 && Array.IndexOf(only, scene.Name) < 0)
+            {
+                continue;
+            }
+
             var pixels = scene.Render(context);
             File.WriteAllBytes(PathOf(scene), Png.Encode(scene.Width, scene.Height, pixels));
             output.WriteLine($"Wrote {PathOf(scene)}.");

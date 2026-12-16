@@ -45,7 +45,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 15,
+      "expectedCount": 21,
       "hardware": true
     },
     {
@@ -88,6 +88,12 @@
       "host": "tests/DotNetGE.Renderer2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer2D.Cases.Host.Wasm",
       "expectedCount": 33
+    },
+    {
+      "name": "Renderer3D",
+      "host": "tests/DotNetGE.Renderer3D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
+      "expectedCount": 34
     },
     {
       "name": "GuiLayout",

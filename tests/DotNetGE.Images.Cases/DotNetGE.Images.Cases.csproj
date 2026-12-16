@@ -13,12 +13,19 @@
     <Compile Include="..\DotNetGE.Content.Cases\MemoryFiles.cs" Link="Shared\MemoryFiles.cs" />
     <Compile Include="..\DotNetGE.Graphics.Cases\BakedSprites.cs" Link="Shared\BakedSprites.cs" />
   </ItemGroup>
+  <!-- The 3D scenes bake a glTF model the same way, with the helpers the Renderer3D Cases use. -->
+  <ItemGroup>
+    <Compile Include="..\DotNetGE.Content.Cases\GltfModels.cs" Link="Shared\GltfModels.cs" />
+    <Compile Include="..\DotNetGE.Graphics.Cases\BakedModels.cs" Link="Shared\BakedModels.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
     <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
+    <ProjectReference Include="..\..\src\Renderer3D\DotNetGE.Renderer3D.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.Null\DotNetGE.Rhi.Null.csproj" />
     <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
     <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
     <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />

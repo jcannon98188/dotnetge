@@ -113,6 +113,12 @@ internal static class Scenes
     /// <summary>The 2D Renderer's sprite scene on a 128 by 64 target: see <see cref="SpriteScene"/>.</summary>
     public static readonly SpriteScene Sprites = new();
 
+    /// <summary>The 3D Renderer's PBR scene with a sun that casts no shadow, on a 160 by 120 target: see <see cref="PbrScene"/>.</summary>
+    public static readonly PbrScene Pbr = new("pbr", shadows: false);
+
+    /// <summary>The same scene with the sun's shadow.</summary>
+    public static readonly PbrScene PbrShadow = new("pbr-shadow", shadows: true);
+
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
     /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>
@@ -128,7 +134,7 @@ internal static class Scenes
         [Span(MtsdfText, "sharp", 0xFFC040FF, 44), Span(MtsdfText, "any size", 0x80E0FFFF, 18)], 6, 4);
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Pbr, PbrShadow];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

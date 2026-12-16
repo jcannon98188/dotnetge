@@ -7,7 +7,7 @@ using DotNetGE.Testing.Cases;
 // its own expectation (ADR 0020). Review the diff of the images like any other change.
 if (args.Length > 0 && args[0] == "record-goldens")
 {
-    return Goldens.Record(Console.Out);
+    return Goldens.Record(Console.Out, args.Skip(1).ToArray());
 }
 
 // Without a Vulkan 1.3 adapter the Cases cannot run: they are skipped (the count check still applies), unless CI demands an adapter. CI installs one (Mesa lavapipe) on the Linux lanes.
