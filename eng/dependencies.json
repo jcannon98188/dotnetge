@@ -36,7 +36,7 @@
     "DotNetGE.Graphics.Cases": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Platform.Headless", "DotNetGE.Rhi", "DotNetGE.Rhi.Null", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
     "DotNetGE.Graphics.Cases.Host": { "projects": ["DotNetGE.Graphics.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Graphics.Cases.Host.Wasm": { "projects": ["DotNetGE.Graphics.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
-    "DotNetGE.Gui": { "projects": ["DotNetGE.Core", "DotNetGE.Sampling"], "packages": [] },
+    "DotNetGE.Gui": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Sampling"], "packages": [] },
     "DotNetGE.Gui.Cases": { "projects": ["DotNetGE.Gui", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
     "DotNetGE.Gui.Cases.Host": { "projects": ["DotNetGE.Gui.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Gui.Cases.Host.Wasm": { "projects": ["DotNetGE.Gui.Cases", "DotNetGE.Testing.Cases"], "packages": [] },

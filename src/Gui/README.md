@@ -12,4 +12,4 @@ The retained GUI: tree, layout, focus and the GUI Service. No GPU dependency.
 - `GuiService` is the Game-facing service: `Systems()` is the layout System, `Attach(game)` takes the Game's Input Service's router so a press the GUI consumes never reaches the Game, `Themes` holds the Themes and `Events` the GUI Events of the Frame.
 - Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
 
-Allowed references: `DotNetGE.Core`, `DotNetGE.Sampling`
+Allowed references: `DotNetGE.Core`, `DotNetGE.Core.Generators`, `DotNetGE.Sampling`
