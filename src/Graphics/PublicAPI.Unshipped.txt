@@ -3,6 +3,27 @@ DotNetGE.Graphics.AdapterSelection.Adapter.get -> DotNetGE.Rhi.AdapterInfo
 DotNetGE.Graphics.AdapterSelection.Features.get -> DotNetGE.Rhi.FeatureSet
 DotNetGE.Graphics.AdapterSelection.Limits.get -> DotNetGE.Rhi.Limits
 DotNetGE.Graphics.AdapterSelection.Warnings.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Graphics.Assets.ShaderAsset
+[unstable] DotNetGE.Graphics.Assets.ShaderAsset.Select(System.Collections.Generic.IReadOnlySet<string>) -> DotNetGE.Graphics.Assets.ShaderVariantModule?
+[unstable] DotNetGE.Graphics.Assets.ShaderAsset.ShaderAsset(System.Collections.Generic.IReadOnlyList<DotNetGE.Graphics.Assets.ShaderVariantModule>) -> void
+[unstable] DotNetGE.Graphics.Assets.ShaderAsset.Variants.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Graphics.Assets.ShaderVariantModule>
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetFormat
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetFormat.Kind = "shader" -> string
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetFormat.Parse(System.ReadOnlySpan<byte>) -> DotNetGE.Graphics.Assets.ShaderAsset
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetFormat.Write(DotNetGE.Graphics.Assets.ShaderAsset) -> byte[]
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetLoader
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Graphics.Assets.ShaderAsset
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetLoader.Kind.get -> string
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetLoader.Release(DotNetGE.Graphics.Assets.ShaderAsset) -> void
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetLoader.ShaderAssetLoader(System.Action<DotNetGE.Graphics.Assets.ShaderAsset>?, System.Action<DotNetGE.Graphics.Assets.ShaderAsset>?) -> void
+[unstable] DotNetGE.Graphics.Assets.ShaderAssetLoader.Upload(DotNetGE.Graphics.Assets.ShaderAsset) -> void
+[unstable] DotNetGE.Graphics.Assets.ShaderFormatException
+[unstable] DotNetGE.Graphics.Assets.ShaderFormatException.ShaderFormatException(string) -> void
+[unstable] DotNetGE.Graphics.Assets.ShaderVariantModule
+[unstable] DotNetGE.Graphics.Assets.ShaderVariantModule.Features.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Graphics.Assets.ShaderVariantModule.Name.get -> string
+[unstable] DotNetGE.Graphics.Assets.ShaderVariantModule.ShaderVariantModule(string, System.Collections.Generic.IReadOnlyList<string>, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Graphics.Assets.ShaderVariantModule.Spirv.get -> System.ReadOnlySpan<byte>
 DotNetGE.Graphics.PowerPreference
 DotNetGE.Graphics.PowerPreference.HighPerformance = 0 -> DotNetGE.Graphics.PowerPreference
 DotNetGE.Graphics.PowerPreference.LowPower = 1 -> DotNetGE.Graphics.PowerPreference
