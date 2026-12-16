@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Sample game and release candidate
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [29, 36, 39, 45, 48, 51, 53, 54]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T12:26:34Z
 ---
 
 ## Question

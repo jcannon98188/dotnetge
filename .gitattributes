@@ -15,3 +15,4 @@ src/Gui.Renderer/GuiShader.cs text eol=lf
 src/Renderer3D/PbrShader.cs text eol=lf
 src/Renderer3D/ShadowShader.cs text eol=lf
 samples/CrateDash/CrateDash.Game/CrateDashBindings.cs text eol=lf
+src/Renderer3D/SkinShader.cs text eol=lf

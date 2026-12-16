@@ -72,3 +72,168 @@
 [unstable] DotNetGE.Animation.SpriteClipLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Animation.SpriteClip
 [unstable] DotNetGE.Animation.SpriteClipLoader.Kind.get -> string
 [unstable] DotNetGE.Animation.SpriteClipLoader.SpriteClipLoader() -> void
+[unstable] DotNetGE.Animation.AnimationClip
+[unstable] DotNetGE.Animation.AnimationClip.AnimationClip(System.Collections.Generic.IEnumerable<DotNetGE.Animation.JointTrack>, System.Collections.Generic.IEnumerable<DotNetGE.Animation.MorphTrack>?, bool) -> void
+[unstable] DotNetGE.Animation.AnimationClip.Duration.get -> float
+[unstable] DotNetGE.Animation.AnimationClip.JointTracks.get -> System.ReadOnlySpan<DotNetGE.Animation.JointTrack>
+[unstable] DotNetGE.Animation.AnimationClip.Loops.get -> bool
+[unstable] DotNetGE.Animation.AnimationClip.MorphTracks.get -> System.ReadOnlySpan<DotNetGE.Animation.MorphTrack>
+[unstable] DotNetGE.Animation.AnimationClip.Wrap(double) -> double
+[unstable] DotNetGE.Animation.IkChain
+[unstable] DotNetGE.Animation.IkChain.AimAxis.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Animation.IkChain.Id.get -> ulong
+[unstable] DotNetGE.Animation.IkChain.IkChain(string, DotNetGE.Animation.IkSolverKind, System.Collections.Generic.IEnumerable<int>, System.Collections.Generic.IEnumerable<float>?, System.Numerics.Vector3) -> void
+[unstable] DotNetGE.Animation.IkChain.Joints.get -> int[]
+[unstable] DotNetGE.Animation.IkChain.Limits.get -> float[]
+[unstable] DotNetGE.Animation.IkChain.Name.get -> string
+[unstable] DotNetGE.Animation.IkChain.Solver.get -> DotNetGE.Animation.IkSolverKind
+[unstable] DotNetGE.Animation.IkSolverKind
+[unstable] DotNetGE.Animation.IkSolverKind.Ccd = 1 -> DotNetGE.Animation.IkSolverKind
+[unstable] DotNetGE.Animation.IkSolverKind.LookAt = 2 -> DotNetGE.Animation.IkSolverKind
+[unstable] DotNetGE.Animation.IkSolverKind.TwoBone = 0 -> DotNetGE.Animation.IkSolverKind
+[unstable] DotNetGE.Animation.JointDefinition
+[unstable] DotNetGE.Animation.JointDefinition.InverseBind.get -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Animation.JointDefinition.InverseBind.init -> void
+[unstable] DotNetGE.Animation.JointDefinition.JointDefinition() -> void
+[unstable] DotNetGE.Animation.JointDefinition.JointDefinition(string, int, System.Numerics.Vector3, System.Numerics.Quaternion, System.Numerics.Vector3, System.Numerics.Matrix4x4) -> void
+[unstable] DotNetGE.Animation.JointDefinition.Name.get -> string
+[unstable] DotNetGE.Animation.JointDefinition.Name.init -> void
+[unstable] DotNetGE.Animation.JointDefinition.Parent.get -> int
+[unstable] DotNetGE.Animation.JointDefinition.Parent.init -> void
+[unstable] DotNetGE.Animation.JointDefinition.Position.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Animation.JointDefinition.Position.init -> void
+[unstable] DotNetGE.Animation.JointDefinition.Rotation.get -> System.Numerics.Quaternion
+[unstable] DotNetGE.Animation.JointDefinition.Rotation.init -> void
+[unstable] DotNetGE.Animation.JointDefinition.Scale.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Animation.JointDefinition.Scale.init -> void
+[unstable] DotNetGE.Animation.JointTrack
+[unstable] DotNetGE.Animation.JointTrack.Joint.get -> ulong
+[unstable] DotNetGE.Animation.JointTrack.Joint.init -> void
+[unstable] DotNetGE.Animation.JointTrack.JointTrack() -> void
+[unstable] DotNetGE.Animation.JointTrack.JointTrack(ulong, DotNetGE.Sampling.KeyframeTrack?, DotNetGE.Sampling.KeyframeTrack?, DotNetGE.Sampling.KeyframeTrack?) -> void
+[unstable] DotNetGE.Animation.JointTrack.Named(string, DotNetGE.Sampling.KeyframeTrack?, DotNetGE.Sampling.KeyframeTrack?, DotNetGE.Sampling.KeyframeTrack?) -> DotNetGE.Animation.JointTrack
+[unstable] DotNetGE.Animation.JointTrack.Position.get -> DotNetGE.Sampling.KeyframeTrack?
+[unstable] DotNetGE.Animation.JointTrack.Position.init -> void
+[unstable] DotNetGE.Animation.JointTrack.Rotation.get -> DotNetGE.Sampling.KeyframeTrack?
+[unstable] DotNetGE.Animation.JointTrack.Rotation.init -> void
+[unstable] DotNetGE.Animation.JointTrack.Scale.get -> DotNetGE.Sampling.KeyframeTrack?
+[unstable] DotNetGE.Animation.JointTrack.Scale.init -> void
+[unstable] DotNetGE.Animation.MorphTrack
+[unstable] DotNetGE.Animation.MorphTrack.MorphTrack() -> void
+[unstable] DotNetGE.Animation.MorphTrack.MorphTrack(ulong, DotNetGE.Sampling.KeyframeTrack) -> void
+[unstable] DotNetGE.Animation.MorphTrack.Named(string, DotNetGE.Sampling.KeyframeTrack) -> DotNetGE.Animation.MorphTrack
+[unstable] DotNetGE.Animation.MorphTrack.Target.get -> ulong
+[unstable] DotNetGE.Animation.MorphTrack.Target.init -> void
+[unstable] DotNetGE.Animation.MorphTrack.Weights.get -> DotNetGE.Sampling.KeyframeTrack
+[unstable] DotNetGE.Animation.MorphTrack.Weights.init -> void
+[unstable] DotNetGE.Animation.NameHash
+[unstable] DotNetGE.Animation.NameHash.Of(string) -> ulong
+[unstable] DotNetGE.Animation.PoseLayer
+[unstable] DotNetGE.Animation.PoseLayer.Additive.get -> bool
+[unstable] DotNetGE.Animation.PoseLayer.Additive.init -> void
+[unstable] DotNetGE.Animation.PoseLayer.Clip.get -> DotNetGE.Animation.AnimationClip
+[unstable] DotNetGE.Animation.PoseLayer.Clip.init -> void
+[unstable] DotNetGE.Animation.PoseLayer.MaskRoot.get -> int
+[unstable] DotNetGE.Animation.PoseLayer.MaskRoot.init -> void
+[unstable] DotNetGE.Animation.PoseLayer.PoseLayer() -> void
+[unstable] DotNetGE.Animation.PoseLayer.PoseLayer(DotNetGE.Animation.AnimationClip, double, float, int, bool) -> void
+[unstable] DotNetGE.Animation.PoseLayer.Time.get -> double
+[unstable] DotNetGE.Animation.PoseLayer.Time.init -> void
+[unstable] DotNetGE.Animation.PoseLayer.Weight.get -> float
+[unstable] DotNetGE.Animation.PoseLayer.Weight.init -> void
+[unstable] DotNetGE.Animation.Skeleton
+[unstable] DotNetGE.Animation.Skeleton.FindChain(ulong) -> DotNetGE.Animation.IkChain?
+[unstable] DotNetGE.Animation.Skeleton.IkChains.get -> DotNetGE.Animation.IkChain[]
+[unstable] DotNetGE.Animation.Skeleton.IndexOf(string) -> int
+[unstable] DotNetGE.Animation.Skeleton.IndexOf(ulong) -> int
+[unstable] DotNetGE.Animation.Skeleton.JointCount.get -> int
+[unstable] DotNetGE.Animation.Skeleton.Joints.get -> System.ReadOnlySpan<DotNetGE.Animation.JointDefinition>
+[unstable] DotNetGE.Animation.Skeleton.MaxJoints = 1024 -> int
+[unstable] DotNetGE.Animation.Skeleton.MorphIndexOf(ulong) -> int
+[unstable] DotNetGE.Animation.Skeleton.MorphTargets.get -> string[]
+[unstable] DotNetGE.Animation.Skeleton.Skeleton(System.Collections.Generic.IEnumerable<DotNetGE.Animation.JointDefinition>, System.Collections.Generic.IEnumerable<string>?, System.Collections.Generic.IEnumerable<DotNetGE.Animation.IkChain>?) -> void
+[unstable] DotNetGE.Animation.SkeletonPose
+[unstable] DotNetGE.Animation.SkeletonPose.Evaluate(System.ReadOnlySpan<DotNetGE.Animation.PoseLayer>) -> void
+[unstable] DotNetGE.Animation.SkeletonPose.ForwardKinematics() -> void
+[unstable] DotNetGE.Animation.SkeletonPose.LocalPosition.get -> System.Numerics.Vector3[]
+[unstable] DotNetGE.Animation.SkeletonPose.LocalRotation.get -> System.Numerics.Quaternion[]
+[unstable] DotNetGE.Animation.SkeletonPose.LocalScale.get -> System.Numerics.Vector3[]
+[unstable] DotNetGE.Animation.SkeletonPose.Model.get -> System.Numerics.Matrix4x4[]
+[unstable] DotNetGE.Animation.SkeletonPose.ModelRotation.get -> System.Numerics.Quaternion[]
+[unstable] DotNetGE.Animation.SkeletonPose.Morph.get -> float[]
+[unstable] DotNetGE.Animation.SkeletonPose.Reset() -> void
+[unstable] DotNetGE.Animation.SkeletonPose.Skeleton.get -> DotNetGE.Animation.Skeleton
+[unstable] DotNetGE.Animation.SkeletonPose.SkeletonPose(DotNetGE.Animation.Skeleton) -> void
+[unstable] DotNetGE.Animation.SkeletonPose.Skin.get -> System.Numerics.Matrix4x4[]
+[unstable] DotNetGE.Animation.AnimationClipFormat
+[unstable] DotNetGE.Animation.AnimationClipFormat.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Animation.AnimationClip
+[unstable] DotNetGE.Animation.AnimationClipFormat.Encode(DotNetGE.Animation.AnimationClip) -> byte[]
+[unstable] DotNetGE.Animation.AnimationClipFormat.Kind = "animation-clip" -> string
+[unstable] DotNetGE.Animation.AnimationClipLoader
+[unstable] DotNetGE.Animation.AnimationClipLoader.AnimationClipLoader() -> void
+[unstable] DotNetGE.Animation.AnimationClipLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Animation.AnimationClip
+[unstable] DotNetGE.Animation.AnimationClipLoader.Kind.get -> string
+[unstable] DotNetGE.Animation.AnimationSlot
+[unstable] DotNetGE.Animation.AnimationSlot.AnimationSlot() -> void
+[unstable] DotNetGE.Animation.AnimationSlot.Clip -> DotNetGE.Assets.AssetRef<DotNetGE.Animation.AnimationClip>
+[unstable] DotNetGE.Animation.AnimationSlot.Flags -> DotNetGE.Animation.AnimationSlotFlags
+[unstable] DotNetGE.Animation.AnimationSlot.Mask -> int
+[unstable] DotNetGE.Animation.AnimationSlot.Play(DotNetGE.Assets.AssetRef<DotNetGE.Animation.AnimationClip>, float, float) -> DotNetGE.Animation.AnimationSlot
+[unstable] DotNetGE.Animation.AnimationSlot.Speed -> float
+[unstable] DotNetGE.Animation.AnimationSlot.Time -> double
+[unstable] DotNetGE.Animation.AnimationSlot.Weight -> float
+[unstable] DotNetGE.Animation.AnimationSlotFlags
+[unstable] DotNetGE.Animation.AnimationSlotFlags.Additive = 2 -> DotNetGE.Animation.AnimationSlotFlags
+[unstable] DotNetGE.Animation.AnimationSlotFlags.None = 0 -> DotNetGE.Animation.AnimationSlotFlags
+[unstable] DotNetGE.Animation.AnimationSlotFlags.Playing = 1 -> DotNetGE.Animation.AnimationSlotFlags
+[unstable] DotNetGE.Animation.Animator
+[unstable] DotNetGE.Animation.Animator.Animator() -> void
+[unstable] DotNetGE.Animation.Animator.Create(DotNetGE.Assets.AssetRef<DotNetGE.Animation.Skeleton>) -> DotNetGE.Animation.Animator
+[unstable] DotNetGE.Animation.Animator.Create(DotNetGE.Assets.AssetRef<DotNetGE.Animation.Skeleton>, DotNetGE.Assets.AssetRef<DotNetGE.Animation.AnimationClip>) -> DotNetGE.Animation.Animator
+[unstable] DotNetGE.Animation.Animator.Crossfade(int, int, float) -> void
+[unstable] DotNetGE.Animation.Animator.Skeleton -> DotNetGE.Assets.AssetRef<DotNetGE.Animation.Skeleton>
+[unstable] DotNetGE.Animation.Animator.Slot(int) -> DotNetGE.Animation.AnimationSlot
+[unstable] DotNetGE.Animation.Animator.Slot0 -> DotNetGE.Animation.AnimationSlot
+[unstable] DotNetGE.Animation.Animator.Slot1 -> DotNetGE.Animation.AnimationSlot
+[unstable] DotNetGE.Animation.Animator.Slot2 -> DotNetGE.Animation.AnimationSlot
+[unstable] DotNetGE.Animation.Animator.Slot3 -> DotNetGE.Animation.AnimationSlot
+[unstable] DotNetGE.Animation.Animator.SlotCount = 4 -> int
+[unstable] DotNetGE.Animation.IkConstraint
+[unstable] DotNetGE.Animation.IkConstraint.Chain -> ulong
+[unstable] DotNetGE.Animation.IkConstraint.Create(DotNetGE.Ecs.Entity, string, DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, float) -> DotNetGE.Animation.IkConstraint
+[unstable] DotNetGE.Animation.IkConstraint.IkConstraint() -> void
+[unstable] DotNetGE.Animation.IkConstraint.Pole -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Animation.IkConstraint.Skeleton -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Animation.IkConstraint.Target -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Animation.IkConstraint.Weight -> float
+[unstable] DotNetGE.Animation.IkSolvers
+[unstable] DotNetGE.Animation.IkSolvers.AngleBetween(System.Numerics.Quaternion, System.Numerics.Quaternion) -> float
+[unstable] DotNetGE.Animation.IkSolvers.CcdTolerance = 0.0001 -> float
+[unstable] DotNetGE.Animation.IkSolvers.ShortestArc(System.Numerics.Vector3, System.Numerics.Vector3) -> System.Numerics.Quaternion
+[unstable] DotNetGE.Animation.IkSolvers.Solve(DotNetGE.Animation.SkeletonPose, DotNetGE.Animation.IkChain, System.Numerics.Vector3, System.Numerics.Vector3?, float) -> void
+[unstable] DotNetGE.Animation.Poses
+[unstable] DotNetGE.Animation.Poses.Count.get -> int
+[unstable] DotNetGE.Animation.Poses.Of(DotNetGE.Ecs.World) -> DotNetGE.Animation.Poses
+[unstable] DotNetGE.Animation.Poses.Poses() -> void
+[unstable] DotNetGE.Animation.Poses.TryGet(DotNetGE.Ecs.Entity, out DotNetGE.Animation.SkeletonPose) -> bool
+[unstable] DotNetGE.Animation.SkeletalAnimationSystems
+[unstable] DotNetGE.Animation.SkeletalAnimationSystems.AnimationSet = "DotNetGE.Animation.Skeletal" -> string
+[unstable] DotNetGE.Animation.SkeletalAnimationSystems.Create(System.Func<DotNetGE.Assets.AssetService?>, System.Func<System.TimeSpan>) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+[unstable] DotNetGE.Animation.SkeletalAnimationSystems.UpdateSystemName = "DotNetGE.Animation.UpdateSkeletons" -> string
+[unstable] DotNetGE.Animation.SkeletalDataException
+[unstable] DotNetGE.Animation.SkeletalDataException.SkeletalDataException(string) -> void
+[unstable] DotNetGE.Animation.SkeletonFormat
+[unstable] DotNetGE.Animation.SkeletonFormat.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Animation.Skeleton
+[unstable] DotNetGE.Animation.SkeletonFormat.Encode(DotNetGE.Animation.Skeleton) -> byte[]
+[unstable] DotNetGE.Animation.SkeletonFormat.Kind = "skeleton" -> string
+[unstable] DotNetGE.Animation.SkeletonLoader
+[unstable] DotNetGE.Animation.SkeletonLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Animation.Skeleton
+[unstable] DotNetGE.Animation.SkeletonLoader.Kind.get -> string
+[unstable] DotNetGE.Animation.SkeletonLoader.SkeletonLoader() -> void
+[unstable] DotNetGE.Animation.Socket
+[unstable] DotNetGE.Animation.Socket.Create(int) -> DotNetGE.Animation.Socket
+[unstable] DotNetGE.Animation.Socket.Joint -> int
+[unstable] DotNetGE.Animation.Socket.Position -> System.Numerics.Vector3
+[unstable] DotNetGE.Animation.Socket.Rotation -> System.Numerics.Quaternion
+[unstable] DotNetGE.Animation.Socket.Socket() -> void
+[unstable] DotNetGE.Animation.IkSolvers.MaxCcdSweeps = 128 -> int

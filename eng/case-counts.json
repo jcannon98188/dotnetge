@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 54,
+      "expectedCount": 60,
       "hardware": true
     },
     {
@@ -101,7 +101,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 60
+      "expectedCount": 65
     },
     {
       "name": "Renderer2D",
@@ -119,7 +119,7 @@
       "name": "Renderer3D",
       "host": "tests/DotNetGE.Renderer3D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
-      "expectedCount": 34
+      "expectedCount": 53
     },
     {
       "name": "GuiLayout",
@@ -146,6 +146,12 @@
       "expectedCount": 46
     },
     {
+      "name": "TextEditing",
+      "host": "tests/DotNetGE.Text.Editing.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Editing.Cases.Host.Wasm",
+      "expectedCount": 26
+    },
+    {
       "name": "TextLocalisation",
       "host": "tests/DotNetGE.Text.Localisation.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Localisation.Cases.Host.Wasm",
@@ -161,7 +167,7 @@
       "name": "Animation",
       "host": "tests/DotNetGE.Animation.Cases.Host",
       "wasmHost": "tests/DotNetGE.Animation.Cases.Host.Wasm",
-      "expectedCount": 54
+      "expectedCount": 83
     },
     {
       "name": "Platform.Browser.Wire",

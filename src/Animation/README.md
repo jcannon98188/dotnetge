@@ -6,9 +6,10 @@ Cosmetic animation evaluated into a derived pose. Never references a Renderer.
 - ADRs: 0028 (see `docs/adr/`).
 - Target: net11.0.
 - Contents (ADR 0028): the Sprite Clip Asset (`SpriteClip`, baked by `SpriteClipFormat` from JSON authoring text and loaded by `SpriteClipLoader`), the `SpriteAnimator` Component, the animation System (`AnimationSystems.Create`, Update Phase, variable time) that writes the current `Sprite` each Frame, and Animation Events (`AnimationEvents.Of(world)`) raised on the Frame a clip marker is crossed, including loop wraps and reversed or ping-pong playback. Animation is cosmetic: it is never replicated or predicted.
+- Skeletal animation (ADR 0028): the `Skeleton` and `AnimationClip` Assets (`SkeletonFormat`, `AnimationClipFormat` and their loaders), the `Animator` Component (four slots of clips blended by weight, with crossfades, `PoseLayer`s and subtree joint masks), the derived `SkeletonPose` cache and `Poses` that read it (world and skin matrices, `Socket`s), three IK solvers in `IkSolvers` (two-bone with a pole, CCD with limits, look-at) driven by `IkConstraint` Components, and `SkeletalAnimationSystems.Create`, whose Systems evaluate clips, apply IK and publish each skeleton's Skin Palette to `SkinPalettes` in `DotNetGE.Graphics`. A Renderer reads that table and never references this package.
 - API: every public type is `[Unstable]`; see `PublicAPI.Unshipped.txt`.
-- Cases: `tests/DotNetGE.Animation.Cases`, including clips playing in a headless Game.
-- Not here: skeletal animation, state graphs and Aseprite import.
+- Cases: `tests/DotNetGE.Animation.Cases`, including clips playing in a headless Game and poses compared with a reference over a sample skeleton.
+- Not here: state graphs, a glTF skin and animation importer, skeletal Animation Events and root motion, and Aseprite import.
 - Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
 
 Allowed references: `DotNetGE.Core`, `DotNetGE.Core.Generators`, `DotNetGE.Graphics`, `DotNetGE.Sampling`
