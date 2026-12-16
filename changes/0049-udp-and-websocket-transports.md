@@ -1,0 +1,5 @@
+---
+kind: feature
+packages: DotNetGE.Net
+---
+Adds the two real Transports (ADR 0005) and a way to ask a platform which of them it offers. `UdpTransport` runs the three Channels over one UDP socket with a thin reliability layer of the engine's own (acknowledged, retransmitted, fragmented and reordered reliable packets, sequenced unreliable ones, a token per Connection, an idle timeout); `UdpTransportOptions` sets sizes and timers and can drop a share of the datagrams it sends to simulate a bad network. `WebSocketTransport` maps every Channel onto one WebSocket stream, connects with `ClientWebSocket` (which a browser has) and listens with an HTTP upgrade server of its own where sockets can listen; it advertises no unreliable and no unordered Channel. `NetTransports.Supported`, `IsSupported` and `Create` (over `TransportKind`) list what a platform can run: UDP and WebSocket natively, WebSocket alone in a browser, where `Create(TransportKind.Udp)` throws `PlatformNotSupportedException`. Both Transports pass the Transport Conformance Suite over real loopback sockets.

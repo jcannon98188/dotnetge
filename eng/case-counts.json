@@ -132,12 +132,22 @@
       "name": "Net",
       "host": "tests/DotNetGE.Net.Cases.Host",
       "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
-      "expectedCount": 35
+      "expectedCount": 41
     },
     {
       "name": "Net.Conformance.Loopback",
       "host": "tests/DotNetGE.Net.Loopback.Conformance.Host",
       "wasmHost": "tests/DotNetGE.Net.Loopback.Conformance.Host.Wasm",
+      "expectedCount": 15
+    },
+    {
+      "name": "Net.Conformance.Udp",
+      "host": "tests/DotNetGE.Net.Udp.Conformance.Host",
+      "expectedCount": 15
+    },
+    {
+      "name": "Net.Conformance.WebSocket",
+      "host": "tests/DotNetGE.Net.WebSocket.Conformance.Host",
       "expectedCount": 15
     }
   ]

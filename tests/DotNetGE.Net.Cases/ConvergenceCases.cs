@@ -126,7 +126,7 @@ public static class ConvergenceCases
     }
 
     // One random edit to the Server's World. A reference to an Entity that is about to be destroyed is cleared first: the Server's own World stays valid.
-    private static void Mutate(World world, List<Entity> live, ref SeededRandom random)
+    internal static void Mutate(World world, List<Entity> live, ref SeededRandom random)
     {
         switch (random.NextInt(8))
         {
