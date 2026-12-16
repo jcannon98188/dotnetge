@@ -298,4 +298,92 @@ public static class GuiDrawListCases
         Assert.Equal(0, Fixtures.Of(commands, empty).Count(c => c.Kind == GuiDrawKind.Image));
         world.Dispose();
     }
+
+    private static GuiPixelRect BoundsOf(World world, Entity node, GuiThemeSet? themes = null, float displayScale = 1f) =>
+        BackgroundOf(Fixtures.Commands(world, themes ?? Fixtures.Themes(), displayScale), node).Bounds;
+
+    [Case]
+    public static void A_transform_offset_moves_the_node_and_its_subtree_in_physical_pixels_and_leaves_its_siblings()
+    {
+        var (world, root) = Fixtures.Tree();
+        var moved = GuiNodes.Create(world, root, GuiRole.Container, Fixtures.Stack(40f));
+        var inner = GuiNodes.Create(world, moved, GuiRole.Container, Fixtures.Row(10f));
+        var other = GuiNodes.Create(world, root, GuiRole.Container, Fixtures.Row(40f));
+        world.Add(moved, new GuiTransform { Offset = new Vector2(5f, 7f) });
+        Fixtures.Layout(world);
+
+        Assert.Equal(new GuiPixelRect(5f, 7f, 200f, 40f), BoundsOf(world, moved));
+        Assert.Equal(new GuiPixelRect(5f, 7f, 200f, 10f), BoundsOf(world, inner), "the subtree goes with it");
+        Assert.Equal(new GuiPixelRect(0f, 40f, 200f, 40f), BoundsOf(world, other), "a sibling stays");
+        Assert.Equal(new GuiPixelRect(10f, 14f, 400f, 80f), BoundsOf(world, moved, displayScale: 2f), "the offset is in logical units, so the display scale multiplies it");
+        world.Dispose();
+    }
+
+    [Case]
+    public static void A_transform_scale_scales_about_the_centre_of_the_node_and_the_offset_moves_the_scaled_result()
+    {
+        var (world, root) = Fixtures.Tree();
+        var node = GuiNodes.Create(world, root, GuiRole.Container, Fixtures.Stack(40f));
+        var inner = GuiNodes.Create(world, node, GuiRole.Container, Fixtures.Row(10f));
+        world.Add(node, new GuiTransform { Scale = new Vector2(0.5f, 2f) });
+        Fixtures.Layout(world);
+
+        Assert.Equal(new GuiPixelRect(50f, -20f, 100f, 80f), BoundsOf(world, node), "the 200 by 40 node about its centre (100, 20)");
+        Assert.Equal(new GuiPixelRect(50f, -20f, 100f, 20f), BoundsOf(world, inner), "its child is scaled with it about the same centre");
+
+        world.Get<GuiTransform>(node).Offset = new Vector2(3f, 4f);
+        Assert.Equal(new GuiPixelRect(53f, -16f, 100f, 80f), BoundsOf(world, node), "the offset is added after the scale");
+        world.Dispose();
+    }
+
+    [Case]
+    public static void A_scale_of_zero_on_an_axis_counts_as_one_and_a_node_with_no_transform_is_drawn_where_layout_put_it()
+    {
+        var (world, root) = Fixtures.Tree();
+        var plain = GuiNodes.Create(world, root, GuiRole.Container, Fixtures.Row(40f));
+        var zeroed = GuiNodes.Create(world, root, GuiRole.Container, Fixtures.Row(40f));
+        var half = GuiNodes.Create(world, root, GuiRole.Container, Fixtures.Row(20f));
+        world.Add(zeroed, default(GuiTransform));
+        world.Add(half, new GuiTransform { Scale = new Vector2(0.5f, 0f) });
+        Fixtures.Layout(world);
+
+        Assert.Equal(new GuiPixelRect(0f, 0f, 200f, 40f), BoundsOf(world, plain));
+        Assert.Equal(new GuiPixelRect(0f, 40f, 200f, 40f), BoundsOf(world, zeroed), "the zero value is the identity");
+        Assert.Equal(new GuiPixelRect(50f, 80f, 100f, 20f), BoundsOf(world, half), "only the X axis is scaled");
+        world.Dispose();
+    }
+
+    [Case]
+    public static void A_scaled_parent_scales_its_children_s_own_offsets_and_a_border_scales_with_the_node()
+    {
+        var (world, root) = Fixtures.Tree();
+        var parent = GuiNodes.Create(world, root, GuiRole.Container, Fixtures.Stack(40f));
+        var child = GuiNodes.Create(world, parent, GuiRole.Container, Fixtures.Row(10f));
+        world.Add(parent, new GuiTransform { Scale = new Vector2(2f, 2f) });
+        world.Add(child, new GuiTransform { Offset = new Vector2(1f, 1f) });
+        Fixtures.Layout(world);
+
+        Assert.Equal(new GuiPixelRect(-100f, -20f, 400f, 80f), BoundsOf(world, parent));
+        Assert.Equal(new GuiPixelRect(-98f, -18f, 400f, 20f), BoundsOf(world, child), "the child's offset of 1 is moved on by the parent's scale of 2");
+
+        var edges = Fixtures.Of(Fixtures.Commands(world, Fixtures.Themes(borderWidth: 1f)), parent).Select(c => c.Bounds).ToList();
+        Assert.Equal(new GuiPixelRect(-100f, -20f, 400f, 2f), edges[1], "a border of 1 unit is 2 pixels thick on a node drawn twice as large");
+        world.Dispose();
+    }
+
+    [Case]
+    public static void A_scroll_area_clips_to_where_its_transform_draws_it()
+    {
+        var (world, root) = Fixtures.Tree();
+        var area = GuiNodes.Create(world, root, GuiRole.ScrollArea, Fixtures.Stack(40f));
+        var item = GuiNodes.Create(world, area, GuiRole.Container, Fixtures.Row(100f));
+        world.Add(area, new GuiTransform { Offset = new Vector2(20f, 10f) });
+        Fixtures.Layout(world);
+
+        var command = BackgroundOf(Fixtures.Commands(world, Fixtures.Themes()), item);
+
+        Assert.Equal(new GuiPixelRect(20f, 10f, 200f, 40f), command.Clip, "the area's clip is the rectangle it is drawn in");
+        Assert.Equal(new GuiPixelRect(20f, 10f, 200f, 100f), command.Bounds);
+        world.Dispose();
+    }
 }

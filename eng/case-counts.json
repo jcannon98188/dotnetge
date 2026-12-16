@@ -98,13 +98,13 @@
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
-      "expectedCount": 66
+      "expectedCount": 73
     },
     {
       "name": "GuiRenderer",
       "host": "tests/DotNetGE.Gui.Renderer.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Renderer.Cases.Host.Wasm",
-      "expectedCount": 24
+      "expectedCount": 29
     },
     {
       "name": "TextShaping",
