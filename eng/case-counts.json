@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 21,
+      "expectedCount": 27,
       "hardware": true
     },
     {
