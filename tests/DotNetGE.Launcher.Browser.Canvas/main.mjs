@@ -252,6 +252,12 @@ const readTitle = async () => {
 const untilFrame = (what, accept, ms) => until(what, readTitle, (t) => t !== null && accept(t), ms);
 const drewEverything = (t) => t.mesh > 0 && t.sprites > 0 && t.gui > 0;
 
+/**
+ * Like untilFrame, but each poll also takes a screenshot. Headless Chromium has no display to paint for, so it brings a page's media queries up to date (which is how the Shim hears of a device
+ * pixel ratio change) only when a frame is asked for; a page on a screen gets one every refresh. The screenshot asks for it.
+ */
+const untilPresented = (what, accept, ms) => until(what, async () => { await captureCanvas(); return readTitle(); }, (t) => t !== null && accept(t), ms);
+
 /** A frame of the canvas, as the compositor presented it: a screenshot of the canvas's rectangle. */
 async function captureCanvas() {
   const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: canvasWidth, height: canvasHeight, scale: 1 }, captureBeyondViewport: false }, page);
@@ -338,10 +344,10 @@ if (page) {
 
     await run('A_device_pixel_ratio_change_is_followed_by_the_backbuffer_and_the_display_scale', async () => {
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 2, mobile: false }, page);
-      const dense = await untilFrame('the Game to draw for a pixel ratio of 2', (t) => t.scale === 2 && t.width === canvasWidth * 2 && t.height === canvasHeight * 2 && drewEverything(t), 30000);
+      const dense = await untilPresented('the Game to draw for a pixel ratio of 2', (t) => t.scale === 2 && t.width === canvasWidth * 2 && t.height === canvasHeight * 2 && drewEverything(t), 30000);
       if (dense.errors !== 0) throw new Error(`the Backend heard ${dense.errors} error(s) from the browser`);
       await cdp.send('Emulation.clearDeviceMetricsOverride', {}, page);
-      await untilFrame('the Game to draw for a pixel ratio of 1 again', (t) => t.scale === 1 && t.width === canvasWidth && t.height === canvasHeight && drewEverything(t));
+      await untilPresented('the Game to draw for a pixel ratio of 1 again', (t) => t.scale === 1 && t.width === canvasWidth && t.height === canvasHeight && drewEverything(t));
     });
 
     await run('Audio_plays_through_the_Audio_Service_and_the_page_hears_output_samples', async () => {
