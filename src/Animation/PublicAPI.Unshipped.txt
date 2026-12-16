@@ -1,0 +1,74 @@
+[unstable] DotNetGE.Animation.AnimationEvent
+[unstable] DotNetGE.Animation.AnimationEvent.AnimationEvent() -> void
+[unstable] DotNetGE.Animation.AnimationEvent.AnimationEvent(DotNetGE.Ecs.Entity, DotNetGE.Assets.AssetRef<DotNetGE.Animation.SpriteClip>, float, int, long) -> void
+[unstable] DotNetGE.Animation.AnimationEvent.Clip.get -> DotNetGE.Assets.AssetRef<DotNetGE.Animation.SpriteClip>
+[unstable] DotNetGE.Animation.AnimationEvent.Entity.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Animation.AnimationEvent.Equals(DotNetGE.Animation.AnimationEvent) -> bool
+[unstable] DotNetGE.Animation.AnimationEvent.Equals(object?) -> bool
+[unstable] DotNetGE.Animation.AnimationEvent.Frame.get -> long
+[unstable] DotNetGE.Animation.AnimationEvent.GetHashCode() -> int
+[unstable] DotNetGE.Animation.AnimationEvent.Id.get -> int
+[unstable] DotNetGE.Animation.AnimationEvent.Time.get -> float
+[unstable] DotNetGE.Animation.AnimationEvent.operator !=(DotNetGE.Animation.AnimationEvent, DotNetGE.Animation.AnimationEvent) -> bool
+[unstable] DotNetGE.Animation.AnimationEvent.operator ==(DotNetGE.Animation.AnimationEvent, DotNetGE.Animation.AnimationEvent) -> bool
+[unstable] DotNetGE.Animation.AnimationEvents
+[unstable] DotNetGE.Animation.AnimationEvents.Of(DotNetGE.Ecs.World) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Animation.AnimationEvent>
+[unstable] DotNetGE.Animation.AnimationSystems
+[unstable] DotNetGE.Animation.AnimationSystems.Create(System.Func<DotNetGE.Assets.AssetService?>, System.Func<System.TimeSpan>, System.Func<long>) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+[unstable] DotNetGE.Animation.AnimationSystems.Update(DotNetGE.Ecs.World, DotNetGE.Assets.AssetService, double, long, System.Collections.Generic.List<DotNetGE.Animation.AnimationEvent>) -> void
+[unstable] DotNetGE.Animation.AnimationSystems.UpdateSystemName = "DotNetGE.Animation.UpdateSpriteAnimators" -> string
+[unstable] DotNetGE.Animation.ClipMarker
+[unstable] DotNetGE.Animation.ClipMarker.ClipMarker() -> void
+[unstable] DotNetGE.Animation.ClipMarker.ClipMarker(float, int) -> void
+[unstable] DotNetGE.Animation.ClipMarker.Equals(DotNetGE.Animation.ClipMarker) -> bool
+[unstable] DotNetGE.Animation.ClipMarker.Equals(object?) -> bool
+[unstable] DotNetGE.Animation.ClipMarker.GetHashCode() -> int
+[unstable] DotNetGE.Animation.ClipMarker.Id.get -> int
+[unstable] DotNetGE.Animation.ClipMarker.Time.get -> float
+[unstable] DotNetGE.Animation.ClipMarker.operator !=(DotNetGE.Animation.ClipMarker, DotNetGE.Animation.ClipMarker) -> bool
+[unstable] DotNetGE.Animation.ClipMarker.operator ==(DotNetGE.Animation.ClipMarker, DotNetGE.Animation.ClipMarker) -> bool
+[unstable] DotNetGE.Animation.SpriteAnimator
+[unstable] DotNetGE.Animation.SpriteAnimator.ActiveClip -> DotNetGE.Assets.AssetRef<DotNetGE.Animation.SpriteClip>
+[unstable] DotNetGE.Animation.SpriteAnimator.Clip -> DotNetGE.Assets.AssetRef<DotNetGE.Animation.SpriteClip>
+[unstable] DotNetGE.Animation.SpriteAnimator.Create(DotNetGE.Assets.AssetRef<DotNetGE.Animation.SpriteClip>) -> DotNetGE.Animation.SpriteAnimator
+[unstable] DotNetGE.Animation.SpriteAnimator.Elapsed -> double
+[unstable] DotNetGE.Animation.SpriteAnimator.Flags -> DotNetGE.Animation.SpriteAnimatorFlags
+[unstable] DotNetGE.Animation.SpriteAnimator.Frame -> int
+[unstable] DotNetGE.Animation.SpriteAnimator.Speed -> float
+[unstable] DotNetGE.Animation.SpriteAnimator.SpriteAnimator() -> void
+[unstable] DotNetGE.Animation.SpriteAnimatorFlags
+[unstable] DotNetGE.Animation.SpriteAnimatorFlags.Finished = 2 -> DotNetGE.Animation.SpriteAnimatorFlags
+[unstable] DotNetGE.Animation.SpriteAnimatorFlags.None = 0 -> DotNetGE.Animation.SpriteAnimatorFlags
+[unstable] DotNetGE.Animation.SpriteAnimatorFlags.Playing = 1 -> DotNetGE.Animation.SpriteAnimatorFlags
+[unstable] DotNetGE.Animation.SpriteAnimatorFlags.Started = 4 -> DotNetGE.Animation.SpriteAnimatorFlags
+[unstable] DotNetGE.Animation.SpriteClip
+[unstable] DotNetGE.Animation.SpriteClip.Direction.get -> DotNetGE.Sampling.PlaybackDirection
+[unstable] DotNetGE.Animation.SpriteClip.Duration.get -> double
+[unstable] DotNetGE.Animation.SpriteClip.FrameAt(double) -> int
+[unstable] DotNetGE.Animation.SpriteClip.Frames.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Animation.SpriteClipFrame>
+[unstable] DotNetGE.Animation.SpriteClip.Loops.get -> bool
+[unstable] DotNetGE.Animation.SpriteClip.Markers.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Animation.ClipMarker>
+[unstable] DotNetGE.Animation.SpriteClip.Playback.get -> DotNetGE.Sampling.Playback
+[unstable] DotNetGE.Animation.SpriteClip.SpriteClip(System.Collections.Generic.IEnumerable<DotNetGE.Animation.SpriteClipFrame>, DotNetGE.Sampling.PlaybackDirection, bool, System.Collections.Generic.IEnumerable<DotNetGE.Animation.ClipMarker>?) -> void
+[unstable] DotNetGE.Animation.SpriteClipException
+[unstable] DotNetGE.Animation.SpriteClipException.SpriteClipException(string) -> void
+[unstable] DotNetGE.Animation.SpriteClipFormat
+[unstable] DotNetGE.Animation.SpriteClipFormat.BakeText(string) -> byte[]
+[unstable] DotNetGE.Animation.SpriteClipFormat.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Animation.SpriteClip
+[unstable] DotNetGE.Animation.SpriteClipFormat.Encode(DotNetGE.Animation.SpriteClip) -> byte[]
+[unstable] DotNetGE.Animation.SpriteClipFormat.Kind = "sprite-clip" -> string
+[unstable] DotNetGE.Animation.SpriteClipFormat.ParseText(string) -> DotNetGE.Animation.SpriteClip
+[unstable] DotNetGE.Animation.SpriteClipFrame
+[unstable] DotNetGE.Animation.SpriteClipFrame.Duration.get -> float
+[unstable] DotNetGE.Animation.SpriteClipFrame.Equals(DotNetGE.Animation.SpriteClipFrame) -> bool
+[unstable] DotNetGE.Animation.SpriteClipFrame.Equals(object?) -> bool
+[unstable] DotNetGE.Animation.SpriteClipFrame.GetHashCode() -> int
+[unstable] DotNetGE.Animation.SpriteClipFrame.Image.get -> DotNetGE.Assets.AssetRef<DotNetGE.Graphics.SpriteAsset>
+[unstable] DotNetGE.Animation.SpriteClipFrame.SpriteClipFrame() -> void
+[unstable] DotNetGE.Animation.SpriteClipFrame.SpriteClipFrame(DotNetGE.Assets.AssetRef<DotNetGE.Graphics.SpriteAsset>, float) -> void
+[unstable] DotNetGE.Animation.SpriteClipFrame.operator !=(DotNetGE.Animation.SpriteClipFrame, DotNetGE.Animation.SpriteClipFrame) -> bool
+[unstable] DotNetGE.Animation.SpriteClipFrame.operator ==(DotNetGE.Animation.SpriteClipFrame, DotNetGE.Animation.SpriteClipFrame) -> bool
+[unstable] DotNetGE.Animation.SpriteClipLoader
+[unstable] DotNetGE.Animation.SpriteClipLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Animation.SpriteClip
+[unstable] DotNetGE.Animation.SpriteClipLoader.Kind.get -> string
+[unstable] DotNetGE.Animation.SpriteClipLoader.SpriteClipLoader() -> void
