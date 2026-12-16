@@ -1,0 +1,166 @@
+[unstable] DotNetGE.Particles.Emitter
+[unstable] DotNetGE.Particles.Emitter.CompletedFrame -> long
+[unstable] DotNetGE.Particles.Emitter.Create(DotNetGE.Particles.EmitterHandle, uint, bool) -> DotNetGE.Particles.Emitter
+[unstable] DotNetGE.Particles.Emitter.Definition -> DotNetGE.Particles.EmitterHandle
+[unstable] DotNetGE.Particles.Emitter.Emitter() -> void
+[unstable] DotNetGE.Particles.Emitter.FirstBlock -> int
+[unstable] DotNetGE.Particles.Emitter.Flags -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.Emitter.Seed -> uint
+[unstable] DotNetGE.Particles.Emitter.SpawnCount -> uint
+[unstable] DotNetGE.Particles.Emitter.SpawnStart -> uint
+[unstable] DotNetGE.Particles.Emitter.Spawned -> long
+[unstable] DotNetGE.Particles.Emitter.Stop() -> void
+[unstable] DotNetGE.Particles.Emitter.StopTime -> double
+[unstable] DotNetGE.Particles.Emitter.Time -> double
+[unstable] DotNetGE.Particles.EmitterDefinition
+[unstable] DotNetGE.Particles.EmitterDefinition.Acceleration.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Particles.EmitterDefinition.Acceleration.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.AngularVelocity.get -> DotNetGE.Particles.ParticleRange
+[unstable] DotNetGE.Particles.EmitterDefinition.AngularVelocity.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Blend.get -> DotNetGE.Particles.ParticleBlend
+[unstable] DotNetGE.Particles.EmitterDefinition.Blend.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.BlockSize = 64 -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.Blocks.get -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.Bursts.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Particles.ParticleBurst>
+[unstable] DotNetGE.Particles.EmitterDefinition.Bursts.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Capacity.get -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.ColorOverLife.get -> DotNetGE.Particles.ParticleGradient
+[unstable] DotNetGE.Particles.EmitterDefinition.ColorOverLife.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Drag.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.Drag.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Duration.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.Duration.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.EmitterDefinition() -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.FlipbookColumns.get -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.FlipbookColumns.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.FlipbookRows.get -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.FlipbookRows.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Lifetime.get -> DotNetGE.Particles.ParticleRange
+[unstable] DotNetGE.Particles.EmitterDefinition.Lifetime.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Looping.get -> bool
+[unstable] DotNetGE.Particles.EmitterDefinition.Looping.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.LutSize = 32 -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.MaxParticles.get -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.MaxParticles.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.MaxPlanes = 2 -> int
+[unstable] DotNetGE.Particles.EmitterDefinition.Name.get -> string
+[unstable] DotNetGE.Particles.EmitterDefinition.Name.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Planes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Particles.ParticlePlane>
+[unstable] DotNetGE.Particles.EmitterDefinition.Planes.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Rate.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.Rate.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Restitution.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.Restitution.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Rotation.get -> DotNetGE.Particles.ParticleRange
+[unstable] DotNetGE.Particles.EmitterDefinition.Rotation.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Shape.get -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterDefinition.Shape.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.ShapeSize.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Particles.EmitterDefinition.ShapeSize.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Size.get -> DotNetGE.Particles.ParticleRange
+[unstable] DotNetGE.Particles.EmitterDefinition.Size.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.SizeOverLife.get -> DotNetGE.Particles.ParticleCurve
+[unstable] DotNetGE.Particles.EmitterDefinition.SizeOverLife.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Space.get -> DotNetGE.Particles.ParticleSpace
+[unstable] DotNetGE.Particles.EmitterDefinition.Space.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Speed.get -> DotNetGE.Particles.ParticleRange
+[unstable] DotNetGE.Particles.EmitterDefinition.Speed.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.StartColorA.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Particles.EmitterDefinition.StartColorA.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.StartColorB.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Particles.EmitterDefinition.StartColorB.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.TurbulenceFrequency.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.TurbulenceFrequency.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.TurbulenceScroll.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.TurbulenceScroll.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.TurbulenceStrength.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.TurbulenceStrength.init -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.Validate() -> void
+[unstable] DotNetGE.Particles.EmitterDefinition.VelocityStretch.get -> float
+[unstable] DotNetGE.Particles.EmitterDefinition.VelocityStretch.init -> void
+[unstable] DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterFlags.Completed = 4 -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterFlags.DestroyOnComplete = 8 -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterFlags.None = 0 -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterFlags.Playing = 1 -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterFlags.SliceReady = 32 -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterFlags.Started = 16 -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterFlags.Stopped = 2 -> DotNetGE.Particles.EmitterFlags
+[unstable] DotNetGE.Particles.EmitterHandle
+[unstable] DotNetGE.Particles.EmitterHandle.EmitterHandle() -> void
+[unstable] DotNetGE.Particles.EmitterHandle.EmitterHandle(int) -> void
+[unstable] DotNetGE.Particles.EmitterHandle.IsNull.get -> bool
+[unstable] DotNetGE.Particles.EmitterHandle.Value.get -> int
+[unstable] DotNetGE.Particles.EmitterHandle.Value.init -> void
+[unstable] DotNetGE.Particles.EmitterPlayback
+[unstable] DotNetGE.Particles.EmitterPlayback.Advance(DotNetGE.Particles.EmitterDefinition, ref DotNetGE.Particles.Emitter, double, long) -> void
+[unstable] DotNetGE.Particles.EmitterPlayback.SpawnedBy(DotNetGE.Particles.EmitterDefinition, double) -> long
+[unstable] DotNetGE.Particles.EmitterRegistry
+[unstable] DotNetGE.Particles.EmitterRegistry.Count.get -> int
+[unstable] DotNetGE.Particles.EmitterRegistry.EmitterRegistry() -> void
+[unstable] DotNetGE.Particles.EmitterRegistry.Get(DotNetGE.Particles.EmitterHandle) -> DotNetGE.Particles.EmitterDefinition
+[unstable] DotNetGE.Particles.EmitterRegistry.Register(DotNetGE.Particles.EmitterDefinition) -> DotNetGE.Particles.EmitterHandle
+[unstable] DotNetGE.Particles.EmitterRegistry.TryGet(DotNetGE.Particles.EmitterHandle, out DotNetGE.Particles.EmitterDefinition) -> bool
+[unstable] DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterShape.Box = 3 -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterShape.Cone = 6 -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterShape.Disc = 4 -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterShape.Line = 1 -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterShape.Point = 0 -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterShape.Rect = 2 -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.EmitterShape.Sphere = 5 -> DotNetGE.Particles.EmitterShape
+[unstable] DotNetGE.Particles.ParticleBlend
+[unstable] DotNetGE.Particles.ParticleBlend.Additive = 2 -> DotNetGE.Particles.ParticleBlend
+[unstable] DotNetGE.Particles.ParticleBlend.Alpha = 0 -> DotNetGE.Particles.ParticleBlend
+[unstable] DotNetGE.Particles.ParticleBlend.Premultiplied = 1 -> DotNetGE.Particles.ParticleBlend
+[unstable] DotNetGE.Particles.ParticleBurst
+[unstable] DotNetGE.Particles.ParticleBurst.Count.get -> int
+[unstable] DotNetGE.Particles.ParticleBurst.Count.init -> void
+[unstable] DotNetGE.Particles.ParticleBurst.ParticleBurst() -> void
+[unstable] DotNetGE.Particles.ParticleBurst.ParticleBurst(float, int) -> void
+[unstable] DotNetGE.Particles.ParticleBurst.Time.get -> float
+[unstable] DotNetGE.Particles.ParticleBurst.Time.init -> void
+[unstable] DotNetGE.Particles.ParticleCurve
+[unstable] DotNetGE.Particles.ParticleCurve.Bake(System.Span<float>) -> void
+[unstable] DotNetGE.Particles.ParticleCurve.Evaluate(float) -> float
+[unstable] DotNetGE.Particles.ParticleCurve.Keys.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Particles.ParticleCurveKey>
+[unstable] DotNetGE.Particles.ParticleCurve.One.get -> DotNetGE.Particles.ParticleCurve
+[unstable] DotNetGE.Particles.ParticleCurve.ParticleCurve(System.Collections.Generic.IReadOnlyList<DotNetGE.Particles.ParticleCurveKey>) -> void
+[unstable] DotNetGE.Particles.ParticleCurveKey
+[unstable] DotNetGE.Particles.ParticleCurveKey.ParticleCurveKey() -> void
+[unstable] DotNetGE.Particles.ParticleCurveKey.ParticleCurveKey(float, float) -> void
+[unstable] DotNetGE.Particles.ParticleCurveKey.Time.get -> float
+[unstable] DotNetGE.Particles.ParticleCurveKey.Time.init -> void
+[unstable] DotNetGE.Particles.ParticleCurveKey.Value.get -> float
+[unstable] DotNetGE.Particles.ParticleCurveKey.Value.init -> void
+[unstable] DotNetGE.Particles.ParticleGradient
+[unstable] DotNetGE.Particles.ParticleGradient.Bake(System.Span<System.Numerics.Vector4>) -> void
+[unstable] DotNetGE.Particles.ParticleGradient.Evaluate(float) -> System.Numerics.Vector4
+[unstable] DotNetGE.Particles.ParticleGradient.Keys.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Particles.ParticleGradientKey>
+[unstable] DotNetGE.Particles.ParticleGradient.ParticleGradient(System.Collections.Generic.IReadOnlyList<DotNetGE.Particles.ParticleGradientKey>) -> void
+[unstable] DotNetGE.Particles.ParticleGradient.White.get -> DotNetGE.Particles.ParticleGradient
+[unstable] DotNetGE.Particles.ParticleGradientKey
+[unstable] DotNetGE.Particles.ParticleGradientKey.Color.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Particles.ParticleGradientKey.Color.init -> void
+[unstable] DotNetGE.Particles.ParticleGradientKey.ParticleGradientKey() -> void
+[unstable] DotNetGE.Particles.ParticleGradientKey.ParticleGradientKey(float, System.Numerics.Vector4) -> void
+[unstable] DotNetGE.Particles.ParticleGradientKey.Time.get -> float
+[unstable] DotNetGE.Particles.ParticleGradientKey.Time.init -> void
+[unstable] DotNetGE.Particles.ParticlePlane
+[unstable] DotNetGE.Particles.ParticlePlane.Normal.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Particles.ParticlePlane.Normal.init -> void
+[unstable] DotNetGE.Particles.ParticlePlane.Offset.get -> float
+[unstable] DotNetGE.Particles.ParticlePlane.Offset.init -> void
+[unstable] DotNetGE.Particles.ParticlePlane.ParticlePlane() -> void
+[unstable] DotNetGE.Particles.ParticlePlane.ParticlePlane(System.Numerics.Vector3, float) -> void
+[unstable] DotNetGE.Particles.ParticleRange
+[unstable] DotNetGE.Particles.ParticleRange.Max.get -> float
+[unstable] DotNetGE.Particles.ParticleRange.Max.init -> void
+[unstable] DotNetGE.Particles.ParticleRange.Min.get -> float
+[unstable] DotNetGE.Particles.ParticleRange.Min.init -> void
+[unstable] DotNetGE.Particles.ParticleRange.Of(float) -> DotNetGE.Particles.ParticleRange
+[unstable] DotNetGE.Particles.ParticleRange.ParticleRange() -> void
+[unstable] DotNetGE.Particles.ParticleRange.ParticleRange(float, float) -> void
+[unstable] DotNetGE.Particles.ParticleSpace
+[unstable] DotNetGE.Particles.ParticleSpace.Local = 1 -> DotNetGE.Particles.ParticleSpace
+[unstable] DotNetGE.Particles.ParticleSpace.World = 0 -> DotNetGE.Particles.ParticleSpace
