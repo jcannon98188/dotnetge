@@ -7,3 +7,5 @@ eng/oracles/*.json text eol=lf
 tests/corpus/** text eol=lf
 src/Renderer2D/SpriteShader.cs text eol=lf
 src/Gui.Renderer/GuiShader.cs text eol=lf
+src/Renderer3D/PbrShader.cs text eol=lf
+src/Renderer3D/ShadowShader.cs text eol=lf

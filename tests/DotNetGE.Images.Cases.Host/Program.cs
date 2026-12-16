@@ -7,7 +7,7 @@ using DotNetGE.Testing.Cases;
 // its own expectation (ADR 0020). Review the diff of the images like any other change.
 if (args.Length > 0 && args[0] == "record-goldens")
 {
-    return Goldens.Record(Console.Out);
+    return Goldens.Record(Console.Out, args.Skip(1).ToArray());
 }
 
 // The host advertises a capability for each Backend whose adapter the machine lists, and the Cases that need another are skipped (the count check still applies). Without a Vulkan 1.3

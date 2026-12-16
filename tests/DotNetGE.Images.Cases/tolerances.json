@@ -119,6 +119,30 @@
     "d3d12-text-mtsdf-edge-fraction": {
       "value": 0.001,
       "reason": "A pixel centre exactly on a quad edge may fall inside or outside by an ulp on another adapter; 0.001 of the 36864 texels is 36 texels, a small share of the several thousand texels at glyph edges, and a moved glyph or a broken field would change thousands. Measured: no texel differs by more than 1 level on WARP or on an NVIDIA RTX 2060 SUPER."
+    },
+    "pbr-channel": {
+      "value": 3,
+      "reason": "The surfaces are lit in single precision with GGX and Schlick terms that use pow and divisions, and the sRGB target encodes the result to 8 bits, so adapters round a lit texel by a step or two; interpolated normals and positions add a little. Three steps cover that and reject a changed light, a lost surface or a wrong colour."
+    },
+    "pbr-edge-fraction": {
+      "value": 0.01,
+      "reason": "Rasterizers may disagree on which texels the edges of the box, the plates and the ground cover and on the blended glass's edge: 0.01 of the 19200 texels is 192 texels, about a fifth of the roughly 1000 texels along those edges, so a rasterizer may disagree on a few edge texels but not on the shape."
+    },
+    "pbr-shadow-channel": {
+      "value": 3,
+      "reason": "As pbr-channel; the shadow map is a float depth the shader compares with a bias, so a texel in the penumbra of the 3 by 3 filter may be one ninth of the sun lighter or darker on another adapter, which is why the shadow's edge has its own fraction below."
+    },
+    "pbr-shadow-edge-fraction": {
+      "value": 0.015,
+      "reason": "The edges of the shape pbr-edge-fraction covers, and the edge of the shadow on the ground, whose texels depend on how the adapter rasterizes the shadow map's triangles and rounds the depth it stores; 0.015 of the 19200 texels is 288 texels, a few hundred more than the edges alone, and a lost shadow, a shadow moved by a texel of the map or acne on a lit surface would change thousands."
+    },
+    "pbr-probe": {
+      "value": 2,
+      "reason": "The expected texels are worked out by hand in linear light (the ambient light times the surface's colour) and stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both."
+    },
+    "pbr-shadow-agreement": {
+      "value": 2,
+      "reason": "A surface the shadow does not reach is lit by the same shader with the same inputs in both scenes, so it should be the same texel; the shadow's visibility factor of exactly 1 may still pass through a multiplication by 9 ninths that an adapter rounds differently by a step or two."
     }
   }
 }
