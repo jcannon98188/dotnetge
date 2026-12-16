@@ -13,7 +13,9 @@ export async function loadDotnetRuntime({ runtimeUrl, args = [], imports, log })
   const api = await dotnet.withApplicationArguments(...args).withModuleConfig({ out: (l) => log('info', l), err: (l) => log('error', l) }).create();
   api.setModuleImports('dotnetge-host', imports);
   const exports = (await api.getAssemblyExports('DotNetGE.Platform.Browser.dll')).DotNetGE.Platform.Browser.BrowserHost;
-  return { exports, run: () => api.runMain() };
+  // The size of the WebAssembly linear memory (ADR 0006's budget): the runtime's heap view is as long as the memory is.
+  const memoryBytes = () => api.Module?.HEAPU8?.byteLength ?? 0;
+  return { exports, run: () => api.runMain(), memoryBytes };
 }
 
 /** The animation-frame timer: `requestAnimationFrame` where the global scope has one, a 16 ms timer where it does not (a worker in some browsers). */
@@ -38,6 +40,17 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
   let handle = 0;
   let started = false;
   let readyInfo = null;
+  let memoryBytes = () => 0;
+  let announcedMemory = -1;
+
+  /** Tells the Shim the size of the runtime's linear memory when it has changed since the last announcement (it only ever grows). */
+  const announceMemory = () => {
+    const bytes = memoryBytes();
+    if (bytes > 0 && bytes !== announcedMemory) {
+      announcedMemory = bytes;
+      post({ type: 'memory', bytes });
+    }
+  };
 
   const failed = (reasonCode, detail) => { running = false; post({ type: 'failed', reasonCode, detail }); };
   const log = (level, text) => post({ type: 'log', level, text });
@@ -50,6 +63,7 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
       failed(ReasonCode.bootFailed, `The Game stopped: ${error?.message ?? error}`);
       return;
     }
+    announceMemory();
     if (running) handle = scheduler.request(loop);
   }
 
@@ -80,6 +94,7 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     try {
       const runtime = await loadRuntime({ runtimeUrl: message.runtimeUrl, args: message.appArgs ?? [], imports, log });
       exports = runtime.exports;
+      memoryBytes = runtime.memoryBytes ?? memoryBytes;
       await runtime.run();
     } catch (error) {
       failed(ReasonCode.bootFailed, `The runtime did not start: ${error?.message ?? error}`);
@@ -98,6 +113,7 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     exports.Post(new Uint8Array(encodeSurface(surface.width, surface.height, surface.scale)));
     running = true;
     post({ type: 'ready', protocol: PROTOCOL_VERSION, interfaceVersion: INTERFACE_VERSION });
+    announceMemory();
     handle = scheduler.request(loop);
   }
 

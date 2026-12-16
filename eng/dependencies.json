@@ -40,6 +40,7 @@
     "DotNetGE.Gui.Cases.Host": { "projects": ["DotNetGE.Gui.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Gui.Cases.Host.Wasm": { "projects": ["DotNetGE.Gui.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Gui.Renderer": { "projects": ["DotNetGE.Gui", "DotNetGE.Graphics"], "packages": [] },
+    "DotNetGE.Launcher.Browser.Smoke": { "projects": ["DotNetGE.Core", "DotNetGE.Launcher.Generators", "DotNetGE.Platform.Browser", "DotNetGE.Rhi", "DotNetGE.Rhi.WebGpu"], "packages": [] },
     "DotNetGE.Launcher.Generators": { "projects": [], "packages": ["Microsoft.CodeAnalysis.CSharp"] },
     "DotNetGE.Launcher.Generators.Tests": { "projects": ["DotNetGE.Launcher.Generators", "DotNetGE.Rhi", "DotNetGE.Rhi.Null"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
     "DotNetGE.Net": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators"], "packages": [] },

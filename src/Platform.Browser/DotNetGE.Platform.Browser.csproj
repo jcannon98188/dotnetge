@@ -8,6 +8,9 @@
   <ItemGroup>
     <!-- The Shim, Worker Host and storage modules ship beside the assembly; a game's page serves them from the dotnetge-browser folder of the package. -->
     <None Include="js\*.mjs" Pack="true" PackagePath="dotnetge-browser" />
+    <!-- The page and boot module of the browser Launcher, and the props and targets that publish them with the Boot Manifest (ADR 0006, ADR 0022). -->
+    <None Include="launcher\*" Pack="true" PackagePath="dotnetge-browser\launcher" />
+    <None Include="build\*.props;build\*.targets" Pack="true" PackagePath="build" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Core\DotNetGE.Core.csproj" />

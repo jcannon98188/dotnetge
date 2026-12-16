@@ -1,0 +1,54 @@
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace DotNetGE.Build.Tests;
+
+/// <summary>What the browser lane reads back from the driver page of a published Launcher (tests/DotNetGE.Launcher.Browser.Smoke/smoke.mjs).</summary>
+[TestClass]
+public sealed class BrowserRunTests
+{
+    private const string Good = """
+        {"event":"run-start","registered":2}
+        {"event":"case","name":"Launcher.Browser.A","capabilities":[],"outcome":"passed","durationMs":1}
+        {"event":"case","name":"Launcher.Browser.B","capabilities":[],"outcome":"passed","durationMs":1}
+        {"event":"browser-run","placement":"worker","linearMemoryBytes":33554432,"title":"smoke:frame:60"}
+        {"event":"run-end","total":2,"passed":2,"failed":0,"skipped":0,"ok":true}
+        """;
+
+    [TestMethod]
+    public void A_passing_run_reports_its_placement_and_the_linear_memory_it_reached()
+    {
+        var run = BrowserRun.Parse(Good);
+
+        Assert.AreEqual(0, run.Problems.Count, string.Join("\n", run.Problems));
+        Assert.AreEqual("worker", run.Placement);
+        Assert.AreEqual(33554432L, run.LinearMemoryBytes);
+    }
+
+    [TestMethod]
+    public void A_failed_Case_is_a_problem_that_names_it()
+    {
+        var run = BrowserRun.Parse(Good.Replace("\"name\":\"Launcher.Browser.B\",\"capabilities\":[],\"outcome\":\"passed\"", "\"name\":\"Launcher.Browser.B\",\"capabilities\":[],\"outcome\":\"failed\",\"message\":\"no frames\"", System.StringComparison.Ordinal)
+            .Replace("\"failed\":0,\"skipped\":0,\"ok\":true", "\"failed\":1,\"skipped\":0,\"ok\":false", System.StringComparison.Ordinal));
+
+        Assert.IsTrue(run.Problems.Exists(p => p.Contains("Launcher.Browser.B", System.StringComparison.Ordinal) && p.Contains("no frames", System.StringComparison.Ordinal)), string.Join("\n", run.Problems));
+    }
+
+    [TestMethod]
+    public void A_run_that_never_finished_is_a_problem()
+    {
+        var run = BrowserRun.Parse("{\"event\":\"run-start\",\"registered\":2}\n");
+
+        Assert.IsTrue(run.Problems.Count > 0);
+        Assert.IsTrue(run.Problems.Exists(p => p.Contains("never finished", System.StringComparison.Ordinal)), string.Join("\n", run.Problems));
+    }
+
+    [TestMethod]
+    public void A_run_with_no_memory_measurement_is_a_problem_because_the_budget_could_not_be_checked()
+    {
+        var run = BrowserRun.Parse(string.Join("\n", Good.Split('\n').Where(l => !l.Contains("browser-run", System.StringComparison.Ordinal))));
+
+        Assert.IsTrue(run.Problems.Exists(p => p.Contains("linear memory", System.StringComparison.Ordinal)), string.Join("\n", run.Problems));
+        Assert.AreEqual(0L, run.LinearMemoryBytes);
+    }
+}
