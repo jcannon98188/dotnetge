@@ -34,7 +34,12 @@
       "name": "Rhi.Null",
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
-      "expectedCount": 46
+      "expectedCount": 72
+    },
+    {
+      "name": "Rhi.Vulkan",
+      "host": "tests/DotNetGE.Rhi.Vulkan.Host",
+      "expectedCount": 72
     },
     {
       "name": "TextUnicode",

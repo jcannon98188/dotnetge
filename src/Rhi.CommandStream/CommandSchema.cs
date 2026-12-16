@@ -104,6 +104,11 @@ public static class CommandSchema
         Spec(Opcode.WriteBuffer, ("buffer", FieldKind.U64), ("offset", FieldKind.U64), ("data", FieldKind.Bytes)),
         Spec(Opcode.WriteTexture, ("texture", FieldKind.U64), ("mipLevel", FieldKind.U32), ("originX", FieldKind.U32), ("originY", FieldKind.U32), ("width", FieldKind.U32), ("height", FieldKind.U32), ("bytesPerRow", FieldKind.U32), ("data", FieldKind.Bytes)),
 
+        // A readback carries a destination arena offset and a request id on the wire (ADR 0021); the null Backend keeps only the request id, which is the
+        // order of requests within the Frame.
+        Spec(Opcode.ReadBuffer, ("buffer", FieldKind.U64), ("offset", FieldKind.U64), ("size", FieldKind.U64), ("requestId", FieldKind.U32)),
+        Spec(Opcode.ReadTexture, ("texture", FieldKind.U64), ("mipLevel", FieldKind.U32), ("size", FieldKind.U64), ("requestId", FieldKind.U32)),
+
         // colorOps: two u32 per attachment: load op, store op. clearColors: four floats per attachment.
         Spec(Opcode.BeginRenderPass, ("label", FieldKind.Utf8), ("colorTextures", FieldKind.U64Array), ("colorOps", FieldKind.U32Array), ("clearColors", FieldKind.F32Array), ("depthTexture", FieldKind.U64), ("depthLoadOp", FieldKind.U32), ("depthStoreOp", FieldKind.U32), ("depthClear", FieldKind.F32)),
         Spec(Opcode.EndRenderPass),

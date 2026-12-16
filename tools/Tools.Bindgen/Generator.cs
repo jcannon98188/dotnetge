@@ -11,12 +11,15 @@ public sealed record GeneratedFile(string Name, string Content);
 /// <summary>What <see cref="Generator.Generate"/> writes: the bound functions, constants and types as C#, and the C layout table the tests check them against.</summary>
 public sealed class GeneratedOutput
 {
-    internal GeneratedOutput(string types, string constants, string functions, string layout)
+    private readonly string _prefix;
+
+    internal GeneratedOutput(string types, string constants, string functions, string layout, string prefix = "Sdl3")
     {
         Types = types;
         Constants = constants;
         Functions = functions;
         Layout = layout;
+        _prefix = prefix;
     }
 
     /// <summary>The enums and structs.</summary>
@@ -34,13 +37,13 @@ public sealed class GeneratedOutput
     /// <summary>The files destined for the bindings project.</summary>
     public IReadOnlyList<GeneratedFile> BindingFiles =>
     [
-        new GeneratedFile("Sdl3.Types.g.cs", Types),
-        new GeneratedFile("Sdl3.Constants.g.cs", Constants),
-        new GeneratedFile("Sdl3.Functions.g.cs", Functions),
+        new GeneratedFile(_prefix + ".Types.g.cs", Types),
+        new GeneratedFile(_prefix + ".Constants.g.cs", Constants),
+        new GeneratedFile(_prefix + ".Functions.g.cs", Functions),
     ];
 
     /// <summary>The file destined for the test project.</summary>
-    public GeneratedFile LayoutFile => new("Sdl3Layout.g.cs", Layout);
+    public GeneratedFile LayoutFile => new(_prefix + "Layout.g.cs", Layout);
 }
 
 /// <summary>

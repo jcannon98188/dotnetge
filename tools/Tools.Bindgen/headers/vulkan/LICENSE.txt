@@ -1,0 +1,7 @@
+vk.xml (the Vulkan API Registry, header version 1.4.363, taken from the LunarG Vulkan SDK 1.4.363.0) is
+
+Copyright 2015-2026 The Khronos Group Inc.
+SPDX-License-Identifier: Apache-2.0 OR MIT
+
+It is the normative machine-readable definition of the Vulkan API, maintained in the KhronosGroup/Vulkan-Headers repository
+(registry/vk.xml). It is committed verbatim; the generator reads the subset that tools/Tools.Bindgen/vulkan.bindgen.json names.
