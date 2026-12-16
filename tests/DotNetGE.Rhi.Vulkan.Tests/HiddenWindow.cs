@@ -11,6 +11,9 @@ namespace DotNetGE.Rhi.Vulkan.Tests;
 internal sealed class HiddenWindow : IDisposable
 {
     private const uint WsPopup = 0x80000000;
+    private const uint SwpNoMove = 0x0002;
+    private const uint SwpNoZOrder = 0x0004;
+    private const uint SwpNoActivate = 0x0010;
     private nint _handle;
 
     public HiddenWindow()
@@ -26,7 +29,18 @@ internal sealed class HiddenWindow : IDisposable
 
     public nint Instance { get; }
 
+    public nint Handle => _handle;
+
     public NativeWindow Native => new(NativeWindowKind.Win32, Instance, _handle);
+
+    /// <summary>Resizes the window as the user would: the swapchain of a surface takes the window's real size.</summary>
+    public void Resize(int width, int height)
+    {
+        if (!SetWindowPos(_handle, 0, 0, 0, width, height, SwpNoMove | SwpNoZOrder | SwpNoActivate))
+        {
+            throw new InvalidOperationException($"SetWindowPos failed: {Marshal.GetLastWin32Error()}.");
+        }
+    }
 
     public SurfaceTarget Target(uint generation, uint width = 64, uint height = 64) => new(Native, width, height, generation);
 
@@ -41,6 +55,10 @@ internal sealed class HiddenWindow : IDisposable
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern nint CreateWindowExW(uint exStyle, string className, string windowName, uint style, int x, int y, int width, int height, nint parent, nint menu, nint instance, nint param);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

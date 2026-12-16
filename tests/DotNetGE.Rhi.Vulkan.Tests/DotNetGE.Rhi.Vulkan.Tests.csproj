@@ -22,6 +22,8 @@
     <PackageReference Include="MSTest" />
     <ProjectReference Include="..\..\src\Bindings.Vulkan\DotNetGE.Bindings.Vulkan.csproj" />
     <ProjectReference Include="..\..\src\Conformance.Rhi\DotNetGE.Conformance.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
     <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />

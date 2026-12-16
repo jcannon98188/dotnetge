@@ -128,7 +128,7 @@
     "DotNetGE.Rhi.Null.Tests": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi", "DotNetGE.Rhi.CommandStream", "DotNetGE.Rhi.Null", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
     "DotNetGE.Rhi.Vulkan": { "projects": ["DotNetGE.Rhi", "DotNetGE.Bindings.Vulkan"], "packages": [] },
     "DotNetGE.Rhi.Vulkan.Host": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi.Vulkan"], "packages": [] },
-    "DotNetGE.Rhi.Vulkan.Tests": { "projects": ["DotNetGE.Bindings.Vulkan", "DotNetGE.Conformance.Rhi", "DotNetGE.Rhi", "DotNetGE.Rhi.Vulkan", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
+    "DotNetGE.Rhi.Vulkan.Tests": { "projects": ["DotNetGE.Bindings.Vulkan", "DotNetGE.Conformance.Rhi", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Rhi", "DotNetGE.Rhi.Vulkan", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
     "DotNetGE.Rhi.WebGpu": { "projects": ["DotNetGE.Rhi", "DotNetGE.Rhi.CommandStream"], "packages": [] },
     "DotNetGE.Rhi.WebGpu.Host.Wasm": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi.WebGpu"], "packages": [] },
     "DotNetGE.Rhi.WebGpu.Tests": { "projects": ["DotNetGE.Rhi", "DotNetGE.Rhi.CommandStream", "DotNetGE.Rhi.WebGpu"], "packages": ["MSTest"] },
