@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The engine's own shaders, compiled at build time (ADR 0009): before this project compiles, the engine shader compiler (tools/Tools.EngineShaders) turns the WGSL the renderers carry
+    into SPIR-V and DXIL and writes them as C# data into obj/, which is compiled in. The data is plain static bytes, so there is no resource lookup and no reflection (ADR 0027), and a
+    Launcher that references this project runs without a single shader supplied by the Game. The tool is referenced only to be built first and run; nothing of it is linked in.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\tools\Tools.EngineShaders\DotNetGE.Tools.EngineShaders.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CompileEngineShaders" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFile" DependsOnTargets="ResolveProjectReferences">
+    <PropertyGroup>
+      <EngineShadersGeneratedFile>$(IntermediateOutputPath)EngineShaderData.g.cs</EngineShadersGeneratedFile>
+      <EngineShadersDotnet>$(DOTNET_HOST_PATH)</EngineShadersDotnet>
+      <EngineShadersDotnet Condition="'$(EngineShadersDotnet)' == ''">dotnet</EngineShadersDotnet>
+    </PropertyGroup>
+    <MSBuild Projects="..\..\tools\Tools.EngineShaders\DotNetGE.Tools.EngineShaders.csproj" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="EngineShadersToolPath" />
+    </MSBuild>
+    <Exec Command="&quot;$(EngineShadersDotnet)&quot; &quot;$(EngineShadersToolPath)&quot; &quot;$(MSBuildProjectDirectory)/$(EngineShadersGeneratedFile)&quot;" />
+    <ItemGroup>
+      <Compile Include="$(EngineShadersGeneratedFile)" />
+      <FileWrites Include="$(EngineShadersGeneratedFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

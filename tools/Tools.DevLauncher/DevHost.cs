@@ -41,6 +41,8 @@ public sealed class DevHost : IDisposable
 {
     private readonly string _modulePath;
     private readonly IReadOnlyList<ComponentDescriptor> _hostComponents;
+    private readonly IReadOnlyList<SystemDescriptor> _hostSystems = [];
+    private readonly Action<World>? _worldReplaced;
     private GameModule _module;
     private bool _disposed;
 
@@ -48,10 +50,24 @@ public sealed class DevHost : IDisposable
     /// <param name="modulePath">The built Game Module assembly.</param>
     /// <param name="options">How the Game steps time and what it hosts; its <see cref="GameOptions.Components"/> are filled in from the module when null.</param>
     /// <param name="hostComponents">Components the host or the engine adds to the Game's World besides the module's own (they are never reloaded, so they must not change).</param>
+    /// <param name="hostSystems">
+    /// Makes the Systems the host runs beside the module's (the engine's Renderers and Transform Systems), given the Game they will run in, because they need its Services. It is called once, when the Game
+    /// exists and before its first Frame, and the Systems it returns join the Schedule of every build of the module, so a Reload keeps them.
+    /// </param>
+    /// <param name="worldReplaced">
+    /// Called with the Game's World once the Game is made (after the host Systems' World is in place) and with the new World after every successful Reload, before the next Frame: a host Service that is bound to a
+    /// World (the GUI Service) learns here where the Game's World is now.
+    /// </param>
     /// <exception cref="ModuleLoadException">The module could not be loaded.</exception>
-    public DevHost(string modulePath, GameOptions? options = null, IEnumerable<ComponentDescriptor>? hostComponents = null)
+    public DevHost(
+        string modulePath,
+        GameOptions? options = null,
+        IEnumerable<ComponentDescriptor>? hostComponents = null,
+        Func<Game, IReadOnlyList<SystemDescriptor>>? hostSystems = null,
+        Action<World>? worldReplaced = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(modulePath);
+        _worldReplaced = worldReplaced;
         _modulePath = System.IO.Path.GetFullPath(modulePath);
         _hostComponents = hostComponents is null ? [] : [.. hostComponents];
         _module = GameModule.Load(_modulePath);
@@ -60,6 +76,26 @@ public sealed class DevHost : IDisposable
             options ??= new GameOptions();
             options.Components ??= AllComponents(_module);
             Game = new Game(_module.Systems, options);
+            if (hostSystems is not null)
+            {
+                _hostSystems = hostSystems(Game);
+                if (_hostSystems.Count > 0)
+                {
+                    // The Game's Services exist only now, so the Schedule that has the host's Systems is made now: the World has run no Frame, so replacing it loses nothing.
+                    var world = new World();
+                    try
+                    {
+                        Game.ReloadWorlds([new WorldReplacement(world, new Schedule(WithHostSystems(_module.Systems)))], null);
+                    }
+                    catch
+                    {
+                        world.Dispose();
+                        throw;
+                    }
+                }
+            }
+
+            _worldReplaced?.Invoke(Game.Worlds[0]);
         }
         catch
         {
@@ -107,7 +143,7 @@ public sealed class DevHost : IDisposable
                 var restored = World.Restore(migrated, current);
                 try
                 {
-                    built.Add(new WorldReplacement(restored, new Schedule(next.Systems)));
+                    built.Add(new WorldReplacement(restored, new Schedule(WithHostSystems(next.Systems))));
                 }
                 catch
                 {
@@ -135,6 +171,7 @@ public sealed class DevHost : IDisposable
         _module = next;
         replaced.Dispose();
         ReloadCount++;
+        _worldReplaced?.Invoke(Game.Worlds[0]);
         return new ReloadResult(true, frame, null, notes);
     }
 
@@ -150,6 +187,8 @@ public sealed class DevHost : IDisposable
         Game.Dispose();
         _module.Dispose();
     }
+
+    private IEnumerable<SystemDescriptor> WithHostSystems(IReadOnlyList<SystemDescriptor> moduleSystems) => _hostSystems.Count == 0 ? moduleSystems : [.. moduleSystems, .. _hostSystems];
 
     private List<ComponentDescriptor> AllComponents(GameModule module)
     {

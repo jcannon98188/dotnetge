@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The engine shader compiler (ADR 0009): compiles the WGSL that the renderers carry with our Shader Compiler to SPIR-V (Vulkan) and DXIL (D3D12) and writes C# that holds the bytes of
+    every module, for DotNetGE.EngineShaders to compile in. It runs as a build step of that project, so a Launcher needs no shader supplied by a Game. It lives under tools/ because it is
+    build machinery, and so is allowed to reference the compiler; the library it feeds only references the RHI.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotNetGE.Tools.EngineShaders</AssemblyName>
+    <RootNamespace>DotNetGE.Tools.EngineShaders</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
+    <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
+    <ProjectReference Include="..\..\src\Renderer3D\DotNetGE.Renderer3D.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
+    <ProjectReference Include="..\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
+  </ItemGroup>
+</Project>

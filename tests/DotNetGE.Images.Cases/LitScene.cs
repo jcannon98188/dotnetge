@@ -52,7 +52,8 @@ internal sealed class LitScene : Scene
         var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("sprites", SpriteShader.Wgsl), "sprites");
         var litShader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("lit-sprites", LitSpriteShader.Wgsl), "lit sprites");
         using var renderer = new SpriteRenderer(device, shader, litShader, TextureFormat.Rgba8UnormSrgb);
-        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "lit scene"));
+        using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
+        var target = graphics.Backbuffer;
 
         var camera = Camera.Orthographic(4);
         camera.ClearColor = new Vector4(0, 0, 0, 1);
@@ -79,12 +80,11 @@ internal sealed class LitScene : Scene
             }
         }
 
-        var encoder = device.CreateCommandEncoder("lit scene");
+        var encoder = graphics.CreateCommandEncoder("lit scene");
         var stats = renderer.Record(encoder, new SpriteRenderTarget(target, (uint)Width, (uint)Height), [new SpriteCameraInput(camera, identity, 1)], sprites, [], lighting);
         encoder.Finish();
-        device.Queue.Submit(encoder);
         Assert.True(stats.Passes == 1 && stats.Sprites == 2, $"{Name}: the renderer drew {stats} but should have made 1 pass over 2 sprites");
-        return ReadBack(device, target);
+        return ReadBack(graphics);
     }
 
     private static AssetService LoadAtlas(Device device)

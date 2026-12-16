@@ -1,5 +1,7 @@
 ﻿using System;
 using DotNetGE.Ecs;
+using DotNetGE.Graphics;
+using DotNetGE.Hosting;
 using DotNetGE.Rhi;
 using DotNetGE.Testing.Cases;
 using DotNetGE.Text.Atlas;
@@ -71,9 +73,31 @@ internal class Scene
     }
 
     /// <summary>Reads the target back as tightly packed Rgba8 rows, the first row at the top, after ending frames until the Backend has the pixels; fails the Case if it never does or the Device reported anything.</summary>
-    protected byte[] ReadBack(Device device, TextureHandle target)
+    protected byte[] ReadBack(Device device, TextureHandle target) => Complete(device, device.Queue.ReadTexture(target, 0));
+
+    /// <summary>
+    /// Begins a Frame of the Graphics Service (ADR 0008) over the Device with an offscreen backbuffer of the scene's size and <paramref name="format"/>, which is not cleared (the scene's own pass clears it).
+    /// The Renderers draw into <see cref="GraphicsService.Backbuffer"/> with encoders from <see cref="GraphicsService.CreateCommandEncoder"/>, and <see cref="ReadBack(GraphicsService)"/> ends the Frame.
+    /// </summary>
+    protected GraphicsService BeginFrame(Device device, TextureFormat format)
     {
-        var readback = device.Queue.ReadTexture(target, 0);
+        var graphics = new GraphicsService(device, new GraphicsOptions { PresentToSurface = false, OffscreenFormat = format, ClearColor = null });
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(Width, Height, 1f, 1)));
+        Assert.True(graphics.HasBackbuffer && graphics.BackbufferWidth == (uint)Width && graphics.BackbufferHeight == (uint)Height, $"{Name}: the Graphics Service gave no backbuffer of {Width} by {Height}");
+        return graphics;
+    }
+
+    /// <summary>Submits what the Renderers recorded in order, ends the Service's Frame and reads the backbuffer back (see <see cref="ReadBack(Device, TextureHandle)"/>).</summary>
+    protected byte[] ReadBack(GraphicsService graphics)
+    {
+        graphics.SubmitFinished();
+        var readback = graphics.Device.Queue.ReadTexture(graphics.Backbuffer, 0);
+        graphics.EndRender();
+        return Complete(graphics.Device, readback);
+    }
+
+    private byte[] Complete(Device device, Readback readback)
+    {
         for (var frame = 0; frame < 600 && !readback.IsComplete; frame++)
         {
             if (readback.IsFailed)

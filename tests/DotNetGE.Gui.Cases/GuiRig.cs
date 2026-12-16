@@ -128,11 +128,12 @@ public sealed class GuiRig : IDisposable
     private readonly List<RecordedFrame> _recorded = [];
     private (FrameRequest Request, InputEvent[] Events, char[] Text, byte[] Data)? _seen;
 
-    public GuiRig(Action<GameOptions>? configure = null, Snapshot? restore = null)
+    public GuiRig(Action<GameOptions>? configure = null, Snapshot? restore = null, Action<GuiHost>? prepare = null)
     {
         Options = new GameOptions { FixedUpdatesPerSecond = GuiHost.Hz };
         configure?.Invoke(Options);
         Host = new GuiHost(Options, restore);
+        prepare?.Invoke(Host);
         Layer = new HeadlessPlatformLayer();
         Layer.Run(Host.Game);
         var platform = Host.Game.Services.Get<PlatformService>();

@@ -102,19 +102,19 @@ internal sealed class TilemapScene : Scene
 
         var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("sprites", SpriteShader.Wgsl), "sprites");
         using var renderer = new SpriteRenderer(device, shader, TextureFormat.Rgba8UnormSrgb);
-        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: Name));
+        using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
+        var target = graphics.Backbuffer;
 
         var camera = Camera.Orthographic(4);
         camera.ClearColor = new Vector4(1, 0, 1, 1);
         var identity = new DotNetGE.Transforms.WorldTransform { Matrix = Matrix4x4.Identity };
         var candidate = new TilemapCandidate(1, Matrix4x4.CreateTranslation(_origin), map, new Vector4(1, 1, 1, 1), 0, 0, PixelsPerUnit);
 
-        var encoder = device.CreateCommandEncoder(Name);
+        var encoder = graphics.CreateCommandEncoder(Name);
         var stats = renderer.Record(encoder, new SpriteRenderTarget(target, (uint)Width, (uint)Height), [new SpriteCameraInput(camera, identity, 1)], [], [candidate]);
         encoder.Finish();
-        device.Queue.Submit(encoder);
         Assert.True(stats.Passes == 1 && stats.Sprites > 0, $"{Name}: the renderer drew {stats} but should have made 1 pass over the map's tiles");
-        return ReadBack(device, target);
+        return ReadBack(graphics);
     }
 
     private const string TilemapPath = "level.tmj";

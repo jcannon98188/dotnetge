@@ -38,7 +38,7 @@ public static class MeshSystems
     /// the Service hands out and submits, in System order, at the end of the Render Phase. The Renderer must have been made on the Service's Device, with the Service's <see cref="GraphicsService.BackbufferFormat"/>
     /// and, so the Renderers share their render targets, its <see cref="GraphicsService.TransientTextures"/>.
     /// </summary>
-    /// <exception cref="ArgumentException">The Renderer is on another Device than the Service.</exception>
+    /// <exception cref="ArgumentException">The Renderer is on another Device than the Service, or draws into targets of another format than the Service's backbuffer.</exception>
     public static IReadOnlyList<SystemDescriptor> Create(MeshRenderer renderer, AssetService assets, Func<double> interpolationAlpha, GraphicsService graphics)
     {
         ArgumentNullException.ThrowIfNull(renderer);
@@ -46,6 +46,11 @@ public static class MeshSystems
         if (renderer.Device != graphics.Device)
         {
             throw new ArgumentException("The Renderer draws on another Device than the Graphics Service.", nameof(renderer));
+        }
+
+        if (renderer.TargetFormat != graphics.BackbufferFormat)
+        {
+            throw new ArgumentException($"The Renderer draws into {renderer.TargetFormat} targets and the Graphics Service's backbuffer is {graphics.BackbufferFormat}.", nameof(renderer));
         }
 
         return CreateSystems(

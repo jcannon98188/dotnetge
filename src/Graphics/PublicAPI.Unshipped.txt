@@ -423,6 +423,8 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.GraphicsOptions.OffscreenBackbuffer.init -> void
 [unstable] DotNetGE.Graphics.GraphicsOptions.OffscreenFormat.get -> DotNetGE.Rhi.TextureFormat
 [unstable] DotNetGE.Graphics.GraphicsOptions.OffscreenFormat.init -> void
+[unstable] DotNetGE.Graphics.GraphicsOptions.PresentToSurface.get -> bool
+[unstable] DotNetGE.Graphics.GraphicsOptions.PresentToSurface.init -> void
 [unstable] DotNetGE.Graphics.GraphicsOptions.TransientFramesBeforeEviction.get -> int
 [unstable] DotNetGE.Graphics.GraphicsOptions.TransientFramesBeforeEviction.init -> void
 [unstable] DotNetGE.Graphics.GraphicsOptions.GraphicsOptions() -> void

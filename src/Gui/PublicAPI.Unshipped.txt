@@ -227,6 +227,7 @@ DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
 [unstable] DotNetGE.Gui.GuiService.LayoutSystemName = "DotNetGE.Gui.Layout" -> string
 [unstable] DotNetGE.Gui.GuiService.Systems() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Gui.GuiService.Themes.get -> DotNetGE.Gui.GuiThemeSet
+[unstable] DotNetGE.Gui.GuiService.UseWorld(DotNetGE.Ecs.World) -> void
 [unstable] DotNetGE.Gui.GuiState
 [unstable] DotNetGE.Gui.GuiState.Flags -> DotNetGE.Gui.GuiStateFlags
 [unstable] DotNetGE.Gui.GuiState.GuiState() -> void

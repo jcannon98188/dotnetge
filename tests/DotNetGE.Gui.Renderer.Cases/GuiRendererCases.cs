@@ -396,7 +396,7 @@ public static class GuiRendererCases
         var (world, root) = Fixtures.Tree(200f, 100f);
         GuiNodes.Create(world, root, GuiRole.Button, Fixtures.Row(40f));
         Fixtures.Layout(world);
-        using var graphics = new GraphicsService(stage.Device);
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = TextureFormat.Rgba8UnormSrgb });
         var system = GuiSystems.Create(stage.Renderer, themes, stage.Rig.Assets, graphics).Single();
 
         graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(0, 0, 1f, 2), LifecycleState.Hidden));
@@ -414,6 +414,15 @@ public static class GuiRendererCases
         using var other = new GraphicsService(DeviceFactory.Create(new Rhi.Null.NullBackend()));
 
         Assert.Throws<ArgumentException>(() => GuiSystems.Create(stage.Renderer, Fixtures.Themes(), stage.Rig.Assets, other));
+    }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_whose_backbuffer_is_of_another_format_is_refused()
+    {
+        var stage = Stage.Create(Fixtures.OnePage());
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = TextureFormat.Rgba8Unorm });
+
+        Assert.Throws<ArgumentException>(() => GuiSystems.Create(stage.Renderer, Fixtures.Themes(), stage.Rig.Assets, graphics));
     }
 
     [Case]

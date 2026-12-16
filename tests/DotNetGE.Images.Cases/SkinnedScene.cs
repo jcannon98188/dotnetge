@@ -208,9 +208,9 @@ internal sealed class SkinnedScene : Scene
         var shadow = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-shadow", ShadowShader.Wgsl), "pbr shadow");
         var skinnedPbr = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-skinned", PbrShader.SkinnedWgsl), "pbr skinned");
         var skinnedShadow = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-shadow-skinned", ShadowShader.SkinnedWgsl), "pbr shadow skinned");
-        using var pool = new TransientTexturePool(device);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, pool, 1024, skinnedPbr, skinnedShadow);
-        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "skinned scene"));
+        using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
+        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024, skinnedPbr, skinnedShadow);
+        var target = graphics.Backbuffer;
 
         MeshCandidate Place(ulong entity, string mesh, Matrix4x4 world, MeshInstanceFlags flags = MeshInstanceFlags.None, MeshDeformation? deformation = null) =>
             new(entity, world, models.GetMesh(mesh), null, 0, flags, deformation);
@@ -234,12 +234,11 @@ internal sealed class SkinnedScene : Scene
             lights = [new(MeshLightKind.Ambient, Vector3.Zero, Vector3.Zero, Vector3.One, 0, false)];
         }
 
-        var encoder = device.CreateCommandEncoder("skinned scene");
+        var encoder = graphics.CreateCommandEncoder("skinned scene");
         var stats = renderer.Record(encoder, new MeshRenderTarget(target, (uint)Width, (uint)Height), [new MeshCameraInput(Camera(), CameraTransform(), 1)], meshes.ToArray(), lights);
         encoder.Finish();
-        device.Queue.Submit(encoder);
         Assert.True(stats.Passes == (Shadows ? 2 : 1), $"{Name}: the renderer made {stats.Passes} passes but should have made {(Shadows ? 2 : 1)}");
-        return ReadBack(device, target);
+        return ReadBack(graphics);
     }
 
     /// <summary>The model: the two ribbons, and the ground of the shadow scene.</summary>

@@ -13,8 +13,15 @@ public sealed class GraphicsOptions
     public Color? ClearColor { get; init; } = new Color(0f, 0f, 0f, 1f);
 
     /// <summary>
-    /// Whether a Device that cannot present (the null Backend, or a Vulkan Backend used offline) gets an offscreen backbuffer of the Surface's size, so Renderers draw the same way
-    /// whether or not there is a window. Without it such a Device has no backbuffer.
+    /// Whether the backbuffer is the swapchain of the Surface's window when the Device can present (the default, which a Game wants). False makes the Service ignore the window and the Backend's
+    /// presentation: the backbuffer is an offscreen texture of <see cref="OffscreenFormat"/> and the Surface's size even on a Backend that could present, which offline code (a Case, a tool
+    /// that renders a picture and reads it back) uses to draw on a hardware or software Vulkan Device without a window.
+    /// </summary>
+    public bool PresentToSurface { get; init; } = true;
+
+    /// <summary>
+    /// Whether a Device that does not present (the null Backend, or any Device when <see cref="PresentToSurface"/> is false) gets an offscreen backbuffer of the Surface's size, so Renderers draw
+    /// the same way whether or not there is a window. Without it such a Device has no backbuffer.
     /// </summary>
     public bool OffscreenBackbuffer { get; init; } = true;
 

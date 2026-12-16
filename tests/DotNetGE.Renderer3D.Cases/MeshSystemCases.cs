@@ -249,7 +249,7 @@ public static class MeshSystemCases
     public static void Made_over_the_Graphics_Service_the_System_draws_nothing_in_a_frame_with_no_backbuffer()
     {
         var stage = Stage.Create(Fixtures.Scene());
-        using var graphics = new GraphicsService(stage.Device);
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = Rhi.TextureFormat.Rgba8UnormSrgb });
         var world = new World();
         AddCamera(world);
         AddMesh(world, stage.Models, "Copper", Fixtures.At(-0.5f, -0.5f, -5));
@@ -260,5 +260,14 @@ public static class MeshSystemCases
         graphics.EndRender();
 
         Assert.Equal(0, stage.Models.Backend!.LastFrame.Of(Opcode.BeginRenderPass).Count);
+    }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_whose_backbuffer_is_of_another_format_is_refused()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = Rhi.TextureFormat.Rgba8Unorm });
+
+        Assert.Throws<ArgumentException>(() => MeshSystems.Create(stage.Renderer, stage.Models.Assets, () => 0, graphics));
     }
 }

@@ -263,7 +263,7 @@ public static class SpriteSystemCases
     {
         var rig = Fixtures.OnePage();
         var stage = Stage.Create(rig);
-        using var graphics = new GraphicsService(rig.Device);
+        using var graphics = new GraphicsService(rig.Device, new GraphicsOptions { OffscreenFormat = Rhi.TextureFormat.Rgba8UnormSrgb });
         var world = new World();
         AddCamera(world);
         AddSprite(world, "sprites/a", Fixtures.At(0, 0, 0));
@@ -284,5 +284,17 @@ public static class SpriteSystemCases
         using var other = new GraphicsService(Rhi.DeviceFactory.Create(new Rhi.Null.NullBackend()));
 
         Assert.Throws<ArgumentException>(() => SpriteSystems.Create(stage.Renderer, rig.Assets, () => 0, other));
+    }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_whose_backbuffer_is_of_another_format_is_refused()
+    {
+        var rig = Fixtures.OnePage();
+        var stage = Stage.Create(rig);
+
+        // The Renderer's pipelines are made for Rgba8UnormSrgb targets; this Service's backbuffer is Rgba8Unorm.
+        using var graphics = new GraphicsService(rig.Device, new GraphicsOptions { OffscreenFormat = Rhi.TextureFormat.Rgba8Unorm });
+
+        Assert.Throws<ArgumentException>(() => SpriteSystems.Create(stage.Renderer, rig.Assets, () => 0, graphics));
     }
 }

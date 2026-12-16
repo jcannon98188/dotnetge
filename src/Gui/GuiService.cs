@@ -77,4 +77,25 @@ public sealed class GuiService
         game.Services.Add(this);
         game.Input.GuiRouter = _router.Route;
     }
+
+    /// <summary>
+    /// Tells an attached Service that the GUI trees are now in <paramref name="world"/>: a host that replaces the Game's World after the Service was attached (a development host swaps in a rebuilt World when it
+    /// reloads the Game) calls this so the next Frame's input is routed to the trees of the new World. Focus, hover and capture live in the trees' Components and so come with the World; only the position of the
+    /// pointer is forgotten until it moves.
+    /// </summary>
+    /// <param name="world">The World that holds the GUI trees from now on.</param>
+    /// <exception cref="InvalidOperationException">The Service is not attached to a Game.</exception>
+    public void UseWorld(World world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        var game = _game ?? throw new InvalidOperationException("Attach the GuiService to a Game before telling it which World to use.");
+        if (ReferenceEquals(world, _world))
+        {
+            return;
+        }
+
+        _world = world;
+        _router = new GuiRouter(game, world, _events);
+        game.Input.GuiRouter = _router.Route;
+    }
 }

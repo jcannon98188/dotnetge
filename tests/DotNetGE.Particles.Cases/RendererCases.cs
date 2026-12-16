@@ -314,4 +314,13 @@ public static class RendererCases
 
         Assert.Throws<ArgumentException>(() => ParticleSystems.Create(stage.Renderer, new EmitterRegistry(), () => TimeSpan.Zero, () => 0, other));
     }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_whose_backbuffer_is_of_another_format_is_refused()
+    {
+        var stage = new Stage();
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = TextureFormat.Rgba8UnormSrgb });
+
+        Assert.Throws<ArgumentException>(() => ParticleSystems.Create(stage.Renderer, new EmitterRegistry(), () => TimeSpan.Zero, () => 0, graphics));
+    }
 }

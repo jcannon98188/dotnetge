@@ -144,6 +144,29 @@ public sealed class GraphicsServiceTests
     }
 
     [TestMethod]
+    public void A_Service_told_not_to_present_gives_a_Vulkan_Device_an_offscreen_backbuffer_of_the_requested_format_without_any_window()
+    {
+        using var backend = VulkanBackendSetup.CreateBackend(new VulkanBackendOptions { EnableValidation = true });
+        var device = DeviceFactory.Create(backend);
+        using var graphics = new GraphicsService(device, new GraphicsOptions { PresentToSurface = false, OffscreenFormat = TextureFormat.Rgba8UnormSrgb, ClearColor = Clear });
+
+        Assert.AreEqual(TextureFormat.Rgba8UnormSrgb, graphics.BackbufferFormat, "Renderers are made for the offscreen format, not the swapchain's");
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(48, 32, 1f, 1)));
+        Assert.IsTrue(graphics.HasBackbuffer);
+        Assert.AreEqual(48u, graphics.BackbufferWidth);
+        Assert.AreEqual(32u, graphics.BackbufferHeight);
+        graphics.SubmitFinished();
+        var pixels = device.Queue.ReadTexture(graphics.Backbuffer);
+        graphics.EndRender();
+        device.WaitIdle();
+
+        Assert.IsTrue(pixels.IsComplete);
+        Assert.AreEqual(48 * 32 * 4, pixels.Data.Length);
+        CollectionAssert.AreEqual(new byte[] { 0, 255, 0, 255 }, pixels.Data.Span[..4].ToArray(), "the Service cleared the offscreen backbuffer");
+        Assert.AreEqual(0, device.TakeDiagnostics().Count);
+    }
+
+    [TestMethod]
     public void A_final_Suspending_Frame_leaves_no_GPU_work_behind()
     {
         using var backend = CreateBackend();

@@ -61,7 +61,7 @@ public sealed class GraphicsService : IRenderBoundary, IDisposable
     public uint BackbufferHeight { get; private set; }
 
     /// <summary>The format <see cref="Backbuffer"/> has, which a Renderer's pipelines are made for: the Backend's surface format when it presents, <see cref="GraphicsOptions.OffscreenFormat"/> when it does not.</summary>
-    public TextureFormat BackbufferFormat => Device.CanPresent ? Device.SurfaceFormat : _options.OffscreenFormat;
+    public TextureFormat BackbufferFormat => Presents ? Device.SurfaceFormat : _options.OffscreenFormat;
 
     /// <summary>
     /// Makes a Command Encoder for a Render System to record into. Encoders are submitted in the order they are handed out, which is the System order, whichever finishes recording
@@ -95,7 +95,7 @@ public sealed class GraphicsService : IRenderBoundary, IDisposable
         Backbuffer = default;
         BackbufferWidth = 0;
         BackbufferHeight = 0;
-        if (Device.CanPresent)
+        if (Presents)
         {
             AcquireFromSwapchain(request.Surface);
         }
@@ -164,6 +164,8 @@ public sealed class GraphicsService : IRenderBoundary, IDisposable
             _offscreen = default;
         }
     }
+
+    private bool Presents => Device.CanPresent && _options.PresentToSurface;
 
     private void AcquireFromSwapchain(in SurfaceDescription surface)
     {
