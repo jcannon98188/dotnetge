@@ -4,6 +4,7 @@ using System.Linq;
 using DotNetGE.Ecs;
 using DotNetGE.Hosting;
 using DotNetGE.Platform.Headless;
+using DotNetGE.Systems;
 
 namespace DotNetGE.Net.Cases;
 
@@ -47,7 +48,7 @@ public sealed class Rig : IDisposable
     private readonly NetworkClientOptions _clientOptions;
 
     /// <summary>Creates the Server, listening at "server", and <paramref name="clients"/> Clients that have started to connect.</summary>
-    public Rig(int clients = 1, LoopbackOptions? network = null, int seed = 1, NetworkServerOptions? server = null, NetworkClientOptions? client = null)
+    public Rig(int clients = 1, LoopbackOptions? network = null, int seed = 1, NetworkServerOptions? server = null, NetworkClientOptions? client = null, IEnumerable<SystemDescriptor>? serverSystems = null)
     {
         Network = new LoopbackNetwork(network, seed);
         server ??= new NetworkServerOptions();
@@ -58,7 +59,7 @@ public sealed class Rig : IDisposable
         _clientOptions.Messages ??= GeneratedNetMessages.All;
 
         var serverNet = new NetworkServer(Network.CreateTransport(), server);
-        Server = Make(new Game(serverNet.Systems));
+        Server = Make(new Game([.. serverNet.Systems, .. serverSystems ?? []]));
         Server.Server = serverNet;
         serverNet.Attach(Server.Game);
         serverNet.Listen("server");
@@ -89,6 +90,8 @@ public sealed class Rig : IDisposable
             KeepAliveInterval = _clientOptions.KeepAliveInterval,
             RetryDelay = _clientOptions.RetryDelay,
             AutoRejoin = _clientOptions.AutoRejoin,
+            InputComponents = _clientOptions.InputComponents,
+            Prediction = _clientOptions.Prediction,
         };
         var net = new NetworkClient(Network.CreateTransport(), options);
         var node = Make(new Game(net.Systems));
@@ -120,6 +123,20 @@ public sealed class Rig : IDisposable
         foreach (var client in _clients)
         {
             client.Layer.Step(Frame);
+        }
+    }
+
+    /// <summary>
+    /// Advances the network and every Game by one Frame, except that <paramref name="client"/> is handed <paramref name="stall"/> of time in that one Frame, as if its Platform Layer had
+    /// stalled and then delivered the Frame late: the Fixed Update catch-up cap drops the ticks it owes beyond the cap.
+    /// </summary>
+    public void Hitch(Node client, TimeSpan stall)
+    {
+        Network.Advance(Frame);
+        Server.Layer.Step(Frame);
+        foreach (var other in _clients)
+        {
+            other.Layer.Step(ReferenceEquals(other, client) ? stall : Frame);
         }
     }
 

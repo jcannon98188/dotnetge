@@ -53,6 +53,15 @@ public sealed class NetworkClientOptions
 
     /// <summary>True (the default) to join again after a lost Connection; false to stay <see cref="NetworkClientState.Disconnected"/>.</summary>
     public bool AutoRejoin { get; set; } = true;
+
+    /// <summary>
+    /// The input Components (plain, not replicated, no Entity or text fields) that the Client records on its <see cref="Predicted"/> Entities every tick and sends to the Server, which applies them to the Entity the Client owns.
+    /// It must match the Server's list: the handshake compares it.
+    /// </summary>
+    public IReadOnlyList<ComponentDescriptor>? InputComponents { get; set; }
+
+    /// <summary>How the Client predicts; null (the default) makes it a plain mirror of the Server's state.</summary>
+    public PredictionOptions? Prediction { get; set; }
 }
 
 /// <summary>
@@ -69,6 +78,7 @@ public sealed class NetworkClient : IDisposable, IEntityMap
     private readonly Dictionary<long, StateSnapshot> _baselines = [];
     private readonly Dictionary<ulong, List<(ConnectionId From, long Tick, byte[] Bytes)>> _inbox = [];
     private readonly StateSync _sync;
+    private readonly ClientPrediction? _prediction;
     private readonly WireWriter _writer = new(64);
     private TimeService? _time;
     private World? _world;
@@ -92,12 +102,25 @@ public sealed class NetworkClient : IDisposable, IEntityMap
         ArgumentNullException.ThrowIfNull(transport);
         _transport = transport;
         _options = options ?? new NetworkClientOptions();
-        _schema = new ReplicationSchema(_options.Components, _options.Messages);
+        _schema = new ReplicationSchema(_options.Components, _options.Messages, _options.InputComponents);
         _sync = new StateSync(_schema, this, []);
-        Systems = [new SystemDescriptor("DotNetGE.Net.NetworkClient.Receive", Phase.Input, (world, _) => Receive(world), isExclusive: true)];
+        var systems = new List<SystemDescriptor>
+        {
+            new("DotNetGE.Net.NetworkClient.Receive", Phase.Input, (world, _) => Receive(world), isExclusive: true),
+        };
+        if (_options.Prediction is { } prediction)
+        {
+            _prediction = new ClientPrediction(_schema, prediction);
+            systems.Add(new SystemDescriptor("DotNetGE.Net.NetworkClient.Predict", Phase.FixedUpdate, (world, _) => Predict(world), isExclusive: true));
+        }
+
+        Systems = systems;
     }
 
-    /// <summary>The System that runs the Client, in the Input Phase so a Frame's Fixed Updates see the Server's latest state. Add it to the Client Game's Systems.</summary>
+    /// <summary>
+    /// The Systems that run the Client: receive in the Input Phase so a Frame's Fixed Updates see the Server's latest state, and, when <see cref="NetworkClientOptions.Prediction"/> is set, predict in the Fixed Update Phase
+    /// (it runs the Prediction Set for every tick and sends the tick's input). Add them to the Client Game's Systems.
+    /// </summary>
     public IReadOnlyList<SystemDescriptor> Systems { get; }
 
     /// <summary>Where the Client is in joining.</summary>
@@ -126,6 +149,21 @@ public sealed class NetworkClient : IDisposable, IEntityMap
 
     /// <summary>The number of ticks the Server's clock is ahead of the Client's Fixed Update count.</summary>
     public double ClockOffsetTicks => _offset;
+
+    /// <summary>True when the Client runs a Prediction Set (see <see cref="NetworkClientOptions.Prediction"/>).</summary>
+    public bool IsPredicting => _prediction is not null;
+
+    /// <summary>The newest input tick of this Client that the Server said it had applied, in the Client's own Fixed Update count; 0 before the first.</summary>
+    public long InputAck { get; private set; }
+
+    /// <summary>How many state messages were reconciled by rewinding the Rewind Ring and re-running the Prediction Set over the inputs the Server had not applied.</summary>
+    public int Reconciliations => _prediction?.Reconciliations ?? 0;
+
+    /// <summary>How many ticks the Prediction Set was re-run for, over all reconciliations.</summary>
+    public long ReplayedTicks => _prediction?.ReplayedTicks ?? 0;
+
+    /// <summary>How many state messages were applied without a re-run because the tick they acknowledge is older than the Rewind Ring holds: the Predicted Entities snapped to the Server's values.</summary>
+    public int PredictionSnaps => _prediction?.Snaps ?? 0;
 
     /// <summary>The Server's send interval in ticks, as it said in the handshake.</summary>
     public int ServerSendInterval { get; private set; }
@@ -292,6 +330,36 @@ public sealed class NetworkClient : IDisposable, IEntityMap
         }
     }
 
+    // The Prediction Set runs for every tick the Client simulates, and the tick's input goes to the Server with the tick it belongs to.
+    private void Predict(World world)
+    {
+        if (_prediction is null || State != NetworkClientState.Joined || !_welcomed)
+        {
+            return;
+        }
+
+        var time = Time;
+        var tick = time.FixedUpdateCount;
+        var inputs = _prediction.Step(world, tick, TimeSpan.FromSeconds(time.FixedDeltaSeconds));
+        if (inputs.Length == 0)
+        {
+            return;
+        }
+
+        _writer.Clear();
+        _writer.U8(NetPacket.Input);
+        _writer.Var((ulong)tick);
+        _writer.Var((ulong)inputs.Length);
+        foreach (var entry in inputs)
+        {
+            _writer.Var(entry.NetId);
+            _writer.Var((ulong)entry.Index);
+            _writer.Bytes(entry.Bytes);
+        }
+
+        _transport.Send(_connection, Channel.ReliableOrdered, _writer.AsSpan());
+    }
+
     private void SendHello()
     {
         _writer.Clear();
@@ -353,7 +421,7 @@ public sealed class NetworkClient : IDisposable, IEntityMap
 
     private void ApplyState(World world, ref WireReader reader, TimeSpan now)
     {
-        StateDelta.ReadHeader(ref reader, out var tick, out var baselineTick);
+        StateDelta.ReadHeader(ref reader, out var tick, out var baselineTick, out var inputTick);
         if (tick > _lastApplied)
         {
             StateSnapshot? baseline = StateSnapshot.Empty;
@@ -365,6 +433,8 @@ public sealed class NetworkClient : IDisposable, IEntityMap
             var next = StateDelta.Apply(ref reader, _schema, baseline, tick);
             _sync.Apply(world, _synced, next);
             _synced = next;
+            InputAck = inputTick;
+            _prediction?.Reconcile(world, _sync, next, inputTick, Time.FixedUpdateCount, TimeSpan.FromSeconds(Time.FixedDeltaSeconds));
             _baselines[tick] = next;
             foreach (var key in new List<long>(_baselines.Keys))
             {
@@ -421,6 +491,8 @@ public sealed class NetworkClient : IDisposable, IEntityMap
     {
         _welcomed = false;
         _lastApplied = 0;
+        InputAck = 0;
+        _prediction?.Reset();
         _baselines.Clear();
         _snapClock = true;
         _lastAck = TimeSpan.MinValue;

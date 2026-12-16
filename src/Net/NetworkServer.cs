@@ -31,6 +31,9 @@ internal static class NetPacket
     /// <summary>Either way, on the Channel the sender chose: a <see cref="NetMessageAttribute"/> message.</summary>
     public const byte Message = 6;
 
+    /// <summary>Client to Server, reliable: the input Components of the Client's Predicted Entities for one tick of the Client's own Fixed Update count.</summary>
+    public const byte Input = 7;
+
     /// <summary>"DNGE".</summary>
     public const uint Magic = 0x45474E44;
 }
@@ -55,6 +58,21 @@ public sealed class NetworkServerOptions
 
     /// <summary>How many states a Client may leave unacknowledged before the Server stops keeping them; 64 by default. The newest acknowledged one is always kept.</summary>
     public int MaxUnackedStates { get; set; } = 64;
+
+    /// <summary>
+    /// The input Components (plain, not replicated, no Entity or text fields) that Clients send for the Entities they own (<see cref="NetworkServer.SetOwner"/>). The Server writes one tick of a Client's input to its Entity at the start of each Fixed Update.
+    /// A Client must be created with the same list.
+    /// </summary>
+    public IReadOnlyList<ComponentDescriptor>? InputComponents { get; set; }
+
+    /// <summary>How many ticks of input the Server holds for one Client waiting to be applied, one per Fixed Update; 64 by default. Input beyond it is dropped.</summary>
+    public int MaxQueuedInputs { get; set; } = 64;
+
+    /// <summary>
+    /// How many ticks of replicated state the Server keeps for lag compensation (<see cref="NetworkServer.LagCompensation"/>), the longest it can rewind; 0 (the default) keeps none.
+    /// 30 is half a second at the default 60 Hz.
+    /// </summary>
+    public int LagCompensationTicks { get; set; }
 }
 
 /// <summary>
@@ -70,6 +88,7 @@ public sealed class NetworkServer : IDisposable, IEntityMap
     private readonly Dictionary<int, Peer> _peers = [];
     private readonly Dictionary<ulong, List<(ConnectionId From, long Tick, byte[] Bytes)>> _inbox = [];
     private readonly StateCapture _capture;
+    private readonly Dictionary<Entity, ConnectionId> _owners = [];
     private readonly WireWriter _writer = new(1024);
     private TimeService? _time;
     private World? _world;
@@ -83,21 +102,47 @@ public sealed class NetworkServer : IDisposable, IEntityMap
         _transport = transport;
         _options = options ?? new NetworkServerOptions();
         ArgumentOutOfRangeException.ThrowIfLessThan(_options.SendInterval, 1);
-        _schema = new ReplicationSchema(_options.Components, _options.Messages);
+        ArgumentOutOfRangeException.ThrowIfLessThan(_options.MaxQueuedInputs, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(_options.LagCompensationTicks, 0);
+        _schema = new ReplicationSchema(_options.Components, _options.Messages, _options.InputComponents);
         Allocator = new NetworkIdAllocator();
         _capture = new StateCapture(_schema, Allocator, this);
-        Systems =
-        [
-            new SystemDescriptor("DotNetGE.Net.NetworkServer.Receive", Phase.Input, (world, _) => Receive(world), isExclusive: true),
-            new SystemDescriptor("DotNetGE.Net.NetworkServer.Send", Phase.Update, (world, _) => Send(world), isExclusive: true),
-        ];
+        var systems = new List<SystemDescriptor>
+        {
+            new("DotNetGE.Net.NetworkServer.Receive", Phase.Input, (world, _) => Receive(world), isExclusive: true),
+        };
+        if (_schema.Inputs.Length > 0)
+        {
+            systems.Add(new SystemDescriptor("DotNetGE.Net.NetworkServer.ApplyInput", Phase.FixedUpdate, (world, _) => ApplyInput(world), isExclusive: true));
+        }
+
+        if (_options.LagCompensationTicks > 0)
+        {
+            LagCompensation = new LagCompensation(_schema, this, _options.LagCompensationTicks);
+
+            // It only reads, and says what: it runs before the Systems of the game that change replicated state, in the order they were added, and does not stamp Change Versions the way an Exclusive System would.
+            var reads = new List<ComponentDescriptor>(_schema.Components) { NetworkId.Descriptor };
+            systems.Add(new SystemDescriptor("DotNetGE.Net.NetworkServer.RecordHistory", Phase.FixedUpdate, (world, _) => RecordHistory(world), reads: reads));
+        }
+
+        systems.Add(new SystemDescriptor("DotNetGE.Net.NetworkServer.Send", Phase.Update, (world, _) => Send(world), isExclusive: true));
+        Systems = systems;
     }
 
     /// <summary>Gives Entities their Network Ids. It is set on the World's Scene spawner by <see cref="Attach"/>.</summary>
     public NetworkIdAllocator Allocator { get; }
 
-    /// <summary>The two Systems that run the Server: receive in the Input Phase (so a Frame's Fixed Updates see what Clients sent) and send in the Update Phase (so a state holds the Frame's last Fixed Update). Add them to the Server Game's Systems.</summary>
+    /// <summary>
+    /// The Systems that run the Server: receive in the Input Phase (so a Frame's Fixed Updates see what Clients sent), apply Client input at the start of the Fixed Update Phase (only when <see cref="NetworkServerOptions.InputComponents"/> is set),
+    /// and send in the Update Phase (so a state holds the Frame's last Fixed Update). Add them to the Server Game's Systems before the game's own, so the input is in place when the game's Fixed Update Systems read it.
+    /// </summary>
     public IReadOnlyList<SystemDescriptor> Systems { get; }
+
+    /// <summary>
+    /// The history of replicated state for lag compensation, or null when <see cref="NetworkServerOptions.LagCompensationTicks"/> is 0. It is recorded at the start of every Fixed Update (the state the tick before left)
+    /// and at the end of every Frame, so every tick a Client can name, including the <see cref="NetworkClient.LastServerTick"/> of a state it was sent, can be asked for.
+    /// </summary>
+    public LagCompensation? LagCompensation { get; }
 
     /// <summary>A hash of the Components and messages this Server replicates; a Client with another one is rejected.</summary>
     public ulong SchemaHash => _schema.Hash;
@@ -181,6 +226,18 @@ public sealed class NetworkServer : IDisposable, IEntityMap
             }
         }
     }
+
+    /// <summary>Makes <paramref name="client"/> the owner of <paramref name="entity"/>: input the Client sends for the Entity (see <see cref="NetworkServerOptions.InputComponents"/>) is applied to it, and only that Client's. The ownership ends when the Client leaves.</summary>
+    public void SetOwner(Entity entity, ConnectionId client) => _owners[entity] = client;
+
+    /// <summary>Ends the ownership of <paramref name="entity"/>; it no longer takes input from anyone.</summary>
+    public void ClearOwner(Entity entity) => _owners.Remove(entity);
+
+    /// <summary>Finds the Client that owns <paramref name="entity"/>.</summary>
+    public bool TryGetOwner(Entity entity, out ConnectionId client) => _owners.TryGetValue(entity, out client);
+
+    /// <summary>The newest input tick of <paramref name="client"/> (in the Client's own Fixed Update count) the Server has applied; 0 before the first. States tell the Client this so it knows where to re-run from.</summary>
+    public long AppliedInputTick(ConnectionId client) => _peers.TryGetValue(client.Value, out var peer) ? peer.AppliedInput : 0;
 
     /// <summary>Drops a Client now.</summary>
     public void Disconnect(ConnectionId client, string reason = "disconnected by the Server") => Drop(client.Value, reason, tell: true);
@@ -323,7 +380,41 @@ public sealed class NetworkServer : IDisposable, IEntityMap
                 }
 
                 break;
+            case NetPacket.Input:
+                if (peer.Joined && _schema.Inputs.Length > 0)
+                {
+                    Enqueue(peer, ref reader);
+                }
+
+                break;
         }
+    }
+
+    // One tick of a Client's input: kept until a Fixed Update takes it, newest after oldest. A tick that is not newer than the last one received is a repeat or arrived out of order and is dropped.
+    private void Enqueue(Peer peer, ref WireReader reader)
+    {
+        var inputTick = (long)reader.Var();
+        var count = reader.Count(3);
+        var entries = new List<(uint NetId, int Index, byte[] Bytes)>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var netId = (uint)reader.Var();
+            var index = reader.Var();
+            if (index >= (ulong)_schema.Inputs.Length)
+            {
+                throw new InvalidDataException("An input names a Component the schema does not have.");
+            }
+
+            entries.Add((netId, (int)index, reader.Bytes(_schema.Inputs[(int)index].Size).ToArray()));
+        }
+
+        if (inputTick <= peer.LastReceivedInput || peer.Inputs.Count >= _options.MaxQueuedInputs)
+        {
+            return;
+        }
+
+        peer.LastReceivedInput = inputTick;
+        peer.Inputs.Enqueue((inputTick, entries));
     }
 
     private void Join(Peer peer, ref WireReader reader, long tick)
@@ -410,6 +501,23 @@ public sealed class NetworkServer : IDisposable, IEntityMap
                 _transport.Disconnect(peer.Id);
             }
 
+            if (_owners.Count > 0)
+            {
+                var owned = new List<Entity>();
+                foreach (var (entity, owner) in _owners)
+                {
+                    if (owner == peer.Id)
+                    {
+                        owned.Add(entity);
+                    }
+                }
+
+                foreach (var entity in owned)
+                {
+                    _owners.Remove(entity);
+                }
+            }
+
             if (peer.Joined)
             {
                 ClientLeft?.Invoke(peer.Id, reason);
@@ -424,6 +532,12 @@ public sealed class NetworkServer : IDisposable, IEntityMap
         var tick = time.FixedUpdateCount;
         StateSnapshot? current = null;
         var maxPacket = _transport.Capabilities.MaxPacketSize;
+        if (LagCompensation is not null)
+        {
+            // The end of the Frame's last tick: the state the Clients are about to be told about.
+            current = Capture(world, tick);
+        }
+
         foreach (var peer in _peers.Values)
         {
             if (!peer.Joined || peer.AwaitingReliable != 0 || tick - peer.LastSent < peer.SendInterval)
@@ -433,15 +547,14 @@ public sealed class NetworkServer : IDisposable, IEntityMap
 
             if (current is null)
             {
-                current = _capture.Capture(world, tick, _lastCapture);
-                _lastCapture = current;
+                current = Capture(world, tick);
             }
 
             var snapshot = RelevanceFilter is { } filter ? Filter(current, peer.Id, filter) : current;
             var baseline = peer.Acked != 0 && peer.Sent.TryGetValue(peer.Acked, out var acked) ? acked : StateSnapshot.Empty;
             _writer.Clear();
             _writer.U8(NetPacket.State);
-            StateDelta.Encode(_writer, _schema, tick, baseline.Tick, baseline, snapshot);
+            StateDelta.Encode(_writer, _schema, tick, baseline.Tick, peer.AppliedInput, baseline, snapshot);
             var reliable = _writer.Length > maxPacket;
             _transport.Send(peer.Id, reliable ? Channel.ReliableOrdered : Channel.UnreliableSequenced, _writer.AsSpan());
             StatesSent++;
@@ -472,6 +585,78 @@ public sealed class NetworkServer : IDisposable, IEntityMap
 
                 peer.Sent.Remove(oldest);
             }
+        }
+    }
+
+    private StateSnapshot Capture(World world, long tick)
+    {
+        var captured = _capture.Capture(world, tick, _lastCapture);
+        _lastCapture = captured;
+        LagCompensation?.Record(tick, captured);
+        return captured;
+    }
+
+    // At the start of a Fixed Update the world is what the tick before left: the state at the end of tick - 1, which a Client can have been shown. It changes nothing, so it is not Exclusive.
+    private void RecordHistory(World world)
+    {
+        var lag = LagCompensation;
+        var label = Time.FixedUpdateCount - 1;
+        if (lag is null || label < 0 || lag.Contains(label) || label < lag.NewestTick)
+        {
+            return;
+        }
+
+        lag.Record(label, _capture.Capture(world, label, lag.NewestSnapshot, assignIds: false));
+    }
+
+    // The start of a Fixed Update: one tick of each Client's input, if it has arrived, goes to the Entities the Client owns. A Client with nothing waiting presses nothing this tick. An input for an Entity the Client does not own is ignored.
+    private unsafe void ApplyInput(World world)
+    {
+        Bind(world);
+        foreach (var peer in _peers.Values)
+        {
+            if (!peer.Joined || peer.LastReceivedInput == 0)
+            {
+                continue;
+            }
+
+            if (peer.Inputs.TryDequeue(out var input))
+            {
+                foreach (var (netId, index, bytes) in input.Entries)
+                {
+                    if (Allocator.TryGetEntity(world, netId, out var entity) && _owners.TryGetValue(entity, out var owner) && owner == peer.Id)
+                    {
+                        WriteInput(world, entity, _schema.Inputs[index], bytes);
+                    }
+                }
+
+                peer.AppliedInput = input.Tick;
+                continue;
+            }
+
+            foreach (var (entity, owner) in _owners)
+            {
+                if (owner != peer.Id || !world.IsAlive(entity))
+                {
+                    continue;
+                }
+
+                foreach (var descriptor in _schema.Inputs)
+                {
+                    if (world.TryGetRaw(entity, descriptor) is not null)
+                    {
+                        WriteInput(world, entity, descriptor, new byte[descriptor.Size]);
+                    }
+                }
+            }
+        }
+    }
+
+    private static unsafe void WriteInput(World world, Entity entity, ComponentDescriptor descriptor, byte[] bytes)
+    {
+        fixed (byte* value = bytes)
+        {
+            world.AddRaw(entity, descriptor, value);
         }
     }
 
@@ -511,6 +696,12 @@ public sealed class NetworkServer : IDisposable, IEntityMap
         public long Acked { get; set; }
 
         public long AwaitingReliable { get; set; }
+
+        public long LastReceivedInput { get; set; }
+
+        public long AppliedInput { get; set; }
+
+        public Queue<(long Tick, List<(uint NetId, int Index, byte[] Bytes)> Entries)> Inputs { get; } = new();
 
         public Dictionary<long, StateSnapshot> Sent { get; } = [];
     }
