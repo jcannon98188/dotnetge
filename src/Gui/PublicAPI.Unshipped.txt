@@ -141,3 +141,83 @@ DotNetGE.Gui.Layout.LengthUnit
 DotNetGE.Gui.Layout.LengthUnit.Auto = 0 -> DotNetGE.Gui.Layout.LengthUnit
 DotNetGE.Gui.Layout.LengthUnit.Percent = 2 -> DotNetGE.Gui.Layout.LengthUnit
 DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
+[unstable] DotNetGE.Gui.GuiBox
+[unstable] DotNetGE.Gui.GuiBox.GuiBox() -> void
+[unstable] DotNetGE.Gui.GuiBox.Style -> DotNetGE.Gui.Layout.LayoutStyle
+[unstable] DotNetGE.Gui.GuiImage
+[unstable] DotNetGE.Gui.GuiImage.GuiImage() -> void
+[unstable] DotNetGE.Gui.GuiImage.Image -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Gui.GuiImage.Tint -> System.Numerics.Vector4
+[unstable] DotNetGE.Gui.GuiLayoutPass
+[unstable] DotNetGE.Gui.GuiLayoutPass.Compute(DotNetGE.Ecs.World, float, float) -> void
+[unstable] DotNetGE.Gui.GuiLook
+[unstable] DotNetGE.Gui.GuiLook.GuiLook() -> void
+[unstable] DotNetGE.Gui.GuiLook.Opacity -> float
+[unstable] DotNetGE.Gui.GuiLook.Style -> ulong
+[unstable] DotNetGE.Gui.GuiLook.Tint -> System.Numerics.Vector4
+[unstable] DotNetGE.Gui.GuiNode
+[unstable] DotNetGE.Gui.GuiNode.Flags -> DotNetGE.Gui.GuiNodeFlags
+[unstable] DotNetGE.Gui.GuiNode.GuiNode() -> void
+[unstable] DotNetGE.Gui.GuiNode.Id -> int
+[unstable] DotNetGE.Gui.GuiNode.Parent -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiNode.Role -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiNode.Sibling -> int
+[unstable] DotNetGE.Gui.GuiNodeFlags
+[unstable] DotNetGE.Gui.GuiNodeFlags.Disabled = 2 -> DotNetGE.Gui.GuiNodeFlags
+[unstable] DotNetGE.Gui.GuiNodeFlags.Focusable = 4 -> DotNetGE.Gui.GuiNodeFlags
+[unstable] DotNetGE.Gui.GuiNodeFlags.Hidden = 1 -> DotNetGE.Gui.GuiNodeFlags
+[unstable] DotNetGE.Gui.GuiNodeFlags.None = 0 -> DotNetGE.Gui.GuiNodeFlags
+[unstable] DotNetGE.Gui.GuiNodes
+[unstable] DotNetGE.Gui.GuiNodes.Create(DotNetGE.Ecs.World, DotNetGE.Ecs.Entity, DotNetGE.Gui.GuiRole, in DotNetGE.Gui.Layout.LayoutStyle, int, int) -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiNodes.CreateRoot(DotNetGE.Ecs.World, float, float, in DotNetGE.Gui.Layout.LayoutStyle, float, int) -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiNodes.SetEnabled(DotNetGE.Ecs.World, DotNetGE.Ecs.Entity, bool) -> void
+[unstable] DotNetGE.Gui.GuiNodes.SetVisible(DotNetGE.Ecs.World, DotNetGE.Ecs.Entity, bool) -> void
+[unstable] DotNetGE.Gui.GuiRect
+[unstable] DotNetGE.Gui.GuiRect.Contains(float, float) -> bool
+[unstable] DotNetGE.Gui.GuiRect.GuiRect() -> void
+[unstable] DotNetGE.Gui.GuiRect.Height -> float
+[unstable] DotNetGE.Gui.GuiRect.Width -> float
+[unstable] DotNetGE.Gui.GuiRect.X -> float
+[unstable] DotNetGE.Gui.GuiRect.Y -> float
+[unstable] DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.Button = 3 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.Container = 0 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.Image = 2 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.ProgressBar = 6 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.ScrollArea = 8 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.Slider = 5 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.Text = 1 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.TextInput = 7 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRole.Toggle = 4 -> DotNetGE.Gui.GuiRole
+[unstable] DotNetGE.Gui.GuiRoot
+[unstable] DotNetGE.Gui.GuiRoot.Capture -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiRoot.Focus -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiRoot.GuiRoot() -> void
+[unstable] DotNetGE.Gui.GuiRoot.Height -> float
+[unstable] DotNetGE.Gui.GuiRoot.Hover -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiRoot.Order -> int
+[unstable] DotNetGE.Gui.GuiRoot.Scale -> float
+[unstable] DotNetGE.Gui.GuiRoot.Theme -> ulong
+[unstable] DotNetGE.Gui.GuiRoot.Width -> float
+[unstable] DotNetGE.Gui.GuiScroll
+[unstable] DotNetGE.Gui.GuiScroll.GuiScroll() -> void
+[unstable] DotNetGE.Gui.GuiScroll.X -> float
+[unstable] DotNetGE.Gui.GuiScroll.Y -> float
+[unstable] DotNetGE.Gui.GuiState
+[unstable] DotNetGE.Gui.GuiState.Flags -> DotNetGE.Gui.GuiStateFlags
+[unstable] DotNetGE.Gui.GuiState.GuiState() -> void
+[unstable] DotNetGE.Gui.GuiStateFlags
+[unstable] DotNetGE.Gui.GuiStateFlags.Focused = 4 -> DotNetGE.Gui.GuiStateFlags
+[unstable] DotNetGE.Gui.GuiStateFlags.Hovered = 1 -> DotNetGE.Gui.GuiStateFlags
+[unstable] DotNetGE.Gui.GuiStateFlags.None = 0 -> DotNetGE.Gui.GuiStateFlags
+[unstable] DotNetGE.Gui.GuiStateFlags.Pressed = 2 -> DotNetGE.Gui.GuiStateFlags
+[unstable] DotNetGE.Gui.GuiText
+[unstable] DotNetGE.Gui.GuiText.GuiText() -> void
+[unstable] DotNetGE.Gui.GuiText.Size -> float
+[unstable] DotNetGE.Gui.GuiText.Text -> DotNetGE.Ecs.TextHandle
+[unstable] DotNetGE.Gui.GuiValue
+[unstable] DotNetGE.Gui.GuiValue.GuiValue() -> void
+[unstable] DotNetGE.Gui.GuiValue.Max -> float
+[unstable] DotNetGE.Gui.GuiValue.Min -> float
+[unstable] DotNetGE.Gui.GuiValue.Step -> float
+[unstable] DotNetGE.Gui.GuiValue.Value -> float
