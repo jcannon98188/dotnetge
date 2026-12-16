@@ -42,6 +42,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [SPIR-V backend, variants and generated layouts](tickets/18-spir-v-backend-variants-and-generated-layouts.md): SPIR-V backend, Variant selection and generated layouts landed; spirv-val validated; MSBuild embedding task and CI spirv-val install outstanding.
 - [Transport, loopback and replication](tickets/48-transport-loopback-and-replication.md): Loopback Transport and replication; Net 27/27 and loopback conformance 15/15 on all three lanes; prediction and later layers deferred.
 - [Dev launcher and HMR](tickets/51-dev-launcher-and-hmr.md): Dev launcher with state-preserving HMR and component migration; real-window and multi-World reload unverified.
+- [Vulkan bindings and Backend](tickets/19-vulkan-bindings-and-backend.md): Vulkan bindings and Backend; 72/72 conformance on a real GPU; software-adapter CI and Linux presentation unverified.
 
 ## Not yet specified
 
