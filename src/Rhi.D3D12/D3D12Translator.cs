@@ -142,7 +142,19 @@ internal sealed unsafe class D3D12Translator
 
     // ---- the readbacks ----
 
-    public void Tail(List<PendingReadback> readbacks)
+    /// <summary>Runs the Frame's readbacks, then returns the Frame's backbuffer (if it rendered to one) to the state a swapchain buffer is presented from.</summary>
+    public void Tail(List<PendingReadback> readbacks, TextureEntry? backbuffer)
+    {
+        Readbacks(readbacks);
+        if (backbuffer is not null && backbuffer.State != ResourceStates.Common)
+        {
+            _barriers.Add(ResourceBarrier.Transition(backbuffer.Resource, backbuffer.State, ResourceStates.Common));
+            backbuffer.State = ResourceStates.Common;
+            Flush();
+        }
+    }
+
+    private void Readbacks(List<PendingReadback> readbacks)
     {
         foreach (var readback in readbacks)
         {
@@ -249,7 +261,7 @@ internal sealed unsafe class D3D12Translator
                 _index = (command.Buffer, command.IndexFormat, command.N0, command.N1);
                 break;
             case CmdKind.Draw:
-                if (PrepareDraw(indexed: false))
+                if (PrepareDraw(indexed: false, command.U3))
                 {
                     Gfx.DrawInstanced(_list, command.U0, command.U1, command.U2, command.U3);
                     AfterWork();
@@ -257,7 +269,7 @@ internal sealed unsafe class D3D12Translator
 
                 break;
             case CmdKind.DrawIndexed:
-                if (PrepareDraw(indexed: true))
+                if (PrepareDraw(indexed: true, command.U3))
                 {
                     Gfx.DrawIndexedInstanced(_list, command.U0, command.U1, command.U2, command.I0, command.U3);
                     AfterWork();
@@ -371,7 +383,7 @@ internal sealed unsafe class D3D12Translator
     }
 
     // With the validation layer off a draw or dispatch can arrive without a pipeline (the Device forwards commands unchecked): there is nothing to run, so it is skipped.
-    private bool PrepareDraw(bool indexed)
+    private bool PrepareDraw(bool indexed, uint firstInstance)
     {
         if (!_inRender || _pipeline is not { IsCompute: false } pipeline)
         {
@@ -384,6 +396,7 @@ internal sealed unsafe class D3D12Translator
         }
 
         BindGroups(compute: false);
+        Gfx.SetGraphicsRoot32BitConstant(_list, (uint)pipeline.Layout.FirstInstanceParameter, firstInstance, 0);
 
         var strides = pipeline.VertexStrides;
         if (strides.Length > 0)

@@ -20,6 +20,7 @@ public sealed unsafe class D3D12LayoutTests
         Assert.AreEqual(8, Unsafe.SizeOf<GpuDescriptorHandle>());
         Assert.AreEqual(8, Unsafe.SizeOf<Luid>());
         Assert.AreEqual(16, Unsafe.SizeOf<CommandQueueDesc>());
+        Assert.AreEqual(48, Unsafe.SizeOf<SwapChainDesc1>());
         Assert.AreEqual(16, Unsafe.SizeOf<DescriptorHeapDesc>());
         Assert.AreEqual(20, Unsafe.SizeOf<HeapProperties>());
         Assert.AreEqual(16, Unsafe.SizeOf<Range>());

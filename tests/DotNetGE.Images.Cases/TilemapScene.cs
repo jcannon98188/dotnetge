@@ -100,7 +100,7 @@ internal sealed class TilemapScene : Scene
             throw new CaseAssertionException($"{Name}: the map did not load: {assets.GetStatus(AssetId.FromPath(path)).Message}");
         }
 
-        var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("sprites", SpriteShader.Wgsl), "sprites");
+        var shader = Shaders.Descriptor(device, "sprites", SpriteShader.Wgsl, "sprites");
         using var renderer = new SpriteRenderer(device, shader, TextureFormat.Rgba8UnormSrgb);
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
         var target = graphics.Backbuffer;

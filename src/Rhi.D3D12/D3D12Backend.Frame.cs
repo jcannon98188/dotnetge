@@ -345,6 +345,8 @@ public sealed unsafe partial class D3D12Backend
             _currentChunk = null;
         }
 
+        // The backbuffer this Frame rendered to, if any: it goes back to the present state after the Frame's last use and is presented once the Frame is on the queue.
+        var backbuffer = TakeBackbuffer();
         frame.Slot = TakeSlot();
         var slot = frame.Slot;
         try
@@ -356,7 +358,7 @@ public sealed unsafe partial class D3D12Backend
                 translator.Run(encoder);
             }
 
-            translator.Tail(frame.Readbacks);
+            translator.Tail(frame.Readbacks, backbuffer);
             _cx.Check(Gfx.Close(slot.List), "closing the Frame's command list");
         }
         catch
@@ -388,7 +390,12 @@ public sealed unsafe partial class D3D12Backend
 
         // Whatever happens next, the Frame is on the GPU's queue (or the device is lost, which is fatal): track it so teardown can reclaim its resources.
         _inFlight.Enqueue(frame);
+
+        // The present is queued before the fence is signalled, so the Frame's fence covers the presentation too and a drained Backend can remake the swapchain. A failed present is
+        // only acted on after the signal: the Frame must stay complete-able whatever the present said.
+        var presented = backbuffer is null ? 0 : Present();
         _cx.Check(CommandQueue.Signal(_cx.Queue, _cx.Fence, frame.FenceValue), "submitting a Frame");
+        HandlePresentResult(presented);
     }
 
     /// <summary>A Frame that never reached the GPU: its readbacks will never be answered, and what it holds goes back.</summary>

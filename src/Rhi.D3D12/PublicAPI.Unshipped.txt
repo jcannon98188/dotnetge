@@ -5,8 +5,10 @@
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.AdapterKind.get -> DotNetGE.Rhi.AdapterKind
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.AdapterName.get -> string
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.BindBackbuffer(DotNetGE.Rhi.TextureHandle) -> void
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.Capabilities.get -> DotNetGE.Rhi.BackendCapabilities
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CompletedFrameCount.get -> ulong
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.ConfigureSurface(DotNetGE.Rhi.SurfaceTarget?) -> DotNetGE.Rhi.SurfaceStatus
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateBindGroup(DotNetGE.Rhi.BindGroupHandle, DotNetGE.Rhi.BindGroupDescriptor) -> void
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle, DotNetGE.Rhi.BindGroupLayoutDescriptor) -> void
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.BufferDescriptor) -> void
@@ -35,6 +37,8 @@
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong, DotNetGE.Rhi.Readback) -> void
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.ReadTexture(DotNetGE.Rhi.TextureHandle, uint, DotNetGE.Rhi.Readback) -> void
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.SurfaceFormat.get -> DotNetGE.Rhi.TextureFormat
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.TryAcquireBackbuffer(out uint, out uint) -> bool
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.WaitIdle() -> void
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
 [unstable] DotNetGE.Rhi.D3D12.D3D12Backend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void

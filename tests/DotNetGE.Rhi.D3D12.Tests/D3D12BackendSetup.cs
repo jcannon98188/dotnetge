@@ -38,13 +38,13 @@ public static class D3D12BackendSetup
     }
 
     /// <summary>A Direct3D 12 Backend, or an inconclusive test when the machine has no Direct3D 12 adapter.</summary>
-    public static D3D12Backend CreateBackend()
+    public static D3D12Backend CreateBackend(D3D12BackendOptions? options = null)
     {
         if (!s_available)
         {
             Assert.Inconclusive("No Direct3D 12 adapter on this machine.");
         }
 
-        return new D3D12Backend();
+        return new D3D12Backend(options);
     }
 }

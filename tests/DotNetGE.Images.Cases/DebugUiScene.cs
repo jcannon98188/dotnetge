@@ -73,7 +73,7 @@ internal sealed class DebugUiScene : Scene
         var commands = new List<GuiDrawCommand>();
         ui.Append(world, 1f, commands);
 
-        var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("gui", GuiShader.Wgsl), "gui");
+        var shader = Shaders.Descriptor(device, "gui", GuiShader.Wgsl, "gui");
         using var renderer = new GuiRenderer(device, shader, TextureFormat.Rgba8Unorm, fonts, 1 << 22);
         using var graphics = BeginFrame(device, TextureFormat.Rgba8Unorm);
         var target = graphics.Backbuffer;

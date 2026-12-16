@@ -155,8 +155,8 @@ internal sealed class CrateDashScene : Scene
             }
         }
 
-        var spriteShader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("sprites", SpriteShader.Wgsl), "sprites");
-        var guiShader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("gui", GuiShader.Wgsl), "gui");
+        var spriteShader = Shaders.Descriptor(device, "sprites", SpriteShader.Wgsl, "sprites");
+        var guiShader = Shaders.Descriptor(device, "gui", GuiShader.Wgsl, "gui");
         var fonts = new GuiFonts();
         fonts.Add(0, File.ReadAllBytes(Path.Combine(OracleCache.Require("font-lato-regular"), "Lato-Regular.ttf")));
 

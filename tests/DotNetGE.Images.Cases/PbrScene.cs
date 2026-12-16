@@ -87,8 +87,8 @@ internal sealed class PbrScene : Scene
     {
         var device = context.Device;
         var models = BakedModels.Load(device, null, ModelPath, Model(), new MemoryFiles(), TextureCompression.None);
-        var pbr = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr", PbrShader.Wgsl), "pbr");
-        var shadow = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-shadow", ShadowShader.Wgsl), "pbr shadow");
+        var pbr = Shaders.Descriptor(device, "pbr", PbrShader.Wgsl, "pbr");
+        var shadow = Shaders.Descriptor(device, "pbr-shadow", ShadowShader.Wgsl, "pbr shadow");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
         using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024);
         var target = graphics.Backbuffer;

@@ -15,6 +15,7 @@ public static class Iid
     public static readonly Guid DxgiFactory1 = new("770aae78-f26f-4dba-a829-253c83d1b387");
     public static readonly Guid DxgiFactory4 = new("1bc6ea02-ef36-464f-bf0c-21ca39e5168a");
     public static readonly Guid DxgiAdapter1 = new("29038f61-3839-4626-91fd-086879011a05");
+    public static readonly Guid DxgiSwapChain3 = new("94d99bdb-f1f8-4ab0-b236-7da0170edab1");
     public static readonly Guid Device = new("189819f1-1db6-4b57-be54-1821339b85f7");
     public static readonly Guid CommandQueue = new("0ec870a6-5d7e-4c22-8cfc-5baae07616ed");
     public static readonly Guid CommandAllocator = new("6102dee4-af59-4b09-b999-b44d73f09b24");
@@ -108,6 +109,33 @@ public static unsafe class DxgiFactory
 
     /// <summary><c>IDXGIFactory4::EnumWarpAdapter</c>: the software adapter.</summary>
     public static int EnumWarpAdapter(void* self, Guid* iid, void** adapter) => ((delegate* unmanaged<void*, Guid*, void**, int>)Com.Slot(self, 27))(self, iid, adapter);
+
+    /// <summary><c>IDXGIFactory::MakeWindowAssociation</c> (slot 8): which window messages the factory handles for <paramref name="window"/>; see <see cref="WindowAssociation"/>.</summary>
+    public static int MakeWindowAssociation(void* self, nint window, uint flags) => ((delegate* unmanaged<void*, nint, uint, int>)Com.Slot(self, 8))(self, window, flags);
+
+    /// <summary>
+    /// <c>IDXGIFactory2::CreateSwapChainForHwnd</c> (slot 15): a swapchain that presents to <paramref name="window"/>, its buffers rendered by the direct command queue <paramref name="queue"/>.
+    /// The result is an <c>IDXGISwapChain1</c>; ask it for <see cref="Iid.DxgiSwapChain3"/> to read the current buffer's index.
+    /// </summary>
+    public static int CreateSwapChainForHwnd(void* self, void* queue, nint window, SwapChainDesc1* desc, void* fullscreenDesc, void* restrictToOutput, void** swapChain)
+        => ((delegate* unmanaged<void*, void*, nint, SwapChainDesc1*, void*, void*, void**, int>)Com.Slot(self, 15))(self, queue, window, desc, fullscreenDesc, restrictToOutput, swapChain);
+}
+
+/// <summary><c>IDXGISwapChain3</c> (and the <c>IDXGISwapChain</c> it extends).</summary>
+public static unsafe class DxgiSwapChain
+{
+    /// <summary><c>IDXGISwapChain::Present</c> (slot 8). A success code such as <see cref="DxgiError.Occluded"/> is not an error.</summary>
+    public static int Present(void* self, uint syncInterval, uint flags) => ((delegate* unmanaged<void*, uint, uint, int>)Com.Slot(self, 8))(self, syncInterval, flags);
+
+    /// <summary><c>IDXGISwapChain::GetBuffer</c> (slot 9): the buffer <paramref name="index"/> as an <see cref="Iid.Resource"/> (the caller releases it).</summary>
+    public static int GetBuffer(void* self, uint index, Guid* iid, void** surface) => ((delegate* unmanaged<void*, uint, Guid*, void**, int>)Com.Slot(self, 9))(self, index, iid, surface);
+
+    /// <summary><c>IDXGISwapChain::ResizeBuffers</c> (slot 13): every reference to the buffers must be released first and the GPU must be done with them.</summary>
+    public static int ResizeBuffers(void* self, uint bufferCount, uint width, uint height, Format format, uint flags)
+        => ((delegate* unmanaged<void*, uint, uint, uint, Format, uint, int>)Com.Slot(self, 13))(self, bufferCount, width, height, format, flags);
+
+    /// <summary><c>IDXGISwapChain3::GetCurrentBackBufferIndex</c> (slot 36): the buffer the next frame renders to.</summary>
+    public static uint GetCurrentBackBufferIndex(void* self) => ((delegate* unmanaged<void*, uint>)Com.Slot(self, 36))(self);
 }
 
 /// <summary><c>IDXGIAdapter1</c>.</summary>
@@ -282,6 +310,9 @@ public static unsafe class GraphicsCommandList
 
     public static void SetGraphicsRootDescriptorTable(void* self, uint rootParameterIndex, GpuDescriptorHandle baseDescriptor)
         => ((delegate* unmanaged<void*, uint, GpuDescriptorHandle, void>)Com.Slot(self, 32))(self, rootParameterIndex, baseDescriptor);
+
+    public static void SetGraphicsRoot32BitConstant(void* self, uint rootParameterIndex, uint value, uint destOffsetIn32BitValues)
+        => ((delegate* unmanaged<void*, uint, uint, uint, void>)Com.Slot(self, 34))(self, rootParameterIndex, value, destOffsetIn32BitValues);
 
     public static void IASetIndexBuffer(void* self, IndexBufferView* view) => ((delegate* unmanaged<void*, IndexBufferView*, void>)Com.Slot(self, 43))(self, view);
 

@@ -10,7 +10,6 @@ using DotNetGE.Gui.Renderer;
 using DotNetGE.Hosting;
 using DotNetGE.Platform.Desktop;
 using DotNetGE.Rhi;
-using DotNetGE.Rhi.Vulkan;
 using DotNetGE.Systems;
 using DotNetGE.Tools.DevLauncher;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -20,8 +19,9 @@ namespace DotNetGE.Tests.DevLauncher;
 
 /// <summary>
 /// The engine's rendering of a launcher Game (engine-v1-build/56): the Game runs in the desktop Platform Layer's real (hidden) window, the 2D, 3D and GUI Renderers are made from the engine's built-in shaders with the
-/// Vulkan Backend, and a GUI Button in the Game's World reaches the window's backbuffer. The window is resized and minimised the way a user would, and the swapchain recovers with the validation layer (when installed)
-/// and the Device's own checks silent. It needs a Vulkan adapter and the pinned SDL3 library; with no adapter it is inconclusive.
+/// Vulkan Backend or (engine-v1-build/57) the Direct3D 12 Backend, and a GUI Button in the Game's World reaches the window's backbuffer. The window is resized and minimised the way a user would, and the swapchain recovers
+/// with the validation layer (when installed) and the Device's own checks silent. It needs an adapter of the Backend's API and the pinned SDL3 library; with no adapter it is inconclusive, except that
+/// <c>DOTNETGE_REQUIRE_D3D12=1</c> turns a missing Direct3D 12 adapter into a failure.
 /// </summary>
 [TestClass]
 public sealed class EngineRenderingTests
@@ -30,7 +30,21 @@ public sealed class EngineRenderingTests
     private const int ButtonHeight = 60;
 
     [TestMethod]
-    public void A_GUI_Button_of_the_Game_is_drawn_into_the_window_and_resize_and_minimise_recover_the_swapchain()
+    public void A_GUI_Button_of_the_Game_is_drawn_into_the_window_and_resize_and_minimise_recover_the_swapchain() => RunGameInWindow(RenderBackendKind.Vulkan);
+
+    [TestMethod]
+    public void A_GUI_Button_of_the_Game_is_drawn_into_the_window_over_Direct3D_12_and_resize_and_minimise_recover_the_swapchain() => RunGameInWindow(RenderBackendKind.D3D12);
+
+    [TestMethod]
+    public void The_backend_option_names_Vulkan_and_Direct3D_12_and_nothing_else()
+    {
+        Assert.AreEqual(RenderBackendKind.Vulkan, Program.ParseBackend("vulkan"));
+        Assert.AreEqual(RenderBackendKind.D3D12, Program.ParseBackend("d3d12"));
+        Assert.AreEqual(RenderBackendKind.D3D12, Program.ParseBackend("D3D12"));
+        Assert.IsNull(Program.ParseBackend("metal"));
+    }
+
+    private static void RunGameInWindow(RenderBackendKind kind)
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -48,7 +62,7 @@ public sealed class EngineRenderingTests
             hostComponents: EngineComponents.All,
             hostSystems: game =>
             {
-                rendering = EngineRendering.TryCreate(game, null, notes.Add, new VulkanBackendOptions { EnableValidation = true });
+                rendering = EngineRendering.TryCreate(game, null, notes.Add, kind, validation: true);
                 if (rendering is null)
                 {
                     return [];
@@ -61,6 +75,11 @@ public sealed class EngineRenderingTests
         using var owner = rendering;
         if (rendering is null || probe is null)
         {
+            if (kind == RenderBackendKind.D3D12 && Environment.GetEnvironmentVariable("DOTNETGE_REQUIRE_D3D12") == "1")
+            {
+                Assert.Fail("DOTNETGE_REQUIRE_D3D12=1 but the Direct3D 12 rendering did not start: " + string.Join(" ", notes));
+            }
+
             Assert.Inconclusive("SKIPPED: " + string.Join(" ", notes));
             return;
         }

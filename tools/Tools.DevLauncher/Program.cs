@@ -9,13 +9,21 @@ using DotNetGE.Platform.Desktop;
 namespace DotNetGE.Tools.DevLauncher;
 
 /// <summary>
-/// The dev launcher's command line (ADR 0004): <c>DotNetGE.Tools.DevLauncher &lt;module.dll&gt; [--driver name] [--frames n] [--title text] [--content folder] [--font ttf] [--no-render]</c>. It opens the desktop Platform
-/// Layer's window, draws the Game's World with the engine's 2D, 3D and GUI Renderers over Vulkan (<see cref="EngineRendering"/>; <c>--no-render</c> turns that off, <c>--font</c> is the font the GUI draws text with), runs the module and, whenever the built module changes on disk, reloads it between two Frames and carries on from the same Frame. <c>--frames</c> ends the run after
+/// The dev launcher's command line (ADR 0004): <c>DotNetGE.Tools.DevLauncher &lt;module.dll&gt; [--driver name] [--frames n] [--title text] [--content folder] [--font ttf] [--backend vulkan|d3d12] [--no-render]</c>. It opens the desktop Platform
+/// Layer's window, draws the Game's World with the engine's 2D, 3D and GUI Renderers over Vulkan, or over Direct3D 12 with <c>--backend d3d12</c> on Windows (<see cref="EngineRendering"/>; <c>--no-render</c> turns that off, <c>--font</c> is the font the GUI draws text with), runs the module and, whenever the built module changes on disk, reloads it between two Frames and carries on from the same Frame. <c>--frames</c> ends the run after
 /// that many Frames (for a scripted run); <c>--driver dummy</c> runs without a display.
 /// </summary>
 internal static class Program
 {
     private const int FrameMilliseconds = 16;
+
+    /// <summary>The Backend a <c>--backend</c> value names, or null when it names none.</summary>
+    internal static RenderBackendKind? ParseBackend(string value) => value.ToUpperInvariant() switch
+    {
+        "VULKAN" => RenderBackendKind.Vulkan,
+        "D3D12" or "DIRECT3D12" => RenderBackendKind.D3D12,
+        _ => null,
+    };
 
     private static int Main(string[] args)
     {
@@ -23,6 +31,7 @@ internal static class Program
         string? driver = null;
         string? contentDirectory = null;
         string? fontPath = null;
+        var backendKind = RenderBackendKind.Vulkan;
         var noRender = false;
         string title = "DotNetGE dev";
         long maxFrames = long.MaxValue;
@@ -41,6 +50,10 @@ internal static class Program
                     break;
                 case "--font" when i + 1 < args.Length:
                     fontPath = args[++i];
+                    break;
+                case "--backend" when i + 1 < args.Length && ParseBackend(args[i + 1]) is { } parsed:
+                    backendKind = parsed;
+                    i++;
                     break;
                 case "--no-render":
                     noRender = true;
@@ -71,7 +84,7 @@ internal static class Program
                 hostComponents: EngineComponents.All,
                 hostSystems: game =>
                 {
-                    rendering = noRender ? null : EngineRendering.TryCreate(game, fontPath, message => Console.Error.WriteLine(message));
+                    rendering = noRender ? null : EngineRendering.TryCreate(game, fontPath, message => Console.Error.WriteLine(message), backendKind);
                     return rendering?.Systems ?? [];
                 },
                 worldReplaced: world => rendering?.UseWorld(world));
@@ -161,7 +174,7 @@ internal static class Program
 
     private static int Usage()
     {
-        Console.Error.WriteLine("Usage: DotNetGE.Tools.DevLauncher <module.dll> [--driver <sdl video driver>] [--frames <count>] [--title <text>] [--content <folder>] [--font <ttf>] [--no-render]");
+        Console.Error.WriteLine("Usage: DotNetGE.Tools.DevLauncher <module.dll> [--driver <sdl video driver>] [--frames <count>] [--title <text>] [--content <folder>] [--font <ttf>] [--backend vulkan|d3d12] [--no-render]");
         return 2;
     }
 }

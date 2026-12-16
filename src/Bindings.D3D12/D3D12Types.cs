@@ -307,6 +307,8 @@ public enum Blend
 {
     Zero = 1,
     One = 2,
+    SrcAlpha = 5,
+    InvSrcAlpha = 6,
 }
 
 /// <summary>A blend operation (<c>D3D12_BLEND_OP</c>).</summary>
@@ -399,6 +401,12 @@ public static class DxgiError
     public const int DeviceReset = unchecked((int)0x887A0007);
     public const int DriverInternalError = unchecked((int)0x887A0020);
     public const int NotFound = unchecked((int)0x887A0002);
+
+    /// <summary>The call is invalid in the object's state: a present to a window that no longer exists reports this, which is surface loss and not device loss.</summary>
+    public const int InvalidCall = unchecked((int)0x887A0001);
+
+    /// <summary>The window cannot be presented to right now (it is minimised or covered); a success code, so nothing is wrong.</summary>
+    public const int Occluded = 0x087A0001;
 
     /// <summary>True when <paramref name="result"/> says the device is gone.</summary>
     public static bool IsDeviceLost(int result) => result is DeviceRemoved or DeviceHung or DeviceReset or DriverInternalError;
@@ -838,6 +846,10 @@ public unsafe struct RootParameter
     [FieldOffset(12)]
     public uint RegisterSpace;
 
+    /// <summary>For 32-bit root constants: how many values.</summary>
+    [FieldOffset(16)]
+    public uint Num32BitValues;
+
     [FieldOffset(24)]
     public ShaderVisibility ShaderVisibility;
 }
@@ -990,6 +1002,55 @@ public unsafe struct InputLayoutDesc
 public struct RenderTargetFormats
 {
     private Format _element0;
+}
+
+/// <summary>How a swapchain presents its buffers (<c>DXGI_SWAP_EFFECT</c>); only the flip model that Direct3D 12 supports.</summary>
+public enum SwapEffect
+{
+    /// <summary>The flip model that discards the back buffer's contents after a present.</summary>
+    FlipDiscard = 4,
+}
+
+/// <summary>How a swapchain's buffer is scaled to the window when their sizes differ (<c>DXGI_SCALING</c>).</summary>
+public enum SwapChainScaling
+{
+    Stretch = 0,
+}
+
+/// <summary>The <see cref="SwapChainDesc1.BufferUsage"/> of a swapchain the Backend renders to (<c>DXGI_USAGE_RENDER_TARGET_OUTPUT</c>).</summary>
+public static class DxgiUsage
+{
+    public const uint RenderTargetOutput = 0x20;
+}
+
+/// <summary>The flags of <c>IDXGIFactory::MakeWindowAssociation</c> (<c>DXGI_MWA_*</c>).</summary>
+public static class WindowAssociation
+{
+    /// <summary>The factory neither watches the window's messages for Alt+Enter nor switches the swapchain to fullscreen on it.</summary>
+    public const uint NoAltEnter = 2;
+}
+
+/// <summary>A swapchain's description (<c>DXGI_SWAP_CHAIN_DESC1</c>).</summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct SwapChainDesc1
+{
+    public uint Width;
+    public uint Height;
+    public Format Format;
+
+    /// <summary>A Win32 <c>BOOL</c>: stereo rendering, which the Backend never asks for.</summary>
+    public int Stereo;
+
+    public SampleDesc SampleDesc;
+    public uint BufferUsage;
+    public uint BufferCount;
+    public SwapChainScaling Scaling;
+    public SwapEffect SwapEffect;
+
+    /// <summary><c>DXGI_ALPHA_MODE</c>; 0 is unspecified, which a window swapchain presents as opaque.</summary>
+    public uint AlphaMode;
+
+    public uint Flags;
 }
 
 /// <summary>The sample count and quality (<c>DXGI_SAMPLE_DESC</c>).</summary>
