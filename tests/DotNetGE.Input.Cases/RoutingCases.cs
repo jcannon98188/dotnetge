@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using DotNetGE.Hosting;
 using DotNetGE.Testing.Cases;
@@ -209,5 +210,43 @@ public static class RoutingCases
         rig.Step(20, 6);
 
         Assert.Equal("PHHR..", Rig.Pattern(rig.Ticks, s => s.Jump), "the repeats at 30 and 50 ms add nothing, and the one at 90 ms (after the release) is not a press");
+    }
+
+    [Case]
+    public static void A_router_marks_events_of_the_Batch_consumed_and_the_Game_sees_neither_a_consumed_press_nor_its_release()
+    {
+        using var rig = new Rig(bindings: WheelBindings);
+        var seen = new List<int>();
+        rig.Input.GuiRouter = (in InputBatch batch, InputConsumption consumption) =>
+        {
+            var events = batch.Events.Span;
+            Assert.Equal(events.Length, consumption.Count);
+            Assert.False(events.Length > 0 && consumption.IsConsumed(0), "nothing is consumed until the router says so");
+            for (var i = 0; i < events.Length; i++)
+            {
+                seen.Add(i);
+                if ((events[i].Kind == InputEventKind.KeyDown && events[i].A == Keys.Space && events[i].TimestampTicks < Rig.Ms(60).Ticks) || (events[i].Kind == InputEventKind.Wheel && events[i].B == 1000))
+                {
+                    consumption.Consume(i);
+                }
+            }
+        };
+
+        rig.Step(0);
+        rig.Tap(10, 50, Keys.Space);
+        rig.Tap(70, 90, Keys.Space);
+        rig.At(100, InputEventKind.Wheel, 0, 2500);
+        rig.At(110, InputEventKind.Wheel, 0, 1000);
+        rig.Step(20, 6);
+
+        Assert.Equal("...PR.", Rig.Pattern(rig.Ticks, s => s.Jump), "the first Space was consumed by the router, so the Game saw neither its press nor its release; the second was left to the Game");
+        var throttle = 0f;
+        foreach (var tick in rig.Ticks)
+        {
+            throttle += tick.Throttle;
+        }
+
+        Assert.Equal(2.5f, throttle, "only the wheel the router left alone reached the Game");
+        Assert.True(seen.Count > 0, "the router ran");
     }
 }

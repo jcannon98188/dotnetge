@@ -1258,3 +1258,12 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Transforms.WorldTransform.Matrix -> System.Numerics.Matrix4x4
 [unstable] DotNetGE.Transforms.WorldTransform.Position.get -> System.Numerics.Vector3
 [unstable] DotNetGE.Transforms.WorldTransform.WorldTransform() -> void
+[unstable] DotNetGE.Input.InputConsumption
+[unstable] DotNetGE.Input.InputConsumption.Consume(int) -> void
+[unstable] DotNetGE.Input.InputConsumption.Count.get -> int
+[unstable] DotNetGE.Input.InputConsumption.InputConsumption() -> void
+[unstable] DotNetGE.Input.InputConsumption.IsConsumed(int) -> bool
+[unstable] DotNetGE.Input.InputRouter
+[unstable] DotNetGE.Input.InputRouter.Invoke(in DotNetGE.Hosting.InputBatch, DotNetGE.Input.InputConsumption) -> void
+[unstable] DotNetGE.Input.InputService.GuiRouter.get -> DotNetGE.Input.InputRouter?
+[unstable] DotNetGE.Input.InputService.GuiRouter.set -> void
