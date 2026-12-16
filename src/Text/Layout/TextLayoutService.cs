@@ -54,6 +54,17 @@ internal sealed class TextLayoutService
     }
 
     /// <summary>
+    /// The layout of a text value that no World stores, such as the literal text of a Debug UI draw command: it is cached by the value itself, like a resolved localised text, so the same
+    /// words laid out every frame are built once.
+    /// </summary>
+    public TextLayout Layout(TextValue value, TextStyle style, float maxWidth)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var key = new Key(0, value, style, BitConverter.SingleToInt32Bits(maxWidth), _localeGeneration);
+        return TryHit(key, out var cached) ? cached : Add(key, TextLayoutBuilder.Build(value, style, maxWidth, _fonts, _shapers));
+    }
+
+    /// <summary>
     /// The layout of a localised reference (ADR 0024): <paramref name="key"/> is resolved in the locale service's current locale at layout time, so a locale change
     /// shows in the next layout with nothing else to notify. The service drops every held layout the first time it sees a new locale generation.
     /// </summary>

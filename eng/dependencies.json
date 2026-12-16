@@ -34,7 +34,11 @@
     "DotNetGE.Core.Cases.Host.Wasm": { "projects": ["DotNetGE.Core.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Core.Generators": { "projects": [], "packages": ["Microsoft.CodeAnalysis.CSharp"] },
     "DotNetGE.Core.Tests": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Cases", "DotNetGE.Core.Generators", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
-    "DotNetGE.DebugUi": { "projects": [], "packages": [] },
+    "DotNetGE.DebugUi": { "projects": ["DotNetGE.Core", "DotNetGE.Gui.Renderer"], "packages": [] },
+    "DotNetGE.DebugUi.Cases": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Gui.Renderer", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
+    "DotNetGE.DebugUi.Cases.Host": { "projects": ["DotNetGE.DebugUi.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
+    "DotNetGE.DebugUi.Cases.Host.Wasm": { "projects": ["DotNetGE.DebugUi.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
+    "DotNetGE.DebugUi.Tests": { "projects": ["DotNetGE.DebugUi"], "packages": ["MSTest"] },
     "DotNetGE.Graphics": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Rhi"], "packages": [] },
 
     "DotNetGE.Graphics.Cases": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Platform.Headless", "DotNetGE.Rhi", "DotNetGE.Rhi.Null", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },

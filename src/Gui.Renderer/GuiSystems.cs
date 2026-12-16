@@ -25,7 +25,14 @@ public static class GuiSystems
     /// <param name="assets">Where the sprites of image nodes are loaded.</param>
     /// <param name="target">The target and the display scale.</param>
     /// <param name="after">The names of Systems this one must run after, normally the 2D and 3D Renderers' draw Systems.</param>
-    public static IReadOnlyList<SystemDescriptor> Create(GuiRenderer renderer, GuiThemeSet themes, AssetService assets, Func<(GuiRenderTarget Target, float DisplayScale)?> target, IReadOnlyList<string>? after = null)
+    /// <param name="commandSources">Producers of further draw commands, such as the Debug UI, asked in order after the GUI's own commands are made and drawn over them in the same pass.</param>
+    public static IReadOnlyList<SystemDescriptor> Create(
+        GuiRenderer renderer,
+        GuiThemeSet themes,
+        AssetService assets,
+        Func<(GuiRenderTarget Target, float DisplayScale)?> target,
+        IReadOnlyList<string>? after = null,
+        IReadOnlyList<IGuiCommandSource>? commandSources = null)
     {
         ArgumentNullException.ThrowIfNull(renderer);
         ArgumentNullException.ThrowIfNull(themes);
@@ -46,6 +53,14 @@ public static class GuiSystems
 
                     commands.Clear();
                     GuiDrawList.Build(world, themes, drawInto.DisplayScale, commands);
+                    if (commandSources is not null)
+                    {
+                        foreach (var source in commandSources)
+                        {
+                            source.Append(world, drawInto.DisplayScale, commands);
+                        }
+                    }
+
                     var encoder = renderer.Device.CreateCommandEncoder("gui");
                     renderer.Record(encoder, drawInto.Target, CollectionsMarshal.AsSpan(commands), world, assets);
                     encoder.Finish();

@@ -136,8 +136,11 @@ internal static class Scenes
     /// <summary>The retained GUI on a 160 by 96 target: see <see cref="GuiScene"/>.</summary>
     public static readonly GuiScene Gui = new();
 
+    /// <summary>The Debug UI's three panels on a 568 by 304 target: see <see cref="DebugUiScene"/>.</summary>
+    public static readonly DebugUiScene DebugUi = new();
+
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, Pbr, PbrShadow];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

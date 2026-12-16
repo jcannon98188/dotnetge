@@ -1,0 +1,29 @@
+[unstable] DotNetGE.DebugUi.DebugUiFrame
+[unstable] DotNetGE.DebugUi.DebugUiFrame.Button(string, string, bool) -> bool
+[unstable] DotNetGE.DebugUi.DebugUiFrame.Graph(System.ReadOnlySpan<float>, float) -> void
+[unstable] DotNetGE.DebugUi.DebugUiFrame.Label(string) -> void
+[unstable] DotNetGE.DebugUi.DebugUiFrame.Section(string) -> void
+[unstable] DotNetGE.DebugUi.DebugUiFrame.Service.get -> DotNetGE.DebugUi.DebugUiService
+[unstable] DotNetGE.DebugUi.DebugUiFrame.World.get -> DotNetGE.Ecs.World
+[unstable] DotNetGE.DebugUi.DebugUiService
+[unstable] DotNetGE.DebugUi.DebugUiService.AddDefaultPanels() -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.AddPanel(string, string, System.Action<DotNetGE.DebugUi.DebugUiFrame>, float, float, float) -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.Append(DotNetGE.Ecs.World, float, System.Collections.Generic.List<DotNetGE.Gui.Renderer.GuiDrawCommand>) -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.Attach(DotNetGE.Hosting.Game) -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.DebugUiService() -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.Font.get -> ulong
+[unstable] DotNetGE.DebugUi.DebugUiService.Font.set -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.FrameTimesMs.get -> System.ReadOnlySpan<float>
+[unstable] DotNetGE.DebugUi.DebugUiService.IsCollapsed(string) -> bool
+[unstable] DotNetGE.DebugUi.DebugUiService.PanelIds.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.DebugUi.DebugUiService.Record(System.TimeSpan) -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.Route(in DotNetGE.Hosting.InputBatch, DotNetGE.Input.InputConsumption) -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.SelectedEntity.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.DebugUi.DebugUiService.SelectedEntity.set -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.SetCollapsed(string, bool) -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.ToggleScancode.get -> int
+[unstable] DotNetGE.DebugUi.DebugUiService.ToggleScancode.set -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.Visible.get -> bool
+[unstable] DotNetGE.DebugUi.DebugUiService.Visible.set -> void
+[unstable] DotNetGE.DebugUi.DebugUiService.WindowBounds(string) -> DotNetGE.Gui.Renderer.GuiPixelRect
+[unstable] DotNetGE.DebugUi.DebugUiService.WindowPosition(string) -> System.Numerics.Vector2
