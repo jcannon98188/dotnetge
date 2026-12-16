@@ -6,7 +6,15 @@
   -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);DOTNETGE_DEBUGUI</DefineConstants>
+    <!-- The Debug UI's source is compiled in below, and Core and Gui.Renderer show internals to assemblies that are not this one: this project's own copy of the shared UnstableApiAttribute is the one used. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
   </PropertyGroup>
+  <!-- The Debug UI scene draws the real service. DotNetGE.DebugUi is compiled out of Release (DOTNETGE_DEBUGUI is not defined there), so its source is compiled in with the symbol defined, as the Debug UI's own Cases do. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\DebugUi\**\*.cs" Exclude="..\..\src\DebugUi\obj\**;..\..\src\DebugUi\bin\**" LinkBase="DebugUi" />
+    <Compile Include="$(RepoRoot)eng/Api.Analyzers/UnstableApiAttribute.cs" Visible="false" />
+  </ItemGroup>
   <!-- The sprite scene bakes a real atlas with the Content Build, as the Graphics and Renderer2D Cases do, and shares their files for it. -->
   <ItemGroup>
     <Compile Include="..\DotNetGE.Content.Cases\PngWriter.cs" Link="Shared\PngWriter.cs" />

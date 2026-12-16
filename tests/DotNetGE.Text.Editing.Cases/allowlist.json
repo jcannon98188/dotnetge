@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "id": "backspace-removes-one-code-point",
+      "reason": "ADR 0026 makes Backspace remove the whole grapheme cluster before the caret. Chromium removes only the last code point of a combining sequence (an accent, an Indic vowel sign) and whole clusters only for emoji sequences; the engine follows the ADR, so after such a Backspace the Cases resync to Chromium's text."
+    },
+    {
+      "id": "vertical-move-from-a-range",
+      "reason": "Up and Down with a non-collapsed selection: the engine moves one line from the focus, as OS text fields do; Chromium computes the new caret from an end of the range that depends on the extend history and its affinity, which is not a documented behaviour. The Cases resync to Chromium's caret after such a move."
+    }
+  ]
+}
