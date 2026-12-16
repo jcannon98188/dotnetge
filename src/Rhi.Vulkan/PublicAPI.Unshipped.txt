@@ -1,0 +1,56 @@
+[unstable] DotNetGE.Rhi.Vulkan.VulkanAdapterSource
+[unstable] DotNetGE.Rhi.Vulkan.VulkanAdapterSource.EnumerateAdapters() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.AdapterInfo>
+[unstable] DotNetGE.Rhi.Vulkan.VulkanAdapterSource.GraphicsApiAvailable.get -> bool
+[unstable] DotNetGE.Rhi.Vulkan.VulkanAdapterSource.VulkanAdapterSource(string?) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.AdapterKind.get -> DotNetGE.Rhi.AdapterKind
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.AdapterName.get -> string
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.BindBackbuffer(DotNetGE.Rhi.TextureHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CanPresentToWindow.get -> bool
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.Capabilities.get -> DotNetGE.Rhi.BackendCapabilities
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CompletedFrameCount.get -> ulong
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.ConfigureSurface(DotNetGE.Rhi.SurfaceTarget?) -> DotNetGE.Rhi.SurfaceStatus
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateBindGroup(DotNetGE.Rhi.BindGroupHandle, DotNetGE.Rhi.BindGroupDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle, DotNetGE.Rhi.BindGroupLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.BufferDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateComputePipeline(DotNetGE.Rhi.ComputePipelineHandle, DotNetGE.Rhi.ComputePipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateEncoder(string?) -> DotNetGE.Rhi.IBackendEncoder
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreatePipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle, DotNetGE.Rhi.PipelineLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle, DotNetGE.Rhi.RenderPipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateSampler(DotNetGE.Rhi.SamplerHandle, DotNetGE.Rhi.SamplerDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateShaderModule(DotNetGE.Rhi.ShaderModuleHandle, DotNetGE.Rhi.ShaderModuleDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.CreateTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureDescriptor) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyBindGroup(DotNetGE.Rhi.BindGroupHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyBuffer(DotNetGE.Rhi.BufferHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyComputePipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyPipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroySampler(DotNetGE.Rhi.SamplerHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyShaderModule(DotNetGE.Rhi.ShaderModuleHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.DestroyTexture(DotNetGE.Rhi.TextureHandle) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.Dispose() -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.EndFrame(ulong) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.Name.get -> string
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.ReadTexture(DotNetGE.Rhi.TextureHandle, uint, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.SurfaceFormat.get -> DotNetGE.Rhi.TextureFormat
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.TryAcquireBackbuffer(out uint, out uint) -> bool
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.ValidationEnabled.get -> bool
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.VulkanBackend(DotNetGE.Rhi.Vulkan.VulkanBackendOptions?) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.WaitIdle() -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.AdapterName.get -> string?
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.AdapterName.init -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.EnableValidation.get -> bool
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.EnableValidation.init -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.LibraryPath.get -> string?
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.LibraryPath.init -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.Limits.get -> DotNetGE.Rhi.Limits
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.Limits.init -> void
+[unstable] DotNetGE.Rhi.Vulkan.VulkanBackendOptions.VulkanBackendOptions() -> void

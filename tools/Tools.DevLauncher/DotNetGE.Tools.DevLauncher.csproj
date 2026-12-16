@@ -1,2 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The dev launcher (ADR 0004): hosts a Game Module in a collectible AssemblyLoadContext, watches the built module and, on a change, reloads the whole module at a
+    Frame boundary: the old World becomes a Snapshot, the Snapshot is rewritten for the new Component layouts, and the new module's Systems continue from it at the
+    same Frame. It is a development tool and never ships in a game: the Reload plumbing it calls in Core is internal and reachable only through InternalsVisibleTo.
+
+    It is the one project allowed to use AssemblyLoadContext (ADR 0033, DotNetGEAllowAssemblyLoadContext) and, to find a module's generated registries and authored
+    converters, reflection (ADR 0027, DotNetGEAllowReflection). A tools/ project is outside src/, so it does not get the Sdk's banned-API setup by default; the Sdk's
+    targets are imported here so every other banned API stays banned.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotNetGE.Tools.DevLauncher</AssemblyName>
+    <RootNamespace>DotNetGE.Tools.DevLauncher</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DotNetGEAllowAssemblyLoadContext>true</DotNetGEAllowAssemblyLoadContext>
+    <DotNetGEAllowReflection>true</DotNetGEAllowReflection>
+    <DotNetGEExemptionReason>Dev launcher: loads the Game Module into a collectible AssemblyLoadContext and finds its generated registries and converters by reflection (ADR 0004, ADR 0033).</DotNetGEExemptionReason>
+    <!-- The SDL3 library is copied next to the launcher so it can open its window (eng/Sdl3Native.targets). -->
+    <Sdl3Mode>Copy</Sdl3Mode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Tools.DevLauncher.Tests" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)src/Sdk/build/DotNetGE.Sdk.targets" />
+  <Import Project="$(RepoRoot)eng/Sdl3Native.targets" />
 </Project>

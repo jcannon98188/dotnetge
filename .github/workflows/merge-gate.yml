@@ -39,9 +39,11 @@ jobs:
             command: ./build.sh ci
             # SDL ships no Linux binaries: the build compiles libSDL3.so.0 from the pinned source (eng/Sdl3Native.targets).
             sdl-build-dependencies: "1"
+            vulkan-software: "1"
           - name: linux-arm64
             os: ubuntu-24.04-arm
             command: ./build.sh ci
+            vulkan-software: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,10 +59,15 @@ jobs:
           libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev
           libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libegl1-mesa-dev
           libwayland-dev wayland-protocols libdecor-0-dev
+      - name: Install a software Vulkan adapter (Mesa lavapipe)
+        if: matrix.vulkan-software == '1'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
       - name: Show toolchain
         run: dotnet --info
       - name: Build, check and test (${{ matrix.command }})
         env:
           DOTNETGE_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
           DOTNETGE_REAL_WINDOW: ${{ matrix.real-window }}
+          # The Vulkan Backend's conformance run must find an adapter where one was installed, not skip.
+          DOTNETGE_REQUIRE_VULKAN: ${{ matrix.vulkan-software }}
         run: ${{ matrix.command }}

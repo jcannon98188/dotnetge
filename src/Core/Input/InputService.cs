@@ -312,6 +312,15 @@ public sealed class InputService
         return states;
     }
 
+    /// <summary>Hands the Action State of <paramref name="from"/> to <paramref name="to"/> when Reload replaced the World (ADR 0004). A World that registered nothing needs nothing.</summary>
+    internal void Rebind(World from, World to)
+    {
+        if (_states.Remove(from, out var states))
+        {
+            _states[to] = states;
+        }
+    }
+
     /// <summary>The Action State <paramref name="world"/> registered.</summary>
     /// <exception cref="InvalidOperationException">The World has not registered its Actions.</exception>
     public ActionStates StatesOf(World world)
