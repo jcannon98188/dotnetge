@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CoreCLR-only tests of the Shader reflection generator (MSTest, ADR 0020): golden generated-source tests, the generated layouts against the reflection, and the Variant selector against its definition. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="..\..\tools\Shaders.Build\DotNetGE.Shaders.Build.csproj" />
+    <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\Launcher.Generators\DotNetGE.Launcher.Generators.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Golden\**" />
+    <None Include="Golden\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

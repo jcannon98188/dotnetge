@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Transport SPI Conformance Suite (ADR 0020): ships as a package so out-of-tree Transports run the same Cases. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>The Conformance Suite for the DotNetGE Transport SPI: connection, Channel and disconnect Cases an out-of-tree Transport runs against itself.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Net\DotNetGE.Net.csproj" />
     <ProjectReference Include="..\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

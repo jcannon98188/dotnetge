@@ -7,6 +7,10 @@
     The recorder's public API (ADR 0020) is declared in its own API file, which the analyzer reads only where the recorder is compiled
     (everything but Release, see DOTNETGE_RECORDER in DotNetGE.Sdk.props): a Release build has no recorder and so no lines to match.
   -->
+  <!-- Replication reads and writes Component values by their descriptors straight in the chunks (ADR 0005, ADR 0013), which the public World API does not expose. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Net" />
+  </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
     <AdditionalFiles Include="Recordings/Recorder/PublicAPI.Unshipped.txt" />
   </ItemGroup>

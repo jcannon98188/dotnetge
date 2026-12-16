@@ -74,6 +74,9 @@
     <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases/DotNetGE.Input.Cases.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases.Host/DotNetGE.Input.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Net.Cases/DotNetGE.Net.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Net.Cases.Host/DotNetGE.Net.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Net.Loopback.Conformance.Host/DotNetGE.Net.Loopback.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases/DotNetGE.Physics2D.Cases.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases.Host/DotNetGE.Physics2D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Cases/DotNetGE.Platform.Browser.Cases.csproj" />
@@ -101,6 +104,7 @@
     <Project Path="tests/DotNetGE.Scenes.Cases.Host/DotNetGE.Scenes.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases/DotNetGE.Shaders.Compiler.Cases.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases.Host/DotNetGE.Shaders.Compiler.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Shaders.Build.Tests/DotNetGE.Shaders.Build.Tests.csproj" />
     <Project Path="tests/DotNetGE.Text.Unicode.Cases/DotNetGE.Text.Unicode.Cases.csproj" />
     <Project Path="tests/DotNetGE.Text.Unicode.Cases.Host/DotNetGE.Text.Unicode.Cases.Host.csproj" />
   </Folder>

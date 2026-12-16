@@ -134,7 +134,7 @@ public sealed class ComponentGenerator : IIncrementalGenerator
     /// <c>TextHandle</c> field, following nested structs. Each entry is <c>kind U+0002 display-path U+0002 code-path U+0002 type</c>. A field the generated code cannot reach, or one of another
     /// type (a fixed buffer, a pointer), is left out and keeps its default when a Scene spawns.
     /// </summary>
-    private static void CollectFields(Compilation compilation, INamedTypeSymbol root, INamedTypeSymbol type, string displayPrefix, string codePrefix, List<string> fields)
+    internal static void CollectFields(Compilation compilation, INamedTypeSymbol root, INamedTypeSymbol type, string displayPrefix, string codePrefix, List<string> fields)
     {
         foreach (var field in type.GetMembers().OfType<IFieldSymbol>())
         {
@@ -239,17 +239,17 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         return true;
     }
 
-    private static string Identifier(string name) =>
+    internal static string Identifier(string name) =>
         Microsoft.CodeAnalysis.CSharp.SyntaxFacts.GetKeywordKind(name) != Microsoft.CodeAnalysis.CSharp.SyntaxKind.None
         || Microsoft.CodeAnalysis.CSharp.SyntaxFacts.GetContextualKeywordKind(name) != Microsoft.CodeAnalysis.CSharp.SyntaxKind.None
             ? "@" + name
             : name;
 
-    private static bool IsPartial(INamedTypeSymbol type) =>
+    internal static bool IsPartial(INamedTypeSymbol type) =>
         type.DeclaringSyntaxReferences.Length > 0
         && type.DeclaringSyntaxReferences.All(r => r.GetSyntax() is TypeDeclarationSyntax t && t.Modifiers.Any(m => m.Text == "partial"));
 
-    private static string Keyword(INamedTypeSymbol type) =>
+    internal static string Keyword(INamedTypeSymbol type) =>
         type.IsRecord ? (type.IsValueType ? "record struct" : "record") : type.TypeKind == TypeKind.Struct ? "struct" : type.TypeKind == TypeKind.Interface ? "interface" : "class";
 
     private static void Emit(SourceProductionContext context, ImmutableArray<ComponentInfo> found, string? targetNamespace)
@@ -412,9 +412,9 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         return text.ToString();
     }
 
-    private static string Literal(string value) => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(value, quote: true);
+    internal static string Literal(string value) => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(value, quote: true);
 
-    private static string Sanitize(string assemblyName)
+    internal static string Sanitize(string assemblyName)
     {
         var text = new StringBuilder(assemblyName.Length);
         foreach (var c in assemblyName)

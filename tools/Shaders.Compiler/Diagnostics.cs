@@ -204,4 +204,27 @@ public static class Diagnostics
     internal static readonly DiagnosticDescriptor ExtensionNotEnabled = E("WGSL5012", "ExtensionNotEnabled", "Add the matching 'enable' directive at the top of the module.");
     internal static readonly DiagnosticDescriptor DuplicateOverrideId = E("WGSL5013", "DuplicateOverrideId", "Give each override a distinct @id.");
     internal static readonly DiagnosticDescriptor StageMismatch = E("WGSL5014", "StageMismatch", "Call the function only from stages in which it is available.");
+
+    // 6xxx: directives, Features and Variants (ADR 0009, ADR 0022)
+    internal static readonly DiagnosticDescriptor UnknownDirective = E("WGSL6001", "UnknownDirective", "Use one of the directives import, require, optional, variant, if, else and endif.");
+    internal static readonly DiagnosticDescriptor MalformedDirective = E("WGSL6002", "MalformedDirective", "Write the directive in the form its message shows.");
+    internal static readonly DiagnosticDescriptor ImportNotFound = E("WGSL6003", "ImportNotFound", "Import a source the build knows by that name.");
+    internal static readonly DiagnosticDescriptor ImportCycle = E("WGSL6004", "ImportCycle", "Break the cycle; a source cannot import itself, directly or through other imports.");
+    internal static readonly DiagnosticDescriptor UnknownFeature = E("WGSL6005", "UnknownFeature", "Name one of the engine's Features; a WGSL extension that is no Feature, such as shader-f16, is not available.");
+    internal static readonly DiagnosticDescriptor DuplicateToggle = E("WGSL6006", "DuplicateToggle", "Declare each toggle and each Feature once.");
+    internal static readonly DiagnosticDescriptor UnbalancedConditional = E("WGSL6007", "UnbalancedConditional", "Close every '#if' with one '#endif' and use '#else' once inside an '#if'.");
+    internal static readonly DiagnosticDescriptor UnknownToggle = E("WGSL6008", "UnknownToggle", "Declare the toggle with '#optional <feature> as <TOGGLE>' before testing or naming it.");
+    internal static readonly DiagnosticDescriptor MissingFallbackVariant = E("WGSL6009", "MissingFallbackVariant", "List a Variant that needs none of the optional Features, last, so every device has a Variant that works.");
+    internal static readonly DiagnosticDescriptor DuplicateVariant = E("WGSL6010", "DuplicateVariant", "Give each Variant its own name.");
+    internal static readonly DiagnosticDescriptor FeatureNotAvailable = E("WGSL6011", "FeatureNotAvailable", "Require only Features a linked Backend can advertise, or make the Feature optional with '#optional'.");
+    internal static readonly DiagnosticDescriptor FeatureNotDeclared = E("WGSL6012", "FeatureNotDeclared", "Declare the Feature with '#require' or '#optional' and remove the 'enable' line; the compiler writes it.");
+    internal static readonly DiagnosticDescriptor ShadowedVariant = E("WGSL6013", "ShadowedVariant", "Move the Variant before the one that beats it, or remove it; the first Variant whose Features are all present wins, so this one can never be chosen.");
+    internal static readonly DiagnosticDescriptor InconsistentVariantLayout = E("WGSL6014", "InconsistentVariantLayout", "Make the Variants agree on the type, group and binding of each resource and on the location and type of each vertex input.");
+    internal static readonly DiagnosticDescriptor UnsupportedVertexInput = E("WGSL6015", "UnsupportedVertexInput", "Declare the vertex input as f32, vec2<f32>, vec3<f32>, vec4<f32> or u32; the RHI has no vertex format for other types.");
+
+    // 7xxx: the SPIR-V backend (WGSL the compiler accepts but does not lower to SPIR-V in V1)
+    internal static readonly DiagnosticDescriptor UnsupportedConstruct = E("WGSL7001", "UnsupportedConstruct", "Rewrite the code without the construct; the V1 SPIR-V backend does not lower it.");
+    internal static readonly DiagnosticDescriptor UnsupportedType = E("WGSL7002", "UnsupportedType", "Use a type the V1 SPIR-V backend supports; f16 and its extension are not available because shader-f16 is no Feature.");
+    internal static readonly DiagnosticDescriptor UnsupportedBuiltin = E("WGSL7003", "UnsupportedBuiltin", "Use another builtin function or built-in value; the V1 SPIR-V backend does not lower this one.");
+    internal static readonly DiagnosticDescriptor MissingOverrideDefault = E("WGSL7004", "MissingOverrideDefault", "Give the override an initial value; V1 has no pipeline-overridable constants (ADR 0009), so every override is its default.");
 }
