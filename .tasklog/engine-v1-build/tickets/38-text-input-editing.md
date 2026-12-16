@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Text input editing
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [34, 36]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T11:52:44Z
 ---
 
 ## Question
