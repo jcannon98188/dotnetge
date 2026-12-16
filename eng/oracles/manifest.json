@@ -210,7 +210,7 @@
     },
     {
       "name": "freetype",
-      "tool": "FreeType 2.13.x shared library, as bundled by the freetype-py 2.5.1 wheels (FreeType licence): the reference glyph rasteriser; the Cases of DotNetGE.Text.Raster.Cases compare with its recorded output and the Cases Host's record-freetype command drives it through its C API",
+      "tool": "FreeType 2.13.x shared library, as bundled by the freetype-py 2.5.1 wheels (FreeType licence): the reference glyph rasteriser; the Cases of DotNetGE.Text.Rendering.Cases compare with its recorded output and the Cases Host's record-freetype command drives it through its C API",
       "kind": "corpus",
       "version": "freetype-py-2.5.1",
       "artifacts": [
