@@ -115,7 +115,7 @@
     {
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
-      "expectedCount": 199
+      "expectedCount": 221
     },
     {
       "name": "Physics2D",
