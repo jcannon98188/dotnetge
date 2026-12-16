@@ -44,7 +44,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 6
+      "expectedCount": 11
     },
     {
       "name": "Rhi.WebGpu",
@@ -92,6 +92,12 @@
       "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
       "expectedCount": 21
+    },
+    {
+      "name": "TextRendering",
+      "host": "tests/DotNetGE.Text.Rendering.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Rendering.Cases.Host.Wasm",
+      "expectedCount": 36
     },
     {
       "name": "Audio",

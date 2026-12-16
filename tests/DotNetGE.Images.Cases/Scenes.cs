@@ -1,6 +1,9 @@
 using System;
+using DotNetGE.Ecs;
 using DotNetGE.Rhi;
 using DotNetGE.Testing.Cases;
+using DotNetGE.Text.Atlas;
+using DotNetGE.Text.Layout;
 
 namespace DotNetGE.Images.Cases;
 
@@ -12,7 +15,7 @@ internal readonly record struct Rgba(byte R, byte G, byte B, byte A)
 }
 
 /// <summary>A picture the image Cases render: a WGSL shader with a <c>vs</c> and an <c>fs</c> entry point, drawn as three vertices over a cleared target.</summary>
-internal sealed class Scene
+internal class Scene
 {
     public Scene(string name, string shader, int width, int height, Rgba background)
     {
@@ -37,7 +40,7 @@ internal sealed class Scene
     public Rgba Background { get; }
 
     /// <summary>Renders the scene with the shader compiled from <see cref="Shader"/> by our Shader Compiler.</summary>
-    public byte[] Render(ImageContext context) => Render(context, Shaders.Spirv(Shader));
+    public virtual byte[] Render(ImageContext context) => Render(context, Shaders.Spirv(Shader));
 
     /// <summary>Renders the scene with the given SPIR-V module (which must carry <c>vs</c> and <c>fs</c>) and returns tightly packed Rgba8 rows, the first row at the top.</summary>
     public byte[] Render(ImageContext context, ReadOnlyMemory<byte> spirv) => Render(context, spirv, spirv);
@@ -102,6 +105,22 @@ internal static class Scenes
     /// <summary>The triangle with a red, green and blue corner, so the fragment stage receives interpolated colors, over a dark gray 64 by 64 target.</summary>
     public static readonly Scene ColoredTriangle = new("colored-triangle", "colored_triangle.wgsl", 64, 64, new Rgba(26, 26, 26, 255));
 
+    private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
+
+    /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>
+    public static readonly TextScene TextBitmap = new(
+        "text-bitmap", AtlasMode.Bitmap, 200, 112, new Rgba(20, 24, 36, 255), BitmapText, TextStyle.Plain(SceneFonts.Lato, 20), 188,
+        [Span(BitmapText, "quick brown", 0xFFC040FF, 0), Span(BitmapText, "fox", 0x80E0FFFF, 28)], 6, 4);
+
+    private const string MtsdfText = "Scalable text: sharp at any size";
+
+    /// <summary>Lato text from an MTSDF atlas drawn at three sizes from one field size (ADR 0015).</summary>
+    public static readonly TextScene TextMtsdf = new(
+        "text-mtsdf", AtlasMode.Mtsdf, 256, 144, new Rgba(20, 24, 36, 255), MtsdfText, TextStyle.Plain(SceneFonts.Lato, 30) with { Mode = AtlasMode.Mtsdf }, 244,
+        [Span(MtsdfText, "sharp", 0xFFC040FF, 44), Span(MtsdfText, "any size", 0x80E0FFFF, 18)], 6, 4);
+
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf];
+
+    private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }
