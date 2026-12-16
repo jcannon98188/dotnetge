@@ -50,7 +50,8 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 54,$([char]13)$([char]10)      "hardware": true
+      "expectedCount": 54,
+      "hardware": true
     },
     {
       "name": "Rhi.WebGpu",
