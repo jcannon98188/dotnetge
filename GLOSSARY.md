@@ -532,6 +532,14 @@ _Avoid_: Sprite sheet (a sheet is packed by another tool and imported as it is),
 An Asset of tile layers over a tileset in an orthogonal, isometric or hex grid, drawn by the 2D Renderer; its tiles are not Entities and in V1 it cannot be edited at run time.
 _Avoid_: Level, map, tile Entities
 
+**Light**:
+A Component that lights what the 2D Renderer draws within a radius of its Entity, as a point or a cone (a spot), with a colour, an intensity and whether Light Hulls block it; an ambient light lights everything equally.
+_Avoid_: Lamp, torch, shader
+
+**Light Hull**:
+The outline of a shape that blocks a Light's rays, built from a polygon (a shadow caster's box, or an occluder object of a Tilemap) by the hull builder, which refuses outlines that are degenerate or cross themselves.
+_Avoid_: Shadow mesh, collider (a Collider is physics, a hull only blocks light)
+
 **Collision Mesh**:
 A convex hull or triangle mesh that the build generates from a source mesh and a Collider refers to as an Asset.
 _Avoid_: Physics mesh, hitbox

@@ -1,6 +1,4 @@
 [unstable] DotNetGE.Renderer2D.SpriteBatch
-[unstable] DotNetGE.Renderer2D.SpriteBatch.Atlas.get -> DotNetGE.Graphics.SpriteAtlas
-[unstable] DotNetGE.Renderer2D.SpriteBatch.Atlas.init -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatch.FirstInstance.get -> int
 [unstable] DotNetGE.Renderer2D.SpriteBatch.FirstInstance.init -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatch.InstanceCount.get -> int
@@ -8,7 +6,6 @@
 [unstable] DotNetGE.Renderer2D.SpriteBatch.Page.get -> int
 [unstable] DotNetGE.Renderer2D.SpriteBatch.Page.init -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatch.SpriteBatch() -> void
-[unstable] DotNetGE.Renderer2D.SpriteBatch.SpriteBatch(DotNetGE.Graphics.SpriteAtlas, int, int, int) -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatcher
 [unstable] DotNetGE.Renderer2D.SpriteBatcher.Batches.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Renderer2D.SpriteBatch>
 [unstable] DotNetGE.Renderer2D.SpriteBatcher.Build(in DotNetGE.Renderer2D.SpriteCameraView, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCandidate>) -> int
@@ -95,3 +92,139 @@
 [unstable] DotNetGE.Renderer2D.SpriteSystems.Create(DotNetGE.Renderer2D.SpriteRenderer, DotNetGE.Assets.AssetService, System.Func<double>, System.Func<DotNetGE.Renderer2D.SpriteRenderTarget?>) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Renderer2D.SpriteSystems.DrawSystemName = "DotNetGE.Renderer2D.DrawSprites" -> string
 [unstable] DotNetGE.Renderer2D.SpriteSystems.Gather(DotNetGE.Ecs.World, DotNetGE.Assets.AssetService, float, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCameraInput>, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCandidate>) -> void
+[unstable] DotNetGE.Renderer2D.LightEdge
+[unstable] DotNetGE.Renderer2D.LightEdge.A.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightEdge.A.init -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.B.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightEdge.B.init -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.LightEdge() -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.LightEdge(System.Numerics.Vector2, System.Numerics.Vector2, System.Numerics.Vector2) -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.Normal.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightEdge.Normal.init -> void
+[unstable] DotNetGE.Renderer2D.LightHull
+[unstable] DotNetGE.Renderer2D.LightHull.Area.get -> float
+[unstable] DotNetGE.Renderer2D.LightHull.Edges.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Renderer2D.LightEdge>
+[unstable] DotNetGE.Renderer2D.LightHull.IsConvex.get -> bool
+[unstable] DotNetGE.Renderer2D.LightHull.Max.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightHull.Min.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightHull.Points.get -> System.Collections.Generic.IReadOnlyList<System.Numerics.Vector2>
+[unstable] DotNetGE.Renderer2D.LightHullBuilder
+[unstable] DotNetGE.Renderer2D.LightHullBuilder.Build(System.ReadOnlySpan<System.Numerics.Vector2>, out DotNetGE.Renderer2D.LightHull?) -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.Built = 0 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.SelfIntersecting = 3 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.TooFewPoints = 1 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.ZeroArea = 2 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.TileGeometry
+[unstable] DotNetGE.Renderer2D.TileGeometry.FlipMatrix(DotNetGE.Graphics.TileFlip, float, float) -> System.Numerics.Matrix3x2
+[unstable] DotNetGE.Renderer2D.TileGeometry.Reach(int, int, int, int, int) -> DotNetGE.Renderer2D.TileReach
+[unstable] DotNetGE.Renderer2D.TileGeometry.VisibleColumns(in DotNetGE.Renderer2D.TileGrid, int, DotNetGE.Renderer2D.TileReach, System.Numerics.Vector4, out int, out int) -> bool
+[unstable] DotNetGE.Renderer2D.TileGrid
+[unstable] DotNetGE.Renderer2D.TileGrid.CellOrigin(int, int) -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.TileGrid.Height.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.Height.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.HexSideLength.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.HexSideLength.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.Orientation.get -> DotNetGE.Graphics.TilemapOrientation
+[unstable] DotNetGE.Renderer2D.TileGrid.Orientation.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.Size.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerAxis.get -> DotNetGE.Graphics.TilemapStaggerAxis
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerAxis.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerIndex.get -> DotNetGE.Graphics.TilemapStaggerIndex
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerIndex.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileGrid() -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileGrid(DotNetGE.Graphics.TilemapOrientation, DotNetGE.Graphics.TilemapStaggerAxis, DotNetGE.Graphics.TilemapStaggerIndex, int, int, int, int, int) -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileHeight.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.TileHeight.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileWidth.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.TileWidth.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.Width.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.Width.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach
+[unstable] DotNetGE.Renderer2D.TileReach.Bottom.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Bottom.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Left.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Left.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Right.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Right.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.TileReach() -> void
+[unstable] DotNetGE.Renderer2D.TileReach.TileReach(float, float, float, float) -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Top.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Top.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Union(DotNetGE.Renderer2D.TileReach) -> DotNetGE.Renderer2D.TileReach
+[unstable] DotNetGE.Renderer2D.SpriteBatch.Pages.get -> DotNetGE.Graphics.ISampledPages
+[unstable] DotNetGE.Renderer2D.SpriteBatch.Pages.init -> void
+[unstable] DotNetGE.Renderer2D.SpriteBatch.SpriteBatch(DotNetGE.Graphics.ISampledPages, int, int, int) -> void
+[unstable] DotNetGE.Renderer2D.SpriteBatcher.Build(in DotNetGE.Renderer2D.SpriteCameraView, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCandidate>, System.ReadOnlySpan<DotNetGE.Renderer2D.TilemapCandidate>) -> int
+[unstable] DotNetGE.Renderer2D.SpriteBatcher.TilesConsidered.get -> int
+[unstable] DotNetGE.Renderer2D.SpriteRenderer.Record(DotNetGE.Rhi.CommandEncoder, in DotNetGE.Renderer2D.SpriteRenderTarget, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCameraInput>, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCandidate>, System.ReadOnlySpan<DotNetGE.Renderer2D.TilemapCandidate>) -> DotNetGE.Renderer2D.SpriteRenderStats
+[unstable] DotNetGE.Renderer2D.TilemapCandidate
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Entity.get -> ulong
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Entity.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Map.get -> DotNetGE.Graphics.TilemapAsset
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Map.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.PixelsPerUnit.get -> float
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.PixelsPerUnit.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.RenderLayer.get -> byte
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.RenderLayer.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.SortLayer.get -> int
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.SortLayer.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.TilemapCandidate() -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.TilemapCandidate(ulong, System.Numerics.Matrix4x4, DotNetGE.Graphics.TilemapAsset, System.Numerics.Vector4, int, byte, float) -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Tint.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Tint.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.World.get -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.World.init -> void
+[unstable] DotNetGE.Renderer2D.SpriteSystems.Gather(DotNetGE.Ecs.World, DotNetGE.Assets.AssetService, float, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCameraInput>, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCandidate>, System.Collections.Generic.List<DotNetGE.Renderer2D.TilemapCandidate>) -> void
+[unstable] DotNetGE.Renderer2D.HullInstance
+[unstable] DotNetGE.Renderer2D.HullInstance.EdgeCount -> uint
+[unstable] DotNetGE.Renderer2D.HullInstance.FirstEdge -> uint
+[unstable] DotNetGE.Renderer2D.HullInstance.HullInstance() -> void
+[unstable] DotNetGE.Renderer2D.HullInstance.Size = 8 -> int
+[unstable] DotNetGE.Renderer2D.LightCandidate
+[unstable] DotNetGE.Renderer2D.LightCandidate.CastsShadows.get -> bool
+[unstable] DotNetGE.Renderer2D.LightCandidate.CastsShadows.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.Color.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Renderer2D.LightCandidate.Color.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.Direction.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightCandidate.Direction.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.Entity.get -> ulong
+[unstable] DotNetGE.Renderer2D.LightCandidate.Entity.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.InnerAngle.get -> float
+[unstable] DotNetGE.Renderer2D.LightCandidate.InnerAngle.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.Intensity.get -> float
+[unstable] DotNetGE.Renderer2D.LightCandidate.Intensity.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.Kind.get -> DotNetGE.Graphics.LightKind
+[unstable] DotNetGE.Renderer2D.LightCandidate.Kind.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.LightCandidate() -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.LightCandidate(ulong, System.Numerics.Vector2, System.Numerics.Vector2, System.Numerics.Vector3, float, float, float, float, DotNetGE.Graphics.LightKind, bool) -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.OuterAngle.get -> float
+[unstable] DotNetGE.Renderer2D.LightCandidate.OuterAngle.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.Position.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightCandidate.Position.init -> void
+[unstable] DotNetGE.Renderer2D.LightCandidate.Radius.get -> float
+[unstable] DotNetGE.Renderer2D.LightCandidate.Radius.init -> void
+[unstable] DotNetGE.Renderer2D.LightInstance
+[unstable] DotNetGE.Renderer2D.LightInstance.ColorRadius -> System.Numerics.Vector4
+[unstable] DotNetGE.Renderer2D.LightInstance.Cone -> System.Numerics.Vector4
+[unstable] DotNetGE.Renderer2D.LightInstance.Direction -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightInstance.LightInstance() -> void
+[unstable] DotNetGE.Renderer2D.LightInstance.Position -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightInstance.Size = 48 -> int
+[unstable] DotNetGE.Renderer2D.LitSpriteShader
+[unstable] DotNetGE.Renderer2D.LitSpriteShader.FragmentEntry = "fs" -> string
+[unstable] DotNetGE.Renderer2D.LitSpriteShader.Module() -> DotNetGE.Rhi.ShaderModuleDescriptor
+[unstable] DotNetGE.Renderer2D.LitSpriteShader.VertexEntry = "vs" -> string
+[unstable] DotNetGE.Renderer2D.LitSpriteShader.Wgsl = "// The 2D Renderer's lit sprite shader (ADR 0010). Group 0: the camera with the ambient light and the counts (uniform, dynamic offset), the sprites of the frame, the lights, the hulls\n// (a first edge and an edge count each) and the edges (the start corner then the end corner, in world units) of the frame, all read-only storage. Group 1: the page being drawn.\n// Matrices are System.Numerics' row-vector matrices uploaded as they are, which WGSL reads as their transposes, so 'matrix * column' here is 'row * matrix' there.\n\nstruct Camera {\n    clip : mat4x4<f32>,\n    viewport : vec4<f32>,\n    ambient : vec4<f32>,\n    counts : vec4<u32>,\n}\n\nstruct Sprite {\n    model : mat4x4<f32>,\n    rect : vec4<f32>,\n    uv : vec4<f32>,\n    tint : vec4<f32>,\n}\n\nstruct Light {\n    position : vec2<f32>,\n    direction : vec2<f32>,\n    color : vec4<f32>,\n    cone : vec4<f32>,\n}\n\n@group(0) @binding(0) var<uniform> camera : Camera;\n@group(0) @binding(1) var<storage, read> sprites : array<Sprite>;\n@group(0) @binding(2) var<storage, read> lights : array<Light>;\n@group(0) @binding(3) var<storage, read> hulls : array<vec2<u32>>;\n@group(0) @binding(4) var<storage, read> edges : array<vec4<f32>>;\n@group(1) @binding(0) var page : texture_2d<f32>;\n@group(1) @binding(1) var page_sampler : sampler;\n\nstruct VertexOutput {\n    @builtin(position) position : vec4<f32>,\n    @location(0) uv : vec2<f32>,\n    @location(1) tint : vec4<f32>,\n    @location(2) world : vec2<f32>,\n}\n\nstruct FragmentInput {\n    @builtin(position) position : vec4<f32>,\n    @location(0) uv : vec2<f32>,\n    @location(1) tint : vec4<f32>,\n    @location(2) world : vec2<f32>,\n}\n\n@vertex\nfn vs(@builtin(vertex_index) vertex : u32, @builtin(instance_index) instance : u32) -> VertexOutput {\n    // Two triangles over the corners 0 (left, bottom), 1 (right, bottom), 2 (left, top) and 3 (right, top).\n    var corners = array<u32, 6>(0u, 1u, 2u, 2u, 1u, 3u);\n    let corner = corners[vertex];\n    let across = f32(corner & 1u);\n    let up = f32((corner >> 1u) & 1u);\n    let sprite = sprites[instance];\n    let local = vec4<f32>(\n        mix(sprite.rect.x, sprite.rect.z, across),\n        mix(sprite.rect.y, sprite.rect.w, up),\n        0.0,\n        1.0);\n    let placed = sprite.model * local;\n    var out : VertexOutput;\n    out.position = camera.clip * placed;\n    out.uv = vec2<f32>(mix(sprite.uv.x, sprite.uv.z, across), mix(sprite.uv.w, sprite.uv.y, up));\n    out.tint = sprite.tint;\n    out.world = placed.xy;\n    return out;\n}\n\nfn cross2(a : vec2<f32>, b : vec2<f32>) -> f32 {\n    return (a.x * b.y) - (a.y * b.x);\n}\n\n// Whether the point is on the inner side of, or on, every edge of the hull (the hulls run counter-clockwise): inside a convex hull.\nfn inside_hull(point : vec2<f32>, first : u32, count : u32) -> bool {\n    var inside = true;\n    for (var e = first; e < first + count; e = e + 1u) {\n        let edge = edges[e];\n        if (cross2(edge.zw - edge.xy, point - edge.xy) < 0.0) {\n            inside = false;\n        }\n    }\n\n    return inside;\n}\n\n// Whether an edge of a hull the point is not inside crosses the segment from the point to the light.\nfn shadowed(point : vec2<f32>, light : vec2<f32>) -> bool {\n    let toward = light - point;\n    var hit = false;\n    for (var h = 0u; h < camera.counts.y; h = h + 1u) {\n        let range = hulls[h];\n        if (!inside_hull(point, range.x, range.y)) {\n            for (var e = range.x; e < range.x + range.y; e = e + 1u) {\n                let edge = edges[e];\n                let along = edge.zw - edge.xy;\n                let denominator = cross2(toward, along);\n                if (denominator != 0.0) {\n                    let start = edge.xy - point;\n                    let t = cross2(start, along) / denominator;\n                    let u = cross2(start, toward) / denominator;\n                    if (t > 0.0 && t < 1.0 && u >= 0.0 && u <= 1.0) {\n                        hit = true;\n                    }\n                }\n            }\n        }\n    }\n\n    return hit;\n}\n\n@fragment\nfn fs(input : FragmentInput) -> @location(0) vec4<f32> {\n    let texel = textureSample(page, page_sampler, input.uv);\n    let inside = input.position.x >= camera.viewport.x && input.position.x < camera.viewport.z\n        && input.position.y >= camera.viewport.y && input.position.y < camera.viewport.w;\n    if (!inside) {\n        discard;\n    }\n\n    var light_color = camera.ambient.xyz;\n    for (var i = 0u; i < camera.counts.x; i = i + 1u) {\n        let light = lights[i];\n        let toward = light.position - input.world;\n        let distance_squared = dot(toward, toward);\n        let radius = light.color.w;\n        var reach = clamp(1.0 - (distance_squared / (radius * radius)), 0.0, 1.0);\n        reach = reach * reach;\n        if (reach > 0.0 && light.cone.z > 0.5 && distance_squared > 0.0) {\n            let cosine = dot(-toward, light.direction) / sqrt(distance_squared);\n            reach = reach * clamp((cosine - light.cone.y) / (light.cone.x - light.cone.y), 0.0, 1.0);\n        }\n\n        if (reach > 0.0 && light.cone.w > 0.5 && shadowed(input.world, light.position)) {\n            reach = 0.0;\n        }\n\n        light_color = light_color + (light.color.xyz * reach);\n    }\n\n    return vec4<f32>(texel.rgb * input.tint.rgb * light_color, texel.a * input.tint.a);\n}" -> string
+[unstable] DotNetGE.Renderer2D.SpriteLighting
+[unstable] DotNetGE.Renderer2D.SpriteLighting.Ambient.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Renderer2D.SpriteLighting.Ambient.set -> void
+[unstable] DotNetGE.Renderer2D.SpriteLighting.Clear() -> void
+[unstable] DotNetGE.Renderer2D.SpriteLighting.Hulls.get -> System.Collections.Generic.List<DotNetGE.Renderer2D.LightHull>
+[unstable] DotNetGE.Renderer2D.SpriteLighting.Lights.get -> System.Collections.Generic.List<DotNetGE.Renderer2D.LightCandidate>
+[unstable] DotNetGE.Renderer2D.SpriteLighting.Pack(System.Collections.Generic.List<DotNetGE.Renderer2D.LightInstance>, System.Collections.Generic.List<DotNetGE.Renderer2D.HullInstance>, System.Collections.Generic.List<System.Numerics.Vector4>) -> void
+[unstable] DotNetGE.Renderer2D.SpriteLighting.SpriteLighting() -> void
+[unstable] DotNetGE.Renderer2D.SpriteRenderer.Record(DotNetGE.Rhi.CommandEncoder, in DotNetGE.Renderer2D.SpriteRenderTarget, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCameraInput>, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCandidate>, System.ReadOnlySpan<DotNetGE.Renderer2D.TilemapCandidate>, DotNetGE.Renderer2D.SpriteLighting?) -> DotNetGE.Renderer2D.SpriteRenderStats
+[unstable] DotNetGE.Renderer2D.SpriteRenderer.SpriteRenderer(DotNetGE.Rhi.Device, DotNetGE.Rhi.ShaderModuleDescriptor, DotNetGE.Rhi.ShaderModuleDescriptor?, DotNetGE.Rhi.TextureFormat) -> void
+[unstable] DotNetGE.Renderer2D.SpriteRenderer.CanLight.get -> bool
+[unstable] DotNetGE.Renderer2D.SpriteSystems.GatherLighting(DotNetGE.Ecs.World, float, System.Collections.Generic.IReadOnlyList<DotNetGE.Renderer2D.TilemapCandidate>, DotNetGE.Renderer2D.SpriteLighting) -> bool
