@@ -238,7 +238,8 @@ public static partial class CrateDashLane
         BrowserBudget budget;
         try
         {
-            budget = BrowserBudget.Load(repo);
+            // The Crate Dash browser Launcher carries the same Renderers, shaders, Content Build and audio engine as the Canvas Launcher, so it takes the Canvas bundle ceiling.
+            budget = BrowserBudget.Load(repo).ForCanvas();
         }
         catch (Exception e) when (e is FormatException or IOException)
         {

@@ -1,0 +1,13 @@
+# CrateDash.Presentation
+
+What puts Crate Dash on a screen (ticket 59, ADR 0008, ADR 0010, ADR 0012, ADR 0029), shared by every Launcher that draws it: the same code runs over the Vulkan, Direct3D 12 and WebGPU Backends. The Game assembly stays free of it.
+
+- Role: the presentation half of the sample. `CrateDashContent` bakes the Game's three images (`CrateDashArt`) into a pixel-art atlas with the Content Build at start, in memory, so no Launcher carries a content folder. `CrateDashEffects` makes a burst of gold sparks (Particles) for each crate the Hero collects. `CrateDashPresenter` draws a Game's World into a backbuffer: one `SpriteRenderer` sprite for each Visual (a wall is a block of one-unit brick tiles), the sparks through the `ParticleRenderer`, then the Game's own HUD (its restart button and two bars) laid out by the real layout pass and drawn by the `GuiRenderer`. `CrateDashScreen` is what a Launcher uses: given the Graphics Service it made, it hands the host one Render System (`CrateDash.Present`) that draws the Game every Frame the Service has a backbuffer for.
+- Usage in a Launcher: make the `GraphicsService` over the Backend's Device, make the `CrateDashScreen`, give its `Systems` to `CrateDashOptions.ExtraSystems`, add the Service to the Game's Services (so the Game's Frames begin and end the presentation) and `Attach` the host.
+- Colour: every Backend's surface is `Bgra8Unorm`, which does not encode the linear values the engine's shaders write. `CrateDashColors` encodes the sky, the atlas texels, the HUD's colours and the sparks by hand for such a surface, so a window looks like the sRGB golden of `tests/DotNetGE.Images.Cases`; for a target that does encode (the Cases' `Rgba8UnormSrgb`) nothing is changed.
+- The HUD's label is drawn only when the Launcher gives the Screen a TrueType font. The label is added to the restart button by the Presenter, not the Game, so a Recording of the Game hashes the same World with or without a screen; the browser Launcher has no font to give and draws the HUD without its label.
+- Covered by `tests/DotNetGE.Images.Cases` (`CrateDashCases`, `CrateDashScreenCases`, `CrateDashEffectsCases`) on Vulkan and Direct3D 12, and, published, by the browser lane of `build crate-dash`.
+- Ships: no, repo-only.
+- Adding a project edge means editing `eng/dependencies.json` in the same change.
+
+Allowed references: `CrateDash.Game`, `DotNetGE.Content.Build`, `DotNetGE.Core`, `DotNetGE.EngineShaders`, `DotNetGE.Graphics`, `DotNetGE.Gui`, `DotNetGE.Gui.Renderer`, `DotNetGE.Particles`, `DotNetGE.Platform.Headless`, `DotNetGE.Renderer2D`, `DotNetGE.Rhi`

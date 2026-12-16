@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
   <!--
-    The browser Launcher of Crate Dash (ADR 0006, ADR 0029): the Game started through BrowserHost and published with Mono AOT by the sample game lane of eng/Build, which runs the
-    published build in headless Chromium. Not in DotNetGE.slnx: a plain build never needs the browser-wasm runtime pack, and publishing needs the wasm-tools workload. It links no
-    Backend (the sample draws nothing yet), so it gets no Boot Manifest and the boot module skips the GPU check. The launcher props and targets of the browser Platform Layer are
-    imported from source here; a package consumer gets the same files from the DotNetGE.Platform.Browser package.
+    The browser Launcher of Crate Dash (ADR 0006, ADR 0029; engine-v1-build/59): the Game started through BrowserHost and published with Mono AOT by the sample game lane of eng/Build, which runs the
+    published build in headless Chromium. It draws to the page's canvas (the Graphics Service over the WebGPU Backend, the CrateDash.Presentation Screen over it) and plays its cues through the WebAudio
+    Backend, so it gets a Boot Manifest and the boot module checks the GPU. The art is baked in memory at start by the Content Build, so there is no content folder; the committed Recording of the
+    Game is embedded, for the page to see that the published build replays it. Not in DotNetGE.slnx: a plain build never needs the browser-wasm runtime pack, and publishing needs the wasm-tools
+    workload. The launcher props and targets of the browser Platform Layer are imported from source here; a package consumer gets the same files from the DotNetGE.Platform.Browser package.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -11,11 +12,24 @@
     <RootNamespace>CrateDash.BrowserLauncher</RootNamespace>
     <IsPackable>false</IsPackable>
     <DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>
+    <TextureCompression>None</TextureCompression>
   </PropertyGroup>
   <Import Project="..\..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.props" />
   <ItemGroup>
+    <EmbeddedResource Include="..\..\..\tests\recordings\crate-dash\crate-dash-session.dnrec" LogicalName="recording/crate-dash-session.dnrec" />
+  </ItemGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="TextureCompression" />
+    <ProjectReference Include="..\..\..\src\Audio.Browser\DotNetGE.Audio.Browser.csproj" />
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+    <ProjectReference Include="..\..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi.WebGpu\DotNetGE.Rhi.WebGpu.csproj" />
     <ProjectReference Include="..\CrateDash.Game\CrateDash.Game.csproj" />
+    <ProjectReference Include="..\CrateDash.Presentation\CrateDash.Presentation.csproj" />
+    <ProjectReference Include="..\..\..\src\Launcher.Generators\DotNetGE.Launcher.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <Import Project="..\..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.targets" />
 </Project>

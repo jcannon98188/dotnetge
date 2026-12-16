@@ -47,6 +47,7 @@ public static class CrateDashScreenCases
         Assert.Equal(0, played.MissingGlyphs);
         Assert.True(played.Bursts >= 1, "the bot collected a crate in " + Frames + " Frames: " + played.Bursts);
         Assert.True(played.MostSparkDraws > 0, "the sparks of the collected crate were drawn: " + played.MostSparkDraws);
+        Assert.True(played.SparkFramesDrawn > 0 && played.SparkFramesDrawn < played.FramesDrawn, "the Screen counts the Frames the sparks were drawn in, a few of the Frames it drew: " + played.SparkFramesDrawn);
         Assert.True(played.Diagnostics.Count == 0, "the Device reported: " + string.Join(" | ", played.Diagnostics));
     }
 
@@ -86,6 +87,7 @@ public static class CrateDashScreenCases
         played.Frames = rig.Game.Services.Get<TimeService>().FrameCount;
         played.FramesDrawn = screen.FramesDrawn;
         played.Bursts = screen.Effects.BurstsSetOff;
+        played.SparkFramesDrawn = screen.SparkFramesDrawn;
         played.WorldHash = WorldHash.Of(rig.Game);
         played.Diagnostics = context.Device.TakeDiagnostics().Select(d => d.ToString() ?? string.Empty).ToArray();
         return played;
@@ -106,6 +108,8 @@ public static class CrateDashScreenCases
         public int MissingGlyphs { get; set; }
 
         public int Bursts { get; set; }
+
+        public long SparkFramesDrawn { get; set; }
 
         public ulong WorldHash { get; set; }
 

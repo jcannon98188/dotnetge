@@ -55,6 +55,9 @@ public sealed class CrateDashScreen : IDisposable
     /// <summary>How many Frames have drawn.</summary>
     public long FramesDrawn { get; private set; }
 
+    /// <summary>How many of the Frames that drew had sparks in them (a burst lasts a fraction of a second, so a Launcher that reports once in a while counts them to see that any were drawn).</summary>
+    public long SparkFramesDrawn { get; private set; }
+
     /// <summary>Tells the Screen which Game it draws. The host's Game must have the Graphics Service among its Services.</summary>
     public void Attach(CrateDashHost host)
     {
@@ -96,5 +99,9 @@ public sealed class CrateDashScreen : IDisposable
         LastDraw = _presenter.Record(encoder, _graphics.Backbuffer, _graphics.BackbufferWidth, _graphics.BackbufferHeight, _graphics.Request.Surface.DisplayScale, host);
         encoder.Finish();
         FramesDrawn++;
+        if (LastDraw.ParticleDraws > 0)
+        {
+            SparkFramesDrawn++;
+        }
     }
 }
