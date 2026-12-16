@@ -63,7 +63,7 @@ export function createFakeDevice() {
     createPipelineLayout(descriptor) { log.push(['createPipelineLayout', descriptor.bindGroupLayouts.length]); return { descriptor }; },
     createBindGroup(descriptor) { log.push(['createBindGroup', descriptor.entries.length]); return { descriptor }; },
     createRenderPipelineAsync(descriptor) {
-      log.push(['createRenderPipelineAsync', descriptor.vertex.entryPoint, descriptor.vertex.buffers]);
+      log.push(['createRenderPipelineAsync', descriptor.vertex.entryPoint, descriptor.vertex.buffers, descriptor.fragment?.targets]);
       return failing.has(descriptor.vertex.entryPoint) ? Promise.reject(new Error(`Pipeline '${descriptor.vertex.entryPoint}' is invalid.`)) : Promise.resolve({ descriptor });
     },
     createComputePipelineAsync(descriptor) {

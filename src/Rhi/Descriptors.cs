@@ -86,6 +86,9 @@ public sealed record RenderPipelineDescriptor(PipelineLayoutHandle Layout, Progr
     /// <summary>The depth attachment's format, or <see cref="TextureFormat.Undefined"/> for none.</summary>
     public TextureFormat DepthFormat { get; init; }
 
+    /// <summary>How the fragment output blends with the color attachments; opaque by default.</summary>
+    public BlendMode Blend { get; init; }
+
     /// <summary>How vertices form primitives.</summary>
     public PrimitiveTopology Topology { get; init; } = PrimitiveTopology.TriangleList;
 

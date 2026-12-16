@@ -62,11 +62,7 @@ public sealed unsafe partial class VulkanBackend
             var blends = new VkPipelineColorBlendAttachmentState[colorFormats.Length];
             for (var i = 0; i < blends.Length; i++)
             {
-                blends[i] = new VkPipelineColorBlendAttachmentState
-                {
-                    colorWriteMask = VkColorComponentFlagBits.VK_COLOR_COMPONENT_R_BIT | VkColorComponentFlagBits.VK_COLOR_COMPONENT_G_BIT
-                        | VkColorComponentFlagBits.VK_COLOR_COMPONENT_B_BIT | VkColorComponentFlagBits.VK_COLOR_COMPONENT_A_BIT,
-                };
+                blends[i] = BlendState(descriptor.Blend);
             }
 
             var hasDepth = descriptor.DepthFormat != TextureFormat.Undefined;
@@ -209,6 +205,35 @@ public sealed unsafe partial class VulkanBackend
 
     /// <inheritdoc />
     public bool IsPipelineReady(ComputePipelineHandle handle) => _computePipelines.ContainsKey(handle.Value);
+
+    /// <summary>The Vulkan blend state of a <see cref="BlendMode"/>, the same factors the WebGPU Backend's executor uses so both draw the same pixels.</summary>
+    private static VkPipelineColorBlendAttachmentState BlendState(BlendMode mode)
+    {
+        const VkColorComponentFlagBits all = VkColorComponentFlagBits.VK_COLOR_COMPONENT_R_BIT | VkColorComponentFlagBits.VK_COLOR_COMPONENT_G_BIT
+            | VkColorComponentFlagBits.VK_COLOR_COMPONENT_B_BIT | VkColorComponentFlagBits.VK_COLOR_COMPONENT_A_BIT;
+        const VkBlendFactor one = VkBlendFactor.VK_BLEND_FACTOR_ONE;
+        const VkBlendFactor zero = VkBlendFactor.VK_BLEND_FACTOR_ZERO;
+        const VkBlendFactor srcAlpha = VkBlendFactor.VK_BLEND_FACTOR_SRC_ALPHA;
+        const VkBlendFactor oneMinusSrcAlpha = VkBlendFactor.VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        var state = new VkPipelineColorBlendAttachmentState { colorWriteMask = all, colorBlendOp = VkBlendOp.VK_BLEND_OP_ADD, alphaBlendOp = VkBlendOp.VK_BLEND_OP_ADD };
+        switch (mode)
+        {
+            case BlendMode.Alpha:
+                state.blendEnable = 1;
+                (state.srcColorBlendFactor, state.dstColorBlendFactor, state.srcAlphaBlendFactor, state.dstAlphaBlendFactor) = (srcAlpha, oneMinusSrcAlpha, one, oneMinusSrcAlpha);
+                break;
+            case BlendMode.Premultiplied:
+                state.blendEnable = 1;
+                (state.srcColorBlendFactor, state.dstColorBlendFactor, state.srcAlphaBlendFactor, state.dstAlphaBlendFactor) = (one, oneMinusSrcAlpha, one, oneMinusSrcAlpha);
+                break;
+            case BlendMode.Additive:
+                state.blendEnable = 1;
+                (state.srcColorBlendFactor, state.dstColorBlendFactor, state.srcAlphaBlendFactor, state.dstAlphaBlendFactor) = (srcAlpha, one, zero, one);
+                break;
+        }
+
+        return state;
+    }
 
     internal TextureEntry Texture(TextureHandle handle) => Get(_textures, handle.Value, "Texture");
 

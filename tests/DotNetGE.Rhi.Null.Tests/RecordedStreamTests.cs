@@ -144,6 +144,33 @@ public sealed class RecordedStreamTests
     }
 
     [TestMethod]
+    public void A_pipelines_blend_mode_is_recorded_and_defaults_to_opaque()
+    {
+        var (device, backend) = NewDevice();
+        var pipelineLayout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([]));
+        var shader = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.Wgsl, new byte[] { 1, 2, 3, 4 }));
+        foreach (var mode in new[] { BlendMode.Opaque, BlendMode.Alpha, BlendMode.Premultiplied, BlendMode.Additive })
+        {
+            device.CreateRenderPipeline(new RenderPipelineDescriptor(pipelineLayout, new ProgrammableStage(shader, "vs"))
+            {
+                Fragment = new ProgrammableStage(shader, "fs"),
+                ColorFormats = [TextureFormat.Rgba8Unorm],
+                Blend = mode,
+            });
+        }
+
+        device.CreateRenderPipeline(new RenderPipelineDescriptor(pipelineLayout, new ProgrammableStage(shader, "vs"))
+        {
+            Fragment = new ProgrammableStage(shader, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+        });
+        device.EndFrame();
+
+        var blends = backend.LastFrame.Of(Opcode.CreateRenderPipeline).Select(c => c.U32("blend")).ToArray();
+        CollectionAssert.AreEqual(new[] { 0u, 1u, 2u, 3u, 0u }, blends, backend.LastFrame.Dump());
+    }
+
+    [TestMethod]
     public void A_large_queue_write_is_split_into_records_that_reassemble_to_the_data()
     {
         var (device, backend) = NewDevice();

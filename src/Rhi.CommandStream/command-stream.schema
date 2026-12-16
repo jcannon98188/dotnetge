@@ -22,8 +22,8 @@
 # entries: five u64 per entry: binding, resourceKind (1 buffer, 2 texture, 3 sampler), resource handle, offset, size.
 13 CreateBindGroup group:handle layout:handle entries:u64[] label:utf8
 14 DestroyBindGroup group:handle
-# vertexBuffers: one stride per buffer slot. vertexAttributes: four u32 per attribute: slot, format, offset, shader location.
-15 CreateRenderPipeline pipeline:handle layout:handle vertexModule:handle vertexEntry:utf8 fragmentModule:handle fragmentEntry:utf8 colorFormats:u32[] depthFormat:u32 topology:u32 vertexBuffers:u64[] vertexAttributes:u32[] label:utf8
+# blend: the BlendMode (0 opaque, 1 alpha, 2 premultiplied, 3 additive) of every color target. vertexBuffers: one stride per buffer slot. vertexAttributes: four u32 per attribute: slot, format, offset, shader location.
+15 CreateRenderPipeline pipeline:handle layout:handle vertexModule:handle vertexEntry:utf8 fragmentModule:handle fragmentEntry:utf8 colorFormats:u32[] depthFormat:u32 topology:u32 blend:u32 vertexBuffers:u64[] vertexAttributes:u32[] label:utf8
 16 DestroyRenderPipeline pipeline:handle
 17 CreateComputePipeline pipeline:handle layout:handle module:handle entry:utf8 label:utf8
 18 DestroyComputePipeline pipeline:handle
