@@ -38,6 +38,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [SDL3 bindings and desktop Platform Layer](tickets/13-sdl3-bindings-and-desktop-platform-layer.md): SDL3 bindings and desktop Platform Layer landed; conformance on dummy driver, Windows real window verified once; Linux unverified.
 - [BC texture baking](tickets/23-bc-texture-baking.md): BC texture baking landed; byte-identical encodes, PSNR-bounded decodes; not hardware-verified.
 - [Physics2D](tickets/39-physics2d.md): Physics2D landed as a Box2D port; 109 Cases on CoreCLR; recordings not drift-checked, AOT/WASM unverified.
+- [Input Service](tickets/14-input-service.md): Input Service landed; 73 Cases, deterministic Actions from Recordings; real gamepad/touch emission from platform layers not yet wired.
 
 ## Not yet specified
 
