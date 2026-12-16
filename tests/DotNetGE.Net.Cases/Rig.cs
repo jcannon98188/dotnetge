@@ -127,16 +127,28 @@ public sealed class Rig : IDisposable
     }
 
     /// <summary>
-    /// Advances the network and every Game by one Frame, except that <paramref name="client"/> is handed <paramref name="stall"/> of time in that one Frame, as if its Platform Layer had
-    /// stalled and then delivered the Frame late: the Fixed Update catch-up cap drops the ticks it owes beyond the cap.
+    /// Lets <paramref name="stall"/> of real time pass during which <paramref name="client"/> does not run, as if its Platform Layer had stalled: the network, the Server and the other Clients keep
+    /// going Frame by Frame, and in the last of those Frames the stalled Client is handed the whole <paramref name="stall"/> at once, so the Fixed Update catch-up cap drops the ticks it owes beyond the cap
+    /// and it ends up that many ticks behind the Server (a stall that only the stalled Client lived through would leave it nearly in step with a Server that did not move).
     /// </summary>
     public void Hitch(Node client, TimeSpan stall)
     {
-        Network.Advance(Frame);
-        Server.Layer.Step(Frame);
-        foreach (var other in _clients)
+        var frames = Math.Max(1, (int)Math.Round(stall / Frame));
+        for (var i = 0; i < frames; i++)
         {
-            other.Layer.Step(ReferenceEquals(other, client) ? stall : Frame);
+            Network.Advance(Frame);
+            Server.Layer.Step(Frame);
+            foreach (var other in _clients)
+            {
+                if (!ReferenceEquals(other, client))
+                {
+                    other.Layer.Step(Frame);
+                }
+                else if (i == frames - 1)
+                {
+                    other.Layer.Step(stall);
+                }
+            }
         }
     }
 
