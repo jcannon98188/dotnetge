@@ -366,7 +366,7 @@ public sealed partial class AssetService
             item.DependenciesHeld = true;
             try
             {
-                item.Read = _area.Read(entry.Pack, entry.Offset, entry.Stored);
+                item.Read = _area.Read(entry.Pack, entry.Offset, entry.ReadLength(loader));
             }
             catch (Exception exception)
             {
@@ -432,9 +432,9 @@ public sealed partial class AssetService
                 return;
         }
 
-        if (read.Data.Length != item.Entry!.Stored)
+        if (read.Data.Length != item.Entry!.ReadLength(item.Loader!))
         {
-            item.Fail($"Reading the new Asset {new AssetId(item.Node.Id)} from '{item.Entry.Pack}' returned {read.Data.Length} bytes and the index says {item.Entry.Stored}.");
+            item.Fail($"Reading the new Asset {new AssetId(item.Node.Id)} from '{item.Entry.Pack}' returned {read.Data.Length} bytes and the index says {item.Entry.ReadLength(item.Loader!)}.");
             return;
         }
 
@@ -478,7 +478,7 @@ public sealed partial class AssetService
         }
 
         object decoded;
-        _decodeContext.Begin(id, item.Bytes, item.Dependencies);
+        _decodeContext.Begin(id, item.Bytes, item.Dependencies, item.Entry!.ContentRange, _area);
         try
         {
             decoded = item.Loader!.Decode(_decodeContext);

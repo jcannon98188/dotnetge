@@ -735,9 +735,9 @@ public sealed partial class AssetService
                     Fail(node, AssetFailure.ReadFailed, $"Reading Asset {new AssetId(node.Id)} from '{node.Entry!.Pack}' failed: {read.Error}");
                     break;
                 default:
-                    if (read.Data.Length != node.Entry!.Stored)
+                    if (read.Data.Length != node.Entry!.ReadLength(node.Loader!))
                     {
-                        Fail(node, AssetFailure.ReadFailed, $"Reading Asset {new AssetId(node.Id)} from '{node.Entry.Pack}' returned {read.Data.Length} bytes and the index says {node.Entry.Stored}.");
+                        Fail(node, AssetFailure.ReadFailed, $"Reading Asset {new AssetId(node.Id)} from '{node.Entry.Pack}' returned {read.Data.Length} bytes and the index says {node.Entry.ReadLength(node.Loader!)}.");
                         break;
                     }
 
@@ -820,7 +820,7 @@ public sealed partial class AssetService
     {
         var id = new AssetId(node.Id);
         object decoded;
-        _decodeContext.Begin(id, node.Bytes!, node.Dependencies);
+        _decodeContext.Begin(id, node.Bytes!, node.Dependencies, node.Entry!.ContentRange, _area);
         try
         {
             decoded = node.Loader!.Decode(_decodeContext);
@@ -881,7 +881,7 @@ public sealed partial class AssetService
             var entry = node.Entry!;
             try
             {
-                node.Read = _area.Read(entry.Pack, entry.Offset, entry.Stored);
+                node.Read = _area.Read(entry.Pack, entry.Offset, entry.ReadLength(node.Loader!));
                 node.Stage = Stage.Reading;
             }
             catch (Exception exception)
@@ -924,6 +924,11 @@ public sealed partial class AssetService
         public long Offset { get; }
 
         public int Stored { get; }
+
+        public AssetContentRange ContentRange => new(Pack, Offset, Stored);
+
+        /// <summary>How many bytes of the entry the service reads for a loader: all of them, or only the head a loader with a <see cref="IAssetLoader.ReadLimit"/> asks for.</summary>
+        public int ReadLength(IAssetLoader loader) => loader.ReadLimit >= 0 ? Math.Min(loader.ReadLimit, Stored) : Stored;
 
         public string Kind { get; }
 

@@ -30,23 +30,57 @@ public sealed class AssetDecodeContext
     public TDependency GetDependency<TDependency>(AssetId dependency)
         where TDependency : class => _service.GetDependencyInstance<TDependency>(Id, Dependencies, dependency);
 
-    internal void Begin(AssetId id, byte[] data, IReadOnlyList<AssetId> dependencies)
+    /// <summary>Where the Asset's whole baked entry lives in the Content Area. For a loader with a <see cref="AssetLoader{T}.ReadLimit"/>, <see cref="Data"/> is only the start of it.</summary>
+    public AssetContentRange Content { get; private set; }
+
+    /// <summary>The Content Area the Asset was read from, for a loader that reads more of the Asset later (an Audio Stream reads its pack range in chunks as it plays).</summary>
+    public IContentArea ContentArea { get; private set; } = null!;
+
+    internal void Begin(AssetId id, byte[] data, IReadOnlyList<AssetId> dependencies, AssetContentRange content, IContentArea area)
     {
         Id = id;
         _data = data;
         Dependencies = dependencies;
+        Content = content;
+        ContentArea = area;
     }
 
     internal void End()
     {
         _data = Array.Empty<byte>();
         Dependencies = Array.Empty<AssetId>();
+        Content = default;
+        ContentArea = null!;
     }
+}
+
+/// <summary>Where one Asset's baked bytes are in the Content Area: the Content Pack file, the offset of the entry in it and its length in bytes.</summary>
+[UnstableApi]
+public readonly struct AssetContentRange
+{
+    /// <summary>Creates a range.</summary>
+    public AssetContentRange(string pack, long offset, int length)
+    {
+        Pack = pack;
+        Offset = offset;
+        Length = length;
+    }
+
+    /// <summary>The name of the Content Pack file in the Content Area; empty for a default range.</summary>
+    public string Pack { get; }
+
+    /// <summary>The offset of the entry's first byte in the pack file.</summary>
+    public long Offset { get; }
+
+    /// <summary>The length of the entry in bytes.</summary>
+    public int Length { get; }
 }
 
 internal interface IAssetLoader
 {
     string Kind { get; }
+
+    int ReadLimit { get; }
 
     object Decode(AssetDecodeContext context);
 
@@ -68,6 +102,13 @@ public abstract class AssetLoader<T> : IAssetLoader
     /// <summary>The kind of Asset this loader handles, the one its importer baked it under.</summary>
     public abstract string Kind { get; }
 
+    /// <summary>
+    /// How many bytes from the start of the Asset's entry the service reads and gives <see cref="AssetDecodeContext.Data"/>; the default, -1, is the whole entry. A loader
+    /// of an Asset that is too long to hold in memory (an Audio Stream) asks for its head only and reads the rest later through <see cref="AssetDecodeContext.ContentArea"/>.
+    /// An entry shorter than the limit is read whole.
+    /// </summary>
+    public virtual int ReadLimit => -1;
+
     /// <summary>Decodes an Asset from its baked bytes. Throwing fails the Asset with <see cref="AssetFailure.DecodeFailed"/> and the exception's message.</summary>
     public abstract T Decode(AssetDecodeContext context);
 
@@ -84,6 +125,8 @@ public abstract class AssetLoader<T> : IAssetLoader
             disposable.Dispose();
         }
     }
+
+    int IAssetLoader.ReadLimit => ReadLimit;
 
     object IAssetLoader.Decode(AssetDecodeContext context) => Decode(context);
 
