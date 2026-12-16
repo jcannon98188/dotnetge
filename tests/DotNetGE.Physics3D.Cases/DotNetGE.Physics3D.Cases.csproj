@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Physics3D suite (ADR 0019, ADR 0020): mass properties, narrowphase contacts, ray casts and recorded step results against the
+    Recorded Oracle Outputs of Jolt Physics, solver behaviour by invariants and scenarios, the character controller, Snapshot restore, and the scalar and
+    SIMD paths against each other. Portable: runs on CoreCLR, NativeAOT and Mono WASM, so the recordings and the tolerance file are embedded.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Physics3D\DotNetGE.Physics3D.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\recordings\jolt\*.txt" LogicalName="jolt/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+  </ItemGroup>
+</Project>

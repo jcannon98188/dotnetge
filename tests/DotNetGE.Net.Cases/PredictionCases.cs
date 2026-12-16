@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using DotNetGE.Ecs;
 using DotNetGE.Hosting;
@@ -15,10 +16,79 @@ public static class PredictionCases
 {
     private const int Frames = 300;
 
+    /// <summary>
+    /// Failing seeds, kept for ever as permanent regression cases: add a seed here when a run finds a bug, with a comment saying what it found. Every Case in this class runs them all.
+    /// </summary>
+    internal static readonly ulong[] RegressionSeeds =
+    [
+        // The nightly run's seed that made "A_Server_applies_input_only_for_Entities_the_Client_owns" fail with "the Server holds 7401, the oracle says 8" (and the stalled Client Case with it).
+        // Two Clients joined at once over a lossy, reordering network, and with this seed the Server accepted the second one first, so Net.Clients[0], the owner the Case chose, was the "thief".
+        // The Scenario now lets the Clients join one after the other, so that the Server's order is the Rig's.
+        1147834846546284681,
+
+        // "A_stalled_Client_drops_the_ticks_it_owes_beyond_the_catch_up_cap..." failed with this seed: Rig.Hitch gave only the stalled Client the stall, so it ran four ticks more than the Server in that Frame,
+        // less than the Client's clock snap threshold of eight ticks, and whether the clock snapped or was nudged depended on the network's noise. A stall now takes the same time for the Server and the network.
+        12345,
+
+        // Found by a sweep of fresh seeds: "A_predicted_Client_moves_on_its_own_input_at_once..." and "A_misprediction_is_corrected..." failed with this one. A reliable input packet was lost so often in a row that the Server's
+        // acknowledgement fell more than the default ring depth of 60 ticks behind, so the Client snapped to the Server by design (ADR 0013) and was no longer the sum of its inputs. The oracle Cases now size the ring and
+        // the Server's input queue for a much longer stall (see OracleRingDepth).
+        5281398069854005837,
+    ];
+
     [Case]
     public static void A_predicted_Client_moves_on_its_own_input_at_once_and_the_Server_agrees_when_the_network_settles()
     {
-        var seed = CaseSeed.Use();
+        foreach (var seed in Seeds())
+        {
+            PredictedClientMovesAtOnce(seed);
+        }
+    }
+
+    [Case]
+    public static void A_misprediction_is_corrected_by_the_Servers_state_and_the_inputs_the_Server_has_not_seen_are_replayed_over_it()
+    {
+        foreach (var seed in Seeds())
+        {
+            MispredictionIsCorrected(seed);
+        }
+    }
+
+    [Case]
+    public static void An_authoritative_tick_older_than_the_ring_skips_the_re_run_and_snaps_to_the_Server()
+    {
+        foreach (var seed in Seeds())
+        {
+            OlderTickSnaps(seed);
+        }
+    }
+
+    [Case]
+    public static void A_Server_applies_input_only_for_Entities_the_Client_owns()
+    {
+        foreach (var seed in Seeds())
+        {
+            OnlyTheOwnersInputIsApplied(seed);
+        }
+    }
+
+    [Case]
+    public static void A_stalled_Client_drops_the_ticks_it_owes_beyond_the_catch_up_cap_and_resynchronises_its_tick_clock_without_losing_its_prediction()
+    {
+        foreach (var seed in Seeds())
+        {
+            StalledClientDropsTicks(seed);
+        }
+    }
+
+    /// <summary>The regression seeds, then this run's own.</summary>
+    private static List<ulong> Seeds()
+    {
+        return [.. RegressionSeeds, CaseSeed.Use()];
+    }
+
+    private static void PredictedClientMovesAtOnce(ulong seed)
+    {
         var random = new SeededRandom(seed);
         using var scenario = new Scenario(Hostile(), (int)(seed & 0x7FFFFFFF));
         var ahead = 0;
@@ -44,10 +114,8 @@ public static class PredictionCases
         Assert.Equal(scenario.Expected, scenario.ClientX, $"[seed {seed}] and the Client still agrees");
     }
 
-    [Case]
-    public static void A_misprediction_is_corrected_by_the_Servers_state_and_the_inputs_the_Server_has_not_seen_are_replayed_over_it()
+    private static void MispredictionIsCorrected(ulong seed)
     {
-        var seed = CaseSeed.Use();
         var random = new SeededRandom(seed);
         using var scenario = new Scenario(Hostile(), (int)(seed & 0x7FFFFFFF));
         const float Knockback = 50;
@@ -79,10 +147,8 @@ public static class PredictionCases
         Assert.Equal(scenario.ServerX, scenario.ClientX, $"[seed {seed}] and the Client converged to it");
     }
 
-    [Case]
-    public static void An_authoritative_tick_older_than_the_ring_skips_the_re_run_and_snaps_to_the_Server()
+    private static void OlderTickSnaps(ulong seed)
     {
-        var seed = CaseSeed.Use();
         var random = new SeededRandom(seed);
         var slow = new LoopbackOptions { Latency = TimeSpan.FromMilliseconds(200) };
         using var scenario = new Scenario(slow, (int)(seed & 0x7FFFFFFF), rewindDepth: 4);
@@ -106,10 +172,8 @@ public static class PredictionCases
         Assert.Equal(scenario.ServerX, scenario.ClientX, $"[seed {seed}] and the Client, which only snaps, converges to the Server once the inputs stop");
     }
 
-    [Case]
-    public static void A_Server_applies_input_only_for_Entities_the_Client_owns()
+    private static void OnlyTheOwnersInputIsApplied(ulong seed)
     {
-        var seed = CaseSeed.Use();
         var random = new SeededRandom(seed);
         using var scenario = new Scenario(Hostile(), (int)(seed & 0x7FFFFFFF), clients: 2);
         var thief = scenario.Rig.Clients[1];
@@ -127,10 +191,8 @@ public static class PredictionCases
         Assert.Equal(scenario.Expected, scenario.ServerX, $"[seed {seed}] the other Client's input for an Entity it does not own was ignored: the Server holds exactly the owner's inputs");
     }
 
-    [Case]
-    public static void A_stalled_Client_drops_the_ticks_it_owes_beyond_the_catch_up_cap_and_resynchronises_its_tick_clock_without_losing_its_prediction()
+    private static void StalledClientDropsTicks(ulong seed)
     {
-        var seed = CaseSeed.Use();
         var random = new SeededRandom(seed);
         using var scenario = new Scenario(Hostile(), (int)(seed & 0x7FFFFFFF));
 
@@ -159,6 +221,17 @@ public static class PredictionCases
         Assert.Equal(scenario.ServerX, scenario.ClientX, $"[seed {seed}] and the Client agrees");
     }
 
+    /// <summary>
+    /// The oracle, the sum of the inputs the Client has run, only holds while the Server's acknowledgement is not older than the Rewind Ring and no input is dropped from the Server's queue: past that the Client snaps to the
+    /// Server (ADR 0013) or the Server drops input (<see cref="NetworkServerOptions.MaxQueuedInputs"/>), by design. Inputs travel on the reliable ordered channel, and over <see cref="Hostile"/> a packet lost five times in a row
+    /// (a 0.2 chance each, 160 ms apart) holds up every input behind it for more than the default second, and then all of them arrive at once. That happens now and then in a run, so the Cases that compare against the oracle
+    /// size the ring and the queue for a stall of four seconds (a packet lost about twenty-five times in a row); <see cref="An_authoritative_tick_older_than_the_ring_skips_the_re_run_and_snaps_to_the_Server"/> uses its own tiny ring on purpose.
+    /// </summary>
+    private const int OracleRingDepth = 240;
+
+    /// <summary>See <see cref="OracleRingDepth"/>: the Server's queue of input per Client, big enough to hold a burst after a stall that long.</summary>
+    private const int OracleInputQueue = 256;
+
     /// <summary>How far, in ticks, the Client's estimate of the Server's tick may be from the truth: the one way latency of <see cref="Hostile"/> is about 4 ticks, and the estimate is nudged, not exact.</summary>
     private const long ClockTolerance = 12;
 
@@ -177,13 +250,14 @@ public static class PredictionCases
         private readonly TimeService _clientTime;
         private readonly Entity _mirror;
 
-        public Scenario(LoopbackOptions network, int seed, int rewindDepth = RewindRing.DefaultDepth, int clients = 1)
+        public Scenario(LoopbackOptions network, int seed, int rewindDepth = OracleRingDepth, int clients = 1)
         {
+            // The Clients join one after the other: over a lossy, reordering network the Server may accept simultaneous joiners in either order, and the Case must know which of the Server's Connections is Client 0.
             Rig = new Rig(
-                clients,
+                0,
                 network,
                 seed,
-                server: new NetworkServerOptions { InputComponents = [MoveInput.Descriptor] },
+                server: new NetworkServerOptions { InputComponents = [MoveInput.Descriptor], MaxQueuedInputs = OracleInputQueue },
                 client: new NetworkClientOptions
                 {
                     InputComponents = [MoveInput.Descriptor],
@@ -195,7 +269,12 @@ public static class PredictionCases
             world.Add(Player, new Position());
             world.Add(Player, new MoveInput());
             world.Add(Player, new Stamina());
-            Assert.True(Rig.RunUntil(() => Rig.Net.Clients.Count == clients), "the Clients joined");
+            for (var i = 0; i < clients; i++)
+            {
+                Rig.AddClient();
+                Assert.True(Rig.RunUntil(() => Rig.Net.Clients.Count == i + 1), $"Client {i} joined");
+            }
+
             Rig.Net.SetOwner(Player, Rig.Net.Clients[0]);
 
             PlayerClient = Rig.Clients[0].Client!;
