@@ -9,15 +9,12 @@ namespace DotNetGE.Text.Shaping;
 internal readonly record struct ShapedGlyph(uint GlyphId, uint Cluster, int XAdvance, int YAdvance, int XOffset, int YOffset);
 
 /// <summary>
-/// Shapes Latin-script text, left to right, by the same sequence of steps as HarfBuzz's default shaper: Unicode properties,
+/// Shapes text by the same sequence of steps as HarfBuzz's default shaper: Unicode properties,
 /// cluster formation, normalization, glyph mapping, GSUB, default advances, GPOS, mark and default-ignorable handling.
 /// Output is in font units (the equivalent of HarfBuzz with the font scale equal to units per em).
 /// </summary>
 internal sealed class Shaper
 {
-    private static readonly uint LatinScript = Be.Tag("latn");
-    private static readonly uint EnglishLanguage = Be.Tag("ENG ");
-
     private readonly FontFace _font;
 
     public Shaper(FontFace font)
@@ -26,7 +23,12 @@ internal sealed class Shaper
     }
 
     /// <summary>Shapes <paramref name="codepoints"/>, giving each the matching entry of <paramref name="clusters"/> as its initial cluster.</summary>
-    public ShapedGlyph[] Shape(ReadOnlySpan<uint> codepoints, ReadOnlySpan<uint> clusters, ReadOnlySpan<UserFeature> features)
+    public ShapedGlyph[] Shape(ReadOnlySpan<uint> codepoints, ReadOnlySpan<uint> clusters, ReadOnlySpan<UserFeature> features) =>
+        Shape(ShapeProperties.Latin, codepoints, clusters, features);
+
+    /// <summary>Shapes <paramref name="codepoints"/> as a run of the given script, direction and language.</summary>
+    /// <exception cref="NotSupportedException">The script has no shaping engine that has passed its gate.</exception>
+    public ShapedGlyph[] Shape(ShapeProperties props, ReadOnlySpan<uint> codepoints, ReadOnlySpan<uint> clusters, ReadOnlySpan<UserFeature> features)
     {
         if (codepoints.Length != clusters.Length)
         {
@@ -48,7 +50,7 @@ internal sealed class Shaper
             return [];
         }
 
-        var plan = ShapePlan.Create(_font, [LatinScript], [EnglishLanguage], features);
+        var plan = ShapePlan.Create(_font, props, features);
         ShapeCore(buffer, plan);
 
         var result = new ShapedGlyph[buffer.Len];
@@ -63,7 +65,10 @@ internal sealed class Shaper
     }
 
     /// <summary>Shapes a string, using the UTF-16 index of each code point's first unit as its cluster.</summary>
-    public ShapedGlyph[] Shape(string text, ReadOnlySpan<UserFeature> features)
+    public ShapedGlyph[] Shape(string text, ReadOnlySpan<UserFeature> features) => Shape(ShapeProperties.Latin, text, features);
+
+    /// <summary>Shapes a string as a run of the given script, direction and language.</summary>
+    public ShapedGlyph[] Shape(ShapeProperties props, string text, ReadOnlySpan<UserFeature> features)
     {
         var codepoints = new List<uint>(text.Length);
         var clusters = new List<uint>(text.Length);
@@ -81,7 +86,7 @@ internal sealed class Shaper
             clusters.Add((uint)start);
         }
 
-        return Shape(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codepoints), System.Runtime.InteropServices.CollectionsMarshal.AsSpan(clusters), features);
+        return Shape(props, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codepoints), System.Runtime.InteropServices.CollectionsMarshal.AsSpan(clusters), features);
     }
 
     /// <summary>Parses a comma-separated feature list such as <c>+smcp,-kern,ss01</c> into user features (a bare tag turns the feature on).</summary>
@@ -171,13 +176,23 @@ internal sealed class Shaper
     private void ShapeCore(ShapeBuffer b, ShapePlan plan)
     {
         b.Enter();
+        b.Backward = plan.Backward;
+        var shaper = plan.Shaper;
 
         SetUnicodeProperties(b, plan.GlobalMask);
         FormClusters(b);
+        EnsureNativeDirection(b, plan);
+        shaper.PreprocessText(plan, b, _font);
 
-        // substitute_pre: normalize, set up masks, map to glyphs.
-        Normalizer.Run(b, _font);
+        // substitute_pre: rotate characters, normalize, set up masks, map to glyphs.
+        if (plan.Backward)
+        {
+            RotateChars(b, plan);
+        }
+
+        Normalizer.Run(plan, b, _font);
         SetupFractionMasks(b, plan);
+        shaper.SetupMasks(plan, b, _font);
         for (var i = 0; i < b.Len; i++)
         {
             b.Info[i].Codepoint = b.Info[i].NormalizerGlyph;
@@ -212,21 +227,67 @@ internal sealed class Shaper
             FallbackSpaces(b);
         }
 
+        // When the font has no GPOS and the text runs forward, a mark whose advance is zeroed moves with it so it hangs over the previous glyph.
+        var adjustOffsetsWhenZeroing = plan.AdjustMarkPositioningWhenZeroing && !b.Backward;
+        if (plan.ZeroMarks && shaper.ZeroWidthMarks == ZeroWidthMarks.ByGdefEarly)
+        {
+            ZeroMarkWidths(b, adjustOffsetsWhenZeroing);
+        }
+
         if (plan.ApplyGpos)
         {
             applier.Apply(plan, 1);
         }
 
-        var adjustOffsetsWhenZeroing = !plan.ApplyGpos;
-        ZeroMarkWidths(b, adjustOffsetsWhenZeroing);
+        if (plan.ZeroMarks && shaper.ZeroWidthMarks == ZeroWidthMarks.ByGdefLate)
+        {
+            ZeroMarkWidths(b, adjustOffsetsWhenZeroing);
+        }
+
         ZeroWidthDefaultIgnorables(b);
         if (b.HasGposAttachment)
         {
             applier.PropagateAttachmentOffsets();
         }
 
+        if (b.Backward)
+        {
+            b.Reverse();
+        }
+
         // substitute_post.
         HideDefaultIgnorables(b);
+        shaper.PostprocessGlyphs(plan, b, _font);
+    }
+
+    /// <summary>Reverses a run whose requested direction is not its script's native one, keeping each grapheme's characters in order (<c>hb_ensure_native_direction</c>).</summary>
+    private static void EnsureNativeDirection(ShapeBuffer b, ShapePlan plan)
+    {
+        if (plan.Props.Rtl == ScriptEngines.Info(plan.Props.Script).NativeRtl || b.Len == 0)
+        {
+            return;
+        }
+
+        b.ReverseGroups(static (in GlyphInfo previous, in GlyphInfo current) => GlyphProps.IsContinuation(current));
+        b.Backward = !b.Backward;
+    }
+
+    /// <summary>Replaces right-to-left characters by their mirror images, or marks them for the <c>rtlm</c> feature (<c>hb_ot_rotate_chars</c>).</summary>
+    private void RotateChars(ShapeBuffer b, ShapePlan plan)
+    {
+        var rtlm = plan.RtlmMask;
+        for (var i = 0; i < b.Len; i++)
+        {
+            var mirrored = UnicodeProperties.GetMirroring(b.Info[i].Codepoint);
+            if (mirrored != b.Info[i].Codepoint && _font.TryGetNominalGlyph(mirrored, out _))
+            {
+                b.Info[i].Codepoint = mirrored;
+            }
+            else
+            {
+                b.Info[i].Mask |= rtlm;
+            }
+        }
     }
 
     private static void SetUnicodeProperties(ShapeBuffer b, uint globalMask)

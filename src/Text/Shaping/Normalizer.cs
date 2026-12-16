@@ -4,9 +4,9 @@ using DotNetGE.Text.Unicode;
 namespace DotNetGE.Text.Shaping;
 
 /// <summary>
-/// The shaper's normalization step (<c>hb-ot-shape-normalize.cc</c>, composed-diacritics mode): maps code points to glyphs,
-/// decomposing and recomposing so that the font's own precomposed glyphs are used where it has them, reorders combining
-/// marks by class and handles variation selectors.
+/// The shaper's normalization step (<c>hb-ot-shape-normalize.cc</c>): maps code points to glyphs, decomposing and
+/// recomposing (as the script shaper's mode and hooks direct) so that the font's own precomposed glyphs are used where it has
+/// them, reorders combining marks by class and handles variation selectors.
 /// </summary>
 internal sealed class Normalizer
 {
@@ -14,14 +14,20 @@ internal sealed class Normalizer
 
     private readonly ShapeBuffer _b;
     private readonly FontFace _font;
+    private readonly ShapePlan _plan;
+    private readonly ScriptShaper _shaper;
+    private NormalizeContext _context;
 
-    private Normalizer(ShapeBuffer buffer, FontFace font)
+    private Normalizer(ShapePlan plan, ShapeBuffer buffer, FontFace font)
     {
+        _plan = plan;
+        _shaper = plan.Shaper;
         _b = buffer;
         _font = font;
+        _context = new NormalizeContext(plan, buffer, font);
     }
 
-    public static void Run(ShapeBuffer buffer, FontFace font) => new Normalizer(buffer, font).Normalize();
+    public static void Run(ShapePlan plan, ShapeBuffer buffer, FontFace font) => new Normalizer(plan, buffer, font).Normalize();
 
     private void Normalize()
     {
@@ -30,6 +36,16 @@ internal sealed class Normalizer
         {
             return;
         }
+
+        var mode = _shaper.NormalizationPreference;
+        if (mode == NormalizationMode.Auto)
+        {
+            mode = _plan.HasGposMark ? NormalizationMode.ComposedDiacriticsNoShortCircuit : NormalizationMode.ComposedDiacritics;
+        }
+
+        var alwaysShortCircuit = mode == NormalizationMode.None;
+        var mightShortCircuit = alwaysShortCircuit
+            || (mode != NormalizationMode.Decomposed && mode != NormalizationMode.ComposedDiacriticsNoShortCircuit);
 
         var allSimple = true;
         b.ClearOutput();
@@ -51,22 +67,26 @@ internal sealed class Normalizer
                 end--;
             }
 
-            var done = 0;
-            for (var k = b.Idx; k < end; k++)
+            if (mightShortCircuit)
             {
-                if (!_font.TryGetNominalGlyph(b.Info[k].Codepoint, out var g))
+                var done = 0;
+                for (var k = b.Idx; k < end; k++)
                 {
-                    break;
+                    if (!_font.TryGetNominalGlyph(b.Info[k].Codepoint, out var g))
+                    {
+                        break;
+                    }
+
+                    b.Info[k].NormalizerGlyph = g;
+                    done++;
                 }
 
-                b.Info[k].NormalizerGlyph = g;
-                done++;
+                b.NextGlyphs(done);
             }
 
-            b.NextGlyphs(done);
             while (b.Idx < end && b.Successful)
             {
-                DecomposeCurrentCharacter(true);
+                DecomposeCurrentCharacter(mightShortCircuit);
             }
 
             if (b.Idx == count || !b.Successful)
@@ -83,7 +103,7 @@ internal sealed class Normalizer
                 }
             }
 
-            DecomposeMultiCharCluster(end, false);
+            DecomposeMultiCharCluster(end, alwaysShortCircuit);
         }
         while (b.Idx < count && b.Successful);
 
@@ -104,11 +124,15 @@ internal sealed class Normalizer
             UnhideCgj();
         }
 
-        if (!allSimple && b.Successful)
+        if (!allSimple && b.Successful
+            && (mode == NormalizationMode.ComposedDiacritics || mode == NormalizationMode.ComposedDiacriticsNoShortCircuit))
         {
             Compose();
         }
     }
+
+    private static int CompareCombiningClass(GlyphInfo a, GlyphInfo b) =>
+        GlyphProps.GetModifiedCombiningClass(a).CompareTo(GlyphProps.GetModifiedCombiningClass(b));
 
     private void Reorder()
     {
@@ -137,33 +161,9 @@ internal sealed class Normalizer
                 continue;
             }
 
-            SortByCombiningClass(i, end);
+            b.Sort(i, end, CompareCombiningClass);
+            _shaper.ReorderMarks(_plan, b, i, end);
             i = end;
-        }
-    }
-
-    /// <summary>A stable insertion sort that merges the clusters of everything it moves, as <c>hb_buffer_t::sort</c> does.</summary>
-    private void SortByCombiningClass(int start, int end)
-    {
-        var b = _b;
-        var info = b.Info;
-        for (var i = start + 1; i < end; i++)
-        {
-            var j = i;
-            while (j > start && GlyphProps.GetModifiedCombiningClass(info[j - 1]) > GlyphProps.GetModifiedCombiningClass(info[i]))
-            {
-                j--;
-            }
-
-            if (i == j)
-            {
-                continue;
-            }
-
-            b.MergeClusters(j, i + 1);
-            var t = info[i];
-            System.Array.Copy(info, j, info, j + 1, i - j);
-            info[j] = t;
         }
     }
 
@@ -195,7 +195,7 @@ internal sealed class Normalizer
             {
                 if ((starter == b.OutLen - 1
                         || GlyphProps.GetModifiedCombiningClass(b.Prev()) < GlyphProps.GetModifiedCombiningClass(b.Cur()))
-                    && UnicodeProperties.Compose(b.OutInfo[starter].Codepoint, b.Cur().Codepoint, out var composed)
+                    && _shaper.TryCompose(_context, b.OutInfo[starter].Codepoint, b.Cur().Codepoint, out var composed)
                     && _font.TryGetNominalGlyph(composed, out var glyph))
                 {
                     b.NextGlyph();
@@ -239,7 +239,7 @@ internal sealed class Normalizer
 
     private int Decompose(bool shortest, uint ab)
     {
-        if (!UnicodeProperties.Decompose(ab, out var a, out var bb))
+        if (!_shaper.TryDecompose(_context, ab, out var a, out var bb))
         {
             return 0;
         }

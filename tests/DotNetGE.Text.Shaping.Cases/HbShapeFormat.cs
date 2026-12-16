@@ -36,7 +36,7 @@ internal static class HbShapeFormat
     }
 
     /// <summary>Shapes one line and prints it as <c>[gid=cluster@x,y+advance,yadvance|...]</c>, clusters being code point indices (hb-shape reads UTF-8 text through the UTF-32 entry point).</summary>
-    public static string ShapeLine(Shaper shaper, string line, UserFeature[] features)
+    public static string ShapeLine(Shaper shaper, ShapeProperties props, string line, UserFeature[] features)
     {
         var codepoints = new List<uint>();
         var clusters = new List<uint>();
@@ -54,6 +54,7 @@ internal static class HbShapeFormat
         }
 
         var glyphs = shaper.Shape(
+            props,
             System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codepoints),
             System.Runtime.InteropServices.CollectionsMarshal.AsSpan(clusters),
             features);

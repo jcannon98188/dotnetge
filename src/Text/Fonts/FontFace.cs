@@ -19,6 +19,8 @@ internal sealed class FontFace
         var numTables = Be.U16(data, fontOffset + 4);
         int head = 0, maxp = 0, hhea = 0, hmtx = 0, cmap = 0, gdef = 0, gsub = 0, gpos = 0, glyf = 0, loca = 0, cff = 0;
         var glyfLength = 0;
+        var legacyKern = false;
+        var aat = false;
         var locaLength = 0;
         var cffLength = 0;
         for (var i = 0; i < numTables; i++)
@@ -37,10 +39,16 @@ internal sealed class FontFace
                 case 0x47504F53: gpos = offset; break; // GPOS
                 case 0x676C7966: glyf = offset; glyfLength = (int)Be.U32(data, r + 12); break; // glyf
                 case 0x6C6F6361: loca = offset; locaLength = (int)Be.U32(data, r + 12); break; // loca
+                case 0x6B65726E: legacyKern = true; break; // kern
+                case 0x6D6F7278: aat = true; break; // morx
+                case 0x6B657278: aat = true; break; // kerx
+                case 0x74726B61: aat = true; break; // trak
                 case 0x43464620: cff = offset; cffLength = (int)Be.U32(data, r + 12); break; // 'CFF '
             }
         }
 
+        HasLegacyKern = legacyKern;
+        HasAatTables = aat;
         var locaFormat = Be.I16(data, head + 50);
         Ascender = Be.I16(data, hhea + 4);
         Descender = Be.I16(data, hhea + 6);
@@ -83,6 +91,12 @@ internal sealed class FontFace
     public int UnitsPerEm { get; }
 
     public int NumGlyphs { get; }
+
+    /// <summary>True when the font has an old-style <c>kern</c> table (the shaper does not apply it).</summary>
+    public bool HasLegacyKern { get; }
+
+    /// <summary>True when the font has an AAT table (<c>morx</c>, <c>kerx</c> or <c>trak</c>), which the shaper does not apply.</summary>
+    public bool HasAatTables { get; }
 
     public Gdef Gdef { get; }
 

@@ -333,6 +333,188 @@
       ]
     },
     {
+      "name": "font-david-libre-regular",
+      "tool": "David Libre Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/davidlibre/DavidLibre-Regular.ttf",
+          "sha256": "923f06e0f6dc84e1649d8cc5d5e12a8d663adf6aba83ba15baa5d559fb47b86e",
+          "file": "DavidLibre-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-alef-regular",
+      "tool": "Alef Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/alef/Alef-Regular.ttf",
+          "sha256": "a32adcc953ac356906901778460083dc207d4560cb586fd9ea24ec5b186969ed",
+          "file": "Alef-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-serif-hebrew",
+      "tool": "Noto Serif Hebrew variable (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notoserifhebrew/NotoSerifHebrew%5Bwdth,wght%5D.ttf",
+          "sha256": "93caef921360788dc3b0e32136bb26f16bc57717ec482d48fc7fd43820617165",
+          "file": "NotoSerifHebrew[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-mplus1p-regular",
+      "tool": "M PLUS 1p Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/mplus1p/MPLUS1p-Regular.ttf",
+          "sha256": "2f294ad496432b1608f070d310e3aa2adcf1de4af429f4901df97ec4bd361ed1",
+          "file": "MPLUS1p-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-armenian",
+      "tool": "Noto Sans Armenian variable (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosansarmenian/NotoSansArmenian%5Bwdth,wght%5D.ttf",
+          "sha256": "0870908d8318435a5daf1cd280ae15063f990cd9ad60f3e94c734ce9e1ffef71",
+          "file": "NotoSansArmenian[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-georgian",
+      "tool": "Noto Sans Georgian variable (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosansgeorgian/NotoSansGeorgian%5Bwdth,wght%5D.ttf",
+          "sha256": "dc591156f36842d38996c4a7a17fee9bb58e45da3e2cac7a31b7d33de700adb9",
+          "file": "NotoSansGeorgian[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-amiri-regular",
+      "tool": "Amiri Regular (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/amiri/Amiri-Regular.ttf",
+          "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+          "file": "Amiri-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-scheherazade-new-regular",
+      "tool": "Scheherazade New Regular (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf",
+          "sha256": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
+          "file": "ScheherazadeNew-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-naskh-arabic",
+      "tool": "Noto Naskh Arabic (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notonaskharabic/NotoNaskhArabic[wght].ttf",
+          "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+          "file": "NotoNaskhArabic[wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-syriac",
+      "tool": "Noto Sans Syriac (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosanssyriac/NotoSansSyriac[wght].ttf",
+          "sha256": "775585cc3c12877115d588f70af3aa140c78cb440f9d42c98273bf05bed3f6b1",
+          "file": "NotoSansSyriac[wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-sarabun-regular",
+      "tool": "Sarabun Regular (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/sarabun/Sarabun-Regular.ttf",
+          "sha256": "226d4f368fbc0457990ddef2692679badfd2c1a4e89e5ac4d43c10ba7743b2f1",
+          "file": "Sarabun-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-thai",
+      "tool": "Noto Sans Thai (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosansthai/NotoSansThai[wdth,wght].ttf",
+          "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+          "file": "NotoSansThai[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-lao",
+      "tool": "Noto Sans Lao (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosanslao/NotoSansLao[wdth,wght].ttf",
+          "sha256": "9608b94603a82d09a8038946f9775242f99e3b3459b7f1e4d5b335b578cd7ab3",
+          "file": "NotoSansLao[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
       "name": "unicode-data",
       "tool": "UnicodeData.txt (Unicode Character Database)",
       "kind": "corpus",
@@ -525,6 +707,34 @@
           "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/functions/string.json",
           "sha256": "a5d9bedd56a0a5b5de1a90487a21c82f0b8dfe11f18455f9e745b24b0fed800f",
           "file": "string.json"
+        }
+      ]
+    },
+    {
+      "name": "unicode-bidi-mirroring",
+      "tool": "BidiMirroring.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "18.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/18.0.0/ucd/BidiMirroring.txt",
+          "sha256": "cd54810ebf52f0e61a730c8b9cb25975de6c85f6d788a559b416afd548923fd6",
+          "file": "BidiMirroring.txt"
+        }
+      ]
+    },
+    {
+      "name": "unicode-arabic-shaping",
+      "tool": "ArabicShaping.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "18.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/18.0.0/ucd/ArabicShaping.txt",
+          "sha256": "8ccde4ebd070500a68e8bcb9d5514522fb0bebe57b9ebad3ff925b8e1e669f83",
+          "file": "ArabicShaping.txt"
         }
       ]
     }

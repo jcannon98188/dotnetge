@@ -64,6 +64,26 @@ internal static class UnicodeProperties
         return UnicodeTables.ModifiedCombiningClass[GetCombiningClass(u)];
     }
 
+    /// <summary>The Bidi_Mirroring_Glyph of a code point (the character that looks like its mirror image), or the code point itself.</summary>
+    public static uint GetMirroring(uint u)
+    {
+        var i = ((ReadOnlySpan<uint>)UnicodeTables.MirrorKeys).BinarySearch(u);
+        return i >= 0 ? UnicodeTables.MirrorValues[i] : u;
+    }
+
+    /// <summary>
+    /// The joining column of a code point for the Arabic shaper's state machine: 0 non-joining, 1 left, 2 right, 3 dual (and join causing),
+    /// 4 and 5 the Syriac Alaph and Dalath/Rish groups, 7 transparent; <see cref="NoJoiningData"/> when the data does not list the character.
+    /// </summary>
+    public static int GetJoiningType(uint u)
+    {
+        var i = ((ReadOnlySpan<uint>)UnicodeTables.JoiningKeys).BinarySearch(u);
+        return i >= 0 ? UnicodeTables.JoiningValues[i] : NoJoiningData;
+    }
+
+    /// <summary>The value <see cref="GetJoiningType"/> returns for a code point the joining data does not list.</summary>
+    public const int NoJoiningData = 255;
+
     public static bool IsVariationSelector(uint u) => (u >= 0xFE00 && u <= 0xFE0F) || (u >= 0xE0100 && u <= 0xE01EF);
 
     public static bool IsDefaultIgnorable(uint ch)

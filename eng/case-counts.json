@@ -143,7 +143,7 @@
       "name": "TextShaping",
       "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
-      "expectedCount": 21
+      "expectedCount": 46
     },
     {
       "name": "TextRendering",
