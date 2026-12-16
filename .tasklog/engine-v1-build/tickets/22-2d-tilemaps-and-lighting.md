@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: 2D tilemaps and lighting
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [12, 21]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T10:01:23Z
 ---
 
 ## Question

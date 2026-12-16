@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Text assets and localisation
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [11, 33]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T09:40:05Z
 ---
 
 ## Question
