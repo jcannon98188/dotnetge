@@ -63,6 +63,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [GUI tweens](tickets/44-gui-tweens.md): GUI tweens on unscaled time, GuiLayout 73 and GuiRenderer 29 Cases on all three lanes (merge 360696b)
 - [2D tilemaps and lighting](tickets/22-2d-tilemaps-and-lighting.md): 2D tilemaps (ortho, iso, hex) and 2D lighting, goldens on lavapipe, Images.Vulkan 54 (merge bf43fa9)
 - [Audio output Backends](tickets/47-audio-output-backends.md): Audio output Backends: SDL3 Software Backend and WebAudio Backend, Audio 76 and Audio.Browser 9 Cases (merge 7ddfb32)
+- [Skeletal animation, skinning, morph targets and IK](tickets/43-skeletal-animation-skinning-morph-targets-and-ik.md): Skeletal animation, skinning, morph targets and IK; Animation 83, Renderer3D 53 Cases on all three lanes (merge 2328210)
 
 ## Not yet specified
 

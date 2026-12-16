@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Remaining script shaping
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [30]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T15:42:41Z
 ---
 
 ## Question
