@@ -1,0 +1,55 @@
+# The Command Stream schema (ADR 0021): the single declaration the C# encoder, the C# layout table and the JS decoder are generated from.
+#
+# One record per line: <opcode number> <Name> <field>:<type> ...
+# Types: u32, u64, f32, utf8, bytes, u32[], u64[], f32[] and handle, handle[].
+# A handle is a u64 on the wire (slot in the low word, generation in the high word); the JS side decodes it to its slot, or -1 for the null handle.
+# Opcodes are appended and never renumbered. Each Name must be a member of the Opcode enum with the same number (the generated table checks it at compile time).
+
+# Queue-level records.
+1 CreateBuffer buffer:handle size:u64 usage:u32 label:utf8
+2 DestroyBuffer buffer:handle
+3 CreateTexture texture:handle width:u32 height:u32 depthOrLayers:u32 mipLevels:u32 format:u32 usage:u32 label:utf8
+4 DestroyTexture texture:handle
+5 CreateSampler sampler:handle addressModeU:u32 addressModeV:u32 addressModeW:u32 magFilter:u32 minFilter:u32 mipmapFilter:u32 label:utf8
+6 DestroySampler sampler:handle
+7 CreateShaderModule module:handle format:u32 code:bytes label:utf8
+8 DestroyShaderModule module:handle
+# entries: five u64 per entry: binding, visibility, kind, hasDynamicOffset, minBindingSize.
+9 CreateBindGroupLayout layout:handle entries:u64[] label:utf8
+10 DestroyBindGroupLayout layout:handle
+11 CreatePipelineLayout layout:handle bindGroupLayouts:handle[] label:utf8
+12 DestroyPipelineLayout layout:handle
+# entries: five u64 per entry: binding, resourceKind (1 buffer, 2 texture, 3 sampler), resource handle, offset, size.
+13 CreateBindGroup group:handle layout:handle entries:u64[] label:utf8
+14 DestroyBindGroup group:handle
+# vertexBuffers: one stride per buffer slot. vertexAttributes: four u32 per attribute: slot, format, offset, shader location.
+15 CreateRenderPipeline pipeline:handle layout:handle vertexModule:handle vertexEntry:utf8 fragmentModule:handle fragmentEntry:utf8 colorFormats:u32[] depthFormat:u32 topology:u32 vertexBuffers:u64[] vertexAttributes:u32[] label:utf8
+16 DestroyRenderPipeline pipeline:handle
+17 CreateComputePipeline pipeline:handle layout:handle module:handle entry:utf8 label:utf8
+18 DestroyComputePipeline pipeline:handle
+19 WriteBuffer buffer:handle offset:u64 data:bytes
+20 WriteTexture texture:handle mipLevel:u32 originX:u32 originY:u32 width:u32 height:u32 bytesPerRow:u32 data:bytes
+# A large write: the bytes sit in the Frame's upload arena (stable unmanaged memory) at arenaOffset instead of inline.
+21 WriteBufferArena buffer:handle offset:u64 arenaOffset:u64 size:u64
+# Reads back a buffer range (ticket-keyed Completion Record: Readback).
+22 ReadBuffer ticket:u32 buffer:handle offset:u64 size:u64
+# Reads back mip 0 of a 2D texture as tightly packed rows (needs CopySrc).
+23 ReadTexture ticket:u32 texture:handle
+# The last record of a Frame stream; the executor answers it with a FrameDone Completion Record once the GPU has finished the Frame.
+24 EndFrame frame:u64
+
+# Encoder-level records.
+# colorOps: two u32 per attachment: load op, store op. clearColors: four floats per attachment.
+32 BeginRenderPass label:utf8 colorTextures:handle[] colorOps:u32[] clearColors:f32[] depthTexture:handle depthLoadOp:u32 depthStoreOp:u32 depthClear:f32
+33 EndRenderPass
+34 BeginComputePass label:utf8
+35 EndComputePass
+36 SetPipeline pipeline:handle
+37 SetBindGroup index:u32 group:handle dynamicOffsets:u32[]
+38 SetVertexBuffer slot:u32 buffer:handle offset:u64 size:u64
+39 SetIndexBuffer buffer:handle format:u32 offset:u64 size:u64
+40 Draw vertexCount:u32 instanceCount:u32 firstVertex:u32 firstInstance:u32
+# baseVertex is a signed value carried as its two's-complement word.
+41 DrawIndexed indexCount:u32 instanceCount:u32 firstIndex:u32 baseVertex:u32 firstInstance:u32
+42 Dispatch x:u32 y:u32 z:u32
+43 CopyBufferToBuffer source:handle sourceOffset:u64 destination:handle destinationOffset:u64 size:u64

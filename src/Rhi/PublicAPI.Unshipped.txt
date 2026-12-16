@@ -686,3 +686,6 @@ DotNetGE.Rhi.VertexFormat.Unorm8x4 = 6 -> DotNetGE.Rhi.VertexFormat
 [unstable] DotNetGE.Rhi.IBackendEncoder.SetPipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
 [unstable] DotNetGE.Rhi.IBackendEncoder.SetPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
 [unstable] DotNetGE.Rhi.IBackendEncoder.SetVertexBuffer(uint, DotNetGE.Rhi.BufferHandle, ulong, ulong) -> void
+[unstable] DotNetGE.Rhi.IReadbackBackend
+[unstable] DotNetGE.Rhi.IReadbackBackend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong) -> byte[]
+[unstable] DotNetGE.Rhi.IReadbackBackend.ReadTexture(DotNetGE.Rhi.TextureHandle) -> byte[]

@@ -47,6 +47,15 @@
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_frames_in_flight_window_is_configurable() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_null_handle_is_reported_by_name() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_validation_layer_can_be_switched_off() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.A_buffer_to_buffer_copy_moves_exactly_the_requested_bytes() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.A_buffer_write_reads_back_unchanged() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.A_clear_pass_fills_the_target_with_the_clear_colour() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.A_compute_pass_doubles_every_value_of_a_storage_buffer() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.A_texture_write_reads_back_unchanged() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.A_triangle_covers_the_centre_and_leaves_the_corners_clear() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.A_write_larger_than_the_inline_limit_reads_back_unchanged() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultsCases.Work_recorded_in_two_frames_runs_in_order() -> void
 [unstable] DotNetGE.Conformance.Rhi.RhiCapabilities
 [unstable] DotNetGE.Conformance.Rhi.RhiCapabilities.ApiSemantics = "rhi.api-semantics" -> string
 [unstable] DotNetGE.Conformance.Rhi.RhiCapabilities.FeaturePrefix = "rhi.feature." -> string

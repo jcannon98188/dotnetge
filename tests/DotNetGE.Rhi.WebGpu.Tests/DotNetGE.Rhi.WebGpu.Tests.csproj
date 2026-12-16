@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the browser Backend (MSTest, ADR 0020): they drive it through the Device against a fake executor, so the packed Frame stream, the
+    upload arena, asynchronous pipeline readiness and the Completion Record codec are tested without a browser. The same Backend runs the Backend
+    Conformance Suite in headless Chromium through DotNetGE.Rhi.WebGpu.Conformance.Host.Wasm.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.CommandStream\DotNetGE.Rhi.CommandStream.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.WebGpu\DotNetGE.Rhi.WebGpu.csproj" />
+  </ItemGroup>
+</Project>

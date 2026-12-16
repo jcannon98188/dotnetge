@@ -1,0 +1,305 @@
+// The main-thread executor (ADR 0021): replays one Frame's packed Command Stream on a GPUDevice and reports what WebGPU answers later as Completion Records.
+// It never calls into .NET: `post(bytes)` appends a record to whatever the host uses for the completion ring, and the Backend drains it at Frame start.
+// Pipelines are created asynchronously (createRenderPipelineAsync, createComputePipelineAsync) and announced when they resolve (ADR 0008).
+import { decodeStream } from './command-stream.g.mjs';
+import { PipelineKind, deviceLost, error as errorRecord, frameDone, pipelineFailed, pipelineReady, readback } from './completions.mjs';
+
+const TEXTURE_FORMATS = [undefined, 'r8unorm', 'rg8unorm', 'rgba8unorm', 'rgba8unorm-srgb', 'bgra8unorm', 'bgra8unorm-srgb', 'r16float', 'rgba16float', 'r32float', 'rgba32float', 'depth24plus', 'depth32float'];
+const BYTES_PER_TEXEL = [0, 1, 2, 4, 4, 4, 4, 2, 8, 4, 16, 4, 4];
+const ADDRESS_MODES = [undefined, 'clamp-to-edge', 'repeat', 'mirror-repeat'];
+const FILTERS = [undefined, 'nearest', 'linear'];
+const TOPOLOGIES = [undefined, 'triangle-list', 'triangle-strip', 'line-list', 'line-strip', 'point-list'];
+const VERTEX_FORMATS = [undefined, 'float32', 'float32x2', 'float32x3', 'float32x4', 'uint32', 'unorm8x4'];
+const INDEX_FORMATS = [undefined, 'uint16', 'uint32'];
+const LOAD_OPS = [undefined, 'load', 'clear'];
+const STORE_OPS = [undefined, 'store', 'discard'];
+const WGSL = 3;
+const TWO_32 = 4294967296;
+
+/** The slot of a handle carried inside a u64 array (a Number, exact below 2^53): the low word. */
+const slotOf = (value) => value % TWO_32;
+const label = (text) => (text === '' ? undefined : text);
+const align4 = (n) => (n + 3) & ~3;
+
+function bufferUsage(bits) {
+  const U = globalThis.GPUBufferUsage;
+  return (bits & 1 ? U.COPY_SRC : 0) | (bits & 2 ? U.COPY_DST : 0) | (bits & 4 ? U.INDEX : 0) | (bits & 8 ? U.VERTEX : 0) | (bits & 16 ? U.UNIFORM : 0) | (bits & 32 ? U.STORAGE : 0);
+}
+
+// The texture and shader-stage flag bits of the RHI are WebGPU's own.
+const textureUsage = (bits) => bits;
+const shaderStages = (bits) => bits;
+
+function bindingLayout(entry) {
+  const [binding, visibility, kind, dynamic, minSize] = entry;
+  const base = { binding, visibility: shaderStages(visibility) };
+  const buffer = (type) => ({ ...base, buffer: { type, hasDynamicOffset: dynamic !== 0, minBindingSize: minSize } });
+  switch (kind) {
+    case 1: return buffer('uniform');
+    case 2: return buffer('storage');
+    case 3: return buffer('read-only-storage');
+    case 4: return { ...base, sampler: {} };
+    case 5: return { ...base, texture: {} };
+    case 6: return { ...base, storageTexture: { access: 'write-only', format: 'rgba8unorm' } };
+    default: throw new Error(`Unknown binding kind ${kind}.`);
+  }
+}
+
+/**
+ * @param {object} o
+ * @param {GPUDevice} o.device
+ * @param {(record: Uint8Array) => void} o.post   Appends one Completion Record to the completion ring.
+ * @param {() => void} [o.onIdle]   Called whenever the last outstanding asynchronous operation resolves.
+ * @returns {{execute: (stream: Uint8Array, arena: Uint8Array) => void, readonly pending: number}}
+ */
+export function createExecutor({ device, post, onIdle = () => {} }) {
+  const queue = device.queue;
+  const buffers = [];
+  const textures = [];
+  const samplers = [];
+  const modules = [];
+  const bindGroupLayouts = [];
+  const pipelineLayouts = [];
+  const bindGroups = [];
+  const renderPipelines = [];
+  const computePipelines = [];
+  let pending = 0;
+  let encoder = null;
+  let pass = null;
+  let passKind = 0;
+  let fatal = null;
+
+  const begin = () => { pending++; };
+  const end = () => { if (--pending === 0) onIdle(); };
+  const report = (message) => post(errorRecord(message));
+  const need = (table, slot, what) => {
+    const found = table[slot];
+    if (found === undefined) throw new Error(`${what} ${slot} does not exist (never created, destroyed, or its creation failed).`);
+    return found;
+  };
+
+  device.addEventListener?.('uncapturederror', (event) => report(`WebGPU: ${event.error?.message ?? event.error}`));
+  device.lost?.then((info) => post(deviceLost(info.reason ?? 'unknown', info.message ?? '')));
+
+  function flushEncoder() {
+    if (encoder === null) return;
+    if (pass !== null) {
+      pass.end();
+      pass = null;
+    }
+    queue.submit([encoder.finish()]);
+    encoder = null;
+  }
+
+  const current = () => (encoder ??= device.createCommandEncoder());
+  const inPass = (kind) => {
+    if (pass === null || passKind !== kind) throw new Error(`No open ${kind === 1 ? 'render' : 'compute'} pass.`);
+    return pass;
+  };
+
+  function createPipeline(kind, table, slot, create) {
+    begin();
+    let promise;
+    try {
+      promise = create();
+    } catch (e) {
+      promise = Promise.reject(e);
+    }
+    promise.then(
+      (pipeline) => { table[slot] = pipeline; post(pipelineReady(kind, slot)); },
+      (e) => post(pipelineFailed(kind, slot, e?.message ?? e)),
+    ).finally(end);
+  }
+
+  function readBack(ticket, source, copy, size, rowPitch, rows, rowBytes) {
+    flushEncoder();
+    const staging = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const commands = device.createCommandEncoder();
+    copy(commands, staging);
+    queue.submit([commands.finish()]);
+    begin();
+    staging.mapAsync(GPUMapMode.READ).then(
+      () => {
+        const mapped = new Uint8Array(staging.getMappedRange());
+        let result;
+        if (rows === 0) {
+          result = mapped.slice(0, rowBytes);
+        } else {
+          result = new Uint8Array(rows * rowBytes);
+          for (let row = 0; row < rows; row++) result.set(mapped.subarray(row * rowPitch, row * rowPitch + rowBytes), row * rowBytes);
+        }
+        staging.unmap();
+        staging.destroy();
+        post(readback(ticket, result));
+      },
+      (e) => {
+        report(`Readback ${ticket} failed: ${e?.message ?? e}`);
+        post(readback(ticket, new Uint8Array(0)));
+      },
+    ).finally(end);
+  }
+
+  // Each handler is wrapped so one bad record is reported and skipped; a malformed stream is fatal and stops the Frame.
+  const handlers = {
+    CreateBuffer(slot, size, usage, name) {
+      buffers[slot] = device.createBuffer({ size: align4(size), usage: bufferUsage(usage), label: label(name) });
+    },
+    DestroyBuffer(slot) { buffers[slot]?.destroy(); buffers[slot] = undefined; },
+    CreateTexture(slot, width, height, depthOrLayers, mips, format, usage, name) {
+      const texture = device.createTexture({ size: [width, height, depthOrLayers], mipLevelCount: mips, format: TEXTURE_FORMATS[format], usage: textureUsage(usage), label: label(name) });
+      textures[slot] = Object.assign(texture, { rhiWidth: width, rhiHeight: height, rhiTexel: BYTES_PER_TEXEL[format] });
+    },
+    DestroyTexture(slot) { textures[slot]?.destroy(); textures[slot] = undefined; },
+    CreateSampler(slot, u, v, w, mag, min, mip, name) {
+      samplers[slot] = device.createSampler({
+        addressModeU: ADDRESS_MODES[u], addressModeV: ADDRESS_MODES[v], addressModeW: ADDRESS_MODES[w],
+        magFilter: FILTERS[mag], minFilter: FILTERS[min], mipmapFilter: FILTERS[mip], label: label(name),
+      });
+    },
+    DestroySampler(slot) { samplers[slot] = undefined; },
+    CreateShaderModule(slot, format, code, name) {
+      if (format !== WGSL) throw new Error(`The browser Backend takes WGSL shader modules, not format ${format}.`);
+      modules[slot] = device.createShaderModule({ code: new TextDecoder().decode(code), label: label(name) });
+    },
+    DestroyShaderModule(slot) { modules[slot] = undefined; },
+    CreateBindGroupLayout(slot, entries, name) {
+      const layouts = [];
+      for (let i = 0; i < entries.length; i += 5) layouts.push(bindingLayout(entries.slice(i, i + 5)));
+      bindGroupLayouts[slot] = device.createBindGroupLayout({ entries: layouts, label: label(name) });
+    },
+    DestroyBindGroupLayout(slot) { bindGroupLayouts[slot] = undefined; },
+    CreatePipelineLayout(slot, layouts, name) {
+      pipelineLayouts[slot] = device.createPipelineLayout({ bindGroupLayouts: [...layouts].map((l) => need(bindGroupLayouts, l, 'Bind group layout')), label: label(name) });
+    },
+    DestroyPipelineLayout(slot) { pipelineLayouts[slot] = undefined; },
+    CreateBindGroup(slot, layout, entries, name) {
+      const list = [];
+      for (let i = 0; i < entries.length; i += 5) {
+        const [binding, kind, resource, offset, size] = [entries[i], entries[i + 1], slotOf(entries[i + 2]), entries[i + 3], entries[i + 4]];
+        if (kind === 1) list.push({ binding, resource: { buffer: need(buffers, resource, 'Buffer'), offset, size: size === 0 ? undefined : size } });
+        else if (kind === 2) list.push({ binding, resource: need(textures, resource, 'Texture').createView() });
+        else list.push({ binding, resource: need(samplers, resource, 'Sampler') });
+      }
+      bindGroups[slot] = device.createBindGroup({ layout: need(bindGroupLayouts, layout, 'Bind group layout'), entries: list, label: label(name) });
+    },
+    DestroyBindGroup(slot) { bindGroups[slot] = undefined; },
+    CreateRenderPipeline(slot, layout, vertexModule, vertexEntry, fragmentModule, fragmentEntry, colorFormats, depthFormat, topology, strides, attributes, name) {
+      const vertexBuffers = [...strides].map((arrayStride) => ({ arrayStride, attributes: [] }));
+      for (let i = 0; i < attributes.length; i += 4) {
+        vertexBuffers[attributes[i]].attributes.push({ format: VERTEX_FORMATS[attributes[i + 1]], offset: attributes[i + 2], shaderLocation: attributes[i + 3] });
+      }
+      const descriptor = {
+        label: label(name),
+        layout: need(pipelineLayouts, layout, 'Pipeline layout'),
+        vertex: { module: need(modules, vertexModule, 'Shader module'), entryPoint: vertexEntry, buffers: vertexBuffers },
+        primitive: { topology: TOPOLOGIES[topology] },
+      };
+      if (fragmentModule >= 0) {
+        descriptor.fragment = { module: need(modules, fragmentModule, 'Shader module'), entryPoint: fragmentEntry, targets: [...colorFormats].map((f) => ({ format: TEXTURE_FORMATS[f] })) };
+      }
+      if (depthFormat !== 0) descriptor.depthStencil = { format: TEXTURE_FORMATS[depthFormat], depthWriteEnabled: true, depthCompare: 'less' };
+      createPipeline(PipelineKind.Render, renderPipelines, slot, () => device.createRenderPipelineAsync(descriptor));
+    },
+    DestroyRenderPipeline(slot) { renderPipelines[slot] = undefined; },
+    CreateComputePipeline(slot, layout, module, entry, name) {
+      const descriptor = { label: label(name), layout: need(pipelineLayouts, layout, 'Pipeline layout'), compute: { module: need(modules, module, 'Shader module'), entryPoint: entry } };
+      createPipeline(PipelineKind.Compute, computePipelines, slot, () => device.createComputePipelineAsync(descriptor));
+    },
+    DestroyComputePipeline(slot) { computePipelines[slot] = undefined; },
+    WriteBuffer(slot, offset, data) { queue.writeBuffer(need(buffers, slot, 'Buffer'), offset, data); },
+    WriteTexture(slot, mip, x, y, width, height, bytesPerRow, data) {
+      queue.writeTexture({ texture: need(textures, slot, 'Texture'), mipLevel: mip, origin: [x, y, 0] }, data, { bytesPerRow, rowsPerImage: height }, [width, height, 1]);
+    },
+    WriteBufferArena(slot, offset, arenaOffset, size) { queue.writeBuffer(need(buffers, slot, 'Buffer'), offset, arena, arenaOffset, size); },
+    ReadBuffer(ticket, slot, offset, size) {
+      const source = need(buffers, slot, 'Buffer');
+      if (offset % 4 !== 0) throw new Error('ReadBuffer offsets must be multiples of 4 in the browser Backend.');
+      const from = offset;
+      const to = Math.min(source.size, align4(offset + size));
+      readBack(ticket, source, (commands, staging) => commands.copyBufferToBuffer(source, from, staging, 0, to - from), to - from, 0, 0, size);
+    },
+    ReadTexture(ticket, slot) {
+      const texture = need(textures, slot, 'Texture');
+      const rowBytes = texture.rhiWidth * texture.rhiTexel;
+      const pitch = Math.ceil(rowBytes / 256) * 256;
+      readBack(ticket, texture, (commands, staging) => commands.copyTextureToBuffer({ texture }, { buffer: staging, bytesPerRow: pitch, rowsPerImage: texture.rhiHeight }, [texture.rhiWidth, texture.rhiHeight, 1]), pitch * texture.rhiHeight, pitch, texture.rhiHeight, rowBytes);
+    },
+    EndFrame(frame) {
+      flushEncoder();
+      begin();
+      queue.onSubmittedWorkDone().then(() => post(frameDone(frame)), (e) => report(`Frame ${frame} did not complete: ${e?.message ?? e}`)).finally(end);
+    },
+    BeginRenderPass(name, colorTextures, colorOps, clearColors, depthTexture, depthLoad, depthStore, depthClear) {
+      if (pass !== null) throw new Error('A pass is already open.');
+      const colorAttachments = [...colorTextures].map((slot, i) => ({
+        view: need(textures, slot, 'Texture').createView(),
+        loadOp: LOAD_OPS[colorOps[i * 2]], storeOp: STORE_OPS[colorOps[i * 2 + 1]],
+        clearValue: { r: clearColors[i * 4], g: clearColors[i * 4 + 1], b: clearColors[i * 4 + 2], a: clearColors[i * 4 + 3] },
+      }));
+      const descriptor = { label: label(name), colorAttachments };
+      if (depthTexture >= 0) {
+        descriptor.depthStencilAttachment = { view: need(textures, depthTexture, 'Texture').createView(), depthLoadOp: LOAD_OPS[depthLoad], depthStoreOp: STORE_OPS[depthStore], depthClearValue: depthClear };
+      }
+      pass = current().beginRenderPass(descriptor);
+      passKind = 1;
+    },
+    EndRenderPass() { inPass(1).end(); pass = null; },
+    BeginComputePass(name) {
+      if (pass !== null) throw new Error('A pass is already open.');
+      pass = current().beginComputePass({ label: label(name) });
+      passKind = 2;
+    },
+    EndComputePass() { inPass(2).end(); pass = null; },
+    SetPipeline(slot) {
+      if (pass === null) throw new Error('No open pass.');
+      pass.setPipeline(passKind === 1 ? need(renderPipelines, slot, 'Render pipeline') : need(computePipelines, slot, 'Compute pipeline'));
+    },
+    SetBindGroup(index, group, offsets) {
+      if (pass === null) throw new Error('No open pass.');
+      pass.setBindGroup(index, need(bindGroups, group, 'Bind group'), offsets);
+    },
+    SetVertexBuffer(slot, buffer, offset, size) { inPass(1).setVertexBuffer(slot, need(buffers, buffer, 'Buffer'), offset, size === 0 ? undefined : size); },
+    SetIndexBuffer(buffer, format, offset, size) { inPass(1).setIndexBuffer(need(buffers, buffer, 'Buffer'), INDEX_FORMATS[format], offset, size === 0 ? undefined : size); },
+    Draw(vertexCount, instanceCount, firstVertex, firstInstance) { inPass(1).draw(vertexCount, instanceCount, firstVertex, firstInstance); },
+    DrawIndexed(indexCount, instanceCount, firstIndex, baseVertex, firstInstance) { inPass(1).drawIndexed(indexCount, instanceCount, firstIndex, baseVertex | 0, firstInstance); },
+    Dispatch(x, y, z) { inPass(2).dispatchWorkgroups(x, y, z); },
+    CopyBufferToBuffer(source, sourceOffset, destination, destinationOffset, size) {
+      if (pass !== null) throw new Error('Copies cannot be recorded inside a pass.');
+      current().copyBufferToBuffer(need(buffers, source, 'Buffer'), sourceOffset, need(buffers, destination, 'Buffer'), destinationOffset, size);
+    },
+  };
+
+  let arena = new Uint8Array(0);
+  const guarded = {};
+  for (const [name, handler] of Object.entries(handlers)) {
+    guarded[name] = (...args) => {
+      if (fatal !== null) return;
+      try {
+        handler(...args);
+      } catch (e) {
+        report(`${name}: ${e?.message ?? e}`);
+        // A failed pass record leaves the encoder unusable for this Frame, so drop it rather than submitting half a pass.
+        if (name.startsWith('Begin') || name.startsWith('Set') || name.startsWith('Draw') || name === 'Dispatch') { pass = null; encoder = null; }
+      }
+    };
+  }
+
+  return {
+    /** Replays one Frame stream. `stream` and `arena` are valid for this call only. Returns false when the stream was malformed (also reported as an Error record). */
+    execute(stream, frameArena) {
+      arena = frameArena;
+      try {
+        decodeStream(stream, guarded);
+        return true;
+      } catch (e) {
+        fatal = e;
+        report(`Malformed Command Stream: ${e?.message ?? e}`);
+        fatal = null;
+        pass = null;
+        encoder = null;
+        return false;
+      }
+    },
+    get pending() { return pending; },
+  };
+}

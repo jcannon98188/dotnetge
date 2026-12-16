@@ -15,8 +15,33 @@ internal static class Gpu
     public static TextureHandle Texture(Device device, TextureUsage usage = TextureUsage.RenderAttachment | TextureUsage.TextureBinding, TextureFormat format = TextureFormat.Rgba8Unorm, uint size = 16) =>
         device.CreateTexture(new TextureDescriptor(size, size, format, usage));
 
+    /// <summary>
+    /// The one WGSL module every Case builds pipelines from. <c>vs</c> draws a triangle from the vertex index alone (so it works with any vertex buffer layout), <c>fs</c> paints it red,
+    /// <c>main</c> does nothing, and <c>double</c> doubles each u32 of the storage buffer at group 0, binding 0.
+    /// </summary>
+    public const string Wgsl = """
+        var<private> corners : array<vec2<f32>, 3> = array<vec2<f32>, 3>(vec2<f32>(-0.5, -0.5), vec2<f32>(0.5, -0.5), vec2<f32>(0.0, 0.5));
+
+        @vertex fn vs(@builtin(vertex_index) index : u32) -> @builtin(position) vec4<f32> {
+          return vec4<f32>(corners[index % 3u], 0.0, 1.0);
+        }
+
+        @fragment fn fs() -> @location(0) vec4<f32> {
+          return vec4<f32>(1.0, 0.0, 0.0, 1.0);
+        }
+
+        @group(0) @binding(0) var<storage, read_write> values : array<u32>;
+
+        @compute @workgroup_size(1) fn main() {
+        }
+
+        @compute @workgroup_size(64) fn double(@builtin(global_invocation_id) id : vec3<u32>) {
+          values[id.x] = values[id.x] * 2u;
+        }
+        """;
+
     public static ShaderModuleHandle Shader(Device device) =>
-        device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.Wgsl, new byte[] { 0x40, 0x76, 0x65, 0x72, 0x74, 0x65, 0x78 }));
+        device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.Wgsl, System.Text.Encoding.UTF8.GetBytes(Wgsl)));
 
     public static BindGroupLayoutHandle Layout(Device device, params BindGroupLayoutEntry[] entries) =>
         device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(entries));

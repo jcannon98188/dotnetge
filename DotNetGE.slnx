@@ -12,6 +12,7 @@
     <Project Path="src/Text.Generators/DotNetGE.Text.Generators.csproj" />
     <Project Path="src/Rhi/DotNetGE.Rhi.csproj" />
     <Project Path="src/Rhi.CommandStream/DotNetGE.Rhi.CommandStream.csproj" />
+    <Project Path="src/Rhi.CommandStream.Generators/DotNetGE.Rhi.CommandStream.Generators.csproj" />
     <Project Path="src/Bindings.Sdl3/DotNetGE.Bindings.Sdl3.csproj" />
     <Project Path="src/Bindings.Vulkan/DotNetGE.Bindings.Vulkan.csproj" />
     <Project Path="src/Bindings.D3D12/DotNetGE.Bindings.D3D12.csproj" />
@@ -94,8 +95,10 @@
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Tests/DotNetGE.Testing.Cases.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.CommandStream.Tests/DotNetGE.Rhi.CommandStream.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Rhi.CommandStream.Generators.Tests/DotNetGE.Rhi.CommandStream.Generators.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Tests/DotNetGE.Rhi.Null.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Host/DotNetGE.Rhi.Null.Host.csproj" />
+    <Project Path="tests/DotNetGE.Rhi.WebGpu.Tests/DotNetGE.Rhi.WebGpu.Tests.csproj" />
     <Project Path="tests/DotNetGE.Scenes.Cases/DotNetGE.Scenes.Cases.csproj" />
     <Project Path="tests/DotNetGE.Scenes.Cases.Host/DotNetGE.Scenes.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases/DotNetGE.Shaders.Compiler.Cases.csproj" />

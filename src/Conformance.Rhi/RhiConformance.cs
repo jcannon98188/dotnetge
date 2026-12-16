@@ -30,6 +30,7 @@ public static class RhiCapabilities
 public static class RhiConformance
 {
     private static Func<IBackend>? s_factory;
+    private static IBackend? s_last;
 
     /// <summary>The capability tags a Backend with these capabilities advertises.</summary>
     public static IReadOnlyList<string> CapabilitiesFor(BackendCapabilities capabilities)
@@ -75,8 +76,15 @@ public static class RhiConformance
     }
 
     /// <summary>A Device on a fresh Backend from the factory given to <see cref="Use"/>, for the Cases to drive.</summary>
-    internal static Device NewDevice(DeviceOptions? options = null) =>
-        DeviceFactory.Create(s_factory?.Invoke() ?? throw new InvalidOperationException("No Backend chosen: call RhiConformance.Use or RhiConformance.Run first."), options);
+    internal static Device NewDevice(DeviceOptions? options = null)
+    {
+        s_last = s_factory?.Invoke() ?? throw new InvalidOperationException("No Backend chosen: call RhiConformance.Use or RhiConformance.Run first.");
+        return DeviceFactory.Create(s_last, options);
+    }
+
+    /// <summary>The readback side of the Backend behind the Device <see cref="NewDevice"/> made last. The result Cases need it; a Backend that executes GPU work implements it.</summary>
+    internal static IReadbackBackend Readback =>
+        s_last as IReadbackBackend ?? throw new InvalidOperationException("The Backend executes GPU work but does not implement IReadbackBackend, which the result Cases need to see what it drew.");
 
     /// <summary>Takes the Device's diagnostics and asserts they are exactly <paramref name="expected"/>, in order.</summary>
     internal static void Reported(Device device, params ValidationError[] expected)

@@ -27,6 +27,10 @@ public enum Opcode : ushort
     DestroyComputePipeline = 18,
     WriteBuffer = 19,
     WriteTexture = 20,
+    WriteBufferArena = 21,
+    ReadBuffer = 22,
+    ReadTexture = 23,
+    EndFrame = 24,
 
     // Command Encoder calls: one segment per encoder.
     BeginRenderPass = 32,

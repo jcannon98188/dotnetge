@@ -34,7 +34,30 @@
       "name": "Rhi.Null",
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
-      "expectedCount": 46
+      "expectedCount": 54
+    },
+    {
+      "name": "Rhi.WebGpu",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
+      "expectedCount": 54,
+      "hosts": ["wasm"]
+    },
+    {
+      "name": "Rhi.WebGpu.Triangle",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
+      "expectedCount": 54,
+      "hosts": ["wasm"],
+      "wasmArgs": ["--case", "DotNetGE.Conformance.Rhi.ResultsCases.A_triangle_covers_the_centre_and_leaves_the_corners_clear"]
+    },
+    {
+      "name": "Rhi.WebGpu.Executor",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
+      "expectedCount": 37,
+      "hosts": ["wasm"],
+      "wasmArgs": ["--executor"]
     },
     {
       "name": "TextUnicode",
