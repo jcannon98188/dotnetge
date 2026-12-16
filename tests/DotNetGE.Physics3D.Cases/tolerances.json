@@ -1,0 +1,116 @@
+{
+  "tolerances": {
+    "mass-relative": {
+      "value": 0.00001,
+      "reason": "Mass and inertia of a primitive are closed-form products and sums in binary32, and Jolt's are computed in binary32 in another order; a hull is integrated over its triangles in both engines. The comparison is relative to the recorded value (off-diagonal terms to the trace of the recorded inertia)."
+    },
+    "collide-depth-m": {
+      "value": 0.0001,
+      "reason": "Penetration depth is a difference of binary32 coordinates of order one; both engines compute it from the closest points of the rounded cores in a different order, so a few binary32 units remain."
+    },
+    "collide-normal": {
+      "value": 0.0001,
+      "reason": "Contact normals are unit vectors from the closest points or the minimum translation axis, normalised in binary32; Jolt's GJK stops within its own tolerance (1e-4 of the distance), so an oblique normal can differ by that much."
+    },
+    "collide-point-m": {
+      "value": 0.0001,
+      "reason": "Contact points are closest points of the cores moved out by the convex radius; the order of the operations differs, so only binary32 rounding remains."
+    },
+    "raycast-fraction": {
+      "value": 0.00001,
+      "reason": "Ray fractions are single-precision quotients; division order is the only difference."
+    },
+    "shape-geometry-m": {
+      "value": 0.00001,
+      "reason": "Centre of mass, bounds and inner radius are binary32 sums over the same vertices; Jolt's centre of mass of a hull is the volume centroid computed in a different order."
+    },
+    "step-position-m": {
+      "value": 0.0001,
+      "reason": "A body in free flight, in a bounce, spinning or settling on one flat face is deterministic arithmetic on the same constants as Jolt's; what remains is binary32 rounding from a different operation order in the narrow phase (the recorded scenes differ by 2e-5 m at most)."
+    },
+    "step-rotation": {
+      "value": 0.00001,
+      "reason": "Quaternion components of the same scenes; the largest difference seen is 4e-6 from the order in which the support points of a hull are summed."
+    },
+    "step-velocity": {
+      "value": 0.0001,
+      "reason": "Linear and angular velocity of the same scenes; the recorded values are exact to 1e-8 where the body is in free flight and to 1e-5 where it is in resting contact."
+    },
+    "step-rest-position-m": {
+      "value": 0.0003,
+      "reason": "A box sliding or settling on a floor: friction and the normal impulse of its four contact points are solved in 10 Gauss-Seidel iterations that stop short of convergence, so the sideways drift of the order of 1e-4 m depends on the order of the points inside a contact, which Jolt takes from its clipping code and this engine from its own."
+    },
+    "step-rest-rotation": {
+      "value": 0.0001,
+      "reason": "Same cause as step-rest-position-m, in the small tilt of a box that settles on a floor."
+    },
+    "step-rest-velocity": {
+      "value": 0.002,
+      "reason": "The residual velocities of a body that is settling are the unconverged remainder of the solver (1e-4 to 1e-3 m/s) and differ in direction between two engines that order their contact points differently; after the body falls asleep both are exactly zero."
+    },
+    "step-stack-position-m": {
+      "value": 0.001,
+      "reason": "Bodies that carry or push each other: the result of 10 iterations depends on the order the contacts are solved in. Jolt orders them by a hash of the body pair that this engine does not reproduce, so the bodies sink or drift differently by up to about 6e-4 m. A reversed order was tried and was no closer."
+    },
+    "step-stack-rotation": {
+      "value": 0.0005,
+      "reason": "Same cause as step-stack-position-m, in the tilt of the bodies."
+    },
+    "step-stack-velocity": {
+      "value": 0.005,
+      "reason": "Same cause as step-stack-position-m, in the residual velocities of the stack while it settles."
+    },
+    "step-topple-position-m": {
+      "value": 0.07,
+      "reason": "A box dropped on a corner and balanced on an edge topples, and how fast it does depends on a few percent of the contact impulse at the moment of impact, which differs between two engines whose contact points are computed in a different order. The pose in the middle of the topple differs by up to 5 cm; the pose the box comes to rest in (the last three recorded steps) is within 1 cm."
+    },
+    "step-topple-rotation": {
+      "value": 0.04,
+      "reason": "Same cause as step-topple-position-m, in the orientation during the topple."
+    },
+    "step-topple-velocity": {
+      "value": 0.4,
+      "reason": "Same cause as step-topple-position-m, in the velocity during the topple; both engines have the box at rest at the end."
+    },
+    "step-topple-rest-position-m": {
+      "value": 0.01,
+      "reason": "The pose a toppled box comes to rest in: it lies flat on the same face in both engines, but the sideways slide and the small residual tilt (a few 1e-3 of the unit quaternion) stay where the topple left them and are not corrected by any constraint."
+    },
+    "step-topple-rest-rotation": {
+      "value": 0.003,
+      "reason": "Same cause as step-topple-rest-position-m, in the orientation of the resting box."
+    },
+    "step-topple-rest-velocity": {
+      "value": 0.0001,
+      "reason": "Both engines have the toppled box asleep or within 1e-5 m/s of it at the end of the scene."
+    },
+    "step-joint-position-m": {
+      "value": 0.00002,
+      "reason": "A hinge pendulum, a slider and a welded pair are solved by the same block constraints as Jolt's (a 3x3 or 2x2 effective mass inverted once per iteration, then Baumgarte position correction); the recorded runs differ by 5e-6 m at most, which is binary32 rounding of different operation orders over 120 steps."
+    },
+    "step-joint-rotation": {
+      "value": 0.00001,
+      "reason": "Quaternion components of the same scenes; 1.3e-6 is the largest difference seen."
+    },
+    "step-joint-velocity": {
+      "value": 0.0001,
+      "reason": "Velocities of the same scenes; 1.3e-5 is the largest difference seen."
+    },
+    "step-joint-sphere-position-m": {
+      "value": 0.0003,
+      "reason": "A small sphere swung by a point or distance constraint at a lever arm of 2 m: the position follows Jolt's to 1.7e-4 m, but the Baumgarte correction of the constraint error differs slightly in how it splits between the two bodies' position and rotation steps, and the error accumulates over 120 steps."
+    },
+    "step-joint-sphere-rotation": {
+      "value": 0.02,
+      "reason": "The spin of a sphere of radius 0.25 m is driven by the torque of an impulse at a 2 m lever arm and its inertia is small, so it amplifies a relative impulse difference of 1e-5 about 160 times; the quaternion differs by 9e-3 at the end of the scene while the position differs by 8e-5 m."
+    },
+    "step-joint-sphere-velocity": {
+      "value": 0.001,
+      "reason": "Same cause as step-joint-sphere-rotation, in the linear and angular velocity (3.3e-4 at most)."
+    },
+    "restore-position-m": {
+      "value": 0.01,
+      "reason": "The Physics Scene is derived and rebuilt after a Snapshot restore or a Prediction re-run (ADR 0019), so the first step has no warm starting and the contacts settle by a different impulse sequence. A restored run of the test pile (a stack, balls, capsules and a tilting box, 40 steps) stays within 7e-3 m of the uninterrupted one, a re-run of resting-bound boxes within 1.5e-3 m; the tolerance is the distance a correction may move a Predicted Body."
+    }
+  }
+}

@@ -87,6 +87,8 @@
     <Project Path="tests/DotNetGE.Net.WebSocket.Conformance.Host/DotNetGE.Net.WebSocket.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases/DotNetGE.Physics2D.Cases.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases.Host/DotNetGE.Physics2D.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Physics3D.Cases/DotNetGE.Physics3D.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Physics3D.Cases.Host/DotNetGE.Physics3D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Cases/DotNetGE.Platform.Browser.Cases.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Cases.Host/DotNetGE.Platform.Browser.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Conformance.Host/DotNetGE.Platform.Browser.Conformance.Host.csproj" />

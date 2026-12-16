@@ -1,0 +1,5 @@
+---
+kind: feature
+packages: DotNetGE.Physics3D
+---
+`DotNetGE.Physics3D` adds the managed 3D physics package (ADR 0019): the unmanaged Components `Pose3D`, `Body3D`, `Collider3D`, `Joint3D` and `PhysicsSettings3D`, the exclusive System `PhysicsSystems3D.Step` in the Prediction Set `Physics3D.Step` that reconciles a derived Physics Scene with the Components and takes one step per Fixed Update, `PhysicsQueries3D` (ray casts, overlaps, shape casts and the Contact Events of the last step), `CharacterController3D`, a kinematic capsule mover, and `CollisionAssets3D`, the registry that hulls and meshes are baked into until the asset pipeline arrives. The engine is an own implementation (GJK and SAT narrow phase with contact manifolds, sphere, box, capsule, convex hull and triangle mesh shapes, a sequential-impulse solver with speculative contacts, islands and sleeping, continuous collision against static geometry, and point, hinge, slider, fixed, distance and cone joints) that uses Jolt's constants and step order. Its results are checked against recorded Jolt outputs within named tolerances; the scalar and the SIMD paths give identical results.
