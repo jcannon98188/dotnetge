@@ -167,6 +167,20 @@ DotNetGE.Ecs.CommandBufferResult.Skipped.get -> int
 DotNetGE.Ecs.CommandBufferResult.Skipped.init -> void
 DotNetGE.Ecs.ComponentAttribute
 DotNetGE.Ecs.ComponentAttribute.ComponentAttribute() -> void
+[unstable] DotNetGE.Ecs.ComponentConversion
+[unstable] DotNetGE.Ecs.ComponentConversion.ComponentConversion() -> void
+[unstable] DotNetGE.Ecs.ComponentConversion.From.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.ComponentConversion.NewBytes.get -> System.Span<byte>
+[unstable] DotNetGE.Ecs.ComponentConversion.OldBytes.get -> System.ReadOnlySpan<byte>
+[unstable] DotNetGE.Ecs.ComponentConversion.OldHas(string) -> bool
+[unstable] DotNetGE.Ecs.ComponentConversion.ReadOld<T>(string) -> T
+[unstable] DotNetGE.Ecs.ComponentConversion.To.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.ComponentConversion.WriteNew<T>(string, T) -> void
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.Component.get -> string
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.ComponentConverterAttribute(string) -> void
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.From.get -> string?
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.From.init -> void
 DotNetGE.Ecs.ComponentDescriptor
 DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool) -> void
 DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool, int[]?) -> void

@@ -10,4 +10,8 @@
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
     <AdditionalFiles Include="Recordings/Recorder/PublicAPI.Unshipped.txt" />
   </ItemGroup>
+  <!-- The dev launcher (ADR 0004) swaps a Game's Worlds and rewrites Snapshots; it is the only caller of Game.ReloadWorlds and the Snapshot internals, so they stay internal. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Tools.DevLauncher" />
+  </ItemGroup>
 </Project>

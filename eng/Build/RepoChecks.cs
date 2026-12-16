@@ -28,6 +28,7 @@ public static partial class RepoChecks
         CheckCycles(projects, diagnostics);
         CheckReadmes(repoRoot, projects, allowList, diagnostics);
         CheckNoMobile(repoRoot, diagnostics);
+        CheckAssemblyLoadContextOptOut(repoRoot, diagnostics);
         diagnostics.AddRange(OracleChecks.Run(repoRoot));
         return diagnostics;
     }
@@ -204,20 +205,43 @@ public static partial class RepoChecks
     [GeneratedRegex(@"(Include|Update)=""[^""]*(runtime\.(ios|android)|\.Native\.(ios|android))", RegexOptions.IgnoreCase)]
     private static partial Regex MobileNativePack();
 
-    private static void CheckNoMobile(string repoRoot, List<Diagnostic> diagnostics)
-    {
-        var files = System.IO.Directory.EnumerateFiles(repoRoot, "*.*", SearchOption.AllDirectories)
+    /// <summary>The one project allowed to opt out of the AssemblyLoadContext ban (ADR 0033).</summary>
+    public const string AssemblyLoadContextProject = "tools/Tools.DevLauncher/DotNetGE.Tools.DevLauncher.csproj";
+
+    [GeneratedRegex(@"<DotNetGEAllowAssemblyLoadContext>\s*true\s*<", RegexOptions.IgnoreCase)]
+    private static partial Regex AssemblyLoadContextOptOut();
+
+    private static IEnumerable<(string Full, string Relative)> BuildFiles(string repoRoot) =>
+        System.IO.Directory.EnumerateFiles(repoRoot, "*.*", SearchOption.AllDirectories)
             .Where(f => f.EndsWith(".csproj", StringComparison.Ordinal) || f.EndsWith(".props", StringComparison.Ordinal) || f.EndsWith(".targets", StringComparison.Ordinal))
             .Select(f => (Full: f, Relative: Path.GetRelativePath(repoRoot, f).Replace('\\', '/')))
             .Where(f => !f.Relative.Split('/').Any(s => s is "bin" or "obj" or ".git" or ".claude" or "node_modules"))
             .Order();
 
-        foreach (var (full, relative) in files)
+    private static void CheckNoMobile(string repoRoot, List<Diagnostic> diagnostics)
+    {
+        foreach (var (full, relative) in BuildFiles(repoRoot))
         {
             var text = File.ReadAllText(full);
             if (MobileIdentifier().IsMatch(text) || MobileNativePack().IsMatch(text))
             {
                 diagnostics.Add(new Diagnostic("DNGE0007", "V1 declares no iOS or Android runtime identifiers, target frameworks or native packs (ADR 0033).", relative));
+            }
+        }
+    }
+
+    private static void CheckAssemblyLoadContextOptOut(string repoRoot, List<Diagnostic> diagnostics)
+    {
+        foreach (var (full, relative) in BuildFiles(repoRoot))
+        {
+            if (relative == AssemblyLoadContextProject)
+            {
+                continue;
+            }
+
+            if (AssemblyLoadContextOptOut().IsMatch(File.ReadAllText(full)))
+            {
+                diagnostics.Add(new Diagnostic("DNGE0008", $"Only the dev launcher ({AssemblyLoadContextProject}) may use AssemblyLoadContext; DotNetGEAllowAssemblyLoadContext must not be set here (ADR 0033).", relative));
             }
         }
     }
