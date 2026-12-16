@@ -10,7 +10,7 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 128
+      "expectedCount": 131
     },
     {
       "name": "Content",
@@ -39,12 +39,14 @@
     {
       "name": "Rhi.Vulkan",
       "host": "tests/DotNetGE.Rhi.Vulkan.Host",
-      "expectedCount": 72
+      "expectedCount": 72,
+      "hardware": true
     },
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 15
+      "expectedCount": 15,
+      "hardware": true
     },
     {
       "name": "Rhi.WebGpu",
@@ -160,7 +162,8 @@
     {
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
-      "expectedCount": 221
+      "expectedCount": 221,
+      "hardware": true
     },
     {
       "name": "Physics2D",
