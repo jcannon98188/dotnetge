@@ -12,7 +12,7 @@ internal readonly record struct Rgba(byte R, byte G, byte B, byte A)
 }
 
 /// <summary>A picture the image Cases render: a WGSL shader with a <c>vs</c> and an <c>fs</c> entry point, drawn as three vertices over a cleared target.</summary>
-internal sealed class Scene
+internal class Scene
 {
     public Scene(string name, string shader, int width, int height, Rgba background)
     {
@@ -37,7 +37,7 @@ internal sealed class Scene
     public Rgba Background { get; }
 
     /// <summary>Renders the scene with the shader compiled from <see cref="Shader"/> by our Shader Compiler.</summary>
-    public byte[] Render(ImageContext context) => Render(context, Shaders.Spirv(Shader));
+    public virtual byte[] Render(ImageContext context) => Render(context, Shaders.Spirv(Shader));
 
     /// <summary>Renders the scene with the given SPIR-V module (which must carry <c>vs</c> and <c>fs</c>) and returns tightly packed Rgba8 rows, the first row at the top.</summary>
     public byte[] Render(ImageContext context, ReadOnlyMemory<byte> spirv) => Render(context, spirv, spirv);
@@ -64,7 +64,12 @@ internal sealed class Scene
         pass.End();
         encoder.Finish();
         device.Queue.Submit(encoder);
+        return ReadBack(device, target);
+    }
 
+    /// <summary>Reads the target back as tightly packed Rgba8 rows, the first row at the top, after ending frames until the Backend has the pixels; fails the Case if it never does or the Device reported anything.</summary>
+    protected byte[] ReadBack(Device device, TextureHandle target)
+    {
         var readback = device.Queue.ReadTexture(target, 0);
         for (var frame = 0; frame < 600 && !readback.IsComplete; frame++)
         {
@@ -102,6 +107,9 @@ internal static class Scenes
     /// <summary>The triangle with a red, green and blue corner, so the fragment stage receives interpolated colors, over a dark gray 64 by 64 target.</summary>
     public static readonly Scene ColoredTriangle = new("colored-triangle", "colored_triangle.wgsl", 64, 64, new Rgba(26, 26, 26, 255));
 
+    /// <summary>The 2D Renderer's sprite scene on a 128 by 64 target: see <see cref="SpriteScene"/>.</summary>
+    public static readonly SpriteScene Sprites = new();
+
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, Sprites];
 }

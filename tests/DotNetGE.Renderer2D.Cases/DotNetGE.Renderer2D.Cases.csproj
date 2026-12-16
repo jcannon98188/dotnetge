@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="..\DotNetGE.Content.Cases\PngWriter.cs" Link="Shared\PngWriter.cs" />
     <Compile Include="..\DotNetGE.Content.Cases\MemoryFiles.cs" Link="Shared\MemoryFiles.cs" />
+    <Compile Include="..\DotNetGE.Graphics.Cases\BakedSprites.cs" Link="Shared\BakedSprites.cs" />
     <Compile Include="..\DotNetGE.Graphics.Cases\SpriteRig.cs" Link="Shared\SpriteRig.cs" />
   </ItemGroup>
   <ItemGroup>

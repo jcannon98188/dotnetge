@@ -1,0 +1,5 @@
+---
+kind: spi
+packages: DotNetGE.Core, DotNetGE.Graphics, DotNetGE.Renderer2D
+---
+Adds the render foundation and the 2D Renderer (ADR 0010). `DotNetGE.Core` gains the Transform family (`LocalTransform`, `WorldTransform`, `PreviousWorldTransform`, the `Interpolated` tag, `TransformMath` and `TransformSystems`), which propagates parent to child and captures the previous Fixed Update's pose so a Render System can interpolate between Fixed Updates by `TimeService.InterpolationAlpha`. `DotNetGE.Graphics` gains the `Camera` Component and its math (orthographic and perspective, viewport, layer mask, clear), the `Sprite` Component, `SpriteAtlas` and the loaders that turn the Content Build's baked `.atlas` and its sprite sub-assets into assets on a Device. `DotNetGE.Renderer2D` is new: the sprite batcher (sort layer, then depth, then entity; one batch per atlas page), the `SpriteRenderer` that records the batches into an RHI command encoder, the sprite shader as WGSL, and the Render Systems that run it each Frame.
