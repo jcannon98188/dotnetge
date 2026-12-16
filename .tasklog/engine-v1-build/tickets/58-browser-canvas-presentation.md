@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Browser canvas presentation
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [28, 56]
 tags: [ready-for-agent]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-16T19:21:13Z
 ---
 
 ## Question
