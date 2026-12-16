@@ -30,6 +30,7 @@ public static class SpriteSystems
         ArgumentNullException.ThrowIfNull(target);
         var cameras = new List<SpriteCameraInput>();
         var sprites = new List<SpriteCandidate>();
+        var maps = new List<TilemapCandidate>();
         return
         [
             new SystemDescriptor(
@@ -43,18 +44,23 @@ public static class SpriteSystems
                         return;
                     }
 
-                    Gather(world, assets, (float)interpolationAlpha(), cameras, sprites);
+                    Gather(world, assets, (float)interpolationAlpha(), cameras, sprites, maps);
                     if (cameras.Count == 0)
                     {
                         return;
                     }
 
                     var encoder = renderer.Device.CreateCommandEncoder("sprites");
-                    renderer.Record(encoder, texture, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(cameras), System.Runtime.InteropServices.CollectionsMarshal.AsSpan(sprites));
+                    renderer.Record(
+                        encoder,
+                        texture,
+                        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(cameras),
+                        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(sprites),
+                        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(maps));
                     encoder.Finish();
                     renderer.Device.Queue.Submit(encoder);
                 },
-                reads: [Camera.Descriptor, Sprite.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
+                reads: [Camera.Descriptor, Sprite.Descriptor, Tilemap.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
                 isExclusive: true),
         ];
     }
@@ -63,14 +69,20 @@ public static class SpriteSystems
     /// Reads the cameras and the loaded sprites out of <paramref name="world"/>. An Entity with a <see cref="Camera"/> or a <see cref="Sprite"/> needs a <see cref="WorldTransform"/> to count. The
     /// Transform of an Entity tagged <see cref="Interpolated"/> whose previous Transform is set is the blend of the two by <paramref name="alpha"/>; every other Entity is drawn where it is.
     /// </summary>
-    public static void Gather(World world, AssetService assets, float alpha, List<SpriteCameraInput> cameras, List<SpriteCandidate> sprites)
+    public static void Gather(World world, AssetService assets, float alpha, List<SpriteCameraInput> cameras, List<SpriteCandidate> sprites) =>
+        Gather(world, assets, alpha, cameras, sprites, new List<TilemapCandidate>());
+
+    /// <summary>The same, and the loaded <see cref="Tilemap"/>s too (an Entity with one needs a <see cref="WorldTransform"/> as well).</summary>
+    public static void Gather(World world, AssetService assets, float alpha, List<SpriteCameraInput> cameras, List<SpriteCandidate> sprites, List<TilemapCandidate> maps)
     {
+        ArgumentNullException.ThrowIfNull(maps);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(assets);
         ArgumentNullException.ThrowIfNull(cameras);
         ArgumentNullException.ThrowIfNull(sprites);
         cameras.Clear();
         sprites.Clear();
+        maps.Clear();
         for (var a = 0; a < world.ArchetypeCount; a++)
         {
             var archetype = world.GetArchetype(a);
@@ -81,7 +93,8 @@ public static class SpriteSystems
 
             var hasCamera = archetype.Has(Camera.Descriptor);
             var hasSprite = archetype.Has(Sprite.Descriptor);
-            if (!hasCamera && !hasSprite)
+            var hasMap = archetype.Has(Tilemap.Descriptor);
+            if (!hasCamera && !hasSprite && !hasMap)
             {
                 continue;
             }
@@ -115,6 +128,22 @@ public static class SpriteSystems
 
                         var matrix = interpolates && previous[i].HasValue ? TransformMath.Interpolate(previous[i], worlds[i], alpha) : worlds[i].Matrix;
                         sprites.Add(new SpriteCandidate(entities[i].Value, matrix, asset, sprite.Tint, sprite.SortLayer, sprite.RenderLayer, sprite.Flags, sprite.PixelsPerUnit));
+                    }
+                }
+
+                if (hasMap)
+                {
+                    var columns = chunk.GetColumn<Tilemap>();
+                    for (var i = 0; i < columns.Length; i++)
+                    {
+                        var map = columns[i];
+                        if (!assets.TryGet(map.Map, out var asset) || asset is null)
+                        {
+                            continue;
+                        }
+
+                        var matrix = interpolates && previous[i].HasValue ? TransformMath.Interpolate(previous[i], worlds[i], alpha) : worlds[i].Matrix;
+                        maps.Add(new TilemapCandidate(entities[i].Value, matrix, asset, map.Tint, map.SortLayer, map.RenderLayer, map.PixelsPerUnit));
                     }
                 }
             }

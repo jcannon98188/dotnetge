@@ -14,20 +14,31 @@ internal sealed class Stage
     public const uint TargetWidth = 200;
     public const uint TargetHeight = 100;
 
-    private Stage(SpriteRig rig, SpriteRenderer renderer, SpriteRenderTarget target)
+    private Stage(SpriteRig? rig, TilemapRig? tilemaps, Device device, NullBackend backend, SpriteRenderer renderer, SpriteRenderTarget target)
     {
-        Rig = rig;
+        _rig = rig;
+        Tilemaps = tilemaps;
+        Device = device;
+        Backend = backend;
         Renderer = renderer;
         Target = target;
     }
 
-    public SpriteRig Rig { get; }
+    private readonly SpriteRig? _rig;
+
+    /// <summary>The atlas rig of a stage made for sprites.</summary>
+    public SpriteRig Rig => _rig ?? throw new System.InvalidOperationException("this stage was made for a tilemap");
+
+    /// <summary>The tilemap rig of a stage made for a tilemap.</summary>
+    public TilemapRig? Tilemaps { get; }
+
+    public NullBackend Backend { get; }
 
     public SpriteRenderer Renderer { get; }
 
     public SpriteRenderTarget Target { get; }
 
-    public Device Device => Rig.Device;
+    public Device Device { get; }
 
     /// <summary>A renderer over the rig's Device and a target to draw into. The frame the atlas and the renderer were made in is ended, so the first <see cref="Draw"/> shows only its own work.</summary>
     public static Stage Create(SpriteRig rig)
@@ -36,19 +47,31 @@ internal sealed class Stage
         var renderer = new SpriteRenderer(rig.Device, SpriteShader.Module(), TextureFormat.Rgba8UnormSrgb);
         var texture = rig.Device.CreateTexture(new TextureDescriptor(TargetWidth, TargetHeight, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "target"));
         rig.Device.EndFrame();
-        return new Stage(rig, renderer, new SpriteRenderTarget(texture, TargetWidth, TargetHeight));
+        return new Stage(rig, null, rig.Device, rig.Backend, renderer, new SpriteRenderTarget(texture, TargetWidth, TargetHeight));
+    }
+
+    /// <summary>The same over a tilemap rig's Device.</summary>
+    public static Stage Create(TilemapRig rig)
+    {
+        var renderer = new SpriteRenderer(rig.Device, SpriteShader.Module(), TextureFormat.Rgba8UnormSrgb);
+        var texture = rig.Device.CreateTexture(new TextureDescriptor(TargetWidth, TargetHeight, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "target"));
+        rig.Device.EndFrame();
+        return new Stage(null, rig, rig.Device, rig.Backend, renderer, new SpriteRenderTarget(texture, TargetWidth, TargetHeight));
     }
 
     /// <summary>Records one frame of the given cameras and sprites, submits it and ends the frame; returns what the null Backend recorded and what the renderer reports.</summary>
-    public (RecordedFrame Frame, SpriteRenderStats Stats) Draw(IReadOnlyList<SpriteCameraInput> cameras, IReadOnlyList<SpriteCandidate> sprites)
+    public (RecordedFrame Frame, SpriteRenderStats Stats) Draw(IReadOnlyList<SpriteCameraInput> cameras, IReadOnlyList<SpriteCandidate> sprites) => Draw(cameras, sprites, []);
+
+    /// <summary>The same with tile layers among the sprites.</summary>
+    public (RecordedFrame Frame, SpriteRenderStats Stats) Draw(IReadOnlyList<SpriteCameraInput> cameras, IReadOnlyList<SpriteCandidate> sprites, IReadOnlyList<TilemapCandidate> maps)
     {
         var encoder = Device.CreateCommandEncoder("test");
-        var stats = Renderer.Record(encoder, Target, cameras.ToArray(), sprites.ToArray());
+        var stats = Renderer.Record(encoder, Target, cameras.ToArray(), sprites.ToArray(), maps.ToArray());
         encoder.Finish();
         Device.Queue.Submit(encoder);
         Device.EndFrame();
         AssertNoDiagnostics();
-        return (Rig.Backend.LastFrame, stats);
+        return (Backend.LastFrame, stats);
     }
 
     /// <summary>Ends frames with no work until everything destroyed has really gone, which takes the frames in flight and one more.</summary>
@@ -65,7 +88,7 @@ internal sealed class Stage
         frame.Commands.SkipWhile(c => c.Opcode != Opcode.BeginRenderPass).ToArray();
 
     /// <summary>How many records with an opcode every frame the Backend ended holds.</summary>
-    public int CountEver(Opcode opcode) => Rig.Backend.Frames.Sum(f => f.Of(opcode).Count);
+    public int CountEver(Opcode opcode) => Backend.Frames.Sum(f => f.Of(opcode).Count);
 
     private void AssertNoDiagnostics()
     {

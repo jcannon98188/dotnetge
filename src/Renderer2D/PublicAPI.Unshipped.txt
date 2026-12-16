@@ -175,3 +175,4 @@
 [unstable] DotNetGE.Renderer2D.TilemapCandidate.Tint.init -> void
 [unstable] DotNetGE.Renderer2D.TilemapCandidate.World.get -> System.Numerics.Matrix4x4
 [unstable] DotNetGE.Renderer2D.TilemapCandidate.World.init -> void
+[unstable] DotNetGE.Renderer2D.SpriteSystems.Gather(DotNetGE.Ecs.World, DotNetGE.Assets.AssetService, float, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCameraInput>, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCandidate>, System.Collections.Generic.List<DotNetGE.Renderer2D.TilemapCandidate>) -> void
