@@ -53,10 +53,35 @@ internal abstract class ConvexShape3D : Shape3D
     public abstract Vector3 SupportCore(Vector3 dir, bool simd);
 
     /// <summary>
+    /// The point of the whole shape (core plus rounding radius) farthest along the unit direction <paramref name=dir/>. Jolt measures overlapping shapes with this support, which
+    /// for a box is the sharp box rather than the box rounded by its convex radius.
+    /// </summary>
+    public virtual Vector3 SupportFull(Vector3 dir, bool simd) => SupportCore(dir, simd) + (dir * Radius);
+
+    /// <summary>
     /// The face of the shape's surface that faces <paramref name="dir"/>, counter clockwise about its outward normal: 0 points for a round shape, 2 for an edge, 3 or more for a
     /// polygon. Used to build contact manifolds.
     /// </summary>
     public abstract int SupportingFace(Vector3 dir, Span<Vector3> face);
+
+    /// <summary>True when the core is a line segment (a capsule): the segment direction is then the only edge axis and the perpendicular directions matter for overlap tests.</summary>
+    public virtual bool IsSegmentCore => false;
+
+    /// <summary>The number of distinct face normals of the core.</summary>
+    public virtual int FaceAxisCount => 0;
+
+    /// <summary>The number of distinct edge directions of the core.</summary>
+    public virtual int EdgeAxisCount => 0;
+
+    /// <summary>Writes the local face normals of the core (<see cref="FaceAxisCount"/> of them).</summary>
+    public virtual void FaceAxes(Span<Vector3> axes)
+    {
+    }
+
+    /// <summary>Writes the local unit edge directions of the core (<see cref="EdgeAxisCount"/> of them).</summary>
+    public virtual void EdgeAxes(Span<Vector3> axes)
+    {
+    }
 }
 
 internal sealed class SphereShape3D : ConvexShape3D
@@ -117,7 +142,12 @@ internal sealed class SphereShape3D : ConvexShape3D
 
 internal sealed class BoxShape3D : ConvexShape3D
 {
+    /// <summary>Jolt's default convex radius: collision treats a box as its core, shrunk by this much, rounded back out by the same radius.</summary>
+    public const float DefaultConvexRadius = 0.05f;
+
     public readonly Vector3 Half;
+    private readonly float _radius;
+    private readonly Vector3 _core;
 
     public BoxShape3D(Vector3 half)
     {
@@ -125,12 +155,34 @@ internal sealed class BoxShape3D : ConvexShape3D
         Half = half;
         LocalBounds = new Aabb(-half, half);
         InnerRadius = MathF.Min(half.X, MathF.Min(half.Y, half.Z));
+        _radius = MathF.Min(DefaultConvexRadius, InnerRadius);
+        _core = half - new Vector3(_radius);
     }
 
+    public override float Radius => _radius;
+
     public override Vector3 SupportCore(Vector3 dir, bool simd) => new(
+        dir.X < 0f ? -_core.X : _core.X,
+        dir.Y < 0f ? -_core.Y : _core.Y,
+        dir.Z < 0f ? -_core.Z : _core.Z);
+
+    public override Vector3 SupportFull(Vector3 dir, bool simd) => new(
         dir.X < 0f ? -Half.X : Half.X,
         dir.Y < 0f ? -Half.Y : Half.Y,
         dir.Z < 0f ? -Half.Z : Half.Z);
+
+    public override int FaceAxisCount => 3;
+
+    public override int EdgeAxisCount => 3;
+
+    public override void FaceAxes(Span<Vector3> axes)
+    {
+        axes[0] = Vector3.UnitX;
+        axes[1] = Vector3.UnitY;
+        axes[2] = Vector3.UnitZ;
+    }
+
+    public override void EdgeAxes(Span<Vector3> axes) => FaceAxes(axes);
 
     public override int SupportingFace(Vector3 dir, Span<Vector3> face)
     {
@@ -288,6 +340,12 @@ internal sealed class CapsuleShape3D : ConvexShape3D
     public float HalfHeight => _half;
 
     public override float Radius => _radius;
+
+    public override bool IsSegmentCore => true;
+
+    public override int EdgeAxisCount => 1;
+
+    public override void EdgeAxes(Span<Vector3> axes) => axes[0] = Vector3.UnitY;
 
     public override Vector3 SupportCore(Vector3 dir, bool simd) => new(0f, dir.Y < 0f ? -_half : _half, 0f);
 
@@ -453,6 +511,54 @@ internal sealed class HullShape3D : ConvexShape3D
     public HullData Data => _data;
 
     public override Vector3 Com => _com;
+
+    public override int FaceAxisCount => _data.Faces.Length;
+
+    public override int EdgeAxisCount => EdgeDirections().Length;
+
+    public override void FaceAxes(Span<Vector3> axes)
+    {
+        for (var i = 0; i < _data.Faces.Length; i++)
+        {
+            axes[i] = _data.Faces[i].Normal;
+        }
+    }
+
+    public override void EdgeAxes(Span<Vector3> axes)
+    {
+        var edges = EdgeDirections();
+        for (var i = 0; i < edges.Length; i++)
+        {
+            axes[i] = edges[i];
+        }
+    }
+
+    private Vector3[]? _edges;
+
+    private Vector3[] EdgeDirections()
+    {
+        if (_edges != null)
+        {
+            return _edges;
+        }
+
+        var list = new List<Vector3>();
+        foreach (var f in _data.Faces)
+        {
+            for (var k = 0; k < f.Indices.Length; k++)
+            {
+                var i = f.Indices[k];
+                var j = f.Indices[(k + 1) % f.Indices.Length];
+                if (i < j)
+                {
+                    list.Add(Jm.Normalize(_data.Vertices[j] - _data.Vertices[i]));
+                }
+            }
+        }
+
+        _edges = [.. list];
+        return _edges;
+    }
 
     public override Vector3 SupportCore(Vector3 dir, bool simd)
     {
@@ -846,6 +952,19 @@ internal sealed class TriangleShape3D : ConvexShape3D
     }
 
     public Vector3 Normal => Jm.Normalize(Jm.Cross(B - A, C - A));
+
+    public override int FaceAxisCount => 1;
+
+    public override int EdgeAxisCount => 3;
+
+    public override void FaceAxes(Span<Vector3> axes) => axes[0] = Normal;
+
+    public override void EdgeAxes(Span<Vector3> axes)
+    {
+        axes[0] = Jm.Normalize(B - A);
+        axes[1] = Jm.Normalize(C - B);
+        axes[2] = Jm.Normalize(A - C);
+    }
 
     public override Vector3 SupportCore(Vector3 dir, bool simd)
     {

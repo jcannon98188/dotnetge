@@ -4,6 +4,22 @@
       "value": 0.00001,
       "reason": "Mass and inertia of a primitive are closed-form products and sums in binary32, and Jolt's are computed in binary32 in another order; a hull is integrated over its triangles in both engines. The comparison is relative to the recorded value (off-diagonal terms to the trace of the recorded inertia)."
     },
+    "collide-depth-m": {
+      "value": 0.0001,
+      "reason": "Penetration depth is a difference of binary32 coordinates of order one; both engines compute it from the closest points of the rounded cores in a different order, so a few binary32 units remain."
+    },
+    "collide-normal": {
+      "value": 0.0001,
+      "reason": "Contact normals are unit vectors from the closest points or the minimum translation axis, normalised in binary32; Jolt's GJK stops within its own tolerance (1e-4 of the distance), so an oblique normal can differ by that much."
+    },
+    "collide-point-m": {
+      "value": 0.0001,
+      "reason": "Contact points are closest points of the cores moved out by the convex radius; the order of the operations differs, so only binary32 rounding remains."
+    },
+    "raycast-fraction": {
+      "value": 0.00001,
+      "reason": "Ray fractions are single-precision quotients; division order is the only difference."
+    },
     "shape-geometry-m": {
       "value": 0.00001,
       "reason": "Centre of mass, bounds and inner radius are binary32 sums over the same vertices; Jolt's centre of mass of a hull is the volume centroid computed in a different order."
