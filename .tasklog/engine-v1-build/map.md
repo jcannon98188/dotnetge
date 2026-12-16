@@ -58,6 +58,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [D3D12 Backend](tickets/26-d3d12-backend.md): D3D12 Backend, 72/72 Conformance on WARP and NVIDIA; hand-written bindings, no presentation (merge 474b37a)
 - [Retained GUI](tickets/36-retained-gui.md): Retained GUI: Style and Theme, GUI Renderer and scene image Cases (merge 4bbe72c)
 - [3D Renderer](tickets/24-3d-renderer.md): 3D Renderer: glTF import, PBR shader, shadow map, 34 Renderer3D Cases (merge b32ba1f)
+- [Text assets and localisation](tickets/34-text-assets-and-localisation.md): Text assets and localisation: typed Strings catalogue, LocaleService, CLDR plurals, 50 Cases (merge 9125026)
 
 ## Not yet specified
 

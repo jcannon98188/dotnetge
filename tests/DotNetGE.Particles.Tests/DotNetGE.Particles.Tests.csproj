@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the Particles package that the portable Cases cannot make (MSTest, ADR 0020): that the test-only readback hook is absent from a Release build of the package
+    (ADR 0014). The hook is compiled only where DOTNETGE_PARTICLE_READBACK is defined, which is every configuration but Release (see DotNetGE.Particles.csproj), so the positive half of the
+    test is compiled out of a Release run of this project in the same way.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_PARTICLE_READBACK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
+  </ItemGroup>
+</Project>
