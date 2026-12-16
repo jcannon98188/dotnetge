@@ -66,7 +66,7 @@ public static class GuiSystems
                     encoder.Finish();
                     renderer.Device.Queue.Submit(encoder);
                 },
-                reads: [GuiNode.Descriptor, GuiBox.Descriptor, GuiRoot.Descriptor, GuiRect.Descriptor, GuiState.Descriptor, GuiLook.Descriptor, GuiText.Descriptor, GuiImage.Descriptor, GuiValue.Descriptor, GuiScroll.Descriptor],
+                reads: [GuiNode.Descriptor, GuiBox.Descriptor, GuiRoot.Descriptor, GuiRect.Descriptor, GuiState.Descriptor, GuiLook.Descriptor, GuiTransform.Descriptor, GuiText.Descriptor, GuiImage.Descriptor, GuiValue.Descriptor, GuiScroll.Descriptor],
                 isExclusive: true,
                 after: after),
         ];

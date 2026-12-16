@@ -20,6 +20,9 @@ public enum GuiEventKind : byte
 
     /// <summary>A Text Input refused input (ADR 0026). Reserved with <see cref="TextCommitted"/>; the router does not send it yet.</summary>
     InputRejected = 4,
+
+    /// <summary>A <see cref="GuiTween"/> on <see cref="GuiEvent.Node"/> ended and removed itself; <see cref="GuiEvent.Value"/> is the X of its end value. Sent in the Update Phase of the Frame in which it ended.</summary>
+    TweenFinished = 5,
 }
 
 /// <summary>One GUI Event of a Frame (ADR 0012): what happened, to which node, with that node's author id so a Game need not hold Entities.</summary>

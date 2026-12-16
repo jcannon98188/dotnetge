@@ -79,6 +79,37 @@ internal static class Shaders
         }
     }
 
+    /// <summary>The module of WGSL that an engine library carries as text, in the format a Backend consumes: SPIR-V, or packed DXIL (ADR 0009). <paramref name="name"/> keys the cache and labels diagnostics.</summary>
+    public static byte[] ModuleOf(string name, string wgsl, ShaderFormat format)
+    {
+        if (format != ShaderFormat.Dxil)
+        {
+            return SpirvOf(name, wgsl);
+        }
+
+        lock (s_dxil)
+        {
+            if (s_dxil.TryGetValue(name, out var cached))
+            {
+                return cached;
+            }
+
+            var compiled = WgslCompiler.Compile(wgsl);
+            if (!compiled.Succeeded)
+            {
+                throw new CaseAssertionException($"{name} does not compile: {Describe(compiled.Diagnostics)}");
+            }
+
+            var emitted = DxilBackend.Emit(compiled.Module!);
+            if (!emitted.Succeeded)
+            {
+                throw new CaseAssertionException($"{name} does not lower to DXIL: {Describe(emitted.Diagnostics)}");
+            }
+
+            return s_dxil[name] = DxilModule.Pack([.. emitted.Shaders.Select(s => (s.Name, s.Container))]);
+        }
+    }
+
     /// <summary>Compiles WGSL that an engine library carries as text (the 2D Renderer's sprite shader) with our Shader Compiler; <paramref name="name"/> only labels the diagnostics.</summary>
     public static byte[] SpirvOf(string name, string wgsl)
     {

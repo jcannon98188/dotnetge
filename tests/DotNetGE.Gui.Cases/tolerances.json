@@ -3,6 +3,10 @@
     "layout-px": {
       "value": 0.05,
       "reason": "Chromium lays out in LayoutUnits of 1/64 px and snaps every size and offset to them; the engine computes in single precision and does not snap, so a rectangle can differ by a few 1/64 px after several nested divisions (percentages, flex shares)."
+    },
+    "tween-value": {
+      "value": 0.00002,
+      "reason": "A tween value is float arithmetic on float endpoints (up to 4 apart from -4 to 4, so a span of up to 8) and a float eased progress from the engine's single-precision easing, compared with a double-precision reference. Most curves agree to about 1e-6; the steep tails of the Elastic and Expo curves, where a float rounding of the progress (6e-8) is multiplied by a slope of 30 or more and by a span of up to 8, reach about 1e-5. Observed over 80 seeds of 300 random tweens: the worst case stays under 2e-5."
     }
   }
 }
