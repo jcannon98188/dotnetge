@@ -1,0 +1,40 @@
+{
+  "tolerances": {
+    "triangle-channel": {
+      "value": 0,
+      "reason": "A flat-colored triangle writes only exact channel values (0 or 255), so every texel matches the golden exactly on every conformant rasterizer except at the triangle's edges, which the fraction below covers."
+    },
+    "triangle-edge-fraction": {
+      "value": 0.01,
+      "reason": "Rasterizers may disagree on which texels a triangle's edge covers: Vulkan fixes the top-left rule and the sub-pixel precision but not exact coverage across implementations. 0.01 of the 4096 texels is 40 texels, about a fifth of the roughly 190 texels the three edges cross, so a rasterizer may disagree on a few edge texels but not on the shape. Measured on this scene: lavapipe (the golden's adapter) and an NVIDIA RTX 2060 SUPER differ in 0 texels."
+    },
+    "colored-triangle-channel": {
+      "value": 2,
+      "reason": "Interpolated colors are computed in floating point and rounded to 8 bits, and implementations differ in the rounding of the interpolation by a step or two."
+    },
+    "colored-triangle-edge-fraction": {
+      "value": 0.01,
+      "reason": "The same edge-coverage slack as triangle-edge-fraction."
+    },
+    "colored-triangle-probe": {
+      "value": 2,
+      "reason": "The expected texel is the barycentric blend worked out by hand in real numbers, which the Backend rounds to 8 bits after interpolating in floating point; two steps cover the rounding and the hand calculation's own rounding."
+    },
+    "triangle-tint-channel": {
+      "value": 0,
+      "reason": "Our SPIR-V and Tint's run the same flat-colored shader on the same adapter, so every texel must be identical."
+    },
+    "triangle-tint-edge-fraction": {
+      "value": 0,
+      "reason": "Both modules compute the same vertex positions on the same rasterizer, so not one texel may differ."
+    },
+    "colored-triangle-tint-channel": {
+      "value": 0,
+      "reason": "Both modules feed the same interpolators on the same adapter with the same values, so every texel must be identical."
+    },
+    "colored-triangle-tint-edge-fraction": {
+      "value": 0,
+      "reason": "Both modules compute the same vertex positions on the same rasterizer, so not one texel may differ."
+    }
+  }
+}

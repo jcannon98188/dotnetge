@@ -1,0 +1,107 @@
+using System;
+using DotNetGE.Rhi;
+using DotNetGE.Testing.Cases;
+
+namespace DotNetGE.Images.Cases;
+
+/// <summary>One texel as 8-bit channels.</summary>
+internal readonly record struct Rgba(byte R, byte G, byte B, byte A)
+{
+    /// <inheritdoc />
+    public override string ToString() => $"({R}, {G}, {B}, {A})";
+}
+
+/// <summary>A picture the image Cases render: a WGSL shader with a <c>vs</c> and an <c>fs</c> entry point, drawn as three vertices over a cleared target.</summary>
+internal sealed class Scene
+{
+    public Scene(string name, string shader, int width, int height, Rgba background)
+    {
+        Name = name;
+        Shader = shader;
+        Width = width;
+        Height = height;
+        Background = background;
+    }
+
+    /// <summary>The scene's name: the golden's file name and the prefix of its tolerance names.</summary>
+    public string Name { get; }
+
+    /// <summary>The WGSL file under <c>shaders</c>.</summary>
+    public string Shader { get; }
+
+    public int Width { get; }
+
+    public int Height { get; }
+
+    /// <summary>The clear color of the target.</summary>
+    public Rgba Background { get; }
+
+    /// <summary>Renders the scene with the shader compiled from <see cref="Shader"/> by our Shader Compiler.</summary>
+    public byte[] Render(ImageContext context) => Render(context, Shaders.Spirv(Shader));
+
+    /// <summary>Renders the scene with the given SPIR-V module (which must carry <c>vs</c> and <c>fs</c>) and returns tightly packed Rgba8 rows, the first row at the top.</summary>
+    public byte[] Render(ImageContext context, ReadOnlyMemory<byte> spirv) => Render(context, spirv, spirv);
+
+    /// <summary>Renders the scene with a vertex module carrying <c>vs</c> and a fragment module carrying <c>fs</c>, as Tint emits them (one entry point per module).</summary>
+    public byte[] Render(ImageContext context, ReadOnlyMemory<byte> vertexSpirv, ReadOnlyMemory<byte> fragmentSpirv)
+    {
+        var device = context.Device;
+        var vertexModule = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, vertexSpirv));
+        var fragmentModule = vertexSpirv.Equals(fragmentSpirv) ? vertexModule : device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, fragmentSpirv));
+        var layout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([]));
+        var pipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(vertexModule, "vs"))
+        {
+            Fragment = new ProgrammableStage(fragmentModule, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+        });
+        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc));
+
+        var clear = new Color(Background.R / 255f, Background.G / 255f, Background.B / 255f, Background.A / 255f);
+        var encoder = device.CreateCommandEncoder();
+        var pass = encoder.BeginRenderPass(new RenderPassDescriptor([new RenderPassColorAttachment(target, LoadOp.Clear, StoreOp.Store, clear)]));
+        pass.SetPipeline(pipeline);
+        pass.Draw(3, 1, 0, 0);
+        pass.End();
+        encoder.Finish();
+        device.Queue.Submit(encoder);
+
+        var readback = device.Queue.ReadTexture(target, 0);
+        for (var frame = 0; frame < 600 && !readback.IsComplete; frame++)
+        {
+            if (readback.IsFailed)
+            {
+                break;
+            }
+
+            device.EndFrame();
+            if (!readback.IsComplete)
+            {
+                System.Threading.Thread.Sleep(1);
+            }
+        }
+
+        var diagnostics = string.Join(" | ", device.TakeDiagnostics());
+        Assert.True(readback.IsComplete, $"{Name}: the readback did not complete. Diagnostics: {diagnostics}");
+        Assert.True(diagnostics.Length == 0, $"{Name}: the Device reported: {diagnostics}");
+        return readback.Data.ToArray();
+    }
+}
+
+/// <summary>The scenes of the image Cases.</summary>
+internal static class Scenes
+{
+    /// <summary>The triangle's flat color.</summary>
+    public static readonly Rgba TriangleColor = new(255, 0, 0, 255);
+
+    /// <summary>The target's clear color.</summary>
+    public static readonly Rgba BackgroundColor = new(0, 0, 255, 255);
+
+    /// <summary>A flat red triangle, apex up, over a blue 64 by 64 target.</summary>
+    public static readonly Scene Triangle = new("triangle", "triangle.wgsl", 64, 64, BackgroundColor);
+
+    /// <summary>The triangle with a red, green and blue corner, so the fragment stage receives interpolated colors, over a dark gray 64 by 64 target.</summary>
+    public static readonly Scene ColoredTriangle = new("colored-triangle", "colored_triangle.wgsl", 64, 64, new Rgba(26, 26, 26, 255));
+
+    /// <summary>Every scene that has a golden.</summary>
+    public static readonly Scene[] All = [Triangle, ColoredTriangle];
+}
