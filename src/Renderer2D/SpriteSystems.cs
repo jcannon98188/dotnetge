@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using DotNetGE.Assets;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
@@ -30,6 +31,8 @@ public static class SpriteSystems
         ArgumentNullException.ThrowIfNull(target);
         var cameras = new List<SpriteCameraInput>();
         var sprites = new List<SpriteCandidate>();
+        var maps = new List<TilemapCandidate>();
+        var lighting = new SpriteLighting();
         return
         [
             new SystemDescriptor(
@@ -43,18 +46,27 @@ public static class SpriteSystems
                         return;
                     }
 
-                    Gather(world, assets, (float)interpolationAlpha(), cameras, sprites);
+                    var alpha = (float)interpolationAlpha();
+                    Gather(world, assets, alpha, cameras, sprites, maps);
                     if (cameras.Count == 0)
                     {
                         return;
                     }
 
+                    var lit = renderer.CanLight && GatherLighting(world, alpha, maps, lighting);
+
                     var encoder = renderer.Device.CreateCommandEncoder("sprites");
-                    renderer.Record(encoder, texture, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(cameras), System.Runtime.InteropServices.CollectionsMarshal.AsSpan(sprites));
+                    renderer.Record(
+                        encoder,
+                        texture,
+                        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(cameras),
+                        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(sprites),
+                        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(maps),
+                        lit ? lighting : null);
                     encoder.Finish();
                     renderer.Device.Queue.Submit(encoder);
                 },
-                reads: [Camera.Descriptor, Sprite.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
+                reads: [Camera.Descriptor, Sprite.Descriptor, Tilemap.Descriptor, Light2D.Descriptor, ShadowCaster2D.Descriptor, AmbientLight2D.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
                 isExclusive: true),
         ];
     }
@@ -63,14 +75,20 @@ public static class SpriteSystems
     /// Reads the cameras and the loaded sprites out of <paramref name="world"/>. An Entity with a <see cref="Camera"/> or a <see cref="Sprite"/> needs a <see cref="WorldTransform"/> to count. The
     /// Transform of an Entity tagged <see cref="Interpolated"/> whose previous Transform is set is the blend of the two by <paramref name="alpha"/>; every other Entity is drawn where it is.
     /// </summary>
-    public static void Gather(World world, AssetService assets, float alpha, List<SpriteCameraInput> cameras, List<SpriteCandidate> sprites)
+    public static void Gather(World world, AssetService assets, float alpha, List<SpriteCameraInput> cameras, List<SpriteCandidate> sprites) =>
+        Gather(world, assets, alpha, cameras, sprites, new List<TilemapCandidate>());
+
+    /// <summary>The same, and the loaded <see cref="Tilemap"/>s too (an Entity with one needs a <see cref="WorldTransform"/> as well).</summary>
+    public static void Gather(World world, AssetService assets, float alpha, List<SpriteCameraInput> cameras, List<SpriteCandidate> sprites, List<TilemapCandidate> maps)
     {
+        ArgumentNullException.ThrowIfNull(maps);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(assets);
         ArgumentNullException.ThrowIfNull(cameras);
         ArgumentNullException.ThrowIfNull(sprites);
         cameras.Clear();
         sprites.Clear();
+        maps.Clear();
         for (var a = 0; a < world.ArchetypeCount; a++)
         {
             var archetype = world.GetArchetype(a);
@@ -81,7 +99,8 @@ public static class SpriteSystems
 
             var hasCamera = archetype.Has(Camera.Descriptor);
             var hasSprite = archetype.Has(Sprite.Descriptor);
-            if (!hasCamera && !hasSprite)
+            var hasMap = archetype.Has(Tilemap.Descriptor);
+            if (!hasCamera && !hasSprite && !hasMap)
             {
                 continue;
             }
@@ -117,7 +136,122 @@ public static class SpriteSystems
                         sprites.Add(new SpriteCandidate(entities[i].Value, matrix, asset, sprite.Tint, sprite.SortLayer, sprite.RenderLayer, sprite.Flags, sprite.PixelsPerUnit));
                     }
                 }
+
+                if (hasMap)
+                {
+                    var columns = chunk.GetColumn<Tilemap>();
+                    for (var i = 0; i < columns.Length; i++)
+                    {
+                        var map = columns[i];
+                        if (!assets.TryGet(map.Map, out var asset) || asset is null)
+                        {
+                            continue;
+                        }
+
+                        var matrix = interpolates && previous[i].HasValue ? TransformMath.Interpolate(previous[i], worlds[i], alpha) : worlds[i].Matrix;
+                        maps.Add(new TilemapCandidate(entities[i].Value, matrix, asset, map.Tint, map.SortLayer, map.RenderLayer, map.PixelsPerUnit));
+                    }
+                }
             }
         }
+    }
+
+    /// <summary>
+    /// Fills <paramref name="lighting"/> from <paramref name="world"/>: the ambient colour (the sum of every <see cref="AmbientLight2D"/>), a light for every <see cref="Light2D"/> that has a
+    /// <see cref="WorldTransform"/>, and a hull for every <see cref="ShadowCaster2D"/> with one, and for every occluder of the tilemaps in <paramref name="maps"/> (the ones <see cref="Gather(World, AssetService, float, List{SpriteCameraInput}, List{SpriteCandidate}, List{TilemapCandidate})"/> made).
+    /// Returns whether the World has a light or an ambient light at all; if it has none, the frame is drawn unlit.
+    /// </summary>
+    public static bool GatherLighting(World world, float alpha, IReadOnlyList<TilemapCandidate> maps, SpriteLighting lighting)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(maps);
+        ArgumentNullException.ThrowIfNull(lighting);
+        lighting.Clear();
+        var any = false;
+        var corners = new Vector2[4];
+        for (var a = 0; a < world.ArchetypeCount; a++)
+        {
+            var archetype = world.GetArchetype(a);
+            var hasAmbient = archetype.Has(AmbientLight2D.Descriptor);
+            var placed = archetype.Has(WorldTransform.Descriptor);
+            var hasLight = placed && archetype.Has(Light2D.Descriptor);
+            var hasCaster = placed && archetype.Has(ShadowCaster2D.Descriptor);
+            if (!hasAmbient && !hasLight && !hasCaster)
+            {
+                continue;
+            }
+
+            var interpolates = placed && archetype.Has(Interpolated.Descriptor) && archetype.Has(PreviousWorldTransform.Descriptor);
+            for (var c = 0; c < archetype.ChunkCount; c++)
+            {
+                var chunk = archetype.GetChunk(c);
+                var entities = chunk.Entities;
+                var worlds = placed ? chunk.GetColumn<WorldTransform>() : default;
+                var previous = interpolates ? chunk.GetColumn<PreviousWorldTransform>() : default;
+                if (hasAmbient)
+                {
+                    var columns = chunk.GetColumn<AmbientLight2D>();
+                    for (var i = 0; i < columns.Length; i++)
+                    {
+                        lighting.Ambient += columns[i].Color;
+                        any = true;
+                    }
+                }
+
+                if (hasLight)
+                {
+                    var columns = chunk.GetColumn<Light2D>();
+                    for (var i = 0; i < columns.Length; i++)
+                    {
+                        var light = columns[i];
+                        var matrix = interpolates && previous[i].HasValue ? TransformMath.Interpolate(previous[i], worlds[i], alpha) : worlds[i].Matrix;
+                        lighting.Lights.Add(new LightCandidate(
+                            entities[i].Value, new Vector2(matrix.M41, matrix.M42), new Vector2(matrix.M11, matrix.M12), light.Color, light.Intensity, light.Radius, light.InnerAngle, light.OuterAngle, light.Kind,
+                            light.CastsShadows));
+                        any = true;
+                    }
+                }
+
+                if (hasCaster)
+                {
+                    var columns = chunk.GetColumn<ShadowCaster2D>();
+                    for (var i = 0; i < columns.Length; i++)
+                    {
+                        var half = columns[i].HalfSize;
+                        var matrix = interpolates && previous[i].HasValue ? TransformMath.Interpolate(previous[i], worlds[i], alpha) : worlds[i].Matrix;
+                        corners[0] = Vector2.Transform(new Vector2(-half.X, -half.Y), matrix);
+                        corners[1] = Vector2.Transform(new Vector2(half.X, -half.Y), matrix);
+                        corners[2] = Vector2.Transform(new Vector2(half.X, half.Y), matrix);
+                        corners[3] = Vector2.Transform(new Vector2(-half.X, half.Y), matrix);
+                        if (LightHullBuilder.Build(corners, out var hull) == LightHullStatus.Built && hull is not null)
+                        {
+                            lighting.Hulls.Add(hull);
+                        }
+                    }
+                }
+            }
+        }
+
+        foreach (var map in maps)
+        {
+            var perUnit = map.PixelsPerUnit > 0 ? map.PixelsPerUnit : Sprite.DefaultPixelsPerUnit;
+            foreach (var occluder in map.Map.Occluders)
+            {
+                var points = new Vector2[occluder.Count];
+                for (var p = 0; p < points.Length; p++)
+                {
+                    // Map pixels run down from the map's top-left corner; the world runs up from the Entity's origin.
+                    var world3 = Vector3.Transform(new Vector3(occluder[p].X / perUnit, -occluder[p].Y / perUnit, 0), map.World);
+                    points[p] = new Vector2(world3.X, world3.Y);
+                }
+
+                if (LightHullBuilder.Build(points, out var hull) == LightHullStatus.Built && hull is not null)
+                {
+                    lighting.Hulls.Add(hull);
+                }
+            }
+        }
+
+        return any;
     }
 }

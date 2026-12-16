@@ -58,11 +58,11 @@ public static class GuiDrawList
             var factor = (displayScale > 0f ? displayScale : 1f) * (data.Scale > 0f ? data.Scale : 1f);
             var everywhere = new GuiPixelRect(float.MinValue / 4f, float.MinValue / 4f, float.MaxValue / 2f, float.MaxValue / 2f);
             var context = new Context(world, index, themes.Get(data.Theme), factor, commands);
-            Visit(context, root, everywhere, Vector4.One, 1f);
+            Visit(context, root, everywhere, Vector4.One, 1f, Placement.Identity);
         }
     }
 
-    private static void Visit(Context context, Entity node, GuiPixelRect clip, Vector4 inheritedTint, float inheritedOpacity)
+    private static void Visit(Context context, Entity node, GuiPixelRect clip, Vector4 inheritedTint, float inheritedOpacity, Placement inherited)
     {
         var world = context.World;
         var info = context.Index.Nodes[node];
@@ -75,7 +75,12 @@ public static class GuiDrawList
         var tint = inheritedTint * (look.Tint == Vector4.Zero ? Vector4.One : look.Tint);
         var opacity = inheritedOpacity * (look.Opacity > 0f ? Math.Min(look.Opacity, 1f) : 1f);
         var rect = world.Get<GuiRect>(node);
-        var bounds = new GuiPixelRect(rect.X * context.Factor, rect.Y * context.Factor, rect.Width * context.Factor, rect.Height * context.Factor);
+        var layout = new GuiPixelRect(rect.X * context.Factor, rect.Y * context.Factor, rect.Width * context.Factor, rect.Height * context.Factor);
+        var placement = world.Has<GuiTransform>(node) ? Placement.Of(world.Get<GuiTransform>(node), layout, context.Factor, inherited) : inherited;
+        var bounds = placement.Apply(layout);
+
+        // Sizes that are not a rectangle (border widths, font sizes, the scroll bar) follow the smaller scale of the node, so a scaled node keeps its look.
+        var factor = context.Factor * placement.Uniform;
         var childClip = clip;
         if (!bounds.IsEmpty)
         {
@@ -84,24 +89,23 @@ public static class GuiDrawList
             var style = context.Theme.Resolve(info.Node.Role, look.Style);
             var visual = style.Resolve(flags, disabled);
             var tinted = new Painter(context, node, clip, tint, opacity);
-            DrawSelf(context, tinted, node, info.Node.Role, bounds, style, visual, ref childClip);
+            DrawSelf(context, tinted, node, info.Node.Role, bounds, style, visual, factor, ref childClip);
         }
 
         foreach (var child in context.Index.ChildrenOf(node))
         {
-            Visit(context, child, childClip, tint, opacity);
+            Visit(context, child, childClip, tint, opacity, placement);
         }
 
         if (info.Node.Role == GuiRole.ScrollArea && !bounds.IsEmpty && world.Has<GuiScroll>(node))
         {
-            DrawScrollBar(context, new Painter(context, node, clip, tint, opacity), world.Get<GuiScroll>(node), bounds, context.Theme.Resolve(info.Node.Role, look.Style));
+            DrawScrollBar(new Painter(context, node, clip, tint, opacity), world.Get<GuiScroll>(node), bounds, context.Theme.Resolve(info.Node.Role, look.Style), factor);
         }
     }
 
-    private static void DrawSelf(Context context, Painter paint, Entity node, GuiRole role, GuiPixelRect bounds, GuiStyle style, GuiVisual visual, ref GuiPixelRect childClip)
+    private static void DrawSelf(Context context, Painter paint, Entity node, GuiRole role, GuiPixelRect bounds, GuiStyle style, GuiVisual visual, float factor, ref GuiPixelRect childClip)
     {
         var world = context.World;
-        var factor = context.Factor;
         paint.Fill(bounds, visual.Background);
         paint.Border(bounds, visual.Border, visual.BorderWidth * factor);
         var inner = Inset(bounds, visual.BorderWidth * factor);
@@ -159,19 +163,19 @@ public static class GuiDrawList
         }
     }
 
-    private static void DrawScrollBar(Context context, Painter paint, GuiScroll scroll, GuiPixelRect bounds, GuiStyle style)
+    private static void DrawScrollBar(Painter paint, GuiScroll scroll, GuiPixelRect bounds, GuiStyle style, float factor)
     {
-        if (scroll.ContentHeight <= 0f || scroll.ContentHeight <= bounds.Height / context.Factor)
+        if (scroll.ContentHeight <= 0f || scroll.ContentHeight <= bounds.Height / factor)
         {
             return;
         }
 
-        var visible = bounds.Height / (scroll.ContentHeight * context.Factor);
-        var thumbHeight = Math.Max(bounds.Height * visible, Math.Min(bounds.Height, 12f * context.Factor));
-        var scrollable = scroll.ContentHeight - (bounds.Height / context.Factor);
+        var visible = bounds.Height / (scroll.ContentHeight * factor);
+        var thumbHeight = Math.Max(bounds.Height * visible, Math.Min(bounds.Height, 12f * factor));
+        var scrollable = scroll.ContentHeight - (bounds.Height / factor);
         var travel = bounds.Height - thumbHeight;
         var top = scrollable > 0f ? travel * Math.Clamp(scroll.Y / scrollable, 0f, 1f) : 0f;
-        var width = BarWidth * context.Factor;
+        var width = BarWidth * factor;
         paint.Fill(new GuiPixelRect(bounds.Right - width, bounds.Y + top, width, thumbHeight), style.Normal.Accent);
     }
 
@@ -180,6 +184,33 @@ public static class GuiDrawList
         var width = Math.Max(0f, rect.Width - (2f * by));
         var height = Math.Max(0f, rect.Height - (2f * by));
         return new GuiPixelRect(rect.X + by, rect.Y + by, width, height);
+    }
+
+    /// <summary>
+    /// Where a node and its subtree are drawn relative to where layout put them: every x becomes <c>x * ScaleX + MoveX</c> and every y <c>y * ScaleY + MoveY</c>, in physical pixels. A node's own
+    /// <see cref="GuiTransform"/> scales about its centre and then moves, and its parents' placements apply after it, so a scaled parent scales its children's own offsets too.
+    /// </summary>
+    private readonly record struct Placement(float ScaleX, float ScaleY, float MoveX, float MoveY)
+    {
+        public static Placement Identity => new(1f, 1f, 0f, 0f);
+
+        /// <summary>The smaller of the two scales: what a size that is not a rectangle is multiplied by.</summary>
+        public float Uniform => Math.Min(ScaleX, ScaleY);
+
+        public static Placement Of(GuiTransform transform, GuiPixelRect layout, float factor, Placement parent)
+        {
+            var sx = transform.Scale.X > 0f ? transform.Scale.X : 1f;
+            var sy = transform.Scale.Y > 0f ? transform.Scale.Y : 1f;
+            var cx = layout.X + (layout.Width * 0.5f);
+            var cy = layout.Y + (layout.Height * 0.5f);
+            var mx = cx - (sx * cx) + (transform.Offset.X * factor);
+            var my = cy - (sy * cy) + (transform.Offset.Y * factor);
+
+            // The node's own placement first, then the parent's: parent(own(x)) = parent.Scale * (sx * x + mx) + parent.Move.
+            return new Placement(parent.ScaleX * sx, parent.ScaleY * sy, (parent.ScaleX * mx) + parent.MoveX, (parent.ScaleY * my) + parent.MoveY);
+        }
+
+        public GuiPixelRect Apply(GuiPixelRect rect) => new((rect.X * ScaleX) + MoveX, (rect.Y * ScaleY) + MoveY, rect.Width * ScaleX, rect.Height * ScaleY);
     }
 
     private sealed class Context(World world, GuiTreeIndex index, GuiTheme theme, float factor, List<GuiDrawCommand> commands)

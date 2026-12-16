@@ -1,5 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <!--
+    The test-only readback hook (ADR 0014, ADR 0020) reads the Particle pool back to the CPU so the Cases can compare it slot by slot with the reference simulator. It is internal, it is compiled only where
+    DOTNETGE_PARTICLE_READBACK is defined (every configuration but Release) and only the image Cases can see it, so a Release build has no readback at all and a running Game never reads the pool back.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_PARTICLE_READBACK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Images.Cases" />
   </ItemGroup>
 </Project>

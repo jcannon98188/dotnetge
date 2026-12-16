@@ -4,6 +4,26 @@
       "value": 0.000001,
       "reason": "The viewport map multiplies a single-precision orthographic clip coordinate (itself the product of a scale and a position of a few units, good to a couple of ulps near 1) by a fraction and adds a shift. The expected values are exact fractions, so what is left is that rounding: a few times 1e-7 near 1, and a millionth is the smallest margin that does not flake."
     },
+    "hex-neighbour-distance": {
+      "value": 0.05,
+      "reason": "The test grids use hexagons 26 by 30 (or 30 by 26) with a side of 15, whole numbers; a regular hexagon of side 15 is 25.98 wide, so the centres of the six neighbours of a cell are 26 away across and sqrt(13^2 + 22.5^2) = 25.98 away diagonally. The 0.02 between them is the rounding of the grid to whole pixels; 0.05 is the smallest margin that holds it with room, and a stagger rule that is wrong puts a neighbour 13 or more away."
+    },
+    "hull-normal": {
+      "value": 0.000001,
+      "reason": "A hull normal is an edge direction of whole numbers up to 80 divided by its length, in single precision: the division and the square root are each good to half an ulp, so a unit vector is off by about 1e-7 and the dot product with its edge by that times the edge's length; a millionth is the smallest margin that does not flake."
+    },
+    "tile-tint": {
+      "value": 0.000001,
+      "reason": "A tile's colour is the product of the map's tint and the layer's tint (whose alpha is a whole number over 255) and opacity, in single precision: three multiplications each good to half an ulp near 1, so the result is within about 2e-7 of the exact product; a millionth is the smallest margin that does not flake."
+    },
+    "view-edge": {
+      "value": 0.001,
+      "reason": "The camera's clip matrix is single precision, with a scale of one tenth of a unit for a camera 5 units tall, so a tile whose edge is exactly on the edge of the view may be counted either side of it by about 1e-6 of the 10 units it sits from the centre. The Case does not ask about tiles within a thousandth of a unit of the edge: those it sees may be drawn or not."
+    },
+    "light-cone-cosine": {
+      "value": 0.000001,
+      "reason": "The packed cosines of the cone angles are single-precision MathF.Cos of single-precision angles such as pi/3, and the Cases compare them with the exact decimal cosines (0.5, 0.8660254...): the angle itself is off by up to 6e-8 and the cosine by about as much, so a millionth is the smallest margin that does not flake."
+    },
     "interpolated-position": {
       "value": 0.0001,
       "reason": "The engine blends two single-precision positions of up to 100 units, where one ulp is about 8e-6, and the reference blends the same two numbers in double precision; the difference is the rounding of a few single-precision operations, so a ten-thousandth of a unit (far below a pixel at any sensible scale) is the smallest margin that does not flake."

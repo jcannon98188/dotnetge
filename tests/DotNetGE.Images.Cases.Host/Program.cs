@@ -5,7 +5,7 @@ using DotNetGE.Images.Cases;
 using DotNetGE.Testing.Cases;
 
 // `record-goldens` regenerates the goldens from the Vulkan reference Backend. It is the only way a golden changes: the Cases never write one, so a comparison cannot pass by updating
-// its own expectation (ADR 0020). Review the diff of the images like any other change.
+// its own expectation (ADR 0020). Scene names after the command limit it to those scenes. Review the diff of the images like any other change.
 if (args.Length > 0 && args[0] == "record-goldens")
 {
     return Goldens.Record(Console.Out, args.Skip(1).ToArray());
@@ -35,6 +35,12 @@ foreach (var (kind, tag, variable, name, found) in new[]
     {
         Console.Out.WriteLine(kind == ImageBackendKind.Vulkan ? "No Vulkan 1.3 adapter found: every image Case is skipped." : $"No {name} adapter found: the {kind} image Cases are skipped.");
     }
+}
+
+// The Particle Cases read the GPU pool back through a test-only hook that Release builds do not contain (ADR 0014): they run only where it is compiled in.
+if (ParticleImageCapabilities.HookCompiledIn)
+{
+    capabilities.Add(ParticleImageCapabilities.Readback);
 }
 
 var arguments = new List<string>(args);

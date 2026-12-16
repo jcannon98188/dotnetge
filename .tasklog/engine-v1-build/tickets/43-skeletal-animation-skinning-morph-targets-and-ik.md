@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Skeletal animation, skinning, morph targets and IK
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [24, 42]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T11:06:15Z
 ---
 
 ## Question
