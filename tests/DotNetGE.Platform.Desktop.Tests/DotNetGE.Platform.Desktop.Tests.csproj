@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     CoreCLR-only tests of the desktop Platform Layer (ADR 0007, ADR 0020, MSTest): the SDL event translation and the file Storage on their own, the
-    layer driving a real SDL3 window on SDL's dummy video driver (so it runs without a display), the Platform Layer Conformance Suite against it,
+    layer driving a real SDL3 window on SDL's dummy video driver (so it runs without a display), its audio output on SDL's dummy audio driver (the
+    Software Backend of the Audio package playing through it), the Platform Layer Conformance Suite against it,
     and, only when DOTNETGE_REAL_WINDOW=1, a test that opens a visible window. The tests that load SDL3 need the pinned library
     (eng/Sdl3Native.targets copies it next to the test binary): missing locally they skip, and under CI they fail.
   -->
@@ -17,6 +18,7 @@
   <ItemGroup>
     <PackageReference Include="MSTest" />
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Audio\DotNetGE.Audio.csproj" />
     <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
     <ProjectReference Include="..\..\src\Bindings.Sdl3\DotNetGE.Bindings.Sdl3.csproj" />
     <ProjectReference Include="..\..\src\Conformance.Platform\DotNetGE.Conformance.Platform.csproj" />

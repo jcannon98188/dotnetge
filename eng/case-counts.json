@@ -1,4 +1,4 @@
-{
+﻿{
   "suites": [
     {
       "name": "Smoke",
@@ -77,6 +77,21 @@
       "wasmArgs": ["--executor"]
     },
     {
+      "name": "Audio.Browser",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Audio.Browser.Host.Wasm",
+      "expectedCount": 9,
+      "hosts": ["wasm"]
+    },
+    {
+      "name": "Audio.Browser.Engine",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Audio.Browser.Host.Wasm",
+      "expectedCount": 31,
+      "hosts": ["wasm"],
+      "wasmArgs": ["--engine"]
+    },
+    {
       "name": "TextUnicode",
       "host": "tests/DotNetGE.Text.Unicode.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Unicode.Cases.Host.Wasm",
@@ -146,7 +161,7 @@
       "name": "Audio",
       "host": "tests/DotNetGE.Audio.Cases.Host",
       "wasmHost": "tests/DotNetGE.Audio.Cases.Host.Wasm",
-      "expectedCount": 55
+      "expectedCount": 76
     },
     {
       "name": "Animation",

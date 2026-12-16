@@ -22,7 +22,7 @@ namespace DotNetGE.Platform.Desktop;
 /// the loop (an editor, a test) drive it a Frame at a time. A Game that ignores <see cref="InputEventKind.QuitRequested"/> cannot be closed by its window.
 /// </remarks>
 [UnstableApi]
-public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresenter, IDisposable
+public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresenter, IAudioSinkProvider, IDisposable
 {
     private static readonly object s_sdlGate = new();
     private static int s_sdlUsers;
@@ -34,6 +34,8 @@ public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresen
     private readonly List<InputEvent> _leading = [];
     private readonly List<byte> _data = [];
     private SDL_Window* _window;
+    private SdlAudioSink? _audio;
+    private bool _holdsAudio;
     private FileStorage? _storage;
     private Game? _game;
     private PlatformService? _platform;
@@ -65,7 +67,10 @@ public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresen
     public int InterfaceVersion => PlatformInterface.Version;
 
     /// <inheritdoc />
-    public PlatformInfo Info { get; } = new("Desktop", PlatformKind.Desktop);
+    public PlatformInfo Info { get; } = new("Desktop", PlatformKind.Desktop) { AudioOutput = true };
+
+    /// <summary>Why <see cref="OpenAudioSink"/> returned null (SDL's own words), or null when it has not failed.</summary>
+    public string? AudioError { get; private set; }
 
     /// <summary>True once the Game has issued a <see cref="PlatformCommandKind.Quit"/> command. <see cref="Run"/> then returns.</summary>
     public bool QuitRequested { get; private set; }
@@ -170,6 +175,7 @@ public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresen
             _suspended = false;
             _resumeRequested = false;
             _resumed = true;
+            _audio?.SetInterrupted(false);
         }
 
         var lifecycle = _backgroundPending ? LifecycleState.Suspending : _minimised ? LifecycleState.Hidden : LifecycleState.Active;
@@ -178,9 +184,81 @@ public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresen
         {
             _backgroundPending = false;
             _suspended = true;
+
+            // The Frame just run sent the Audio Service's pause-all; the device itself stops being asked for audio until the foreground notice.
+            _audio?.SetInterrupted(true);
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Opens the default audio device as the layer's one Audio Sink (ADR 0025): float frames in the mix format, pulled on SDL's audio thread. While the application is
+    /// in the background the device is paused and <see cref="IAudioSink.IsOutputDenied"/> is true. Returns null when SDL has no audio device or driver, with the reason in
+    /// <see cref="AudioError"/>: a machine without sound plays silently and is never a Start-up Failure.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No Game is attached, the layer is disposed, or its Sink is open already.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The channel count or the rate is below one.</exception>
+    public IAudioSink? OpenAudioSink(int channelCount, int sampleRate)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_game is null)
+        {
+            throw new InvalidOperationException("The audio output opens once the layer is attached; call Attach(game) first.");
+        }
+
+        ArgumentOutOfRangeException.ThrowIfLessThan(channelCount, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(sampleRate, 1);
+        if (_audio is not null)
+        {
+            throw new InvalidOperationException("The layer's audio output is open already.");
+        }
+
+        if (!_holdsAudio)
+        {
+            if (_options.AudioDriver is { } driver)
+            {
+                fixed (byte* name = "SDL_AUDIO_DRIVER\0"u8)
+                fixed (byte* value = Utf8Z(driver))
+                {
+                    Sdl3.SDL_SetHint(name, value);
+                }
+            }
+
+            if (Sdl3.SDL_InitSubSystem(Sdl3.SDL_INIT_AUDIO) == 0)
+            {
+                AudioError = "SDL3 could not start its audio subsystem: " + Sdl3Loader.LastError();
+                return null;
+            }
+
+            _holdsAudio = true;
+        }
+
+        var sink = SdlAudioSink.Open(channelCount, sampleRate, ReleaseAudio, out var error);
+        if (sink is null)
+        {
+            AudioError = "SDL3 could not open an audio device: " + error;
+            ReleaseAudio();
+            return null;
+        }
+
+        AudioError = null;
+        _audio = sink;
+        if (_suspended)
+        {
+            sink.SetInterrupted(true);
+        }
+
+        return sink;
+    }
+
+    private void ReleaseAudio()
+    {
+        if (_holdsAudio)
+        {
+            _holdsAudio = false;
+            Sdl3.SDL_QuitSubSystem(Sdl3.SDL_INIT_AUDIO);
+        }
     }
 
     /// <summary>
@@ -295,6 +373,14 @@ public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresen
 
     private void Release()
     {
+        // The device closes before the subsystem it runs on and before SDL itself shuts down.
+        if (_audio is { } audio)
+        {
+            _audio = null;
+            audio.Dispose();
+        }
+
+        ReleaseAudio();
         if (_window != null)
         {
             Sdl3.SDL_DestroyWindow(_window);

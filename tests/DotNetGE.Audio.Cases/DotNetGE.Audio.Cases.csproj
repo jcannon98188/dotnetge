@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Audio\DotNetGE.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Audio.Browser\DotNetGE.Audio.Browser.csproj" />
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
     <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
@@ -17,5 +18,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+    <EmbeddedResource Include="webaudio-wire.json" LogicalName="webaudio-wire.json" />
   </ItemGroup>
 </Project>

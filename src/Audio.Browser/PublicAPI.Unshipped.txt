@@ -1,0 +1,35 @@
+[unstable] DotNetGE.Audio.Browser.BrowserAudioHost
+[unstable] DotNetGE.Audio.Browser.BrowserAudioHost.BrowserAudioHost() -> void
+[unstable] DotNetGE.Audio.Browser.BrowserAudioHost.Dispose() -> void
+[unstable] DotNetGE.Audio.Browser.BrowserAudioHost.Drain(System.Span<byte>) -> int
+[unstable] DotNetGE.Audio.Browser.BrowserAudioHost.Open(int) -> void
+[unstable] DotNetGE.Audio.Browser.BrowserAudioHost.Send(System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Audio.Browser.IWebAudioHost
+[unstable] DotNetGE.Audio.Browser.IWebAudioHost.Drain(System.Span<byte>) -> int
+[unstable] DotNetGE.Audio.Browser.IWebAudioHost.Open(int) -> void
+[unstable] DotNetGE.Audio.Browser.IWebAudioHost.Send(System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.AddClip(int, DotNetGE.Audio.AudioClip) -> void
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.Completions.get -> DotNetGE.Audio.AudioCompletionQueue
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.Dispose() -> void
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.Layout.get -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.Poll() -> void
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.RemoveClip(int) -> void
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.Submit(System.ReadOnlySpan<DotNetGE.Audio.AudioCommand>, long) -> void
+[unstable] DotNetGE.Audio.Browser.WebAudioBackend.WebAudioBackend(DotNetGE.Audio.Browser.IWebAudioHost, DotNetGE.Audio.AudioLayout) -> void
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.AddClipHeaderSize = 20 -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.AddClipKind = 1 -> byte
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.AddClipSize(DotNetGE.Audio.AudioClip) -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.CommandSize = 64 -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.CommandsHeaderSize = 16 -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.CommandsKind = 3 -> byte
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.CommandsSize(int) -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.CompletionSize = 24 -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.RemoveClipKind = 2 -> byte
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.RemoveClipSize = 8 -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.TryReadCompletion(System.ReadOnlySpan<byte>, out DotNetGE.Audio.AudioCompletion) -> bool
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.WriteAddClip(System.Span<byte>, int, DotNetGE.Audio.AudioClip) -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.WriteCommands(System.Span<byte>, System.ReadOnlySpan<DotNetGE.Audio.AudioCommand>, long) -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.WriteCompletion(System.Span<byte>, in DotNetGE.Audio.AudioCompletion) -> int
+[unstable] DotNetGE.Audio.Browser.WebAudioProtocol.WriteRemoveClip(System.Span<byte>, int) -> int

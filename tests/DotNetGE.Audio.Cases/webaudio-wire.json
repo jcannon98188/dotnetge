@@ -1,0 +1,26 @@
+{
+  "about": "The wire format between the WebAudio Backend (C#, in the game's Worker) and its engine (JavaScript, on the page): worked out by hand byte by byte, little-endian, and read by both the C# Cases (WebAudioProtocolCases) and the JavaScript Cases (tests/DotNetGE.Audio.Browser.Host.Wasm/engine-cases.mjs), so the two halves agree with the same independent bytes. Spaces in hex are for reading only.",
+  "addClip": {
+    "clip": 7,
+    "channels": 1,
+    "rate": 24000,
+    "samples": [0, 1, -1, 32767, -32768],
+    "hex": "01000000 07000000 01000000 c05d0000 05000000 0000 0100 ffff ff7f 0080"
+  },
+  "removeClip": {
+    "clip": 9,
+    "hex": "02000000 09000000"
+  },
+  "commands": {
+    "ticks": 10000000,
+    "commands": [
+      { "kind": 0, "flags": 1, "voice": "4294967301", "clip": 3, "ticks": 500000, "pitch": 1.5, "gains": [0.5, 0.25] },
+      { "kind": 1, "flags": 0, "voice": "4294967301", "clip": 0, "ticks": 0, "pitch": 0, "gains": [] }
+    ],
+    "hex": "03000000 02000000 8096980000000000 00010000 03000000 0500000001000000 20a1070000000000 0000c03f 0000003f 0000803e 00000000 00000000 00000000 00000000 00000000 00000000 00000000 01000000 00000000 0500000001000000 0000000000000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
+  },
+  "completions": [
+    { "kind": 1, "voice": "0", "frame": 96000, "value": 1, "hex": "01000000 01000000 0000000000000000 0077010000000000" },
+    { "kind": 0, "voice": "4294967301", "frame": 123456, "value": 0, "hex": "00000000 00000000 0500000001000000 40e2010000000000" }
+  ]
+}

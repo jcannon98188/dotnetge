@@ -19,6 +19,12 @@ public sealed class DesktopOptions
     /// </summary>
     public string? VideoDriver { get; init; }
 
+    /// <summary>
+    /// The SDL audio driver to use (<c>wasapi</c>, <c>pulseaudio</c>, <c>dummy</c>, ...), or null to let SDL choose. <c>dummy</c> plays in real time into nowhere, which is
+    /// how CI runs without a sound card. The first audio output of a process decides: SDL initialises its audio subsystem once and shares it between layers.
+    /// </summary>
+    public string? AudioDriver { get; init; }
+
     /// <summary>The directory the two Storage Areas live under, or null for the per-user application data directory SDL names for <see cref="Organization"/> and <see cref="Application"/>.</summary>
     public string? StorageRoot { get; init; }
 

@@ -18,7 +18,8 @@
     "SDL_events.h",
     "SDL_messagebox.h",
     "SDL_timer.h",
-    "SDL_filesystem.h"
+    "SDL_filesystem.h",
+    "SDL_audio.h"
   ],
   // SDL_stdinc.h is far too preprocessor-heavy to read, and SDL_hints.h is 170 KB for one function: these two are declared here.
   "declarations": [
@@ -26,9 +27,13 @@
     "extern SDL_DECLSPEC bool SDLCALL SDL_SetHint(const char *name, const char *value);"
   ],
   "functions": [
+    "SDL_AudioDevicePaused",
     "SDL_CreateWindow",
     "SDL_DelayNS",
+    "SDL_DestroyAudioStream",
     "SDL_DestroyWindow",
+    "SDL_GetAudioDeviceFormat",
+    "SDL_GetCurrentAudioDriver",
     "SDL_GetCurrentDisplayOrientation",
     "SDL_GetCurrentVideoDriver",
     "SDL_GetDisplayContentScale",
@@ -47,11 +52,17 @@
     "SDL_GetWindowSize",
     "SDL_GetWindowSizeInPixels",
     "SDL_Init",
+    "SDL_InitSubSystem",
     "SDL_MinimizeWindow",
+    "SDL_OpenAudioDeviceStream",
+    "SDL_PauseAudioStreamDevice",
     "SDL_PollEvent",
+    "SDL_PutAudioStreamData",
     "SDL_PushEvent",
     "SDL_Quit",
+    "SDL_QuitSubSystem",
     "SDL_RaiseWindow",
+    "SDL_ResumeAudioStreamDevice",
     "SDL_RestoreWindow",
     "SDL_SetAppMetadata",
     "SDL_SetWindowSize",
@@ -66,6 +77,8 @@
     "SDL_SetHint"
   ],
   "types": [
+    "SDL_AudioFormat",
+    "SDL_AudioSpec",
     "SDL_DisplayOrientation",
     "SDL_Event",
     "SDL_EventType",

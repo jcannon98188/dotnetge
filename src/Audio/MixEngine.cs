@@ -26,14 +26,24 @@ internal sealed class MixEngine
     }
 
     private readonly Dictionary<int, AudioClip> _clips = [];
-    private readonly List<Playing> _voices = [];
+    private readonly List<Playing> _voices;
+    private readonly Stack<Playing> _free;
+    private readonly bool _bounded;
     private readonly AudioCompletionQueue _completions;
     private readonly int _channels;
 
-    public MixEngine(AudioLayout layout, AudioCompletionQueue completions)
+    /// <summary>Creates an engine. With <paramref name="maxVoices"/> above zero every Voice object is made now and a Voice start past that many is refused, so the engine never allocates while mixing (the Software Backend's audio thread); zero grows on demand.</summary>
+    public MixEngine(AudioLayout layout, AudioCompletionQueue completions, int maxVoices = 0)
     {
         _channels = AudioFormat.ChannelCount(layout);
         _completions = completions;
+        _bounded = maxVoices > 0;
+        _voices = new List<Playing>(maxVoices);
+        _free = new Stack<Playing>(maxVoices);
+        for (var i = 0; i < maxVoices; i++)
+        {
+            _free.Push(new Playing());
+        }
     }
 
     /// <summary>The mix clock in frames: how many frames have been rendered while neither paused nor denied.</summary>
@@ -64,16 +74,33 @@ internal sealed class MixEngine
 
     public void RemoveClip(int id) => _clips.Remove(id);
 
-    public void Apply(in AudioCommand command)
+    /// <summary>Starts or stops denying output without reporting it: the caller reports the change itself, from a thread that owns the completion queue's producer side.</summary>
+    public void SetDeniedQuietly(bool denied) => Denied = denied;
+
+    public void Apply(in AudioCommand command) =>
+        Apply(in command, command.Kind == AudioCommandKind.StartVoice && _clips.TryGetValue(command.Clip, out var found) ? found : null);
+
+    /// <summary>Applies a command; <paramref name="clip"/> is the clip a <see cref="AudioCommandKind.StartVoice"/> plays, resolved by the caller (null: no such clip).</summary>
+    public void Apply(in AudioCommand command, AudioClip? clip)
     {
         switch (command.Kind)
         {
             case AudioCommandKind.StartVoice:
-                Start(command);
+                if (clip is not null)
+                {
+                    Start(command, clip);
+                }
+
                 break;
             case AudioCommandKind.StopVoice:
-                var id = command.Voice;
-                _voices.RemoveAll(v => v.Id == id);
+                for (var i = _voices.Count - 1; i >= 0; i--)
+                {
+                    if (_voices[i].Id == command.Voice)
+                    {
+                        Retire(i);
+                    }
+                }
+
                 break;
             case AudioCommandKind.UpdateVoice:
                 Update(command);
@@ -119,7 +146,7 @@ internal sealed class MixEngine
             {
                 if (Mix(_voices[i], window, chunk))
                 {
-                    _voices.RemoveAt(i);
+                    Retire(i);
                 }
             }
 
@@ -128,25 +155,45 @@ internal sealed class MixEngine
         }
     }
 
-    private void Start(in AudioCommand command)
+    private void Start(in AudioCommand command, AudioClip clip)
     {
-        if (!_clips.TryGetValue(command.Clip, out var clip))
+        Playing voice;
+        if (_free.Count > 0)
         {
+            voice = _free.Pop();
+        }
+        else if (_bounded)
+        {
+            // Out of Voice objects: refuse the start, and tell the service so that it does not wait for a Voice that will never play.
+            _completions.TryEnqueue(new AudioCompletion { Kind = AudioCompletionKind.VoiceFinished, Voice = command.Voice, Frame = Clock });
             return;
         }
-
-        var voice = new Playing
+        else
         {
-            Id = command.Voice,
-            Clip = clip,
-            StartFrame = AudioFormat.FramesFromTicks(command.Ticks),
-            BaseStep = clip.SampleRate / (double)AudioFormat.MixRate,
-            Pitch = command.Pitch > 0f ? command.Pitch : 1f,
-            Loop = (command.Flags & AudioCommandFlags.Loop) != 0,
-            Current = command.Gains,
-            Target = command.Gains,
-        };
+            voice = new Playing();
+        }
+
+        voice.Id = command.Voice;
+        voice.Clip = clip;
+        voice.StartFrame = AudioFormat.FramesFromTicks(command.Ticks);
+        voice.Position = 0;
+        voice.BaseStep = clip.SampleRate / (double)AudioFormat.MixRate;
+        voice.Pitch = command.Pitch > 0f ? command.Pitch : 1f;
+        voice.Loop = (command.Flags & AudioCommandFlags.Loop) != 0;
+        voice.Current = command.Gains;
+        voice.Target = command.Gains;
+        voice.Delta = default;
+        voice.RampLeft = 0;
         _voices.Add(voice);
+    }
+
+    // Takes the Voice at an index out of the mix and keeps its object for the next start.
+    private void Retire(int index)
+    {
+        var voice = _voices[index];
+        _voices.RemoveAt(index);
+        voice.Clip = null!;
+        _free.Push(voice);
     }
 
     private void Update(in AudioCommand command)

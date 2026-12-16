@@ -17,6 +17,13 @@ internal static unsafe class Sdl3Layout
     {
         var failures = new List<string>();
         {
+            var value = new SDL_AudioSpec();
+            Check(failures, "SDL_AudioSpec", sizeof(SDL_AudioSpec), 12);
+            Check(failures, "SDL_AudioSpec.format", (int)((byte*)&value.format - (byte*)&value), 0);
+            Check(failures, "SDL_AudioSpec.channels", (int)((byte*)&value.channels - (byte*)&value), 4);
+            Check(failures, "SDL_AudioSpec.freq", (int)((byte*)&value.freq - (byte*)&value), 8);
+        }
+        {
             var value = new SDL_CommonEvent();
             Check(failures, "SDL_CommonEvent", sizeof(SDL_CommonEvent), 16);
             Check(failures, "SDL_CommonEvent.type", (int)((byte*)&value.type - (byte*)&value), 0);

@@ -610,3 +610,33 @@
 [unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_WINDOW_VULKAN = 268435456 -> ulong
 [unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_WaitEventTimeout(DotNetGE.Bindings.Sdl3.SDL_Event*, int) -> byte
 [unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_free(void*) -> void
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_F32 = 33056 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_F32BE = 37152 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_F32LE = 33056 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_S16 = 32784 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_S16BE = 36880 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_S16LE = 32784 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_S32 = 32800 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_S32BE = 36896 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_S32LE = 32800 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_S8 = 32776 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_U8 = 8 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioFormat.SDL_AUDIO_UNKNOWN = 0 -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioSpec
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioSpec.SDL_AudioSpec() -> void
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioSpec.channels -> int
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioSpec.format -> DotNetGE.Bindings.Sdl3.SDL_AudioFormat
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioSpec.freq -> int
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioStream
+[unstable] DotNetGE.Bindings.Sdl3.SDL_AudioStream.SDL_AudioStream() -> void
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_AudioDevicePaused(uint) -> byte
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_DestroyAudioStream(DotNetGE.Bindings.Sdl3.SDL_AudioStream*) -> void
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_GetAudioDeviceFormat(uint, DotNetGE.Bindings.Sdl3.SDL_AudioSpec*, int*) -> byte
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_GetCurrentAudioDriver() -> byte*
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_InitSubSystem(uint) -> byte
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_OpenAudioDeviceStream(uint, DotNetGE.Bindings.Sdl3.SDL_AudioSpec*, nint, void*) -> DotNetGE.Bindings.Sdl3.SDL_AudioStream*
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_PauseAudioStreamDevice(DotNetGE.Bindings.Sdl3.SDL_AudioStream*) -> byte
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_PutAudioStreamData(DotNetGE.Bindings.Sdl3.SDL_AudioStream*, void*, int) -> byte
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_QuitSubSystem(uint) -> void
+[unstable] DotNetGE.Bindings.Sdl3.Sdl3.SDL_ResumeAudioStreamDevice(DotNetGE.Bindings.Sdl3.SDL_AudioStream*) -> byte
