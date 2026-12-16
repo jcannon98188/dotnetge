@@ -224,3 +224,24 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.Tileset.TileHeight.get -> int
 [unstable] DotNetGE.Graphics.Tileset.TileUv(int) -> System.Numerics.Vector4
 [unstable] DotNetGE.Graphics.Tileset.TileWidth.get -> int
+[unstable] DotNetGE.Graphics.AmbientLight2D
+[unstable] DotNetGE.Graphics.AmbientLight2D.AmbientLight2D() -> void
+[unstable] DotNetGE.Graphics.AmbientLight2D.Color -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.Light2D
+[unstable] DotNetGE.Graphics.Light2D.CastsShadows -> bool
+[unstable] DotNetGE.Graphics.Light2D.Color -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.Light2D.InnerAngle -> float
+[unstable] DotNetGE.Graphics.Light2D.Intensity -> float
+[unstable] DotNetGE.Graphics.Light2D.Kind -> DotNetGE.Graphics.LightKind
+[unstable] DotNetGE.Graphics.Light2D.Light2D() -> void
+[unstable] DotNetGE.Graphics.Light2D.OuterAngle -> float
+[unstable] DotNetGE.Graphics.Light2D.Point(float) -> DotNetGE.Graphics.Light2D
+[unstable] DotNetGE.Graphics.Light2D.Radius -> float
+[unstable] DotNetGE.Graphics.Light2D.Spot(float, float, float) -> DotNetGE.Graphics.Light2D
+[unstable] DotNetGE.Graphics.LightKind
+[unstable] DotNetGE.Graphics.LightKind.Point = 0 -> DotNetGE.Graphics.LightKind
+[unstable] DotNetGE.Graphics.LightKind.Spot = 1 -> DotNetGE.Graphics.LightKind
+[unstable] DotNetGE.Graphics.ShadowCaster2D
+[unstable] DotNetGE.Graphics.ShadowCaster2D.Box(float, float) -> DotNetGE.Graphics.ShadowCaster2D
+[unstable] DotNetGE.Graphics.ShadowCaster2D.HalfSize -> System.Numerics.Vector2
+[unstable] DotNetGE.Graphics.ShadowCaster2D.ShadowCaster2D() -> void

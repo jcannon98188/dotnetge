@@ -40,6 +40,7 @@ public sealed class SpriteRenderer : IDisposable
 {
     private const int CameraStride = 256;
     private const int CameraSize = 80;
+    private const int LitCameraSize = 112;
     private const int UnusedFramesBeforeEviction = 120;
 
     private readonly SpriteBatcher _batcher = new();
@@ -48,22 +49,46 @@ public sealed class SpriteRenderer : IDisposable
     private readonly PipelineLayoutHandle _pipelineLayout;
     private readonly ShaderModuleHandle _shader;
     private readonly RenderPipelineHandle _pipeline;
+    private readonly BindGroupLayoutHandle _litFrameLayout;
+    private readonly PipelineLayoutHandle _litPipelineLayout;
+    private readonly ShaderModuleHandle _litShader;
+    private readonly RenderPipelineHandle _litPipeline;
+    private readonly bool _canLight;
+    private readonly List<LightInstance> _lights = [];
+    private readonly List<HullInstance> _hulls = [];
+    private readonly List<Vector4> _edges = [];
     private readonly Dictionary<ISampledPages, PageGroups> _pageGroups = new();
     private readonly List<SpriteCameraInput> _sortedCameras = [];
     private readonly List<Pass> _passes = [];
     private readonly List<SpriteBatch> _batches = [];
-    private readonly byte[] _cameraBytes = new byte[CameraSize];
+    private readonly byte[] _cameraBytes = new byte[LitCameraSize];
     private SpriteInstance[] _instances = new SpriteInstance[256];
     private BufferHandle _cameraBuffer;
     private BufferHandle _instanceBuffer;
     private BindGroupHandle _frameGroup;
+    private BufferHandle _lightBuffer;
+    private BufferHandle _hullBuffer;
+    private BufferHandle _edgeBuffer;
+    private BindGroupHandle _litFrameGroup;
     private int _cameraCapacity;
     private int _instanceCapacity;
+    private int _lightCapacity;
+    private int _hullCapacity;
+    private int _edgeCapacity;
     private long _frame;
     private bool _disposed;
 
     /// <summary>Makes a renderer that draws into targets of <paramref name="targetFormat"/>, with the module of <see cref="SpriteShader"/> in whatever format this Device's Backend takes.</summary>
     public SpriteRenderer(Device device, ShaderModuleDescriptor shader, TextureFormat targetFormat)
+        : this(device, shader, null, targetFormat)
+    {
+    }
+
+    /// <summary>
+    /// Makes a renderer that can also draw lit frames: <paramref name="litShader"/> is the module of <see cref="LitSpriteShader"/> in the format this Device's Backend takes, or null for a renderer
+    /// that fails when it is given a <see cref="SpriteLighting"/>.
+    /// </summary>
+    public SpriteRenderer(Device device, ShaderModuleDescriptor shader, ShaderModuleDescriptor? litShader, TextureFormat targetFormat)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(shader);
@@ -90,6 +115,28 @@ public sealed class SpriteRenderer : IDisposable
             Blend = BlendMode.Alpha,
             Label = "sprites",
         });
+        if (litShader is not null)
+        {
+            _canLight = true;
+            _litFrameLayout = device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(
+            [
+                new BindGroupLayoutEntry(0, ShaderStage.Vertex | ShaderStage.Fragment, BindingKind.UniformBuffer, HasDynamicOffset: true, MinBindingSize: LitCameraSize),
+                new BindGroupLayoutEntry(1, ShaderStage.Vertex, BindingKind.ReadOnlyStorageBuffer),
+                new BindGroupLayoutEntry(2, ShaderStage.Fragment, BindingKind.ReadOnlyStorageBuffer),
+                new BindGroupLayoutEntry(3, ShaderStage.Fragment, BindingKind.ReadOnlyStorageBuffer),
+                new BindGroupLayoutEntry(4, ShaderStage.Fragment, BindingKind.ReadOnlyStorageBuffer),
+            ],
+                "lit sprite frame"));
+            _litPipelineLayout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([_litFrameLayout, _pageLayout], "lit sprites"));
+            _litShader = device.CreateShaderModule(litShader);
+            _litPipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(_litPipelineLayout, new ProgrammableStage(_litShader, LitSpriteShader.VertexEntry))
+            {
+                Fragment = new ProgrammableStage(_litShader, LitSpriteShader.FragmentEntry),
+                ColorFormats = [targetFormat],
+                Blend = BlendMode.Alpha,
+                Label = "lit sprites",
+            });
+        }
     }
 
     /// <summary>The Device the renderer draws with.</summary>
@@ -97,6 +144,9 @@ public sealed class SpriteRenderer : IDisposable
 
     /// <summary>The format of the targets the renderer draws into.</summary>
     public TextureFormat TargetFormat { get; }
+
+    /// <summary>Whether the renderer was made with a lit shader, so it can draw a frame with a <see cref="SpriteLighting"/>.</summary>
+    public bool CanLight => _canLight;
 
     /// <summary>
     /// Records the draw of <paramref name="sprites"/> as seen by <paramref name="cameras"/> into <paramref name="encoder"/>, and the Queue writes that feed it. The caller finishes and submits the
@@ -107,10 +157,24 @@ public sealed class SpriteRenderer : IDisposable
         Record(encoder, target, cameras, sprites, default);
 
     /// <summary>The same with the tile layers of <paramref name="maps"/> drawn among the sprites (see <see cref="SpriteBatcher"/>).</summary>
-    public SpriteRenderStats Record(CommandEncoder encoder, in SpriteRenderTarget target, ReadOnlySpan<SpriteCameraInput> cameras, ReadOnlySpan<SpriteCandidate> sprites, ReadOnlySpan<TilemapCandidate> maps)
+    public SpriteRenderStats Record(CommandEncoder encoder, in SpriteRenderTarget target, ReadOnlySpan<SpriteCameraInput> cameras, ReadOnlySpan<SpriteCandidate> sprites, ReadOnlySpan<TilemapCandidate> maps) =>
+        Record(encoder, target, cameras, sprites, maps, null);
+
+    /// <summary>
+    /// The same with <paramref name="lighting"/>: every sprite and tile of the frame is lit by it with the lit shader. A null <paramref name="lighting"/> draws unlit, as the overloads without it do;
+    /// the renderer must have been made with a lit shader to take one.
+    /// </summary>
+    public SpriteRenderStats Record(
+        CommandEncoder encoder, in SpriteRenderTarget target, ReadOnlySpan<SpriteCameraInput> cameras, ReadOnlySpan<SpriteCandidate> sprites, ReadOnlySpan<TilemapCandidate> maps,
+        SpriteLighting? lighting)
     {
         ArgumentNullException.ThrowIfNull(encoder);
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (lighting is not null && !_canLight)
+        {
+            throw new InvalidOperationException("The renderer was made without a lit shader, so it cannot draw a lit frame.");
+        }
+
         _frame++;
 
         _sortedCameras.Clear();
@@ -163,6 +227,23 @@ public sealed class SpriteRenderer : IDisposable
             Device.Queue.WriteBuffer(_instanceBuffer, 0, MemoryMarshal.AsBytes(_instances.AsSpan(0, total)));
         }
 
+        var lit = lighting is not null;
+        if (lighting is not null)
+        {
+            lighting.Pack(_lights, _hulls, _edges);
+            EnsureLightBuffers();
+            if (_lights.Count > 0)
+            {
+                Device.Queue.WriteBuffer(_lightBuffer, 0, MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(_lights)));
+            }
+
+            if (_hulls.Count > 0)
+            {
+                Device.Queue.WriteBuffer(_hullBuffer, 0, MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(_hulls)));
+                Device.Queue.WriteBuffer(_edgeBuffer, 0, MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(_edges)));
+            }
+        }
+
         var drawn = 0;
         var batchesDrawn = 0;
         var passes = 0;
@@ -178,7 +259,7 @@ public sealed class SpriteRenderer : IDisposable
                 continue;
             }
 
-            WriteCamera(pass.Camera, pass.View.ViewProjection, viewport);
+            WriteCamera(pass.Camera, pass.View.ViewProjection, viewport, lighting);
             var clearColor = new Color(camera.ClearColor.X, camera.ClearColor.Y, camera.ClearColor.Z, camera.ClearColor.W);
             var encoderPass = encoder.BeginRenderPass(new RenderPassDescriptor(
                 [new RenderPassColorAttachment(target.Texture, clears ? LoadOp.Clear : LoadOp.Load, StoreOp.Store, clearColor)],
@@ -186,8 +267,8 @@ public sealed class SpriteRenderer : IDisposable
             passes++;
             if (pass.BatchCount > 0)
             {
-                encoderPass.SetPipeline(_pipeline);
-                encoderPass.SetBindGroup(0, _frameGroup, [(uint)(pass.Camera * CameraStride)]);
+                encoderPass.SetPipeline(lit ? _litPipeline : _pipeline);
+                encoderPass.SetBindGroup(0, lit ? _litFrameGroup : _frameGroup, [(uint)(pass.Camera * CameraStride)]);
                 for (var b = 0; b < pass.BatchCount; b++)
                 {
                     var batch = _batches[pass.FirstBatch + b];
@@ -224,6 +305,14 @@ public sealed class SpriteRenderer : IDisposable
         Device.Destroy(_pipeline);
         Device.Destroy(_shader);
         Device.Destroy(_pipelineLayout);
+        if (_canLight)
+        {
+            Device.Destroy(_litPipeline);
+            Device.Destroy(_litShader);
+            Device.Destroy(_litPipelineLayout);
+            Device.Destroy(_litFrameLayout);
+        }
+
         Device.Destroy(_pageLayout);
         Device.Destroy(_frameLayout);
     }
@@ -234,11 +323,21 @@ public sealed class SpriteRenderer : IDisposable
         return order != 0 ? order : a.Entity.CompareTo(b.Entity);
     }
 
-    private void WriteCamera(int slot, in Matrix4x4 clip, in CameraViewport viewport)
+    private void WriteCamera(int slot, in Matrix4x4 clip, in CameraViewport viewport, SpriteLighting? lighting)
     {
         MemoryMarshal.Write(_cameraBytes.AsSpan(0, 64), in clip);
         var rect = new Vector4(viewport.X, viewport.Y, viewport.X + viewport.Width, viewport.Y + viewport.Height);
         MemoryMarshal.Write(_cameraBytes.AsSpan(64, 16), in rect);
+        if (lighting is null)
+        {
+            Device.Queue.WriteBuffer(_cameraBuffer, (ulong)(slot * CameraStride), _cameraBytes.AsSpan(0, CameraSize));
+            return;
+        }
+
+        var ambient = new Vector4(lighting.Ambient, 0);
+        MemoryMarshal.Write(_cameraBytes.AsSpan(80, 16), in ambient);
+        var counts = new CameraCounts((uint)_lights.Count, (uint)_hulls.Count, 0, 0);
+        MemoryMarshal.Write(_cameraBytes.AsSpan(96, 16), in counts);
         Device.Queue.WriteBuffer(_cameraBuffer, (ulong)(slot * CameraStride), _cameraBytes);
     }
 
@@ -341,19 +440,74 @@ public sealed class SpriteRenderer : IDisposable
             Device.Destroy(_frameGroup);
             _frameGroup = default;
         }
+
+        if (_litFrameGroup.Value != 0)
+        {
+            Device.Destroy(_litFrameGroup);
+            _litFrameGroup = default;
+        }
     }
 
     private void EnsureFrameGroup()
     {
-        if (_frameGroup.Value != 0 || _cameraBuffer.Value == 0 || _instanceBuffer.Value == 0)
+        if (_frameGroup.Value == 0 && _cameraBuffer.Value != 0 && _instanceBuffer.Value != 0)
         {
-            return;
+            _frameGroup = Device.CreateBindGroup(new BindGroupDescriptor(
+                _frameLayout,
+                [BindGroupEntry.ForBuffer(0, _cameraBuffer, 0, CameraSize), BindGroupEntry.ForBuffer(1, _instanceBuffer)],
+                "sprite frame"));
         }
 
-        _frameGroup = Device.CreateBindGroup(new BindGroupDescriptor(
-            _frameLayout,
-            [BindGroupEntry.ForBuffer(0, _cameraBuffer, 0, CameraSize), BindGroupEntry.ForBuffer(1, _instanceBuffer)],
-            "sprite frame"));
+        if (_canLight && _litFrameGroup.Value == 0 && _cameraBuffer.Value != 0 && _instanceBuffer.Value != 0 && _lightBuffer.Value != 0)
+        {
+            _litFrameGroup = Device.CreateBindGroup(new BindGroupDescriptor(
+                _litFrameLayout,
+                [
+                    BindGroupEntry.ForBuffer(0, _cameraBuffer, 0, LitCameraSize),
+                    BindGroupEntry.ForBuffer(1, _instanceBuffer),
+                    BindGroupEntry.ForBuffer(2, _lightBuffer),
+                    BindGroupEntry.ForBuffer(3, _hullBuffer),
+                    BindGroupEntry.ForBuffer(4, _edgeBuffer),
+                ],
+                "lit sprite frame"));
+        }
+    }
+
+    // The light buffers always hold at least one element, because a binding may not be empty; the shader reads only as many as the camera's counts say.
+    private void EnsureLightBuffers()
+    {
+        var grown = false;
+        grown |= EnsureStorage(ref _lightBuffer, ref _lightCapacity, _lights.Count, LightInstance.Size, "sprite lights");
+        grown |= EnsureStorage(ref _hullBuffer, ref _hullCapacity, _hulls.Count, HullInstance.Size, "sprite hulls");
+        grown |= EnsureStorage(ref _edgeBuffer, ref _edgeCapacity, _edges.Count, 16, "sprite hull edges");
+        if (grown)
+        {
+            if (_litFrameGroup.Value != 0)
+            {
+                Device.Destroy(_litFrameGroup);
+                _litFrameGroup = default;
+            }
+        }
+
+        EnsureFrameGroup();
+    }
+
+    private bool EnsureStorage(ref BufferHandle buffer, ref int capacity, int count, int stride, string label)
+    {
+        if (buffer.Value != 0 && count <= capacity)
+        {
+            return false;
+        }
+
+        var wanted = Math.Max(4, Math.Max(count, capacity * 2));
+        if (buffer.Value != 0)
+        {
+            Device.Destroy(buffer);
+        }
+
+        buffer = Device.CreateBuffer(new BufferDescriptor((ulong)wanted * (ulong)stride, BufferUsage.Storage | BufferUsage.CopyDst, label));
+        capacity = wanted;
+        return true;
     }
 
     private void DestroyFrameResources()
@@ -370,7 +524,24 @@ public sealed class SpriteRenderer : IDisposable
             Device.Destroy(_instanceBuffer);
             _instanceBuffer = default;
         }
+
+        DestroyStorage(ref _lightBuffer, ref _lightCapacity);
+        DestroyStorage(ref _hullBuffer, ref _hullCapacity);
+        DestroyStorage(ref _edgeBuffer, ref _edgeCapacity);
     }
+
+    private void DestroyStorage(ref BufferHandle buffer, ref int capacity)
+    {
+        if (buffer.Value != 0)
+        {
+            Device.Destroy(buffer);
+            buffer = default;
+        }
+
+        capacity = 0;
+    }
+
+    private readonly record struct CameraCounts(uint Lights, uint Hulls, uint Reserved0, uint Reserved1);
 
     private readonly record struct Pass(int Camera, SpriteCameraView View, int FirstBatch, int BatchCount);
 

@@ -44,7 +44,7 @@ internal sealed class Stage
     public static Stage Create(SpriteRig rig)
     {
         // The null Backend consumes WGSL (the Command Stream carries it as given); what the shader does is the image Cases' business.
-        var renderer = new SpriteRenderer(rig.Device, SpriteShader.Module(), TextureFormat.Rgba8UnormSrgb);
+        var renderer = new SpriteRenderer(rig.Device, SpriteShader.Module(), LitSpriteShader.Module(), TextureFormat.Rgba8UnormSrgb);
         var texture = rig.Device.CreateTexture(new TextureDescriptor(TargetWidth, TargetHeight, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "target"));
         rig.Device.EndFrame();
         return new Stage(rig, null, rig.Device, rig.Backend, renderer, new SpriteRenderTarget(texture, TargetWidth, TargetHeight));
@@ -53,7 +53,7 @@ internal sealed class Stage
     /// <summary>The same over a tilemap rig's Device.</summary>
     public static Stage Create(TilemapRig rig)
     {
-        var renderer = new SpriteRenderer(rig.Device, SpriteShader.Module(), TextureFormat.Rgba8UnormSrgb);
+        var renderer = new SpriteRenderer(rig.Device, SpriteShader.Module(), LitSpriteShader.Module(), TextureFormat.Rgba8UnormSrgb);
         var texture = rig.Device.CreateTexture(new TextureDescriptor(TargetWidth, TargetHeight, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "target"));
         rig.Device.EndFrame();
         return new Stage(null, rig, rig.Device, rig.Backend, renderer, new SpriteRenderTarget(texture, TargetWidth, TargetHeight));
@@ -63,10 +63,15 @@ internal sealed class Stage
     public (RecordedFrame Frame, SpriteRenderStats Stats) Draw(IReadOnlyList<SpriteCameraInput> cameras, IReadOnlyList<SpriteCandidate> sprites) => Draw(cameras, sprites, []);
 
     /// <summary>The same with tile layers among the sprites.</summary>
-    public (RecordedFrame Frame, SpriteRenderStats Stats) Draw(IReadOnlyList<SpriteCameraInput> cameras, IReadOnlyList<SpriteCandidate> sprites, IReadOnlyList<TilemapCandidate> maps)
+    public (RecordedFrame Frame, SpriteRenderStats Stats) Draw(IReadOnlyList<SpriteCameraInput> cameras, IReadOnlyList<SpriteCandidate> sprites, IReadOnlyList<TilemapCandidate> maps) =>
+        Draw(cameras, sprites, maps, null);
+
+    /// <summary>The same lit by <paramref name="lighting"/>, or unlit when it is null.</summary>
+    public (RecordedFrame Frame, SpriteRenderStats Stats) Draw(
+        IReadOnlyList<SpriteCameraInput> cameras, IReadOnlyList<SpriteCandidate> sprites, IReadOnlyList<TilemapCandidate> maps, SpriteLighting? lighting)
     {
         var encoder = Device.CreateCommandEncoder("test");
-        var stats = Renderer.Record(encoder, Target, cameras.ToArray(), sprites.ToArray(), maps.ToArray());
+        var stats = Renderer.Record(encoder, Target, cameras.ToArray(), sprites.ToArray(), maps.ToArray(), lighting);
         encoder.Finish();
         Device.Queue.Submit(encoder);
         Device.EndFrame();
