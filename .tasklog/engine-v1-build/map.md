@@ -67,6 +67,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Text input editing](tickets/38-text-input-editing.md): Text input editing: 26 TextEditing Cases match Chromium contenteditable; GUI wiring and Composition deferred (merge c8a5eed)
 - [Debug UI](tickets/37-debug-ui.md): Debug UI: frame-time, world inspector and entity browser panels, 39 Cases, Release assembly has no types (merge de41f94)
 - [Remaining script shaping](tickets/31-remaining-script-shaping.md): Hebrew, Arabic/Syriac, Thai/Lao engines gated; Indic/Khmer/Myanmar/USE/Hangul not built.
+- [FLAC, Vorbis and streaming](tickets/46-flac-vorbis-and-streaming.md): FLAC/Vorbis decoders and audio streaming; WebAudio streaming not implemented.
 
 ## Not yet specified
 

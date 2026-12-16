@@ -1,0 +1,23 @@
+---
+kind: ticket
+title: Graphics Service and Vulkan window presentation
+status: claimed
+claimed_by: implement-spec-orchestrator
+blocked_by: [13, 19, 21, 24, 51]
+tags: [ready-for-agent]
+created: 2026-12-16
+updated: 2026-12-16T17:48:50Z
+---
+
+## Question
+
+Parent spec: `engine-architecture/spec` (ADRs 0008, 0009, 0010, 0016, 0033; glossary entries Graphics Service, Command Encoder, Surface).
+
+**What to build:** The Graphics Service, which no earlier ticket built: the Service through which Systems reach the RHI. It owns the one GPU device and the presentation target for the Surface, hands out each Frame's backbuffer and Command Encoders, submits Command Encoders in System order at the end of the Render Phase, paces the CPU against the GPU, and owns the transient-texture pool the RHI lacks. Include Vulkan swapchain presentation to an SDL3 desktop window, surface-loss recovery per ADR 0033 (swapchain recreated on a new Surface generation, in-flight Frames drained in the final `Suspending` Frame), and engine shaders (2D, 3D, GUI, Particles, Debug UI) precompiled by the Shader Compiler at build time so a published Launcher runs without caller-supplied modules. Wire the dev Launcher (ticket 51) so a real window shows the Game, replacing the offline-only path. Both Renderers and the GUI Renderer must draw through the Graphics Service; the null Backend and the offline golden path keep working through the same Service.
+
+**Acceptance criteria**
+- [ ] A Game run through the dev Launcher on Windows (Vulkan) draws a live window with the 2D, 3D and GUI Renderers, and window resize and minimise recover the swapchain.
+- [ ] The Graphics Service on the null Backend is tested by its recorded command stream, including Command Encoder ordering and transient-texture reuse.
+- [ ] Surface loss and recreation is exercised by a Case and drains in-flight Frames without a validation-layer error.
+- [ ] Engine shaders are compiled at build time and a published Launcher runs with none supplied by the caller.
+- [ ] Existing golden image Cases are unchanged and still pass through the Graphics Service on lavapipe.
