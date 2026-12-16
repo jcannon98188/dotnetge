@@ -1,0 +1,50 @@
+<Project>
+  <!--
+    What publishing a browser Launcher adds to its output (ADR 0006, ADR 0022): the page and boot module, the Shim and Worker Host modules, and the Boot Manifest
+    the Requirements generator computed, written next to the application as dotnetge.boot-manifest.json. Publish with
+    `dotnet publish -c Release -o <dir>`; the static site to deploy is <dir>/wwwroot.
+
+    The generator cannot write a file (a Roslyn generator is not allowed to), so this reads the BootManifestJson constant out of the compiled assembly's metadata.
+    A Launcher that links no Backend gets no generated Requirements and so no Boot Manifest file; the boot module then skips the GPU check.
+  -->
+  <UsingTask TaskName="DotNetGEWriteBootManifest" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <AssemblyPath ParameterType="System.String" Required="true" />
+      <OutputFile ParameterType="System.String" Required="true" />
+      <Written ParameterType="System.Boolean" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Written = false;
+        // Loaded from bytes so the file is not locked; only the constant is read, so none of the assembly's own references are needed.
+        var assembly = System.Reflection.Assembly.Load(File.ReadAllBytes(AssemblyPath));
+        var type = assembly.GetType("DotNetGE.Launcher.GeneratedRequirements");
+        var field = type == null ? null : type.GetField("BootManifestJson", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        if (field != null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(OutputFile));
+            File.WriteAllText(OutputFile, (string)field.GetRawConstantValue(), new System.Text.UTF8Encoding(false));
+            Written = true;
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="DotNetGEBrowserLauncherAssets" AfterTargets="Publish" Condition="'$(DotNetGEBrowserLauncher)' == 'true'">
+    <PropertyGroup>
+      <_DotNetGEWwwroot>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))wwwroot\</_DotNetGEWwwroot>
+    </PropertyGroup>
+    <ItemGroup>
+      <_DotNetGEShimModule Include="$(DotNetGEBrowserJsDir)*.mjs" />
+      <_DotNetGEPageFile Include="$(DotNetGEBrowserLauncherDir)dotnetge-boot.mjs" />
+      <_DotNetGEPageFile Include="$(DotNetGEBrowserLauncherDir)index.html" Condition="!Exists('$(MSBuildProjectDirectory)\wwwroot\index.html')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_DotNetGEShimModule)" DestinationFolder="$(_DotNetGEWwwroot)dotnetge-browser" />
+    <Copy SourceFiles="@(_DotNetGEPageFile)" DestinationFolder="$(_DotNetGEWwwroot)" />
+    <DotNetGEWriteBootManifest AssemblyPath="@(IntermediateAssembly->'%(FullPath)')" OutputFile="$(_DotNetGEWwwroot)dotnetge.boot-manifest.json">
+      <Output TaskParameter="Written" PropertyName="_DotNetGEBootManifestWritten" />
+    </DotNetGEWriteBootManifest>
+    <Message Importance="high" Text="DotNetGE browser Launcher: $(_DotNetGEWwwroot) is ready to serve (Boot Manifest written: $(_DotNetGEBootManifestWritten))." />
+  </Target>
+</Project>

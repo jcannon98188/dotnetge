@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The browser Launcher the browser lane of eng/Build publishes with Mono AOT and runs in headless Chromium (ADR 0006, ADR 0027, ADR 0029): a Game started through
+    BrowserHost, the WebGPU Backend linked so the Requirements generator emits a Boot Manifest, and the launcher props and targets of the browser Platform Layer
+    (imported from source here; a package consumer gets the same files from the DotNetGE.Platform.Browser package). Not in DotNetGE.slnx: a plain build never needs
+    the browser-wasm runtime pack, and publishing needs the wasm-tools workload.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>
+    <!-- Lets the generator read the setting (the Sdk package does this for a real Launcher). None keeps the Boot Manifest free of a texture-compression Feature SwiftShader may lack. -->
+    <TextureCompression>None</TextureCompression>
+  </PropertyGroup>
+  <Import Project="..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.props" />
+  <ItemGroup>
+    <CompilerVisibleProperty Include="TextureCompression" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.WebGpu\DotNetGE.Rhi.WebGpu.csproj" />
+    <ProjectReference Include="..\..\src\Launcher.Generators\DotNetGE.Launcher.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Import Project="..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.targets" />
+</Project>

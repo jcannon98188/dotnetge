@@ -138,6 +138,65 @@ export async function runShimCases({ runtimeUrl, log, args, canvas: _unused }) {
     } finally { s.dispose(); }
   });
 
+  add('The_Shim_hands_the_Boot_Manifest_of_the_Launcher_to_the_host_in_the_init_message', async () => {
+    const s = stage();
+    globalThis.__stubHost = { received: [], reply: null };
+    const manifest = '{"requiredFeatures":["clip-distances"],"optionalFeatures":[],"minimumLimits":{"maxBindGroups":4}}';
+    const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'same-thread', hostUrl: '/t/stub-host.mjs', bootManifest: manifest });
+    try {
+      await shim.ready;
+      equal(globalThis.__stubHost.received[0].bootManifest, manifest, 'the init message carries the manifest');
+    } finally { shim.stop(); s.dispose(); }
+  });
+
+  add('A_Shim_without_a_Boot_Manifest_sends_none_so_the_GPU_check_is_skipped', async () => {
+    const s = stage();
+    globalThis.__stubHost = { received: [], reply: null };
+    const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'same-thread', hostUrl: '/t/stub-host.mjs' });
+    try {
+      await shim.ready;
+      if ('bootManifest' in globalThis.__stubHost.received[0]) throw new Error('the init message carries a Boot Manifest the page never had');
+    } finally { shim.stop(); s.dispose(); }
+  });
+
+  add('The_Shim_reports_the_linear_memory_the_host_announces_and_keeps_the_high_water_mark', async () => {
+    const s = stage();
+    globalThis.__stubHost = { received: [], reply: null };
+    const seen = [];
+    const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'same-thread', hostUrl: '/t/stub-host.mjs', onMemory: (bytes) => seen.push(bytes) });
+    try {
+      await shim.ready;
+      globalThis.__stubHost.post({ type: 'memory', bytes: 300 });
+      globalThis.__stubHost.post({ type: 'memory', bytes: 200 });
+      await wait(20);
+      equal(seen, [300, 200], 'every announcement reaches the callback');
+      equal(shim.linearMemoryBytes(), 300, 'the high-water mark, because linear memory never shrinks');
+    } finally { shim.stop(); s.dispose(); }
+  });
+
+  add('The_Worker_Host_announces_the_linear_memory_of_the_runtime_once_it_is_ready_and_again_when_it_grows', async () => {
+    const posted = [];
+    let bytes = 64 * 1024 * 1024;
+    const frames = [];
+    const host = createWorkerHost({
+      post: (m) => posted.push(m),
+      scheduler: { request: (cb) => { frames.push(cb); return frames.length; }, cancel() {} },
+      loadRuntime: async ({ imports }) => ({
+        exports: { ProtocolVersion: () => PROTOCOL_VERSION, InterfaceVersion: () => 1, Post: () => true, Frame: () => true },
+        memoryBytes: () => bytes,
+        run: async () => { imports.ready(1, PROTOCOL_VERSION); return 0; },
+      }),
+    });
+    await host.receive({ type: 'init', protocol: PROTOCOL_VERSION, interfaceVersion: 1, runtimeUrl: 'x' });
+    const memory = () => posted.filter((m) => m.type === 'memory').map((m) => m.bytes);
+    equal(memory(), [64 * 1024 * 1024], 'at ready');
+    frames.shift()(0);
+    equal(memory(), [64 * 1024 * 1024], 'an unchanged size is not announced again');
+    bytes = 96 * 1024 * 1024;
+    frames.shift()(16);
+    equal(memory(), [64 * 1024 * 1024, 96 * 1024 * 1024], 'growth is announced');
+  });
+
   add('Input_is_posted_to_the_host_at_event_time_one_message_per_event', async () => {
     const s = stage();
     globalThis.__stubHost = { received: [], reply: null };

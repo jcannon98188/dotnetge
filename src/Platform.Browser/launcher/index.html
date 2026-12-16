@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DotNetGE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font-family: system-ui, sans-serif; }
+  #game { display: block; width: 100vw; height: 100vh; outline: none; touch-action: none; }
+  section[role="alert"] { padding: 2rem; max-width: 40rem; margin: 0 auto; }
+</style>
+</head>
+<body>
+<!-- The page of the browser Launcher (ADR 0006): one canvas for the Surface and the boot module, which starts the Shim. Nothing else is needed to host it:
+     no cross-origin isolation headers, no server logic. A game replaces this page with its own as long as it keeps a canvas and calls start(). -->
+<div id="host"><canvas id="game" tabindex="0"></canvas></div>
+<script type="module">
+  import { start } from './dotnetge-boot.mjs';
+  start({ canvas: document.getElementById('game') });
+</script>
+</body>
+</html>

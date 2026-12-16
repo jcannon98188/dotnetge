@@ -1,0 +1,5 @@
+---
+kind: spi
+packages: DotNetGE.Platform.Browser
+---
+`DotNetGE.Platform.Browser` now carries the browser Launcher publish. A project that sets `<DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>` (with `Microsoft.NET.Sdk.WebAssembly`) gets the `browser-wasm` runtime, invariant globalization and a single-threaded runtime, and Mono AOT in Release (needs the `wasm-tools` workload). Publishing copies the Shim, the Worker Host and storage into `wwwroot/dotnetge-browser`, adds `index.html` and `dotnetge-boot.mjs` (which loads the Boot Manifest and starts the Shim) and writes `dotnetge.boot-manifest.json`, the Boot Manifest the Launcher Generator computed from the assembly's requirements. The Shim takes the Boot Manifest as an option and sends it in the init message, and the Worker Host reports the WebAssembly linear memory it holds so the budget of `eng/browser-budget.json` can be checked. The `browser` lane of `eng/Build` publishes a smoke Launcher with Mono AOT, runs it in headless Chromium in both Game placements and fails a build whose bundle or linear-memory high-water mark exceeds the budget.

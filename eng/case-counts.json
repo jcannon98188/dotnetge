@@ -123,7 +123,7 @@
       "name": "Platform.Browser.Shim",
       "host": "",
       "wasmHost": "tests/DotNetGE.Platform.Browser.Conformance.Host.Wasm",
-      "expectedCount": 12,
+      "expectedCount": 16,
       "hosts": ["wasm"],
       "wasmArgs": ["--shim"]
     },
