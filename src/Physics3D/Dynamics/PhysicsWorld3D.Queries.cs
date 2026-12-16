@@ -96,11 +96,10 @@ internal sealed partial class PhysicsWorld3D
             else if (shape.Shape is MeshShape3D mesh)
             {
                 QueryMesh(mesh, xs, bounds);
-                var triangles = _triangles.ToArray();
-                foreach (var t in triangles)
+                foreach (var t in _triangles)
                 {
                     LoadTriangle(mesh, t);
-                    if (Narrowphase.Collide(query, xf, _triangle, xs, maxSeparation, false, _manifold, Simd))
+                    if (Narrowphase.Collide(query, xf, _triangle, xs, maxSeparation, true, _manifold, Simd) && FixInternalEdge(mesh, t, xs, xf, query))
                     {
                         planes.Add(new ContactPlane3D(-_manifold.Normal, -_manifold.Depth, shape));
                     }
@@ -119,6 +118,13 @@ internal sealed partial class PhysicsWorld3D
     public bool CastShape(ConvexShape3D query, in Xf xf, Vector3 translation, CollisionFilter filter, out QueryHit3D hit)
     {
         hit = default;
+        var length = Jm.Length(translation);
+        if (!(length > 0f))
+        {
+            return false;
+        }
+
+        var direction = translation / length;
         var bounds = query.LocalBounds.Transformed(xf.P, xf.Q);
         var end = bounds.Transformed(translation, Quaternion.Identity);
         bounds.Encapsulate(end.Min);
@@ -134,16 +140,15 @@ internal sealed partial class PhysicsWorld3D
             var xs = shape.WorldTransform();
             if (shape.Shape is ConvexShape3D convex)
             {
-                Consider(query, xf, translation, convex, xs, shape, ref best, ref hit);
+                Consider(query, xf, translation, direction, convex, xs, shape, ref best, ref hit);
             }
             else if (shape.Shape is MeshShape3D mesh)
             {
                 QueryMesh(mesh, xs, bounds);
-                var triangles = _triangles.ToArray();
-                foreach (var t in triangles)
+                foreach (var t in _triangles)
                 {
                     LoadTriangle(mesh, t);
-                    Consider(query, xf, translation, _triangle, xs, shape, ref best, ref hit);
+                    Consider(query, xf, translation, direction, _triangle, xs, shape, ref best, ref hit);
                 }
             }
         }
@@ -151,13 +156,23 @@ internal sealed partial class PhysicsWorld3D
         return best < float.MaxValue;
     }
 
-    private void Consider(ConvexShape3D query, in Xf xf, Vector3 translation, ConvexShape3D target, in Xf xt, ShapeInstance shape, ref float best, ref QueryHit3D hit)
+    private void Consider(ConvexShape3D query, in Xf xf, Vector3 translation, Vector3 direction, ConvexShape3D target, in Xf xt, ShapeInstance shape, ref float best, ref QueryHit3D hit)
     {
-        if (CastConvex(query, xf, translation, target, xt, out var fraction, out var normal) && fraction < best)
+        // A shape that is only touched while moving along its surface (or away from it) is not in the way.
+        if (!CastConvex(query, xf, translation, target, xt, out var fraction, out var normal) || fraction >= best || Vector3.Dot(normal, direction) <= 1e-3f)
         {
-            best = fraction;
-            hit = new QueryHit3D(shape, xf.P + (translation * fraction), -normal, fraction);
+            return;
         }
+
+        var moved = new Xf(xf.P + (translation * fraction), xf.Q);
+        var point = moved.P;
+        if (Gjk.Distance(query, moved, target, xt, Simd, out _, out var onTarget, out var overlapping) > 0f && !overlapping)
+        {
+            point = onTarget - (normal * target.Radius);
+        }
+
+        best = fraction;
+        hit = new QueryHit3D(shape, point, -normal, fraction);
     }
 
     private bool OverlapsShape(ConvexShape3D query, in Xf xq, in Aabb bounds, ShapeInstance shape, float maxSeparation, out float depth)
@@ -178,8 +193,7 @@ internal sealed partial class PhysicsWorld3D
         if (shape.Shape is MeshShape3D mesh)
         {
             QueryMesh(mesh, xs, bounds);
-            var triangles = _triangles.ToArray();
-            foreach (var t in triangles)
+            foreach (var t in _triangles)
             {
                 LoadTriangle(mesh, t);
                 if (Narrowphase.Collide(query, xq, _triangle, xs, maxSeparation, false, _manifold, Simd) && _manifold.Depth >= -maxSeparation)

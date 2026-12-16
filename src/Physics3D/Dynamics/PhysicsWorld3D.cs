@@ -64,9 +64,17 @@ internal sealed partial class PhysicsWorld3D
         body.UpdateBounds(Settings.SpeculativeContactDistance);
     }
 
-    public void Add(JointConstraint joint) => _joints.Add(joint);
+    public void Add(JointConstraint joint)
+    {
+        _joints.Add(joint);
+        _noCollideDirty = true;
+    }
 
-    public void Remove(JointConstraint joint) => _joints.Remove(joint);
+    public void Remove(JointConstraint joint)
+    {
+        _joints.Remove(joint);
+        _noCollideDirty = true;
+    }
 
     /// <summary>
     /// Takes a body, its shapes and the joints on it out of the world. The ordinals of the bodies and shapes behind it move down by one, in the same order; the contact cache and
@@ -101,6 +109,7 @@ internal sealed partial class PhysicsWorld3D
         }
 
         body.Id = -1;
+        _noCollideDirty = true;
         RenumberContacts(shapeMap);
     }
 

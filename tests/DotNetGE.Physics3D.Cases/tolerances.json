@@ -107,6 +107,10 @@
     "step-joint-sphere-velocity": {
       "value": 0.001,
       "reason": "Same cause as step-joint-sphere-rotation, in the linear and angular velocity (3.3e-4 at most)."
+    },
+    "restore-position-m": {
+      "value": 0.01,
+      "reason": "The Physics Scene is derived and rebuilt after a Snapshot restore or a Prediction re-run (ADR 0019), so the first step has no warm starting and the contacts settle by a different impulse sequence. A restored run of the test pile (a stack, balls, capsules and a tilting box, 40 steps) stays within 7e-3 m of the uninterrupted one, a re-run of resting-bound boxes within 1.5e-3 m; the tolerance is the distance a correction may move a Predicted Body."
     }
   }
 }

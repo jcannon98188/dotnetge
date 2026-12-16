@@ -35,6 +35,11 @@ internal sealed partial class PhysicsWorld3D
     private HashSet<(int A, int B, bool Sensor)> _touchingNow = [];
     private readonly HashSet<(int A, int B)> _pairSet = [];
     private readonly HashSet<(int A, int B)> _processed = [];
+    private readonly HashSet<(int A, int B)> _noCollide = [];
+    private bool _noCollideDirty = true;
+    private bool[] _done = [];
+    private readonly List<(int A, int B, bool Sensor)> _ended = [];
+    private readonly List<(int A, int B, bool Sensor)> _begun = [];
 
     public IReadOnlyList<ContactConstraint> Contacts => _constraints;
 
@@ -52,6 +57,19 @@ internal sealed partial class PhysicsWorld3D
         _pairs.Clear();
         _pairSet.Clear();
         _processed.Clear();
+        if (_noCollideDirty)
+        {
+            _noCollide.Clear();
+            foreach (var j in _joints)
+            {
+                if (!j.CollideConnected)
+                {
+                    _noCollide.Add(j.BodyA.Id < j.BodyB.Id ? (j.BodyA.Id, j.BodyB.Id) : (j.BodyB.Id, j.BodyA.Id));
+                }
+            }
+
+            _noCollideDirty = false;
+        }
 
         // Broad phase: a sweep along X over the shape bounds.
         _sorted.Clear();
@@ -92,7 +110,13 @@ internal sealed partial class PhysicsWorld3D
         }
 
         // Narrow phase. A sleeping body that a moving one touches wakes up, and its own contacts then count too.
-        var done = new bool[_pairs.Count];
+        if (_done.Length < _pairs.Count)
+        {
+            _done = new bool[_pairs.Count * 2];
+        }
+
+        var done = _done;
+        Array.Clear(done, 0, _pairs.Count);
         bool again;
         do
         {
@@ -134,9 +158,14 @@ internal sealed partial class PhysicsWorld3D
         });
     }
 
-    private static bool Eligible(ShapeInstance a, ShapeInstance b)
+    private bool Eligible(ShapeInstance a, ShapeInstance b)
     {
         if (a.Body == b.Body)
+        {
+            return false;
+        }
+
+        if (_noCollide.Count > 0 && _noCollide.Contains(a.Body.Id < b.Body.Id ? (a.Body.Id, b.Body.Id) : (b.Body.Id, a.Body.Id)))
         {
             return false;
         }
@@ -470,7 +499,8 @@ internal sealed partial class PhysicsWorld3D
         (_cache, _nextCache) = (_nextCache, _cache);
 
         // Events, in the order of the shape pair.
-        var ended = new List<(int A, int B, bool Sensor)>();
+        var ended = _ended;
+        ended.Clear();
         foreach (var key in _touching)
         {
             if (!_touchingNow.Contains(key) && !(_pairSet.Contains((key.A, key.B)) && !_processed.Contains((key.A, key.B))))
@@ -479,7 +509,8 @@ internal sealed partial class PhysicsWorld3D
             }
         }
 
-        var begun = new List<(int A, int B, bool Sensor)>();
+        var begun = _begun;
+        begun.Clear();
         foreach (var key in _touchingNow)
         {
             if (!_touching.Contains(key))

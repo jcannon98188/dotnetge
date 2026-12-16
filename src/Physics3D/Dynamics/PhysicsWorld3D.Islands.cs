@@ -11,6 +11,15 @@ internal sealed class Island
     public readonly List<JointConstraint> Joints = [];
     public bool CanSleep;
 
+    /// <summary>Empties the island so the object can serve the next step.</summary>
+    public void Clear()
+    {
+        Bodies.Clear();
+        Contacts.Clear();
+        Joints.Clear();
+        CanSleep = false;
+    }
+
     public void Setup(PhysicsWorld3D world, float dt)
     {
         foreach (var c in Contacts)
@@ -70,6 +79,8 @@ internal sealed class Island
 internal sealed partial class PhysicsWorld3D
 {
     private readonly List<Island> _islands = [];
+    private readonly List<Island> _islandPool = [];
+    private readonly Dictionary<int, int> _islandOfRoot = [];
     private int[] _parent = [];
 
     private int Find(int i)
@@ -162,7 +173,8 @@ internal sealed partial class PhysicsWorld3D
         }
 
         _islands.Clear();
-        var islandOfRoot = new Dictionary<int, int>();
+        var islandOfRoot = _islandOfRoot;
+        islandOfRoot.Clear();
         foreach (var b in _bodies)
         {
             if (!b.IsDynamic || !b.IsAwake)
@@ -175,7 +187,16 @@ internal sealed partial class PhysicsWorld3D
             {
                 index = _islands.Count;
                 islandOfRoot[root] = index;
-                _islands.Add(new Island());
+                if (index < _islandPool.Count)
+                {
+                    _islandPool[index].Clear();
+                }
+                else
+                {
+                    _islandPool.Add(new Island());
+                }
+
+                _islands.Add(_islandPool[index]);
             }
 
             b.Island = index;
@@ -215,6 +236,9 @@ internal abstract class JointConstraint
     public RigidBody BodyA { get; }
 
     public RigidBody BodyB { get; }
+
+    /// <summary>False keeps the two bodies from colliding with each other, as Box2D does by default.</summary>
+    public bool CollideConnected { get; set; } = true;
 
     public abstract void Setup(float dt, SolverSettings settings);
 

@@ -1,0 +1,141 @@
+DotNetGE.Physics3D.Body3D
+DotNetGE.Physics3D.Body3D.AngularDamping -> float
+DotNetGE.Physics3D.Body3D.AngularVelocity -> System.Numerics.Vector3
+DotNetGE.Physics3D.Body3D.Body3D() -> void
+DotNetGE.Physics3D.Body3D.Dynamic() -> DotNetGE.Physics3D.Body3D
+DotNetGE.Physics3D.Body3D.Flags -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.Body3D.GravityScale -> float
+DotNetGE.Physics3D.Body3D.IsAwake.get -> bool
+DotNetGE.Physics3D.Body3D.Kinematic() -> DotNetGE.Physics3D.Body3D
+DotNetGE.Physics3D.Body3D.LinearDamping -> float
+DotNetGE.Physics3D.Body3D.LinearVelocity -> System.Numerics.Vector3
+DotNetGE.Physics3D.Body3D.SleepTime -> float
+DotNetGE.Physics3D.Body3D.Static() -> DotNetGE.Physics3D.Body3D
+DotNetGE.Physics3D.Body3D.Type -> DotNetGE.Physics.BodyType
+DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.Awake = 1 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.Bullet = 8 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.ContactEvents = 16 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.DisableSleep = 2 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.Disabled = 64 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.FixedRotation = 4 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.None = 0 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.BodyFlags3D.SensorEvents = 32 -> DotNetGE.Physics3D.BodyFlags3D
+DotNetGE.Physics3D.CharacterController3D
+DotNetGE.Physics3D.CharacterController3D.Move(DotNetGE.Ecs.World, System.Numerics.Vector3, System.Numerics.Vector3, float, float, float, DotNetGE.Physics.CollisionFilter, float) -> DotNetGE.Physics3D.CharacterMove3D
+DotNetGE.Physics3D.CharacterMove3D
+DotNetGE.Physics3D.CharacterMove3D.CharacterMove3D() -> void
+DotNetGE.Physics3D.CharacterMove3D.CharacterMove3D(System.Numerics.Vector3, System.Numerics.Vector3, bool, System.Numerics.Vector3, DotNetGE.Ecs.Entity, int) -> void
+DotNetGE.Physics3D.CharacterMove3D.Ground.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics3D.CharacterMove3D.GroundNormal.get -> System.Numerics.Vector3
+DotNetGE.Physics3D.CharacterMove3D.OnGround.get -> bool
+DotNetGE.Physics3D.CharacterMove3D.PlaneCount.get -> int
+DotNetGE.Physics3D.CharacterMove3D.Position.get -> System.Numerics.Vector3
+DotNetGE.Physics3D.CharacterMove3D.Velocity.get -> System.Numerics.Vector3
+DotNetGE.Physics3D.Collider3D
+DotNetGE.Physics3D.Collider3D.Asset -> int
+DotNetGE.Physics3D.Collider3D.Body -> DotNetGE.Ecs.Entity
+DotNetGE.Physics3D.Collider3D.Box(System.Numerics.Vector3, System.Numerics.Vector3, float, System.Numerics.Quaternion) -> DotNetGE.Physics3D.Collider3D
+DotNetGE.Physics3D.Collider3D.Capsule(float, float, System.Numerics.Vector3, float) -> DotNetGE.Physics3D.Collider3D
+DotNetGE.Physics3D.Collider3D.Collider3D() -> void
+DotNetGE.Physics3D.Collider3D.ConvexHull(int, float) -> DotNetGE.Physics3D.Collider3D
+DotNetGE.Physics3D.Collider3D.Density -> float
+DotNetGE.Physics3D.Collider3D.Filter -> DotNetGE.Physics.CollisionFilter
+DotNetGE.Physics3D.Collider3D.Flags -> DotNetGE.Physics3D.ColliderFlags3D
+DotNetGE.Physics3D.Collider3D.HalfExtents -> System.Numerics.Vector3
+DotNetGE.Physics3D.Collider3D.HalfHeight -> float
+DotNetGE.Physics3D.Collider3D.LocalPosition -> System.Numerics.Vector3
+DotNetGE.Physics3D.Collider3D.LocalRotation -> System.Numerics.Quaternion
+DotNetGE.Physics3D.Collider3D.Material -> DotNetGE.Physics.PhysicsMaterial
+DotNetGE.Physics3D.Collider3D.Mesh(int) -> DotNetGE.Physics3D.Collider3D
+DotNetGE.Physics3D.Collider3D.Radius -> float
+DotNetGE.Physics3D.Collider3D.Shape -> DotNetGE.Physics3D.ColliderShape3D
+DotNetGE.Physics3D.Collider3D.Sphere(float, System.Numerics.Vector3, float) -> DotNetGE.Physics3D.Collider3D
+DotNetGE.Physics3D.ColliderFlags3D
+DotNetGE.Physics3D.ColliderFlags3D.ContactEvents = 2 -> DotNetGE.Physics3D.ColliderFlags3D
+DotNetGE.Physics3D.ColliderFlags3D.None = 0 -> DotNetGE.Physics3D.ColliderFlags3D
+DotNetGE.Physics3D.ColliderFlags3D.Sensor = 1 -> DotNetGE.Physics3D.ColliderFlags3D
+DotNetGE.Physics3D.ColliderFlags3D.SensorEvents = 4 -> DotNetGE.Physics3D.ColliderFlags3D
+DotNetGE.Physics3D.ColliderShape3D
+DotNetGE.Physics3D.ColliderShape3D.Box = 1 -> DotNetGE.Physics3D.ColliderShape3D
+DotNetGE.Physics3D.ColliderShape3D.Capsule = 2 -> DotNetGE.Physics3D.ColliderShape3D
+DotNetGE.Physics3D.ColliderShape3D.ConvexHull = 3 -> DotNetGE.Physics3D.ColliderShape3D
+DotNetGE.Physics3D.ColliderShape3D.Mesh = 4 -> DotNetGE.Physics3D.ColliderShape3D
+DotNetGE.Physics3D.ColliderShape3D.Sphere = 0 -> DotNetGE.Physics3D.ColliderShape3D
+DotNetGE.Physics3D.CollisionAssets3D
+DotNetGE.Physics3D.CollisionAssets3D.RegisterHull(System.ReadOnlySpan<System.Numerics.Vector3>) -> int
+DotNetGE.Physics3D.CollisionAssets3D.RegisterMesh(System.ReadOnlySpan<System.Numerics.Vector3>, System.ReadOnlySpan<int>) -> int
+DotNetGE.Physics3D.Joint3D
+DotNetGE.Physics3D.Joint3D.BodyA -> DotNetGE.Ecs.Entity
+DotNetGE.Physics3D.Joint3D.BodyB -> DotNetGE.Ecs.Entity
+DotNetGE.Physics3D.Joint3D.Cone(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector3, System.Numerics.Vector3, System.Numerics.Vector3, float) -> DotNetGE.Physics3D.Joint3D
+DotNetGE.Physics3D.Joint3D.ConeHalfAngle -> float
+DotNetGE.Physics3D.Joint3D.Distance(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector3, System.Numerics.Vector3, float) -> DotNetGE.Physics3D.Joint3D
+DotNetGE.Physics3D.Joint3D.Fixed(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector3, System.Numerics.Vector3, System.Numerics.Quaternion) -> DotNetGE.Physics3D.Joint3D
+DotNetGE.Physics3D.Joint3D.Flags -> DotNetGE.Physics3D.JointFlags3D
+DotNetGE.Physics3D.Joint3D.Hinge(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector3, System.Numerics.Vector3, System.Numerics.Vector3) -> DotNetGE.Physics3D.Joint3D
+DotNetGE.Physics3D.Joint3D.Joint3D() -> void
+DotNetGE.Physics3D.Joint3D.Kind -> DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.Joint3D.Length -> float
+DotNetGE.Physics3D.Joint3D.LocalAnchorA -> System.Numerics.Vector3
+DotNetGE.Physics3D.Joint3D.LocalAnchorB -> System.Numerics.Vector3
+DotNetGE.Physics3D.Joint3D.LocalAxisA -> System.Numerics.Vector3
+DotNetGE.Physics3D.Joint3D.LocalAxisB -> System.Numerics.Vector3
+DotNetGE.Physics3D.Joint3D.LocalNormalA -> System.Numerics.Vector3
+DotNetGE.Physics3D.Joint3D.LocalNormalB -> System.Numerics.Vector3
+DotNetGE.Physics3D.Joint3D.Lower -> float
+DotNetGE.Physics3D.Joint3D.MaxMotorForce -> float
+DotNetGE.Physics3D.Joint3D.MotorSpeed -> float
+DotNetGE.Physics3D.Joint3D.Point(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector3, System.Numerics.Vector3) -> DotNetGE.Physics3D.Joint3D
+DotNetGE.Physics3D.Joint3D.ReferenceRotation -> System.Numerics.Quaternion
+DotNetGE.Physics3D.Joint3D.Slider(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector3, System.Numerics.Vector3, System.Numerics.Vector3) -> DotNetGE.Physics3D.Joint3D
+DotNetGE.Physics3D.Joint3D.Upper -> float
+DotNetGE.Physics3D.JointFlags3D
+DotNetGE.Physics3D.JointFlags3D.CollideConnected = 4 -> DotNetGE.Physics3D.JointFlags3D
+DotNetGE.Physics3D.JointFlags3D.Limit = 1 -> DotNetGE.Physics3D.JointFlags3D
+DotNetGE.Physics3D.JointFlags3D.MotorEnabled = 2 -> DotNetGE.Physics3D.JointFlags3D
+DotNetGE.Physics3D.JointFlags3D.None = 0 -> DotNetGE.Physics3D.JointFlags3D
+DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.JointKind3D.Cone = 5 -> DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.JointKind3D.Distance = 4 -> DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.JointKind3D.Fixed = 3 -> DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.JointKind3D.Hinge = 1 -> DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.JointKind3D.Point = 0 -> DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.JointKind3D.Slider = 2 -> DotNetGE.Physics3D.JointKind3D
+DotNetGE.Physics3D.PhysicsException3D
+DotNetGE.Physics3D.PhysicsException3D.PhysicsException3D(string) -> void
+DotNetGE.Physics3D.PhysicsHit3D
+DotNetGE.Physics3D.PhysicsHit3D.Body.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics3D.PhysicsHit3D.Collider.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics3D.PhysicsHit3D.Fraction.get -> float
+DotNetGE.Physics3D.PhysicsHit3D.Normal.get -> System.Numerics.Vector3
+DotNetGE.Physics3D.PhysicsHit3D.PhysicsHit3D() -> void
+DotNetGE.Physics3D.PhysicsHit3D.PhysicsHit3D(DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity, System.Numerics.Vector3, System.Numerics.Vector3, float) -> void
+DotNetGE.Physics3D.PhysicsHit3D.Point.get -> System.Numerics.Vector3
+DotNetGE.Physics3D.PhysicsQueries3D
+DotNetGE.Physics3D.PhysicsQueries3D.CastShape(DotNetGE.Ecs.World, in DotNetGE.Physics3D.Collider3D, in DotNetGE.Physics3D.Pose3D, System.Numerics.Vector3, DotNetGE.Physics.CollisionFilter, out DotNetGE.Physics3D.PhysicsHit3D) -> bool
+DotNetGE.Physics3D.PhysicsQueries3D.ContactEvents(DotNetGE.Ecs.World) -> System.ReadOnlySpan<DotNetGE.Physics.ContactEvent>
+DotNetGE.Physics3D.PhysicsQueries3D.OverlapBox(DotNetGE.Ecs.World, System.Numerics.Vector3, System.Numerics.Vector3, DotNetGE.Physics.CollisionFilter, System.Span<DotNetGE.Physics3D.PhysicsHit3D>) -> int
+DotNetGE.Physics3D.PhysicsQueries3D.OverlapShape(DotNetGE.Ecs.World, in DotNetGE.Physics3D.Collider3D, in DotNetGE.Physics3D.Pose3D, DotNetGE.Physics.CollisionFilter, System.Span<DotNetGE.Physics3D.PhysicsHit3D>) -> int
+DotNetGE.Physics3D.PhysicsQueries3D.RayCastAll(DotNetGE.Ecs.World, System.Numerics.Vector3, System.Numerics.Vector3, DotNetGE.Physics.CollisionFilter, System.Span<DotNetGE.Physics3D.PhysicsHit3D>) -> int
+DotNetGE.Physics3D.PhysicsQueries3D.RayCastClosest(DotNetGE.Ecs.World, System.Numerics.Vector3, System.Numerics.Vector3, DotNetGE.Physics.CollisionFilter, out DotNetGE.Physics3D.PhysicsHit3D) -> bool
+DotNetGE.Physics3D.PhysicsSettings3D
+DotNetGE.Physics3D.PhysicsSettings3D.Default() -> DotNetGE.Physics3D.PhysicsSettings3D
+DotNetGE.Physics3D.PhysicsSettings3D.DisableSimd -> byte
+DotNetGE.Physics3D.PhysicsSettings3D.EnableContinuous -> byte
+DotNetGE.Physics3D.PhysicsSettings3D.EnableSleep -> byte
+DotNetGE.Physics3D.PhysicsSettings3D.Gravity -> System.Numerics.Vector3
+DotNetGE.Physics3D.PhysicsSettings3D.PhysicsSettings3D() -> void
+DotNetGE.Physics3D.PhysicsSettings3D.PositionSteps -> int
+DotNetGE.Physics3D.PhysicsSettings3D.TimeStep -> float
+DotNetGE.Physics3D.PhysicsSettings3D.VelocitySteps -> int
+DotNetGE.Physics3D.PhysicsSystems3D
+DotNetGE.Physics3D.PhysicsSystems3D.All.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+DotNetGE.Physics3D.PhysicsSystems3D.Step.get -> DotNetGE.Systems.SystemDescriptor
+DotNetGE.Physics3D.PhysicsSystems3D.StepName = "Physics3D.Step" -> string
+DotNetGE.Physics3D.Pose3D
+DotNetGE.Physics3D.Pose3D.At(System.Numerics.Vector3) -> DotNetGE.Physics3D.Pose3D
+DotNetGE.Physics3D.Pose3D.At(System.Numerics.Vector3, System.Numerics.Quaternion) -> DotNetGE.Physics3D.Pose3D
+DotNetGE.Physics3D.Pose3D.Pose3D() -> void
+DotNetGE.Physics3D.Pose3D.Position -> System.Numerics.Vector3
+DotNetGE.Physics3D.Pose3D.Rotation -> System.Numerics.Quaternion
