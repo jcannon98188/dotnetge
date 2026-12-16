@@ -1,5 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Replication reads and writes Component values by the generated descriptors, as raw bytes at the offsets they give (no reflection, no raw chunk copies on the wire). -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Core shows its internals to this assembly, among them its copy of the shared UnstableApiAttribute; this project's own copy (src/Directory.Build.props) is the one used. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

@@ -116,6 +116,18 @@
       "host": "tests/DotNetGE.Physics2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Physics2D.Cases.Host.Wasm",
       "expectedCount": 109
+    },
+    {
+      "name": "Net",
+      "host": "tests/DotNetGE.Net.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
+      "expectedCount": 27
+    },
+    {
+      "name": "Net.Conformance.Loopback",
+      "host": "tests/DotNetGE.Net.Loopback.Conformance.Host",
+      "wasmHost": "tests/DotNetGE.Net.Loopback.Conformance.Host.Wasm",
+      "expectedCount": 15
     }
   ]
 }
