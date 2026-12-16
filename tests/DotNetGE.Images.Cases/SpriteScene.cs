@@ -90,7 +90,8 @@ internal sealed class SpriteScene : Scene
         return ReadBack(device, target);
     }
 
-    private static AssetService LoadAtlas(Device device)
+    /// <summary>Bakes the scene's four images into a pixel-art atlas and loads it onto the Device; the GUI scene draws the split image from it too.</summary>
+    internal static AssetService LoadAtlas(Device device)
     {
         var files = new MemoryFiles()
             .AddRgba("sprites/split.png", 8, 8, Split())

@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using DotNetGE.Ecs;
+using DotNetGE.Hosting;
+using DotNetGE.Systems;
+
+namespace DotNetGE.Gui;
+
+/// <summary>
+/// The GUI Service (ADR 0012, ADR 0031): it routes the Frame's input to the GUI trees of a World, keeps Focus, and lays the trees out. A Game creates one, adds <see cref="Systems"/> to its System list and
+/// calls <see cref="Attach"/> on the Game it makes. Everything that must survive a Snapshot (Focus, hover, capture, scroll offsets, values) lives in Components; the Service keeps only the Events of the Frame
+/// and the position of the pointer, so a Recording replayed on a fresh Game reaches the same state.
+/// </summary>
+[UnstableApi]
+public sealed class GuiService
+{
+    /// <summary>The name of the layout System <see cref="Systems"/> returns.</summary>
+    public const string LayoutSystemName = "DotNetGE.Gui.Layout";
+
+    private readonly List<GuiEvent> _events = [];
+    private Game? _game;
+    private World? _world;
+    private GuiRouter? _router;
+
+    /// <summary>The Themes GUI trees take their looks from, by <see cref="GuiRoot.Theme"/>. They are Game configuration, not World state: a Snapshot holds the id, and the Game registers the Themes again when it starts.</summary>
+    public GuiThemeSet Themes { get; } = new();
+
+    /// <summary>The GUI Events of the Frame being run, in the order they happened. The list is cleared when the Frame's input is routed, so read it in the Frame's Phases and copy what you keep.</summary>
+    public IReadOnlyList<GuiEvent> Events => _events;
+
+    /// <summary>The Systems the GUI needs: the layout pass, in the Update Phase, which keeps every <see cref="GuiRect"/> current for the next Frame's routing and for drawing.</summary>
+    public IReadOnlyList<SystemDescriptor> Systems() =>
+    [
+        new SystemDescriptor(
+            LayoutSystemName,
+            Phase.Update,
+            (world, _) =>
+            {
+                var surface = (_game ?? throw new InvalidOperationException("Attach the GuiService to the Game before running it.")).Services.Get<PlatformService>().Request.Surface;
+                var scale = surface.DisplayScale > 0f ? surface.DisplayScale : 1f;
+                GuiLayoutPass.Compute(world, surface.Width / scale, surface.Height / scale);
+            },
+            reads: [GuiNode.Descriptor, GuiBox.Descriptor, GuiRoot.Descriptor],
+            writes: [GuiRect.Descriptor, GuiScroll.Descriptor],
+            isExclusive: true),
+    ];
+
+    /// <summary>Connects the Service to a Game: it takes the Game's Input Service's router, so a press the GUI consumes never reaches the Game, and it registers itself in the Game's Services.</summary>
+    /// <param name="game">The Game.</param>
+    /// <param name="world">The World that holds the GUI trees; the Game's first World when omitted.</param>
+    public void Attach(Game game, World? world = null)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (_game is not null)
+        {
+            throw new InvalidOperationException("The GuiService is already attached to a Game.");
+        }
+
+        _game = game;
+        _world = world ?? game.World;
+        _router = new GuiRouter(game, _world, _events);
+        game.Services.Add(this);
+        game.Input.GuiRouter = _router.Route;
+    }
+}

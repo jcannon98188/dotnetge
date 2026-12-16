@@ -16,7 +16,7 @@
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 92
+      "expectedCount": 110
     },
     {
       "name": "Platform.Headless",
@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 28,
+      "expectedCount": 40,
       "hardware": true
     },
     {
@@ -86,7 +86,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 34
+      "expectedCount": 47
     },
     {
       "name": "Renderer2D",
@@ -101,10 +101,22 @@
       "expectedCount": 37
     },
     {
+      "name": "Renderer3D",
+      "host": "tests/DotNetGE.Renderer3D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
+      "expectedCount": 34
+    },
+    {
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
-      "expectedCount": 40
+      "expectedCount": 66
+    },
+    {
+      "name": "GuiRenderer",
+      "host": "tests/DotNetGE.Gui.Renderer.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Gui.Renderer.Cases.Host.Wasm",
+      "expectedCount": 24
     },
     {
       "name": "TextShaping",
@@ -168,7 +180,7 @@
       "name": "Input",
       "host": "tests/DotNetGE.Input.Cases.Host",
       "wasmHost": "tests/DotNetGE.Input.Cases.Host.Wasm",
-      "expectedCount": 73
+      "expectedCount": 74
     },
     {
       "name": "Scenes",

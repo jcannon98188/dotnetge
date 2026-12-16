@@ -8,3 +8,6 @@ tests/corpus/** text eol=lf
 src/Renderer2D/SpriteShader.cs text eol=lf
 src/Particles/ParticleKernel.cs text eol=lf
 src/Particles/ParticleDrawShader.cs text eol=lf
+src/Gui.Renderer/GuiShader.cs text eol=lf
+src/Renderer3D/PbrShader.cs text eol=lf
+src/Renderer3D/ShadowShader.cs text eol=lf

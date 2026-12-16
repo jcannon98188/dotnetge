@@ -1,0 +1,8 @@
+{
+  "tolerances": {
+    "clipped-uv": {
+      "value": 0.000001,
+      "reason": "A quad cut by a clip rectangle has its texture coordinates cut by the same fractions, computed in single precision from pixel coordinates of a few hundred. The expected values are exact binary fractions, so what is left is the rounding of a division and a multiply-add: a few times 1e-8 on values near 1, and a millionth is the smallest margin that does not flake."
+    }
+  }
+}
