@@ -749,10 +749,12 @@ internal sealed class Mf2Message
         var declared = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var index = 0; index < message.Declarations.Count; index++)
         {
-            if (!declared.TryAdd(message.Declarations[index].Name, index))
+            if (declared.ContainsKey(message.Declarations[index].Name))
             {
                 throw new Mf2Exception("duplicate-declaration", message.Declarations[index].Name);
             }
+
+            declared.Add(message.Declarations[index].Name, index);
         }
 
         for (var index = 0; index < message.Declarations.Count; index++)

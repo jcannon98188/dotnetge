@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
+    <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
     <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

@@ -11,35 +11,6 @@ public static class AssetStringTableCases
 {
     private const ulong BuildId = 0x5354524E47UL;
 
-    private sealed class ArrayArea : IContentArea
-    {
-        private readonly Dictionary<string, byte[]> _files = new(StringComparer.Ordinal);
-
-        public void Add(string name, byte[] data) => _files[name] = data;
-
-        public IContentRead Read(string name, long offset, int length)
-        {
-            if (!_files.TryGetValue(name, out var file))
-            {
-                return new Done(null, "There is no file '" + name + "'.");
-            }
-
-            var count = length < 0 ? file.Length - (int)offset : length;
-            var data = new byte[count];
-            Array.Copy(file, (int)offset, data, 0, count);
-            return new Done(data, string.Empty);
-        }
-
-        private sealed class Done(byte[]? data, string error) : IContentRead
-        {
-            public byte[] Data { get; } = data ?? [];
-
-            public string Error { get; } = error;
-
-            public ContentReadStatus Poll() => data is null ? ContentReadStatus.Failed : ContentReadStatus.Complete;
-        }
-    }
-
     private static byte[] Bake(string table, string locale, string text)
     {
         var problems = new List<KeyValuePair<int, string>>();

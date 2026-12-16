@@ -69,3 +69,42 @@ DotNetGE.Text.Unicode.Segmentation.WordBoundaries(System.ReadOnlySpan<char>, Sys
 [unstable] DotNetGE.Localisation.StringTableLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Localisation.StringTable
 [unstable] DotNetGE.Localisation.StringTableLoader.Kind.get -> string
 [unstable] DotNetGE.Localisation.StringTableLoader.StringTableLoader() -> void
+[unstable] DotNetGE.Text.Fonts.FontAsset
+[unstable] DotNetGE.Text.Fonts.FontAsset.HasGlyph(int) -> bool
+[unstable] DotNetGE.Text.Fonts.FontAsset.NumGlyphs.get -> int
+[unstable] DotNetGE.Text.Fonts.FontAsset.UnitsPerEm.get -> int
+[unstable] DotNetGE.Text.Fonts.FontFamily
+[unstable] DotNetGE.Text.Fonts.FontFamily.Faces.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Text.Fonts.FontFamilyFace>
+[unstable] DotNetGE.Text.Fonts.FontFamily.Pick(int, bool) -> DotNetGE.Text.Fonts.FontFamilyFace
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.Equals(DotNetGE.Text.Fonts.FontFamilyFace) -> bool
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.Equals(object?) -> bool
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.Font.get -> DotNetGE.Assets.AssetRef<DotNetGE.Text.Fonts.FontAsset>
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.FontFamilyFace() -> void
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.FontFamilyFace(DotNetGE.Assets.AssetRef<DotNetGE.Text.Fonts.FontAsset>, int, bool) -> void
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.GetHashCode() -> int
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.Italic.get -> bool
+[unstable] DotNetGE.Text.Fonts.FontFamilyFace.Weight.get -> int
+[unstable] DotNetGE.Text.Fonts.FontFamilyLoader
+[unstable] DotNetGE.Text.Fonts.FontFamilyLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Text.Fonts.FontFamily
+[unstable] DotNetGE.Text.Fonts.FontFamilyLoader.FontFamilyLoader() -> void
+[unstable] DotNetGE.Text.Fonts.FontFamilyLoader.Kind.get -> string
+[unstable] DotNetGE.Text.Fonts.FontLoader
+[unstable] DotNetGE.Text.Fonts.FontLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Text.Fonts.FontAsset
+[unstable] DotNetGE.Text.Fonts.FontLoader.FontLoader() -> void
+[unstable] DotNetGE.Text.Fonts.FontLoader.Kind.get -> string
+[unstable] DotNetGE.Text.Fonts.FontStack
+[unstable] DotNetGE.Text.Fonts.FontStack.Entries.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Text.Fonts.FontStackEntry>
+[unstable] DotNetGE.Text.Fonts.FontStack.ForLocale(string) -> System.Collections.Generic.List<DotNetGE.Text.Fonts.FontStackEntry>
+[unstable] DotNetGE.Text.Fonts.FontStackEntry
+[unstable] DotNetGE.Text.Fonts.FontStackEntry.AppliesTo(string) -> bool
+[unstable] DotNetGE.Text.Fonts.FontStackEntry.Asset.get -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Text.Fonts.FontStackEntry.Family.get -> DotNetGE.Assets.AssetRef<DotNetGE.Text.Fonts.FontFamily>
+[unstable] DotNetGE.Text.Fonts.FontStackEntry.Font.get -> DotNetGE.Assets.AssetRef<DotNetGE.Text.Fonts.FontAsset>
+[unstable] DotNetGE.Text.Fonts.FontStackEntry.FontStackEntry() -> void
+[unstable] DotNetGE.Text.Fonts.FontStackEntry.IsBareFont.get -> bool
+[unstable] DotNetGE.Text.Fonts.FontStackEntry.Locales.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Text.Fonts.FontStackLoader
+[unstable] DotNetGE.Text.Fonts.FontStackLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Text.Fonts.FontStack
+[unstable] DotNetGE.Text.Fonts.FontStackLoader.FontStackLoader() -> void
+[unstable] DotNetGE.Text.Fonts.FontStackLoader.Kind.get -> string
