@@ -157,6 +157,7 @@ DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
 [unstable] DotNetGE.Gui.GuiEventKind.FocusChanged = 3 -> DotNetGE.Gui.GuiEventKind
 [unstable] DotNetGE.Gui.GuiEventKind.InputRejected = 4 -> DotNetGE.Gui.GuiEventKind
 [unstable] DotNetGE.Gui.GuiEventKind.TextCommitted = 2 -> DotNetGE.Gui.GuiEventKind
+[unstable] DotNetGE.Gui.GuiEventKind.TweenFinished = 5 -> DotNetGE.Gui.GuiEventKind
 [unstable] DotNetGE.Gui.GuiEventKind.ValueChanged = 1 -> DotNetGE.Gui.GuiEventKind
 [unstable] DotNetGE.Gui.GuiImage
 [unstable] DotNetGE.Gui.GuiImage.GuiImage() -> void
@@ -280,6 +281,36 @@ DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
 [unstable] DotNetGE.Gui.GuiThemeSet.Default.set -> void
 [unstable] DotNetGE.Gui.GuiThemeSet.Get(ulong) -> DotNetGE.Gui.GuiTheme
 [unstable] DotNetGE.Gui.GuiThemeSet.GuiThemeSet() -> void
+[unstable] DotNetGE.Gui.GuiTransform
+[unstable] DotNetGE.Gui.GuiTransform.GuiTransform() -> void
+[unstable] DotNetGE.Gui.GuiTransform.Offset -> System.Numerics.Vector2
+[unstable] DotNetGE.Gui.GuiTransform.Scale -> System.Numerics.Vector2
+[unstable] DotNetGE.Gui.GuiTween
+[unstable] DotNetGE.Gui.GuiTween.Create(DotNetGE.Gui.GuiTweenProperty, System.Numerics.Vector2, System.Numerics.Vector2, double, DotNetGE.Sampling.CubicBezierEasing, double) -> DotNetGE.Gui.GuiTween
+[unstable] DotNetGE.Gui.GuiTween.Create(DotNetGE.Gui.GuiTweenProperty, System.Numerics.Vector2, System.Numerics.Vector2, double, DotNetGE.Sampling.EasingKind, double) -> DotNetGE.Gui.GuiTween
+[unstable] DotNetGE.Gui.GuiTween.Curve -> System.Numerics.Vector4
+[unstable] DotNetGE.Gui.GuiTween.Delay -> double
+[unstable] DotNetGE.Gui.GuiTween.Duration -> double
+[unstable] DotNetGE.Gui.GuiTween.Easing -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Gui.GuiTween.Elapsed -> double
+[unstable] DotNetGE.Gui.GuiTween.Flags -> DotNetGE.Gui.GuiTweenFlags
+[unstable] DotNetGE.Gui.GuiTween.From -> System.Numerics.Vector2
+[unstable] DotNetGE.Gui.GuiTween.GuiTween() -> void
+[unstable] DotNetGE.Gui.GuiTween.Property -> DotNetGE.Gui.GuiTweenProperty
+[unstable] DotNetGE.Gui.GuiTween.To -> System.Numerics.Vector2
+[unstable] DotNetGE.Gui.GuiTweenFlags
+[unstable] DotNetGE.Gui.GuiTweenFlags.CubicBezier = 1 -> DotNetGE.Gui.GuiTweenFlags
+[unstable] DotNetGE.Gui.GuiTweenFlags.None = 0 -> DotNetGE.Gui.GuiTweenFlags
+[unstable] DotNetGE.Gui.GuiTweenProperty
+[unstable] DotNetGE.Gui.GuiTweenProperty.Offset = 1 -> DotNetGE.Gui.GuiTweenProperty
+[unstable] DotNetGE.Gui.GuiTweenProperty.Opacity = 0 -> DotNetGE.Gui.GuiTweenProperty
+[unstable] DotNetGE.Gui.GuiTweenProperty.Scale = 2 -> DotNetGE.Gui.GuiTweenProperty
+[unstable] DotNetGE.Gui.GuiTweens
+[unstable] DotNetGE.Gui.GuiTweens.MinValue = 1E-06 -> float
+[unstable] DotNetGE.Gui.GuiTweens.Start(DotNetGE.Ecs.World, DotNetGE.Ecs.Entity, in DotNetGE.Gui.GuiTween) -> void
+[unstable] DotNetGE.Gui.GuiTweens.SystemName = "DotNetGE.Gui.Tweens" -> string
+[unstable] DotNetGE.Gui.GuiTweens.Update(DotNetGE.Ecs.World, double, System.Collections.Generic.List<DotNetGE.Gui.GuiEvent>) -> void
+[unstable] DotNetGE.Gui.GuiTweens.ValueAt(in DotNetGE.Gui.GuiTween, double) -> System.Numerics.Vector2
 [unstable] DotNetGE.Gui.GuiValue
 [unstable] DotNetGE.Gui.GuiValue.GuiValue() -> void
 [unstable] DotNetGE.Gui.GuiValue.Max -> float

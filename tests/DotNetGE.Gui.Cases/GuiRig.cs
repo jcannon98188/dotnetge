@@ -25,6 +25,7 @@ public sealed class GuiHost
         var systems = new List<SystemDescriptor>
         {
             new("Probe.Input", Phase.Input, (_, _) => InputPhaseNote?.Invoke()),
+            new("Probe.GameClock", Phase.Update, (_, _) => GameSeconds += Game!.Services.Get<TimeService>().Delta.TotalSeconds * GameTimeScale),
             new("Probe.Update", Phase.Update, (_, _) =>
             {
                 Events.AddRange(Gui.Events);
@@ -86,6 +87,12 @@ public sealed class GuiHost
     public List<RoutedEvent> GameSaw { get; } = [];
 
     public Action? InputPhaseNote { get; set; }
+
+    /// <summary>How fast the game's own clock runs: 1 is real time, 0 is a paused game. The Time Service has no scale yet, so the Cases model one: <see cref="GameSeconds"/> counts the time a game System would see.</summary>
+    public double GameTimeScale { get; set; } = 1;
+
+    /// <summary>Seconds of game time so far: each Frame's real <c>Delta</c> times <see cref="GameTimeScale"/>.</summary>
+    public double GameSeconds { get; private set; }
 
     private static LayoutStyle Row(float height)
     {
