@@ -16,7 +16,46 @@ internal static class Fixtures
     /// A model of four meshes that are each the unit quad (x and y from 0 to 1, facing +Z): "Copper" and "Steel" are opaque with a material of their own name, "Glass" blends with its material,
     /// and "Pair" has two submeshes, the first copper and the second steel.
     /// </summary>
-    public static BakedModels Scene()
+    public static BakedModels Scene() => Scene(null);
+
+    /// <summary>The scene, and a skin for the quad (<see cref="Skin"/>) baked beside it and loaded as <see cref="BakedModels.Skin"/>.</summary>
+    public static BakedModels SkinnedScene() => Scene(BakedModels.WithSkin(Skin()));
+
+    /// <summary>
+    /// A skin for the unit quad's four vertices with three joints and two morph targets: the vertices follow joints (0, 1), (1, 2), (2) and (0, 2, 1) with weights that sum to one, target 0 moves every vertex by
+    /// (0.1, 0.2, 0.3) times its vertex number plus one and target 1 moves it by (0, 0, -1), and the normal deltas are the position deltas times ten.
+    /// </summary>
+    public static SkinAsset Skin()
+    {
+        ushort[] joints = [0, 1, 0, 0, 1, 2, 0, 0, 2, 0, 0, 0, 0, 2, 1, 0];
+        float[] weights = [0.75f, 0.25f, 0, 0, 0.5f, 0.5f, 0, 0, 1, 0, 0, 0, 0.5f, 0.25f, 0.25f, 0];
+        var positions = new float[2 * 4 * 3];
+        for (var v = 0; v < 4; v++)
+        {
+            positions[(v * 3) + 0] = 0.1f * (v + 1);
+            positions[(v * 3) + 1] = 0.2f * (v + 1);
+            positions[(v * 3) + 2] = 0.3f * (v + 1);
+            positions[(4 * 3) + (v * 3) + 2] = -1;
+        }
+
+        var normals = new float[positions.Length];
+        for (var i = 0; i < normals.Length; i++)
+        {
+            normals[i] = positions[i] * 10;
+        }
+
+        return new SkinAsset(4, joints, weights, 2, positions, normals);
+    }
+
+    /// <summary>Three joint matrices that differ in every element a Case could confuse.</summary>
+    public static Matrix4x4[] Palette() =>
+    [
+        Matrix4x4.CreateTranslation(1, 2, 3),
+        Matrix4x4.CreateRotationY(0.5f) * Matrix4x4.CreateTranslation(4, 5, 6),
+        Matrix4x4.CreateScale(2, 3, 4) * Matrix4x4.CreateTranslation(7, 8, 9),
+    ];
+
+    private static BakedModels Scene(Action<DotNetGE.Content.Build.BakeRequest>? configure)
     {
         var b = new GltfBuilder();
         var position = b.Floats(GltfBuilder.QuadPositions, "VEC3");
@@ -30,7 +69,7 @@ internal static class Fixtures
         b.Mesh("Steel", Quad(steel));
         b.Mesh("Glass", Quad(glass));
         b.Mesh("Pair", Quad(copper), Quad(steel));
-        return BakedModels.Load(Path, b.ToGltf(), new MemoryFiles());
+        return BakedModels.Load(Path, b.ToGltf(), new MemoryFiles(), null, configure);
     }
 
     public static WorldTransform Identity => new() { Matrix = Matrix4x4.Identity };

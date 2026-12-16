@@ -360,3 +360,59 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.TransientTexturePool.RentedCount.get -> int
 [unstable] DotNetGE.Graphics.TransientTexturePool.Return(DotNetGE.Rhi.TextureHandle) -> void
 [unstable] DotNetGE.Graphics.TransientTexturePool.TransientTexturePool(DotNetGE.Rhi.Device, int) -> void
+[unstable] DotNetGE.Graphics.MorphWeights
+[unstable] DotNetGE.Graphics.MorphWeights.Capacity = 8 -> int
+[unstable] DotNetGE.Graphics.MorphWeights.MorphWeights() -> void
+[unstable] DotNetGE.Graphics.MorphWeights.W0 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.W1 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.W2 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.W3 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.W4 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.W5 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.W6 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.W7 -> float
+[unstable] DotNetGE.Graphics.MorphWeights.this[int].get -> float
+[unstable] DotNetGE.Graphics.MorphWeights.this[int].set -> void
+[unstable] DotNetGE.Graphics.SkinAsset
+[unstable] DotNetGE.Graphics.SkinAsset.HasJoints.get -> bool
+[unstable] DotNetGE.Graphics.SkinAsset.HasMorphNormals.get -> bool
+[unstable] DotNetGE.Graphics.SkinAsset.Influences = 4 -> int
+[unstable] DotNetGE.Graphics.SkinAsset.Joints.get -> System.ReadOnlySpan<ushort>
+[unstable] DotNetGE.Graphics.SkinAsset.MaxMorphTargets = 8 -> int
+[unstable] DotNetGE.Graphics.SkinAsset.MorphReach(int) -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.SkinAsset.MorphTargetCount.get -> int
+[unstable] DotNetGE.Graphics.SkinAsset.NormalDeltas.get -> System.ReadOnlySpan<float>
+[unstable] DotNetGE.Graphics.SkinAsset.PositionDeltas.get -> System.ReadOnlySpan<float>
+[unstable] DotNetGE.Graphics.SkinAsset.SkinAsset(int, System.ReadOnlySpan<ushort>, System.ReadOnlySpan<float>, int, System.ReadOnlySpan<float>, System.ReadOnlySpan<float>) -> void
+[unstable] DotNetGE.Graphics.SkinAsset.UsedJoints.get -> System.ReadOnlySpan<ushort>
+[unstable] DotNetGE.Graphics.SkinAsset.VertexCount.get -> int
+[unstable] DotNetGE.Graphics.SkinAsset.Weights.get -> System.ReadOnlySpan<float>
+[unstable] DotNetGE.Graphics.SkinDataException
+[unstable] DotNetGE.Graphics.SkinDataException.SkinDataException(string) -> void
+[unstable] DotNetGE.Graphics.SkinFormat
+[unstable] DotNetGE.Graphics.SkinFormat.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Graphics.SkinAsset
+[unstable] DotNetGE.Graphics.SkinFormat.Encode(DotNetGE.Graphics.SkinAsset) -> byte[]
+[unstable] DotNetGE.Graphics.SkinFormat.Kind = "skin" -> string
+[unstable] DotNetGE.Graphics.SkinLoader
+[unstable] DotNetGE.Graphics.SkinLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Graphics.SkinAsset
+[unstable] DotNetGE.Graphics.SkinLoader.Kind.get -> string
+[unstable] DotNetGE.Graphics.SkinLoader.SkinLoader() -> void
+[unstable] DotNetGE.Graphics.SkinPalette
+[unstable] DotNetGE.Graphics.SkinPalette.Joints.get -> System.Numerics.Matrix4x4[]
+[unstable] DotNetGE.Graphics.SkinPalette.Joints.init -> void
+[unstable] DotNetGE.Graphics.SkinPalette.Morph.get -> float[]
+[unstable] DotNetGE.Graphics.SkinPalette.Morph.init -> void
+[unstable] DotNetGE.Graphics.SkinPalette.SkinPalette() -> void
+[unstable] DotNetGE.Graphics.SkinPalette.SkinPalette(System.Numerics.Matrix4x4[], float[]) -> void
+[unstable] DotNetGE.Graphics.SkinPalettes
+[unstable] DotNetGE.Graphics.SkinPalettes.Count.get -> int
+[unstable] DotNetGE.Graphics.SkinPalettes.Of(DotNetGE.Ecs.World) -> DotNetGE.Graphics.SkinPalettes
+[unstable] DotNetGE.Graphics.SkinPalettes.Publish(DotNetGE.Ecs.Entity, System.Numerics.Matrix4x4[], float[]) -> void
+[unstable] DotNetGE.Graphics.SkinPalettes.Remove(DotNetGE.Ecs.Entity) -> void
+[unstable] DotNetGE.Graphics.SkinPalettes.Skeletons.get -> System.Collections.Generic.IEnumerable<DotNetGE.Ecs.Entity>
+[unstable] DotNetGE.Graphics.SkinPalettes.SkinPalettes() -> void
+[unstable] DotNetGE.Graphics.SkinPalettes.TryGet(DotNetGE.Ecs.Entity, out DotNetGE.Graphics.SkinPalette) -> bool
+[unstable] DotNetGE.Graphics.SkinnedMesh
+[unstable] DotNetGE.Graphics.SkinnedMesh.Skeleton -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Graphics.SkinnedMesh.Skin -> DotNetGE.Assets.AssetRef<DotNetGE.Graphics.SkinAsset>
+[unstable] DotNetGE.Graphics.SkinnedMesh.SkinnedMesh() -> void
