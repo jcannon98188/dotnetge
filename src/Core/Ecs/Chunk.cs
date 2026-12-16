@@ -40,6 +40,25 @@ public sealed unsafe class Chunk
     public ReadOnlySpan<byte> Memory => new(Base, Size);
 
     /// <summary>
+    /// The bytes of one row of the column of <paramref name="descriptor"/>: the Component value of the Entity in <paramref name="row"/>, in the layout its
+    /// <see cref="ComponentDescriptor.Fields"/> describe. It is for tools that show a value without knowing its type, such as the Debug UI's Entity browser. The span is
+    /// valid until the next structural change.
+    /// </summary>
+    /// <param name="descriptor">The Component.</param>
+    /// <param name="row">The row, from 0 up to <see cref="Count"/>.</param>
+    /// <exception cref="InvalidOperationException">The archetype has no such Component, or it is a Tag.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> is not a used row.</exception>
+    [UnstableApi]
+    public ReadOnlySpan<byte> GetRowBytes(ComponentDescriptor descriptor, int row)
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+        var offset = Archetype.ColumnOffset(descriptor);
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Count);
+        return new ReadOnlySpan<byte>(Base + offset + (row * descriptor.Size), descriptor.Size);
+    }
+
+    /// <summary>
     /// The Change Version of the column of <paramref name="descriptor"/> (ADR 0013): the World's version counter when the column was last
     /// possibly written. It is a conservative stamp, so a column can report a version later than its last real write, never earlier.
     /// </summary>

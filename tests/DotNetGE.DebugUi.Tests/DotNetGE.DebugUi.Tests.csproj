@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests that the Debug UI is a dev tool (MSTest, ADR 0012, ADR 0020): it is compiled only where DOTNETGE_DEBUGUI is defined (every configuration but
+    Release, see DotNetGE.Sdk.props), and a real Release build of DotNetGE.DebugUi has none of it. The portable Cases (DotNetGE.DebugUi.Cases) cover what it does.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_DEBUGUI</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\DebugUi\DotNetGE.DebugUi.csproj" />
+  </ItemGroup>
+</Project>

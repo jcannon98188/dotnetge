@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using DotNetGE.Ecs;
 using DotNetGE.Testing.Cases;
 
@@ -19,6 +20,57 @@ public static class ComponentCases
         Assert.Equal(0, Marker.Descriptor.Size);
         Assert.NotEqual(Marker.Descriptor.StableId, Frozen.Descriptor.StableId);
         Assert.Equal(9, GeneratedComponents.All.Count);
+    }
+
+    [Case]
+    public static void A_chunk_row_gives_the_bytes_of_one_Components_value_for_a_tool_that_decodes_them_by_field()
+    {
+        using var world = new World();
+        var first = world.Create();
+        world.Add(first, new Position { X = 3, Y = -4 });
+        world.Add(first, new Velocity { Dx = 0.5f, Dy = -2f, Dz = 8f });
+        var second = world.Create();
+        world.Add(second, new Position { X = 700, Y = 9 });
+        world.Add(second, new Velocity { Dx = 1.5f, Dy = 0f, Dz = 0f });
+        var chunk = ChunkHolding(world, first);
+        var row = 0;
+        while (chunk.Entities[row] != second)
+        {
+            row++;
+        }
+
+        var position = chunk.GetRowBytes(Position.Descriptor, row);
+        var velocity = chunk.GetRowBytes(Velocity.Descriptor, row);
+
+        Assert.Equal(Position.Descriptor.Size, position.Length);
+        Assert.Equal("X", Position.Descriptor.Fields[0].Name);
+        Assert.Equal(700, BinaryPrimitives.ReadInt32LittleEndian(position[Position.Descriptor.Fields[0].Offset..]));
+        Assert.Equal(9, BinaryPrimitives.ReadInt32LittleEndian(position[Position.Descriptor.Fields[1].Offset..]));
+        Assert.Equal(Velocity.Descriptor.Size, velocity.Length);
+        Assert.Equal(1.5f, BinaryPrimitives.ReadSingleLittleEndian(velocity[Velocity.Descriptor.Fields[0].Offset..]));
+        var other = row == 0 ? 1 : 0;
+        Assert.Equal(3, BinaryPrimitives.ReadInt32LittleEndian(chunk.GetRowBytes(Position.Descriptor, other)[Position.Descriptor.Fields[0].Offset..]), "the other row holds the other Entity's value");
+        Assert.Throws<InvalidOperationException>(() => _ = chunk.GetRowBytes(Health.Descriptor, 0).Length);
+        Assert.Throws<InvalidOperationException>(() => _ = chunk.GetRowBytes(Marker.Descriptor, 0).Length);
+        Assert.Throws<ArgumentOutOfRangeException>(() => _ = chunk.GetRowBytes(Position.Descriptor, 2).Length);
+        Assert.Throws<ArgumentOutOfRangeException>(() => _ = chunk.GetRowBytes(Position.Descriptor, -1).Length);
+    }
+
+    private static Chunk ChunkHolding(World world, Entity entity)
+    {
+        for (var a = 0; a < world.ArchetypeCount; a++)
+        {
+            var archetype = world.GetArchetype(a);
+            for (var c = 0; c < archetype.ChunkCount; c++)
+            {
+                if (archetype.GetChunk(c).Entities.Contains(entity))
+                {
+                    return archetype.GetChunk(c);
+                }
+            }
+        }
+
+        throw new InvalidOperationException("No chunk holds the Entity.");
     }
 
     [Case]

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -224,6 +225,79 @@ public static class GuiRendererCases
         Assert.Near(50f, (middleSpan.Left + middleSpan.Right) * 0.5f, 3f, "centred text is about the middle of its box (the ink is a little off the advance width)");
         Assert.True(middleSpan.Left > plainSpan.Left + 20f, "and further right than the same text at the left");
         Assert.True(cut.Count < plain.Count && cut.All(q => q.Rect.Z <= 3f), "a clip at x = 3 leaves only the part of H that is inside it");
+    }
+
+    [Case]
+    public static void Literal_text_is_drawn_as_the_same_quads_as_stored_text_and_adds_nothing_to_the_store()
+    {
+        var fonts = Resources.Fonts();
+        var stage = Stage.Create(Fixtures.OnePage(), fonts);
+        using var world = new World();
+        var bounds = new GuiPixelRect(10f, 10f, 100f, 30f);
+        var stored = Stage.Quads(stage.Draw([Fixtures.Words(world.Text.Create("Hi"), bounds, Red, 20f)], world).Frame);
+        var held = world.Text.Count;
+
+        var (frame, stats) = stage.Draw([Fixtures.Literal("Hi", bounds, Red, 20f)], world);
+
+        Assert.Equal(2, stored.Count, "H and i, by the glyph count of the word rather than by the renderer under test");
+        Assert.SequenceEqual(stored, Stage.Quads(frame), "text carried by the command is laid out and drawn exactly like text of the store");
+        Assert.Equal(new GuiRenderStats(Quads: 2, Batches: 1, MissingGlyphs: 0), stats);
+        Assert.Equal(held, world.Text.Count, "the Debug UI has no World to keep text in, so drawing it must not store anything");
+
+        var (centred, _) = stage.Draw([Fixtures.Literal("Hi", new GuiPixelRect(0f, 0f, 100f, 30f), Red, 20f, placement: GuiTextPlacement.Center)], world);
+        var span = Stage.Quads(centred);
+        Assert.Near(50f, (span.Min(q => q.Rect.X) + span.Max(q => q.Rect.Z)) * 0.5f, 3f, "placement works for literal text too");
+    }
+
+    [Case]
+    public static void A_command_with_neither_a_handle_nor_a_literal_draws_no_text()
+    {
+        var stage = Stage.Create(Fixtures.OnePage(), Resources.Fonts());
+        using var world = new World();
+        var nothing = new GuiDrawCommand(GuiDrawKind.Text, default, new GuiPixelRect(0f, 0f, 100f, 30f), Fixtures.Unclipped, Red, TextSize: 20f);
+
+        var (_, stats) = stage.Draw([nothing], world);
+
+        Assert.Equal(new GuiRenderStats(0, 0, 0), stats);
+    }
+
+    [Case]
+    public static void A_command_source_adds_its_commands_after_the_GUIs_in_the_same_pass()
+    {
+        var stage = Stage.Create(Fixtures.OnePage());
+        var themes = Fixtures.Themes();
+        var (world, root) = Fixtures.Tree(200f, 100f);
+        GuiNodes.Create(world, root, GuiRole.Button, Fixtures.Row(40f));
+        Fixtures.Layout(world);
+        var seen = new List<(World World, float Scale, int Before)>();
+        var overlay = new FakeSource(
+            (w, scale, into) =>
+            {
+                seen.Add((w, scale, into.Count));
+                into.Add(Fixtures.Solid(new GuiPixelRect(5f, 5f, 10f, 10f), Red));
+            });
+        var system = GuiSystems.Create(stage.Renderer, themes, stage.Rig.Assets, () => (stage.Target, 2f), commandSources: [overlay]).Single();
+
+        system.Run(world, null);
+        stage.Device.EndFrame();
+
+        var frame = stage.Rig.Backend.LastFrame;
+        Assert.Equal(1, frame.Of(Opcode.BeginRenderPass).Count, "the GUI and the overlay are one pass, as ADR 0012 says");
+        var quads = Stage.Quads(frame);
+        Assert.Equal(3, quads.Count, "the root, the button and the overlay's rectangle");
+        Assert.Equal(new Vector4(5f, 5f, 15f, 15f), quads[2].Rect, "the overlay is drawn over the GUI");
+        Assert.Equal(Red, quads[2].Color);
+        Assert.Equal(1, seen.Count, "the source is asked once a frame");
+        var call = seen[0];
+        Assert.True(ReferenceEquals(world, call.World), "the source is given the World being drawn");
+        Assert.Equal(2f, call.Scale, "and the display scale of the target");
+        Assert.Equal(2, call.Before, "and the list the GUI already filled");
+        world.Dispose();
+    }
+
+    private sealed class FakeSource(Action<World, float, List<GuiDrawCommand>> append) : IGuiCommandSource
+    {
+        public void Append(World world, float displayScale, List<GuiDrawCommand> commands) => append(world, displayScale, commands);
     }
 
     [Case]

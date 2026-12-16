@@ -1300,6 +1300,7 @@ DotNetGE.Localisation.StringKey.operator ==(DotNetGE.Localisation.StringKey, Dot
 [unstable] DotNetGE.Input.InputRouter.Invoke(in DotNetGE.Hosting.InputBatch, DotNetGE.Input.InputConsumption) -> void
 [unstable] DotNetGE.Input.InputService.GuiRouter.get -> DotNetGE.Input.InputRouter?
 [unstable] DotNetGE.Input.InputService.GuiRouter.set -> void
+[unstable] DotNetGE.Ecs.Chunk.GetRowBytes(DotNetGE.Ecs.ComponentDescriptor, int) -> System.ReadOnlySpan<byte>
 [unstable] DotNetGE.Hosting.IAudioPull
 [unstable] DotNetGE.Hosting.IAudioPull.Pull(System.Span<float>, int) -> void
 [unstable] DotNetGE.Hosting.IAudioSink

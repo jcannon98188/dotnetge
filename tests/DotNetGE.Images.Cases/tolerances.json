@@ -168,6 +168,18 @@
       "value": 3,
       "reason": "As pbr-channel; the shadow map is a float depth the shader compares with a bias, so a texel in the penumbra of the 3 by 3 filter may be one ninth of the sun lighter or darker on another adapter, which is why the shadow's edge has its own fraction below."
     },
+    "debugui-channel": {
+      "value": 2,
+      "reason": "Every rectangle of the Debug UI scene is a flat colour (some with an alpha that is blended in floating point over what is behind them) written to a non-sRGB target, and a glyph's coverage is read from an 8-bit texel, so a texel should match exactly; adapters may round a blend by a step or two. Measured: the golden recorded on Mesa lavapipe and the same scene drawn on an NVIDIA RTX 2060 SUPER differ in 23447 of 172672 texels (blended glyph coverage and translucent windows) by at most 2 steps, so 2 is the least that passes on both."
+    },
+    "debugui-edge-fraction": {
+      "value": 0.002,
+      "reason": "Every window edge falls on a whole pixel and so does every bar's left and right edge (eight bars of 26 in the graph's 208), but a bar's top is a fraction of a pixel (its height is its Frame time over 33.3 ms of 40 units), so rasterizers must agree on which texels they cover, and glyph quads are placed from integer-sized texels; 0.002 of the 172672 texels is 345 texels, a few percent of the roughly 3000 texels along the edges of rectangles and a few thousand of glyph edges, and it rejects a shifted window, a lost clip, a moved bar or a moved glyph but not one rasterizer's rounding of a blended texel."
+    },
+    "debugui-probe": {
+      "value": 2,
+      "reason": "The expected texels are worked out by hand from the colours the service draws with (see DebugUiService) blended in floating point over black, a window over the clear colour and a title bar, a graph and a button over the window, and written as 8-bit channels, which the Backend rounds; two steps cover the rounding of the blends that are stacked."
+    },
     "pbr-shadow-edge-fraction": {
       "value": 0.015,
       "reason": "The edges of the shape pbr-edge-fraction covers, and the edge of the shadow on the ground, whose texels depend on how the adapter rasterizes the shadow map's triangles and rounds the depth it stores; 0.015 of the 19200 texels is 288 texels, a few hundred more than the edges alone, and a lost shadow, a shadow moved by a texel of the map or acne on a lit surface would change thousands."

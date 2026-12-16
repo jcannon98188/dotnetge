@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: FLAC, Vorbis and streaming
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [45]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T15:43:21Z
 ---
 
 ## Question

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Debug UI's suite (ADR 0012, ADR 0020): the immediate-mode service, its input routing and its built-in panels, on CoreCLR, NativeAOT and Mono WASM.
+    The NativeAOT and WASM hosts are published in Release, where DotNetGE.DebugUi is compiled out (DOTNETGE_DEBUGUI is defined in every configuration but
+    Release, see DotNetGE.Sdk.props), so this project compiles the Debug UI's source itself with the symbol defined. A Release build of the package really
+    having no Debug UI is the business of tests/DotNetGE.DebugUi.Tests.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);DOTNETGE_DEBUGUI</DefineConstants>
+    <!-- Core and Gui.Renderer show internals to assemblies that are not this one, and every assembly has its own copy of the shared UnstableApiAttribute; this project's own copy is the one used. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\DebugUi\**\*.cs" Exclude="..\..\src\DebugUi\obj\**;..\..\src\DebugUi\bin\**" LinkBase="DebugUi" />
+    <Compile Include="$(RepoRoot)eng/Api.Analyzers/UnstableApiAttribute.cs" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
