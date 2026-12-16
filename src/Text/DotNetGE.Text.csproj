@@ -6,6 +6,12 @@
     <ProjectReference Include="..\Text.Generators\DotNetGE.Text.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <AdditionalFiles Include="Unicode\ucd\*.txt" />
   </ItemGroup>
+  <!-- The .strings reader, the key-id rules and the baked String Table bytes are compiled from the Core's source (as internal types) so the runtime reads exactly what the generators and the baker wrote (ADR 0024). -->
+  <ItemGroup>
+    <Compile Include="..\Core\Localisation\StringIdentity.cs" Link="Localisation\Shared\StringIdentity.cs" />
+    <Compile Include="..\Core\Localisation\StringsFile.cs" Link="Localisation\Shared\StringsFile.cs" />
+    <Compile Include="..\Core\Localisation\StringTableFormat.cs" Link="Localisation\Shared\StringTableFormat.cs" />
+  </ItemGroup>
   <!-- The shaping types are internal until the text API is designed (ADR 0015); the portable shaping suite tests them directly. -->
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Text.Shaping.Cases" />

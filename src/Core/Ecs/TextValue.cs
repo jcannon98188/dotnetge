@@ -4,7 +4,7 @@ namespace DotNetGE.Ecs;
 
 /// <summary>
 /// A styled run of a text value: plain data only (colour, size, weight and an Asset Id), so a span holds no handles and a Reload migrates
-/// nothing in the store (ADR 0018). A zero size, weight or font means "inherit".
+/// nothing in the store (ADR 0018). A zero colour, size, weight or font means "inherit".
 /// </summary>
 public readonly struct TextSpan : IEquatable<TextSpan>
 {
@@ -68,7 +68,7 @@ public readonly struct TextSpan : IEquatable<TextSpan>
     /// <summary>The number of UTF-16 code units.</summary>
     public int Length { get; }
 
-    /// <summary>The colour as 0xRRGGBBAA.</summary>
+    /// <summary>The colour as 0xRRGGBBAA, or 0 to inherit.</summary>
     public uint Color { get; }
 
     /// <summary>The font size, or 0 to inherit.</summary>

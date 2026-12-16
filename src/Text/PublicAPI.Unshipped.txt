@@ -19,3 +19,53 @@ DotNetGE.Text.Unicode.Segmentation
 DotNetGE.Text.Unicode.Segmentation.GraphemeBoundaries(System.ReadOnlySpan<char>, System.Span<bool>) -> void
 DotNetGE.Text.Unicode.Segmentation.LineBreaks(System.ReadOnlySpan<char>, System.Span<DotNetGE.Text.Unicode.LineBreakOpportunity>) -> void
 DotNetGE.Text.Unicode.Segmentation.WordBoundaries(System.ReadOnlySpan<char>, System.Span<bool>) -> void
+[unstable] DotNetGE.Localisation.AssetStringTableSource
+[unstable] DotNetGE.Localisation.AssetStringTableSource.AssetStringTableSource(DotNetGE.Assets.AssetService, System.Collections.Generic.IEnumerable<string>) -> void
+[unstable] DotNetGE.Localisation.AssetStringTableSource.GetState(string, out string) -> DotNetGE.Localisation.LocaleLoadState
+[unstable] DotNetGE.Localisation.AssetStringTableSource.Release(string) -> void
+[unstable] DotNetGE.Localisation.AssetStringTableSource.Request(string) -> void
+[unstable] DotNetGE.Localisation.AssetStringTableSource.TryGetTables(string, out System.Collections.Generic.IReadOnlyList<DotNetGE.Localisation.StringTable>) -> bool
+[unstable] DotNetGE.Localisation.IStringTableSource
+[unstable] DotNetGE.Localisation.IStringTableSource.GetState(string, out string) -> DotNetGE.Localisation.LocaleLoadState
+[unstable] DotNetGE.Localisation.IStringTableSource.Release(string) -> void
+[unstable] DotNetGE.Localisation.IStringTableSource.Request(string) -> void
+[unstable] DotNetGE.Localisation.IStringTableSource.TryGetTables(string, out System.Collections.Generic.IReadOnlyList<DotNetGE.Localisation.StringTable>) -> bool
+[unstable] DotNetGE.Localisation.LocaleLoadState
+[unstable] DotNetGE.Localisation.LocaleLoadState.Failed = 2 -> DotNetGE.Localisation.LocaleLoadState
+[unstable] DotNetGE.Localisation.LocaleLoadState.Pending = 0 -> DotNetGE.Localisation.LocaleLoadState
+[unstable] DotNetGE.Localisation.LocaleLoadState.Ready = 1 -> DotNetGE.Localisation.LocaleLoadState
+[unstable] DotNetGE.Localisation.LocaleOutcome
+[unstable] DotNetGE.Localisation.LocaleOutcome.Kind.get -> DotNetGE.Localisation.LocaleOutcomeKind
+[unstable] DotNetGE.Localisation.LocaleOutcome.Locale.get -> string
+[unstable] DotNetGE.Localisation.LocaleOutcome.LocaleOutcome() -> void
+[unstable] DotNetGE.Localisation.LocaleOutcome.Message.get -> string
+[unstable] DotNetGE.Localisation.LocaleOutcome.Previous.get -> string
+[unstable] DotNetGE.Localisation.LocaleOutcomeKind
+[unstable] DotNetGE.Localisation.LocaleOutcomeKind.LocaleChangeFailed = 2 -> DotNetGE.Localisation.LocaleOutcomeKind
+[unstable] DotNetGE.Localisation.LocaleOutcomeKind.LocaleChanged = 1 -> DotNetGE.Localisation.LocaleOutcomeKind
+[unstable] DotNetGE.Localisation.LocaleOutcomeKind.None = 0 -> DotNetGE.Localisation.LocaleOutcomeKind
+[unstable] DotNetGE.Localisation.LocaleService
+[unstable] DotNetGE.Localisation.LocaleService.Current.get -> string
+[unstable] DotNetGE.Localisation.LocaleService.Default.get -> string
+[unstable] DotNetGE.Localisation.LocaleService.Dispose() -> void
+[unstable] DotNetGE.Localisation.LocaleService.Generation.get -> int
+[unstable] DotNetGE.Localisation.LocaleService.IsChanging.get -> bool
+[unstable] DotNetGE.Localisation.LocaleService.LocaleService(System.Collections.Generic.IReadOnlyList<string>, string, DotNetGE.Localisation.IStringTableSource, System.Collections.Generic.IReadOnlyList<string>?) -> void
+[unstable] DotNetGE.Localisation.LocaleService.Match(System.Collections.Generic.IReadOnlyList<string>, System.Collections.Generic.IReadOnlyList<string>, string) -> string
+[unstable] DotNetGE.Localisation.LocaleService.RequestChange(string) -> void
+[unstable] DotNetGE.Localisation.LocaleService.Resolve(DotNetGE.Localisation.StringKey, System.Collections.Generic.IReadOnlyDictionary<string, object?>?) -> DotNetGE.Ecs.TextValue
+[unstable] DotNetGE.Localisation.LocaleService.Resolve(DotNetGE.Localisation.StringKey, System.Collections.Generic.IReadOnlyDictionary<string, object?>?, out System.Collections.Generic.IReadOnlyList<string>) -> DotNetGE.Ecs.TextValue
+[unstable] DotNetGE.Localisation.LocaleService.Supported.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Localisation.LocaleService.Update() -> DotNetGE.Localisation.LocaleOutcome
+[unstable] DotNetGE.Localisation.StringTable
+[unstable] DotNetGE.Localisation.StringTable.Contains(DotNetGE.Localisation.StringKey) -> bool
+[unstable] DotNetGE.Localisation.StringTable.Count.get -> int
+[unstable] DotNetGE.Localisation.StringTable.Locale.get -> string
+[unstable] DotNetGE.Localisation.StringTable.Parse(string, string, string) -> DotNetGE.Localisation.StringTable
+[unstable] DotNetGE.Localisation.StringTable.Read(System.ReadOnlySpan<byte>) -> DotNetGE.Localisation.StringTable
+[unstable] DotNetGE.Localisation.StringTable.Table.get -> string
+[unstable] DotNetGE.Localisation.StringTable.TryGetSource(DotNetGE.Localisation.StringKey, out string) -> bool
+[unstable] DotNetGE.Localisation.StringTableLoader
+[unstable] DotNetGE.Localisation.StringTableLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Localisation.StringTable
+[unstable] DotNetGE.Localisation.StringTableLoader.Kind.get -> string
+[unstable] DotNetGE.Localisation.StringTableLoader.StringTableLoader() -> void

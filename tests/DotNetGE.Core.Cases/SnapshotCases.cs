@@ -73,6 +73,21 @@ public static class SnapshotCases
     }
 
     [Case]
+    public static void The_whole_closed_span_attribute_set_survives_a_Snapshot()
+    {
+        // ADR 0024: colour, size, size multiplier, font, weight, italic, underline, strikethrough, language, inline image and link tag are all plain data of a span.
+        using var world = new World();
+        var span = new TextSpan(1, 2, 0xAABBCCDD, 12f, 700, 5UL, TextSpanStyle.Italic | TextSpanStyle.Underline | TextSpanStyle.Strikethrough, 1.25f, 7UL, 8UL, 9UL);
+        var handle = world.Text.Create("abcd", [span]);
+        var entity = world.Create();
+        world.Add(entity, new Label { Before = 1, Text = handle, After = 2 });
+
+        using var restored = World.Restore(world.TakeSnapshot(), GeneratedComponents.All);
+
+        Assert.Equal(span, restored.Text.Get(restored.Get<Label>(entity).Text).Spans[0]);
+    }
+
+    [Case]
     public static void A_Snapshot_is_a_copy_and_taking_it_twice_gives_the_same_bytes()
     {
         using var world = RandomSystems.MakeWorld(4, 120);

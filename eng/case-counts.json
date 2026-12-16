@@ -10,7 +10,7 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 131
+      "expectedCount": 132
     },
     {
       "name": "Content",
@@ -105,7 +105,13 @@
       "name": "TextRendering",
       "host": "tests/DotNetGE.Text.Rendering.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Rendering.Cases.Host.Wasm",
-      "expectedCount": 36
+      "expectedCount": 39
+    },
+    {
+      "name": "TextLocalisation",
+      "host": "tests/DotNetGE.Text.Localisation.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Localisation.Cases.Host.Wasm",
+      "expectedCount": 40
     },
     {
       "name": "Audio",
