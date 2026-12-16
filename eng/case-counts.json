@@ -16,7 +16,7 @@
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 124
+      "expectedCount": 126
     },
     {
       "name": "Platform.Headless",
@@ -167,7 +167,7 @@
       "name": "Audio",
       "host": "tests/DotNetGE.Audio.Cases.Host",
       "wasmHost": "tests/DotNetGE.Audio.Cases.Host.Wasm",
-      "expectedCount": 76
+      "expectedCount": 117
     },
     {
       "name": "Animation",

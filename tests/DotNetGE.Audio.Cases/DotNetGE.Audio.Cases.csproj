@@ -19,5 +19,7 @@
   <ItemGroup>
     <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
     <EmbeddedResource Include="webaudio-wire.json" LogicalName="webaudio-wire.json" />
+    <!-- The compressed inputs and the recorded Oracle outputs (ffmpeg) of the FLAC and Vorbis decoder Cases, tests/recordings/audio. -->
+    <EmbeddedResource Include="..\recordings\audio\*.flac;..\recordings\audio\*.ogg;..\recordings\audio\*.pcm" LogicalName="audio/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

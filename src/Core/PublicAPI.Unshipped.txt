@@ -1312,3 +1312,12 @@ DotNetGE.Localisation.StringKey.operator ==(DotNetGE.Localisation.StringKey, Dot
 [unstable] DotNetGE.Hosting.IAudioSinkProvider.OpenAudioSink(int, int) -> DotNetGE.Hosting.IAudioSink?
 [unstable] DotNetGE.Hosting.PlatformInfo.AudioOutput.get -> bool
 [unstable] DotNetGE.Hosting.PlatformInfo.AudioOutput.init -> void
+[unstable] DotNetGE.Assets.AssetContentRange
+[unstable] DotNetGE.Assets.AssetContentRange.AssetContentRange() -> void
+[unstable] DotNetGE.Assets.AssetContentRange.AssetContentRange(string, long, int) -> void
+[unstable] DotNetGE.Assets.AssetContentRange.Length.get -> int
+[unstable] DotNetGE.Assets.AssetContentRange.Offset.get -> long
+[unstable] DotNetGE.Assets.AssetContentRange.Pack.get -> string
+[unstable] DotNetGE.Assets.AssetDecodeContext.Content.get -> DotNetGE.Assets.AssetContentRange
+[unstable] DotNetGE.Assets.AssetDecodeContext.ContentArea.get -> DotNetGE.Assets.IContentArea
+[unstable] DotNetGE.Assets.AssetLoader<T>.ReadLimit.get -> int

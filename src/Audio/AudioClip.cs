@@ -58,8 +58,8 @@ public sealed class AudioClip
 
 /// <summary>
 /// The baked form of an Audio Clip (ADR 0025 leaves the byte layout to the implementation): the magic <c>DNGEACL1</c>, the sample rate (u32), the channel
-/// count (u16), a reserved u16, the frame count (u32) and then the interleaved 16-bit little-endian samples. A bake step turns a WAV file into this with
-/// <see cref="FromWav"/>; the runtime reads it with <see cref="Decode"/>.
+/// count (u16), a reserved u16, the frame count (u32) and then the interleaved 16-bit little-endian samples. A bake step turns a WAV, FLAC or Ogg Vorbis file into this with
+/// <see cref="FromWav"/>, <see cref="FromFlac"/> or <see cref="FromVorbis"/>; the runtime reads it with <see cref="Decode"/>.
 /// </summary>
 [UnstableApi]
 public static class AudioClipFormat
@@ -73,6 +73,14 @@ public static class AudioClipFormat
     /// <summary>Decodes the WAV file <paramref name="wav"/> and returns the baked bytes of its clip.</summary>
     /// <exception cref="AudioDecodeException">The file is not a WAV file this build can read.</exception>
     public static byte[] FromWav(ReadOnlySpan<byte> wav) => Encode(WavDecoder.Decode(wav));
+
+    /// <summary>Decodes the FLAC file <paramref name="flac"/> and returns the baked bytes of its clip.</summary>
+    /// <exception cref="AudioDecodeException">The file is not a FLAC file this build can read.</exception>
+    public static byte[] FromFlac(ReadOnlySpan<byte> flac) => Encode(FlacDecoder.Decode(flac));
+
+    /// <summary>Decodes the Ogg Vorbis file <paramref name="vorbis"/> and returns the baked bytes of its clip.</summary>
+    /// <exception cref="AudioDecodeException">The file is not an Ogg Vorbis file this build can read.</exception>
+    public static byte[] FromVorbis(ReadOnlySpan<byte> vorbis) => Encode(VorbisDecoder.Decode(vorbis));
 
     /// <summary>The baked bytes of <paramref name="clip"/>.</summary>
     public static byte[] Encode(AudioClip clip)
@@ -93,14 +101,28 @@ public static class AudioClipFormat
     }
 
     /// <summary>
-    /// Reads a clip from baked bytes. A plain WAV file (it starts with <c>RIFF</c>) is accepted too, so a Game can pack a WAV as it is.
+    /// Reads a clip from baked bytes. A plain WAV file (it starts with <c>RIFF</c>), FLAC file (<c>fLaC</c>) or Ogg Vorbis file (<c>OggS</c>) is accepted too, so a
+    /// Game can pack a short sound as it is and decode it when it loads.
     /// </summary>
-    /// <exception cref="AudioDecodeException">The bytes are neither a baked clip nor a readable WAV file.</exception>
+    /// <exception cref="AudioDecodeException">The bytes are neither a baked clip nor a readable WAV, FLAC or Ogg Vorbis file.</exception>
     public static AudioClip Decode(ReadOnlySpan<byte> data)
     {
-        if (data.Length >= 4 && data[..4].SequenceEqual("RIFF"u8))
+        if (data.Length >= 4)
         {
-            return WavDecoder.Decode(data);
+            if (data[..4].SequenceEqual("RIFF"u8))
+            {
+                return WavDecoder.Decode(data);
+            }
+
+            if (data[..4].SequenceEqual("fLaC"u8))
+            {
+                return FlacDecoder.Decode(data);
+            }
+
+            if (data[..4].SequenceEqual("OggS"u8))
+            {
+                return VorbisDecoder.Decode(data);
+            }
         }
 
         if (data.Length < HeaderLength || !data[..8].SequenceEqual(Magic))

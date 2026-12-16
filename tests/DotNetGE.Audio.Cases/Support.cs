@@ -129,6 +129,10 @@ internal sealed class RecordingBackend : IAudioBackend
 
     public void RemoveClip(int clip) => Inner.RemoveClip(clip);
 
+    public AudioStreamQueue? AddStream(int stream, int channels, int sampleRate, int capacityFrames) => Inner.AddStream(stream, channels, sampleRate, capacityFrames);
+
+    public void RemoveStream(int stream) => Inner.RemoveStream(stream);
+
     public void Submit(ReadOnlySpan<AudioCommand> commands, long ticks)
     {
         Batches.Add((ticks, commands.ToArray()));

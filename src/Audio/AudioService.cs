@@ -100,6 +100,18 @@ public sealed class AudioOptions
 
     /// <summary>The Mixer to start with; <see cref="Mixer.Default"/> when <see langword="null"/>.</summary>
     public Mixer? Mixer { get; set; }
+
+    /// <summary>
+    /// The most frames the service decodes for all its playing Audio Streams in one Frame (ADR 0025), so that streaming has a bounded cost in the Frame. A stream decodes a
+    /// unit (a FLAC frame or an Ogg page of Vorbis packets, a few thousand frames at most) whole, so a Frame can decode one unit more than this. The default is 8192.
+    /// </summary>
+    public int StreamDecodeFramesPerFrame { get; set; } = 8192;
+
+    /// <summary>How many seconds of decoded audio a stream keeps ahead of the speakers. The default is 2 seconds.</summary>
+    public double StreamLookaheadSeconds { get; set; } = 2.0;
+
+    /// <summary>How many bytes of a stream's file one read of the Content Area asks for. The default is 32768.</summary>
+    public int StreamReadChunkBytes { get; set; } = 32768;
 }
 
 /// <summary>What an <see cref="AudioEvent"/> reports.</summary>
@@ -114,6 +126,9 @@ public enum AudioEventKind
 
     /// <summary>The output device or its layout changed.</summary>
     AudioDeviceChanged = 2,
+
+    /// <summary>A playing Audio Stream ran out of decoded audio and went silent until the decoder caught up (ADR 0025's stream underrun): <see cref="AudioEvent.Voice"/> says which.</summary>
+    StreamUnderrun = 3,
 }
 
 /// <summary>
@@ -135,10 +150,10 @@ public readonly struct AudioEvent
     /// <summary>What happened.</summary>
     public AudioEventKind Kind { get; }
 
-    /// <summary>For <see cref="AudioEventKind.SoundFinished"/>: the Voice that finished.</summary>
+    /// <summary>For <see cref="AudioEventKind.SoundFinished"/> and <see cref="AudioEventKind.StreamUnderrun"/>: the Voice it is about.</summary>
     public Voice Voice { get; }
 
-    /// <summary>For <see cref="AudioEventKind.SoundFinished"/>: the Entity whose Audio Source owned the Voice, or the null Entity.</summary>
+    /// <summary>For <see cref="AudioEventKind.SoundFinished"/> and <see cref="AudioEventKind.StreamUnderrun"/>: the Entity whose Audio Source owned the Voice, or the null Entity.</summary>
     public Entity Entity { get; }
 
     /// <summary>For <see cref="AudioEventKind.AudioLockChanged"/>: true when output is now denied, false when it is available again.</summary>
@@ -174,6 +189,12 @@ public sealed class AudioService : IDisposable
         public SlotState State;
         public AudioClip? Clip;
         public int ClipId;
+        public int Channels;
+        public AudioStream? Stream;
+        public StreamPlayer? Player;
+        public int StreamId;
+        public IContentRead? WholeRead;
+        public bool FailureCounted;
         public int Bus;
         public float Gain;
         public float Pitch;
@@ -212,6 +233,7 @@ public sealed class AudioService : IDisposable
     private readonly List<AudioEvent> _events = [];
     private readonly Dictionary<AudioClip, (int Id, int Refs)> _clips = new(ReferenceEqualityComparer.Instance as IEqualityComparer<AudioClip>);
     private readonly List<int> _removedClips = [];
+    private readonly List<int> _removedStreams = [];
     private readonly Dictionary<ulong, Track> _tracks = [];
     private readonly List<ulong> _stale = [];
     private Mixer _mixer;
@@ -220,6 +242,12 @@ public sealed class AudioService : IDisposable
     private bool[] _busActive;
     private float[] _busEffective;
     private int _nextClipId = 1;
+    private int _nextStreamId = 1;
+    private int _pumpStart;
+    private int _streamDecodedFrames;
+    private int _streamBufferedFrames;
+    private long _streamUnderruns;
+    private long _streamFailures;
     private long _sequence;
     private long _stamp;
     private bool _hasTime;
@@ -283,6 +311,18 @@ public sealed class AudioService : IDisposable
 
     /// <summary>The service's clock: the layer clock without the time spent locked or suspended. It is what Voice starts are scheduled on.</summary>
     public TimeSpan Clock => TimeSpan.FromTicks(_clockTicks);
+
+    /// <summary>The frames the playing Audio Streams decoded in the last <see cref="Update(TimeSpan, LifecycleState, World?)"/>: never more than <see cref="AudioOptions.StreamDecodeFramesPerFrame"/> plus one unit.</summary>
+    public int StreamDecodedFrames => _streamDecodedFrames;
+
+    /// <summary>The decoded frames the playing Audio Streams hold ahead of their speakers, which is what <see cref="NotifyMemoryWarning"/> gives back.</summary>
+    public int StreamBufferedFrames => _streamBufferedFrames;
+
+    /// <summary>How many times a playing Audio Stream ran dry (<see cref="AudioEventKind.StreamUnderrun"/>) since the service began.</summary>
+    public long StreamUnderruns => _streamUnderruns;
+
+    /// <summary>How many Audio Streams stopped decoding because their file was damaged or could not be read since the service began.</summary>
+    public long StreamFailures => _streamFailures;
 
     /// <summary>What happened since the last <see cref="Update(TimeSpan, LifecycleState, World?)"/> began; the list is replaced at the next one.</summary>
     public IReadOnlyList<AudioEvent> Events => _events;
@@ -371,6 +411,54 @@ public sealed class AudioService : IDisposable
 
     /// <summary>Plays <paramref name="clip"/> with <see cref="PlayParameters.Default"/>.</summary>
     public Voice Play(AudioClip clip) => Play(clip, PlayParameters.Default);
+
+    /// <summary>
+    /// Plays <paramref name="stream"/>: the Voice reads and decodes the file a little ahead of itself (ADR 0025) and starts once about a quarter of the lookahead is ready,
+    /// which takes a few Frames. Everything else is as for <see cref="Play(AudioClip, in PlayParameters)"/>. On a Backend that cannot stream the whole file is read and
+    /// decoded into a clip before the Voice starts.
+    /// </summary>
+    /// <exception cref="ArgumentException">The Bus does not exist in the Mixer.</exception>
+    /// <exception cref="InvalidOperationException">The stream has been released by the Asset Service.</exception>
+    public Voice Play(AudioStream stream, in PlayParameters parameters)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (stream.IsReleased)
+        {
+            throw new InvalidOperationException("The stream has been released by the Asset Service.");
+        }
+
+        var bus = parameters.Bus is null ? 0 : BusIndex(parameters.Bus);
+        if (IsReRun)
+        {
+            return Voice.None;
+        }
+
+        return Start(stream, bus, in parameters, 0);
+    }
+
+    /// <summary>Plays <paramref name="stream"/> with <see cref="PlayParameters.Default"/>.</summary>
+    public Voice Play(AudioStream stream) => Play(stream, PlayParameters.Default);
+
+    /// <summary>
+    /// Tells the service the platform is short of memory (ADR 0025): every playing Audio Stream gives back the audio it has decoded ahead of its speakers and the memory its
+    /// decoder works in, and decodes them again from a checkpoint as playback needs them, so the sound carries on from where it was after a short silence. Clips are not touched;
+    /// the Asset Service decides what to release. Returns how many decoded frames were given back.
+    /// </summary>
+    public int NotifyMemoryWarning()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var released = 0;
+        for (var i = 0; i < _slots.Length; i++)
+        {
+            if (_slots[i].Player is { } player)
+            {
+                released += player.Release(_slots[i].Sent);
+            }
+        }
+
+        return released;
+    }
 
     /// <summary>Stops a Voice. A stale or <see cref="Voice.None"/> handle is ignored. A stopped Voice raises no <see cref="AudioEventKind.SoundFinished"/>.</summary>
     public void Stop(Voice voice)
@@ -464,6 +552,7 @@ public sealed class AudioService : IDisposable
             Reconcile(world);
         }
 
+        PumpStreams();
         Resolve();
 
         if (lifecycle == LifecycleState.Suspending && !_paused)
@@ -481,6 +570,12 @@ public sealed class AudioService : IDisposable
         }
 
         _removedClips.Clear();
+        foreach (var id in _removedStreams)
+        {
+            _backend.RemoveStream(id);
+        }
+
+        _removedStreams.Clear();
     }
 
     /// <summary>Stops every Voice and disposes the Backend.</summary>
@@ -531,9 +626,57 @@ public sealed class AudioService : IDisposable
         }
 
         ref var slot = ref _slots[index];
-        slot.State = _locked ? SlotState.Held : SlotState.Playing;
+        Fill(ref slot, bus, in p, entity);
         slot.Clip = clip;
         slot.ClipId = Acquire(clip);
+        slot.Channels = clip.Channels;
+        return HandleOf(index);
+    }
+
+    private Voice Start(AudioStream stream, int bus, in PlayParameters p, ulong entity)
+    {
+        var id = _nextStreamId++;
+        StreamPlayer? player;
+        try
+        {
+            var lookahead = (int)Math.Ceiling(stream.SampleRate * Math.Clamp(_options.StreamLookaheadSeconds, 0.05, 30.0));
+            player = StreamPlayer.Open(stream, p.Loop, _options.StreamReadChunkBytes, lookahead, capacity => _backend.AddStream(id, stream.Channels, stream.SampleRate, capacity));
+        }
+        catch (AudioDecodeException)
+        {
+            _streamFailures++;
+            return Voice.None;
+        }
+
+        var index = Allocate(p.Priority);
+        if (index < 0)
+        {
+            if (player is not null)
+            {
+                _backend.RemoveStream(id);
+            }
+
+            return Voice.None;
+        }
+
+        ref var slot = ref _slots[index];
+        Fill(ref slot, bus, in p, entity);
+        slot.Stream = stream;
+        slot.Channels = stream.Channels;
+        slot.Player = player;
+        slot.StreamId = id;
+        if (player is null)
+        {
+            // The Backend cannot stream: read the whole file, decode it to a clip and play that.
+            slot.WholeRead = stream.Area.Read(stream.Pack, stream.FileOffset, stream.FileLength);
+        }
+
+        return HandleOf(index);
+    }
+
+    private void Fill(ref Slot slot, int bus, in PlayParameters p, ulong entity)
+    {
+        slot.State = _locked ? SlotState.Held : SlotState.Playing;
         slot.Bus = bus;
         slot.Gain = Math.Max(p.Gain, 0f);
         slot.Pitch = p.Pitch > 0f ? p.Pitch : 1f;
@@ -551,7 +694,6 @@ public sealed class AudioService : IDisposable
         slot.Entity = entity;
         slot.RequestedLayerTicks = _layerTicks;
         slot.Sent = false;
-        return HandleOf(index);
     }
 
     private int Allocate(int priority)
@@ -593,6 +735,11 @@ public sealed class AudioService : IDisposable
         if (slot.Clip is not null)
         {
             Release(slot.Clip);
+        }
+
+        if (slot.Player is not null)
+        {
+            _removedStreams.Add(slot.StreamId);
         }
 
         if (slot.Entity != 0 && _tracks.TryGetValue(slot.Entity, out var track) && track.Slot == index)
@@ -645,6 +792,15 @@ public sealed class AudioService : IDisposable
                     {
                         _events.Add(new AudioEvent(AudioEventKind.SoundFinished, voice, new Entity(_slots[index].Entity), false, 0));
                         Free(index, false);
+                    }
+
+                    break;
+                case AudioCompletionKind.StreamUnderrun:
+                    var starved = new Voice(completion.Voice);
+                    if (TryFind(starved, out var starvedIndex))
+                    {
+                        _streamUnderruns++;
+                        _events.Add(new AudioEvent(AudioEventKind.StreamUnderrun, starved, new Entity(_slots[starvedIndex].Entity), false, 0));
                     }
 
                     break;
@@ -747,7 +903,22 @@ public sealed class AudioService : IDisposable
         var playing = (source.Flags & AudioSourceFlags.Playing) != 0;
         if (!_tracks.TryGetValue(entity.Value, out var track))
         {
-            if (!playing || IsReRun || Assets is null || !Assets.TryGet(source.Clip, out var clip) || clip is null || clip.IsReleased)
+            if (!playing || IsReRun || Assets is null)
+            {
+                return;
+            }
+
+            // A source with a stream plays the stream; the clip is for sources without one.
+            AudioClip? clip = null;
+            AudioStream? stream = null;
+            if (!source.Stream.IsNull)
+            {
+                if (!Assets.TryGet(source.Stream, out stream) || stream is null || stream.IsReleased)
+                {
+                    return;
+                }
+            }
+            else if (!Assets.TryGet(source.Clip, out clip) || clip is null || clip.IsReleased)
             {
                 return;
             }
@@ -765,7 +936,8 @@ public sealed class AudioService : IDisposable
                 Rolloff = source.Rolloff,
                 Priority = source.Priority,
             };
-            var voice = Start(clip, Math.Clamp(source.Bus, 0, _mixer.Buses.Count - 1), in parameters, entity.Value);
+            var sourceBus = Math.Clamp(source.Bus, 0, _mixer.Buses.Count - 1);
+            var voice = stream is not null ? Start(stream, sourceBus, in parameters, entity.Value) : Start(clip!, sourceBus, in parameters, entity.Value);
             if (voice.IsNone)
             {
                 return;
@@ -809,6 +981,85 @@ public sealed class AudioService : IDisposable
         }
     }
 
+    // Gives the streaming Voices the Frame's decoding budget in turn, starting from a different Voice each Frame so that none is always last, and finishes
+    // the whole-file reads of Voices on a Backend that cannot stream.
+    private void PumpStreams()
+    {
+        var budget = Math.Max(_options.StreamDecodeFramesPerFrame, 1);
+        var decoded = 0;
+        var buffered = 0;
+        var count = _slots.Length;
+        _pumpStart = (_pumpStart + 1) % count;
+        for (var k = 0; k < count; k++)
+        {
+            var i = (_pumpStart + k) % count;
+            if (_slots[i].State == SlotState.Free || _slots[i].Stream is null)
+            {
+                continue;
+            }
+
+            if (_slots[i].WholeRead is not null)
+            {
+                LoadWhole(i);
+                continue;
+            }
+
+            if (_slots[i].Player is not { } player)
+            {
+                continue;
+            }
+
+            player.Pump(ref budget);
+            decoded += player.Decoded;
+            player.Decoded = 0;
+            buffered += player.BufferedFrames;
+            if (player.Failed && !_slots[i].FailureCounted)
+            {
+                _slots[i].FailureCounted = true;
+                _streamFailures++;
+            }
+        }
+
+        _streamDecodedFrames = decoded;
+        _streamBufferedFrames = buffered;
+    }
+
+    // The fallback for a Backend without streams: when the whole file has been read, decode it to a clip and let the Voice play that. A file that cannot be read or
+    // decoded ends the Voice with a SoundFinished event, as a stream that fails part-way does.
+    private void LoadWhole(int index)
+    {
+        var read = _slots[index].WholeRead!;
+        var status = read.Poll();
+        if (status == ContentReadStatus.Pending)
+        {
+            return;
+        }
+
+        AudioClip? clip = null;
+        if (status == ContentReadStatus.Complete)
+        {
+            try
+            {
+                clip = AudioClipFormat.Decode(read.Data);
+            }
+            catch (AudioDecodeException)
+            {
+            }
+        }
+
+        if (clip is null)
+        {
+            _streamFailures++;
+            _events.Add(new AudioEvent(AudioEventKind.SoundFinished, HandleOf(index), new Entity(_slots[index].Entity), false, 0));
+            Free(index, false);
+            return;
+        }
+
+        _slots[index].WholeRead = null;
+        _slots[index].Clip = clip;
+        _slots[index].ClipId = Acquire(clip);
+    }
+
     // Works out every Bus's effective gain, then each Voice's per-channel gains and rate, and queues the start and update commands.
     private void Resolve()
     {
@@ -842,7 +1093,13 @@ public sealed class AudioService : IDisposable
         for (var i = 0; i < _slots.Length; i++)
         {
             ref var slot = ref _slots[i];
-            if (slot.State != SlotState.Playing || slot.Clip is null)
+            if (slot.State != SlotState.Playing)
+            {
+                continue;
+            }
+
+            // A stream Voice starts once it has decoded enough to play without running dry at once; a fallback stream once its clip is decoded.
+            if (slot.Player is { } player ? !slot.Sent && !player.Ready : slot.Clip is null)
             {
                 continue;
             }
@@ -854,7 +1111,7 @@ public sealed class AudioService : IDisposable
             {
                 var distance = Vector3.Distance(slot.Position, _listenerPosition);
                 gain *= Spatializer.Attenuation(distance, slot.MinDistance, slot.MaxDistance, slot.Rolloff);
-                gains = slot.Clip.Channels == 1
+                gains = slot.Channels == 1
                     ? Spatializer.Pan(layout, Spatializer.AzimuthOf(slot.Position, _listenerPosition, _listenerForward, _listenerUp), gain)
                     : Spatializer.Balance(layout, 0f, gain);
                 if (_options.DopplerFactor > 0f && slot.HasLastPosition && _deltaSeconds > 0f && distance > 1e-4f)
@@ -864,7 +1121,7 @@ public sealed class AudioService : IDisposable
             }
             else
             {
-                gains = slot.Clip.Channels == 1
+                gains = slot.Channels == 1
                     ? Spatializer.Pan(layout, slot.Pan * (MathF.PI / 2f), gain)
                     : Spatializer.Balance(layout, slot.Pan, gain);
             }
@@ -878,9 +1135,9 @@ public sealed class AudioService : IDisposable
                 _batch.Add(new AudioCommand
                 {
                     Kind = AudioCommandKind.StartVoice,
-                    Flags = slot.Loop ? AudioCommandFlags.Loop : AudioCommandFlags.None,
+                    Flags = slot.Player is not null ? AudioCommandFlags.Stream : slot.Loop ? AudioCommandFlags.Loop : AudioCommandFlags.None,
                     Voice = handle,
-                    Clip = slot.ClipId,
+                    Clip = slot.Player is not null ? slot.StreamId : slot.ClipId,
                     Ticks = _clockTicks,
                     Pitch = pitch,
                     Gains = gains,

@@ -4,6 +4,10 @@
       "value": 0.000002,
       "reason": "The mixer accumulates float gains, a linear ramp and interpolation in float; a reference computed in double differs by a few units in the last place of values no larger than 1, about 1e-7 each, and a 256-step gain ramp adds up to ten of them."
     },
+    "vorbis-pcm16-lsb": {
+      "value": 2,
+      "reason": "Vorbis decodes to floating point (an inverse transform and window overlap-add) and a decoder then quantizes to 16 bits. This decoder rounds x*32768, the full-scale mapping; the reference decoder's recorded output is what ffmpeg's float-to-16-bit conversion makes of the same floats, which measures as truncating x*32767 toward zero (99.9 percent of the recorded samples are exactly that function of this decoder's floats). That is a gain of 1-1/32768 and a half-step offset, so the two disagree by 1 LSB for most loud samples and by 2 LSB for the loudest (a sample near 30000 is 0.9 LSB from the gain alone, plus up to 1 LSB from rounding versus truncation); a decoder error is tens of LSB or more, so 2 LSB still separates a correct decode from a wrong one."
+    },
     "doppler-pitch": {
       "value": 0.001,
       "reason": "The Doppler ratio is computed in single precision from a velocity taken as a difference of two float positions over a float time step, which carries about 1e-5 relative error."

@@ -274,7 +274,8 @@ public static class ServiceCases
         var parameters = PlayParameters.Default;
         parameters.Bus = "Nope";
         Assert.Throws<ArgumentException>(() => rig.Service.Play(Sound.Mono(Sound.Constant(10, 1)), parameters));
-        Assert.Throws<ArgumentNullException>(() => rig.Service.Play(null!));
+        Assert.Throws<ArgumentNullException>(() => rig.Service.Play((AudioClip)null!));
+        Assert.Throws<ArgumentNullException>(() => rig.Service.Play((AudioStream)null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => new AudioService(new NullAudioBackend(), new AudioOptions { MaxVoices = 0 }));
         Assert.Throws<ArgumentOutOfRangeException>(() => rig.Service.SetBusGain("Master", -1f));
     }

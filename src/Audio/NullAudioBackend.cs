@@ -47,6 +47,17 @@ public sealed class NullAudioBackend : IAudioBackend
     public void RemoveClip(int clip) => _engine.RemoveClip(clip);
 
     /// <inheritdoc />
+    public AudioStreamQueue? AddStream(int stream, int channels, int sampleRate, int capacityFrames)
+    {
+        var queue = new AudioStreamQueue(channels, sampleRate, capacityFrames);
+        _engine.AddStream(stream, queue);
+        return queue;
+    }
+
+    /// <inheritdoc />
+    public void RemoveStream(int stream) => _engine.RemoveStream(stream);
+
+    /// <inheritdoc />
     public void Submit(ReadOnlySpan<AudioCommand> commands, long ticks)
     {
         var behind = AudioFormat.FramesFromTicks(ticks) - _engine.Clock;

@@ -34,6 +34,9 @@ public enum AudioCommandFlags : byte
 
     /// <summary>The Voice loops: it wraps to the start of the clip instead of finishing.</summary>
     Loop = 1,
+
+    /// <summary>The Voice plays a stream: <see cref="AudioCommand.Clip"/> is a stream number, as registered with <see cref="IAudioBackend.AddStream"/>. A stream Voice never loops in the Backend (the service restarts the decoder, so a loop is gapless); it finishes when its queue is completed and drained.</summary>
+    Stream = 2,
 }
 
 /// <summary>
@@ -81,6 +84,9 @@ public enum AudioCompletionKind : byte
 
     /// <summary>The output device or its layout changed: <see cref="AudioCompletion.Value"/> is the new channel count.</summary>
     DeviceChanged = 2,
+
+    /// <summary>A stream Voice ran out of decoded audio before its stream ended and went silent until more arrived: <see cref="AudioCompletion.Voice"/> is the Voice. One is reported per dry spell.</summary>
+    StreamUnderrun = 3,
 }
 
 /// <summary>One answer from a Backend, read by the Audio Service at the start of the next Frame.</summary>
@@ -194,6 +200,17 @@ public interface IAudioBackend : IDisposable
 
     /// <summary>Forgets a clip. No Voice is playing it any more.</summary>
     void RemoveClip(int clip);
+
+    /// <summary>
+    /// Makes a stream available to Voices under the number <paramref name="stream"/> and returns the queue the service writes its decoded PCM into, which the Backend's mixer
+    /// reads. A Backend that cannot stream returns <see langword="null"/> (the default), and the service decodes such a stream whole into a clip instead.
+    /// </summary>
+    AudioStreamQueue? AddStream(int stream, int channels, int sampleRate, int capacityFrames) => null;
+
+    /// <summary>Forgets a stream. No Voice is playing it any more.</summary>
+    void RemoveStream(int stream)
+    {
+    }
 
     /// <summary>
     /// Hands the Backend one Frame's batch of commands, possibly empty. <paramref name="ticks"/> is the Frame's time on the Audio Service's clock. A Backend that
