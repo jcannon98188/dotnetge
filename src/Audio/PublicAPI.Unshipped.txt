@@ -233,5 +233,7 @@
 [unstable] DotNetGE.Audio.Voice.operator ==(DotNetGE.Audio.Voice, DotNetGE.Audio.Voice) -> bool
 [unstable] DotNetGE.Audio.WavDecoder
 [unstable] DotNetGE.Audio.WavDecoder.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip
+[unstable] DotNetGE.Audio.VorbisDecoder
+[unstable] DotNetGE.Audio.VorbisDecoder.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip
 [unstable] DotNetGE.Audio.FlacDecoder
 [unstable] DotNetGE.Audio.FlacDecoder.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip
