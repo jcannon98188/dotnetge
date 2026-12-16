@@ -1,7 +1,8 @@
 // The Shim (ADR 0006, ADR 0021): the half of the browser Platform Layer that lives on the page's main thread. It starts the Worker Host (or, when a worker
 // cannot be had, runs the very same host on this thread), does the versioned handshake, posts every DOM input event to the host at the moment it
-// happens, keeps the host told about the canvas size and the page's visibility, applies the commands that come back (the window title) and shows a plain
-// screen when the Game cannot start.
+// happens, keeps the host told about the canvas size, the device pixel ratio and the page's visibility, applies the commands that come back (the window title)
+// and shows a plain screen when the Game cannot start. With `graphics` it hands the canvas to the Worker Host, which presents the Game's Frames to it (ADR 0021): the
+// canvas then belongs to the host, which sizes it from the Surface the Game is told. With `audio` it runs the audio engine here, because WebAudio is DOM-only (ADR 0025).
 import { INTERFACE_VERSION, InputKind, PROTOCOL_VERSION, encodeInput, encodeResume, encodeSuspend, encodeSurface } from './protocol.mjs';
 import { logicalKeyOf, scancodeOf, typesText } from './keymap.mjs';
 
@@ -48,14 +49,20 @@ export function presentFailure(root, { reasonCode, detail }) {
  * @param {'indexeddb'|'memory'} [o.storage]
  * @param {string} [o.storageName]       The IndexedDB database name.
  * @param {HTMLElement} [o.failureRoot]  Where a Start-up Failure is shown (default: the canvas's parent).
+ * @param {boolean} [o.graphics]         Hand the canvas to the Worker Host, which takes a GPUDevice and presents to it. The canvas then needs a CSS size of its own (its pixel size follows the Surface).
+ * @param {boolean} [o.audio]            Run the audio engine on this page and give the Worker Host a port to it.
+ * @param {string|URL} [o.webgpuModuleUrl]  The WebGPU package's worker-extension.mjs (default: ../dotnetge-webgpu/ beside this file's folder).
+ * @param {string|URL} [o.audioModuleUrl]   The audio package's worker-extension.mjs (default: ../dotnetge-audio/).
  * @param {number} [o.protocolVersion]   The protocol version to announce; only a test changes it.
  * @param {string} [o.bootManifest]      The Launcher's Boot Manifest JSON (ADR 0022); the Worker Host checks it against the GPU adapter before the Game starts.
  * @param {(bytes: number) => void} [o.onMemory]  Called each time the Worker Host announces the size of the runtime's linear memory.
- * @returns {{ready: Promise<void>, placement: () => string, stop: () => void, linearMemoryBytes: () => number}}
+ * @returns {{ready: Promise<void>, placement: () => string, stop: () => void, linearMemoryBytes: () => number, audio: () => object|null}}
  */
 export function createShim({
   canvas, runtimeUrl, appArgs = [], placement = 'auto', workerUrl = new URL('./worker.mjs', import.meta.url), hostUrl = new URL('./worker-host.mjs', import.meta.url),
   storage = 'indexeddb', storageName, failureRoot = canvas.parentElement, protocolVersion = PROTOCOL_VERSION, bootManifest, onMemory,
+  graphics = false, audio = false, webgpuModuleUrl = new URL('../dotnetge-webgpu/worker-extension.mjs', import.meta.url),
+  audioModuleUrl = new URL('../dotnetge-audio/worker-extension.mjs', import.meta.url),
 }) {
   const win = canvas.ownerDocument.defaultView;
   const doc = canvas.ownerDocument;
@@ -66,6 +73,11 @@ export function createShim({
   let stopped = false;
   let suspended = false;
   let lastSize = '';
+  let lastSurface = { width: 0, height: 0 };
+  let transferred = false;
+  let pageAudio = null;
+  let audioApi = null;
+  let ratioQuery = null;
   let highWater = 0;
   let settle;
   const ready = new Promise((resolve, reject) => { settle = { resolve, reject }; });
@@ -92,17 +104,32 @@ export function createShim({
     const key = `${s.width}x${s.height}@${s.scale}`;
     if (key === lastSize) return;
     lastSize = key;
-    canvas.width = s.width;
-    canvas.height = s.height;
+    lastSurface = s;
+    // A canvas given to the Worker Host is sized by its executor, from this very Surface; any other canvas is sized here.
+    if (!graphics) {
+      canvas.width = s.width;
+      canvas.height = s.height;
+    }
     send(encodeSurface(s.width, s.height, s.scale));
   }
 
   const point = (event) => {
     const rect = canvas.getBoundingClientRect();
-    const x = rect.width === 0 ? 0 : Math.round((event.clientX - rect.left) * (canvas.width / rect.width));
-    const y = rect.height === 0 ? 0 : Math.round((event.clientY - rect.top) * (canvas.height / rect.height));
+    const x = rect.width === 0 ? 0 : Math.round((event.clientX - rect.left) * (lastSurface.width / rect.width));
+    const y = rect.height === 0 ? 0 : Math.round((event.clientY - rect.top) * (lastSurface.height / rect.height));
     return [x, y];
   };
+
+  // A page moved to another screen, or zoomed, changes the device pixel ratio without resizing the canvas's layout box, so the ResizeObserver stays quiet. The media query
+  // `(resolution: Ndppx)` for the current ratio stops matching exactly when it changes; it is made again for the new ratio each time.
+  const onRatioChange = () => { sendSurface(); watchPixelRatio(); };
+  function watchPixelRatio() {
+    ratioQuery?.removeEventListener('change', onRatioChange);
+    ratioQuery = null;
+    if (stopped || typeof win.matchMedia !== 'function') return;
+    ratioQuery = win.matchMedia(`(resolution: ${win.devicePixelRatio || 1}dppx)`);
+    ratioQuery.addEventListener('change', onRatioChange);
+  }
 
   const listeners = [];
   const on = (target, type, handler) => { target.addEventListener(type, handler); listeners.push(() => target.removeEventListener(type, handler)); };
@@ -126,6 +153,8 @@ export function createShim({
     on(win, 'focus', (e) => sendInput(e, { kind: InputKind.FocusGained }));
     on(win, 'blur', (e) => sendInput(e, { kind: InputKind.FocusLost }));
     on(win, 'resize', sendSurface);
+    watchPixelRatio();
+    listeners.push(() => { ratioQuery?.removeEventListener('change', onRatioChange); ratioQuery = null; });
     if (typeof win.ResizeObserver === 'function') {
       const observer = new win.ResizeObserver(sendSurface);
       observer.observe(canvas);
@@ -177,18 +206,50 @@ export function createShim({
     for (const remove of listeners.splice(0)) remove();
     if (worker) { worker.terminate(); worker = null; }
     if (host) { host.stop(); host = null; }
+    pageAudio?.dispose();
   }
 
-  const initMessage = () => ({
-    type: 'init', protocol: protocolVersion, interfaceVersion: INTERFACE_VERSION, surface: surface(), runtimeUrl, appArgs, storage, storageName,
-    ...(bootManifest === undefined ? {} : { bootManifest }),
-  });
+  /**
+   * The init message for a Worker Host of the given kind, and what to transfer with it. A canvas can be handed to a worker only once, so a fallback to this thread after the
+   * worker has had it puts a fresh canvas element where the old one was.
+   */
+  function initMessage(kind) {
+    const message = {
+      type: 'init', protocol: protocolVersion, interfaceVersion: INTERFACE_VERSION, surface: surface(), runtimeUrl, appArgs, storage, storageName,
+      ...(bootManifest === undefined ? {} : { bootManifest }),
+    };
+    const transfer = [];
+    if (audio) {
+      pageAudio?.dispose();
+      pageAudio = audioApi.attachPageAudio({ gestureTarget: doc, onError: (text) => win.console.error(text) });
+      message.audio = { port: pageAudio.port, module: String(audioModuleUrl) };
+      transfer.push(pageAudio.port);
+    }
+    if (graphics) {
+      if (kind === 'worker') {
+        const offscreen = canvas.transferControlToOffscreen();
+        transferred = true;
+        message.graphics = { canvas: offscreen, module: String(webgpuModuleUrl) };
+        transfer.push(offscreen);
+      } else {
+        if (transferred) {
+          const fresh = doc.createElement('canvas');
+          for (const { name, value } of canvas.attributes) if (name !== 'width' && name !== 'height') fresh.setAttribute(name, value);
+          canvas.replaceWith(fresh);
+          canvas = fresh;
+          transferred = false;
+        }
+        message.graphics = { canvas, module: String(webgpuModuleUrl) };
+      }
+    }
+    return { message, transfer };
+  }
 
   async function startSameThread() {
     actual = 'same-thread';
     const { createWorkerHost } = await import(String(hostUrl));
     host = createWorkerHost({ post: (m) => queueMicrotask(() => onHost(m)) });
-    host.receive(initMessage());
+    host.receive(initMessage('same-thread').message);
   }
 
   function startWorker() {
@@ -206,7 +267,8 @@ export function createShim({
         fail({ reasonCode: 'boot-failed', detail: `The Worker Host could not run: ${e.message ?? 'unknown error'}` });
       }
     };
-    worker.postMessage(initMessage());
+    const { message, transfer } = initMessage('worker');
+    worker.postMessage(message, transfer);
   }
 
   lastSize = '';
@@ -220,14 +282,21 @@ export function createShim({
     }
   };
   sendSurfaceInitial();
-  begin();
+  if (audio) {
+    import(String(audioModuleUrl)).then((api) => { audioApi = api; if (!stopped) begin(); }, (error) => fail({ reasonCode: 'boot-failed', detail: `The audio module could not load: ${error?.message ?? error}` }));
+  } else {
+    begin();
+  }
 
   function sendSurfaceInitial() {
     const s = surface();
     lastSize = `${s.width}x${s.height}@${s.scale}`;
-    canvas.width = s.width;
-    canvas.height = s.height;
+    lastSurface = s;
+    if (!graphics) {
+      canvas.width = s.width;
+      canvas.height = s.height;
+    }
   }
 
-  return { ready, placement: () => actual, stop, linearMemoryBytes: () => highWater };
+  return { ready, placement: () => actual, stop, linearMemoryBytes: () => highWater, audio: () => pageAudio?.host ?? null };
 }

@@ -66,6 +66,8 @@ const mounts = [
   ['/fw/', resolve(root)],
   ['/js/', join(repo, 'src', 'Platform.Browser', 'js')],
   ['/t/', here],
+  ['/gpu/', join(repo, 'src', 'Rhi.WebGpu', 'js')],
+  ['/audio/', join(repo, 'src', 'Audio.Browser', 'js')],
   ['/v/', join(repo, 'tests', 'DotNetGE.Platform.Browser.Cases')],
 ];
 

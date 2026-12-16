@@ -72,7 +72,7 @@
       "name": "Rhi.WebGpu.Executor",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 47,
+      "expectedCount": 56,
       "hosts": ["wasm"],
       "wasmArgs": ["--executor"]
     },
@@ -87,7 +87,7 @@
       "name": "Audio.Browser.Engine",
       "host": "",
       "wasmHost": "tests/DotNetGE.Audio.Browser.Host.Wasm",
-      "expectedCount": 31,
+      "expectedCount": 32,
       "hosts": ["wasm"],
       "wasmArgs": ["--engine"]
     },
@@ -199,7 +199,7 @@
       "name": "Platform.Browser.Shim",
       "host": "",
       "wasmHost": "tests/DotNetGE.Platform.Browser.Conformance.Host.Wasm",
-      "expectedCount": 16,
+      "expectedCount": 21,
       "hosts": ["wasm"],
       "wasmArgs": ["--shim"]
     },

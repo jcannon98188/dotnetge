@@ -1,17 +1,23 @@
 // The Worker Host (ADR 0006, ADR 0021): the JavaScript that sits beside the Mono WASM runtime. It runs in a Web Worker, or on the page's own thread when
 // the Shim falls back to the same-thread placement, and it is the same code either way. It answers the Shim's versioned handshake, boots the runtime
 // (which starts the Game and tells it the versions it speaks), posts each Shim message to the layer as it arrives, calls the layer's Frame from the
-// animation-frame timer, applies the Platform Commands the layer sends back and answers its Storage commands.
+// animation-frame timer, applies the Platform Commands the layer sends back and answers its Storage commands. When the Shim hands it a canvas it also takes the
+// GPUDevice, runs the WebGPU executor on that canvas in this very thread (ADR 0021: nothing here needs cross-origin isolation) and gives the runtime the
+// `dotnetge-webgpu` module; when it hands it a message port to the page's audio engine it gives the runtime the `dotnetge-audio` module (ADR 0025).
 import { INTERFACE_VERSION, PROTOCOL_VERSION, ReasonCode, encodeSurface, toBytes } from './protocol.mjs';
 import { createHostImports } from './host-imports.mjs';
-import { parseBootManifest, requestAdapter } from './boot-manifest.mjs';
+import { acquireDevice, parseBootManifest, requestAdapter } from './boot-manifest.mjs';
 import { createIndexedDbStorage, createMemoryStorage } from './storage.mjs';
 
-/** Loads dotnet.js from `runtimeUrl`, starts the application with `args` and returns the layer's exports and a function that runs Main. */
-export async function loadDotnetRuntime({ runtimeUrl, args = [], imports, log }) {
+/**
+ * Loads dotnet.js from `runtimeUrl`, starts the application with `args` and returns the layer's exports and a function that runs Main. `modules` maps the name of each
+ * further module the application imports (`dotnetge-webgpu`, `dotnetge-audio`) to its functions.
+ */
+export async function loadDotnetRuntime({ runtimeUrl, args = [], imports, log, modules = {} }) {
   const { dotnet } = await import(runtimeUrl);
   const api = await dotnet.withApplicationArguments(...args).withModuleConfig({ out: (l) => log('info', l), err: (l) => log('error', l) }).create();
   api.setModuleImports('dotnetge-host', imports);
+  for (const [name, functions] of Object.entries(modules)) api.setModuleImports(name, functions);
   const exports = (await api.getAssemblyExports('DotNetGE.Platform.Browser.dll')).DotNetGE.Platform.Browser.BrowserHost;
   // The size of the WebAssembly linear memory (ADR 0006's budget): the runtime's heap view is as long as the memory is.
   const memoryBytes = () => api.Module?.HEAPU8?.byteLength ?? 0;
@@ -33,8 +39,11 @@ export function defaultScheduler() {
  * @param {{request: Function, cancel: Function}} [o.scheduler]
  * @param {(init: object) => object} [o.createStorage]  Chooses the Storage from the init message.
  * @param {(manifest: object) => Promise<{adapter?: object, failure?: {reasonCode: string, detail: string}}>} [o.checkGpu]  Compares a Boot Manifest with the adapter (default: `navigator.gpu`).
+ * @param {typeof loadExtensions} [o.createExtensions]  Makes the modules of the init message's `graphics` and `audio` parts (default: the packaged `dotnetge-webgpu` and `dotnetge-audio` modules).
  */
-export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, scheduler = defaultScheduler(), createStorage = defaultStorage, checkGpu = defaultCheckGpu }) {
+export function createWorkerHost({
+  post, loadRuntime = loadDotnetRuntime, scheduler = defaultScheduler(), createStorage = defaultStorage, checkGpu = defaultCheckGpu, createExtensions = loadExtensions,
+}) {
   let exports = null;
   let running = false;
   let handle = 0;
@@ -78,10 +87,23 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
       failed(ReasonCode.versionMismatch, `Platform Layer interface: this build speaks version ${INTERFACE_VERSION}, found version ${message.interfaceVersion}.`);
       return;
     }
+    let manifest = null;
     if (message.bootManifest !== undefined) {
       const parsed = parseBootManifest(message.bootManifest);
-      const found = parsed.failure ? parsed : await checkGpu(parsed.manifest);
+      if (parsed.failure) { failed(parsed.failure.reasonCode, parsed.failure.detail); return; }
+      manifest = parsed.manifest;
+      // A Game with a canvas takes its device below, which checks the manifest against the adapter on the way; one without only checks.
+      const found = message.graphics ? {} : await checkGpu(manifest);
       if (found.failure) { failed(found.failure.reasonCode, found.failure.detail); return; }
+    }
+    let modules = {};
+    try {
+      const extensions = await createExtensions(message, { manifest, log, onDeviceLost: (reasonCode, detail) => failed(reasonCode, detail) });
+      if (extensions.failure) { failed(extensions.failure.reasonCode, extensions.failure.detail); return; }
+      modules = extensions.modules;
+    } catch (error) {
+      failed(ReasonCode.bootFailed, `A browser module could not start: ${error?.message ?? error}`);
+      return;
     }
     const storage = createStorage(message);
     const imports = createHostImports({
@@ -92,7 +114,7 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
       onFail: (reasonCode, detail) => failed(reasonCode, detail),
     });
     try {
-      const runtime = await loadRuntime({ runtimeUrl: message.runtimeUrl, args: message.appArgs ?? [], imports, log });
+      const runtime = await loadRuntime({ runtimeUrl: message.runtimeUrl, args: message.appArgs ?? [], imports, log, modules });
       exports = runtime.exports;
       memoryBytes = runtime.memoryBytes ?? memoryBytes;
       await runtime.run();
@@ -133,6 +155,30 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     stop() { running = false; if (handle) scheduler.cancel(handle); },
     get running() { return running; },
   };
+}
+
+const NO_REQUIREMENTS = { requiredFeatures: [], optionalFeatures: [], minimumLimits: {} };
+
+/**
+ * The modules the init message asks for. `graphics: { canvas, module }` takes a GPUDevice for the Boot Manifest (ADR 0022) and gives `dotnetge-webgpu` an executor that presents to
+ * the canvas; `audio: { port, module }` gives `dotnetge-audio` a bridge to the engine on the page. `module` is the URL of the package's worker-extension.mjs.
+ * Returns `{ modules }`, or `{ failure }` for a Start-up Failure.
+ */
+export async function loadExtensions(init, { manifest, log, onDeviceLost, gpu = globalThis.navigator?.gpu }) {
+  const modules = {};
+  if (init.graphics) {
+    const acquired = await acquireDevice(gpu, manifest ?? NO_REQUIREMENTS, { onLost: onDeviceLost });
+    if (acquired.failure) return { failure: acquired.failure };
+    // A validation error is a bug of the engine or the Game: it is reported where the page's console shows it, not lost.
+    acquired.device.addEventListener?.('uncapturederror', (event) => log('error', `GPU error: ${event.error?.message ?? event.error}`));
+    const { createWebGpuImports } = await import(init.graphics.module);
+    modules['dotnetge-webgpu'] = createWebGpuImports({ device: acquired.device, canvas: init.graphics.canvas });
+  }
+  if (init.audio) {
+    const { createAudioImports } = await import(init.audio.module);
+    modules['dotnetge-audio'] = createAudioImports({ port: init.audio.port });
+  }
+  return { modules };
 }
 
 /** ADR 0022: the Boot Manifest is checked against the adapter before the page asks for a device. */
