@@ -222,9 +222,9 @@ public static class Diagnostics
     internal static readonly DiagnosticDescriptor InconsistentVariantLayout = E("WGSL6014", "InconsistentVariantLayout", "Make the Variants agree on the type, group and binding of each resource and on the location and type of each vertex input.");
     internal static readonly DiagnosticDescriptor UnsupportedVertexInput = E("WGSL6015", "UnsupportedVertexInput", "Declare the vertex input as f32, vec2<f32>, vec3<f32>, vec4<f32> or u32; the RHI has no vertex format for other types.");
 
-    // 7xxx: the SPIR-V backend (WGSL the compiler accepts but does not lower to SPIR-V in V1)
-    internal static readonly DiagnosticDescriptor UnsupportedConstruct = E("WGSL7001", "UnsupportedConstruct", "Rewrite the code without the construct; the V1 SPIR-V backend does not lower it.");
-    internal static readonly DiagnosticDescriptor UnsupportedType = E("WGSL7002", "UnsupportedType", "Use a type the V1 SPIR-V backend supports; f16 and its extension are not available because shader-f16 is no Feature.");
-    internal static readonly DiagnosticDescriptor UnsupportedBuiltin = E("WGSL7003", "UnsupportedBuiltin", "Use another builtin function or built-in value; the V1 SPIR-V backend does not lower this one.");
+    // 7xxx: the SPIR-V and DXIL backends (WGSL the compiler accepts but does not lower in V1)
+    internal static readonly DiagnosticDescriptor UnsupportedConstruct = E("WGSL7001", "UnsupportedConstruct", "Rewrite the code without the construct; a V1 backend does not lower it.");
+    internal static readonly DiagnosticDescriptor UnsupportedType = E("WGSL7002", "UnsupportedType", "Use a type the V1 backends support; f16 and its extension are not available because shader-f16 is no Feature.");
+    internal static readonly DiagnosticDescriptor UnsupportedBuiltin = E("WGSL7003", "UnsupportedBuiltin", "Use another builtin function or built-in value; a V1 backend does not lower this one.");
     internal static readonly DiagnosticDescriptor MissingOverrideDefault = E("WGSL7004", "MissingOverrideDefault", "Give the override an initial value; V1 has no pipeline-overridable constants (ADR 0009), so every override is its default.");
 }
