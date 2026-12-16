@@ -118,3 +118,40 @@
 [unstable] DotNetGE.Renderer2D.LightHullStatus.SelfIntersecting = 3 -> DotNetGE.Renderer2D.LightHullStatus
 [unstable] DotNetGE.Renderer2D.LightHullStatus.TooFewPoints = 1 -> DotNetGE.Renderer2D.LightHullStatus
 [unstable] DotNetGE.Renderer2D.LightHullStatus.ZeroArea = 2 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.TileGeometry
+[unstable] DotNetGE.Renderer2D.TileGeometry.FlipMatrix(DotNetGE.Graphics.TileFlip, float, float) -> System.Numerics.Matrix3x2
+[unstable] DotNetGE.Renderer2D.TileGeometry.Reach(int, int, int, int, int) -> DotNetGE.Renderer2D.TileReach
+[unstable] DotNetGE.Renderer2D.TileGeometry.VisibleColumns(in DotNetGE.Renderer2D.TileGrid, int, DotNetGE.Renderer2D.TileReach, System.Numerics.Vector4, out int, out int) -> bool
+[unstable] DotNetGE.Renderer2D.TileGrid
+[unstable] DotNetGE.Renderer2D.TileGrid.CellOrigin(int, int) -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.TileGrid.Height.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.Height.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.HexSideLength.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.HexSideLength.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.Orientation.get -> DotNetGE.Graphics.TilemapOrientation
+[unstable] DotNetGE.Renderer2D.TileGrid.Orientation.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.Size.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerAxis.get -> DotNetGE.Graphics.TilemapStaggerAxis
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerAxis.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerIndex.get -> DotNetGE.Graphics.TilemapStaggerIndex
+[unstable] DotNetGE.Renderer2D.TileGrid.StaggerIndex.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileGrid() -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileGrid(DotNetGE.Graphics.TilemapOrientation, DotNetGE.Graphics.TilemapStaggerAxis, DotNetGE.Graphics.TilemapStaggerIndex, int, int, int, int, int) -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileHeight.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.TileHeight.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.TileWidth.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.TileWidth.init -> void
+[unstable] DotNetGE.Renderer2D.TileGrid.Width.get -> int
+[unstable] DotNetGE.Renderer2D.TileGrid.Width.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach
+[unstable] DotNetGE.Renderer2D.TileReach.Bottom.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Bottom.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Left.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Left.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Right.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Right.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.TileReach() -> void
+[unstable] DotNetGE.Renderer2D.TileReach.TileReach(float, float, float, float) -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Top.get -> float
+[unstable] DotNetGE.Renderer2D.TileReach.Top.init -> void
+[unstable] DotNetGE.Renderer2D.TileReach.Union(DotNetGE.Renderer2D.TileReach) -> DotNetGE.Renderer2D.TileReach
