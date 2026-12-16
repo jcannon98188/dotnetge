@@ -18,5 +18,6 @@
     <InternalsVisibleTo Include="DotNetGE.Text.Rendering.Cases" />
     <InternalsVisibleTo Include="DotNetGE.Images.Cases" />
     <InternalsVisibleTo Include="DotNetGE.Text.Localisation.Cases" />
+    <InternalsVisibleTo Include="DotNetGE.Gui.Renderer" />
   </ItemGroup>
 </Project>

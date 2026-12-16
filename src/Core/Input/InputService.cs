@@ -236,6 +236,13 @@ public sealed class InputService
     /// <summary>Set by the GUI to take presses before the game sees them; it hit-tests against the previous Frame's layout (ADR 0012). Null means nothing is consumed.</summary>
     public InputConsumer? GuiConsumer { get; set; }
 
+    /// <summary>Looks at the whole Batch before the Game does and marks the events the GUI takes, in an overlay (ADR 0012, ADR 0031). Null means the GUI takes nothing this way.</summary>
+    [UnstableApi]
+    public InputRouter? GuiRouter { get; set; }
+
+    private readonly InputConsumption _consumption = new();
+    private bool _eventConsumed;
+
     /// <summary>Set by the GUI while the pointer is over one of its elements. The Service only carries it: the game reads it to decide whether a click is its own.</summary>
     public bool PointerOverGui { get; set; }
 
@@ -578,10 +585,15 @@ public sealed class InputService
         }
 
         var events = input.Events.Span;
+        _consumption.Reset(events.Length);
+        GuiRouter?.Invoke(in input, _consumption);
         for (var i = 0; i < events.Length; i++)
         {
+            _eventConsumed = _consumption.IsConsumed(i);
             Route(in events[i], in input);
         }
+
+        _eventConsumed = false;
 
         if (request.Lifecycle == LifecycleState.Suspending)
         {
@@ -749,7 +761,11 @@ public sealed class InputService
                 break;
             case InputEventKind.PointerMove:
                 _gestures.Advance(ts);
-                MovePointer(ts, e.A, e.B);
+                if (!_eventConsumed)
+                {
+                    MovePointer(ts, e.A, e.B);
+                }
+
                 break;
             case InputEventKind.PointerDown:
                 _gestures.Advance(ts);
@@ -771,7 +787,7 @@ public sealed class InputService
 
                 break;
             case InputEventKind.Wheel:
-                if (PointerReadable())
+                if (!_eventConsumed && PointerReadable())
                 {
                     Wheel(ts, InputControl.WheelX, e.A);
                     Wheel(ts, InputControl.WheelY, e.B);
@@ -941,6 +957,11 @@ public sealed class InputService
         if (_rebinds.TryGetValue(player, out var session))
         {
             Capture(player, session, device, control);
+            return Owner.Consumed;
+        }
+
+        if (_eventConsumed)
+        {
             return Owner.Consumed;
         }
 

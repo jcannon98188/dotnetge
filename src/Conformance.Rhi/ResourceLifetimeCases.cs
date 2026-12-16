@@ -84,7 +84,9 @@ public static class ResourceLifetimeCases
         var buffer = Gpu.Buffer(device);
         device.Destroy(buffer);
 
+        // A Backend that executes work asynchronously completes the Frame some time after it ends, and a resource is really destroyed only then: wait for it.
         device.EndFrame();
+        device.WaitIdle();
         device.Queue.WriteBuffer(buffer, 0, Gpu.Blob);
 
         RhiConformance.Reported(device, ValidationError.StaleHandle);

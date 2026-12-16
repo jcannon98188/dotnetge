@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The GUI Renderer's suite (ADR 0020): the draw-command list by value, and the renderer through the command stream the null Backend records, on CoreCLR, NativeAOT and Mono WASM. -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <OracleCache>$(RepoRoot)eng/oracles/.cache/</OracleCache>
+    <!-- Gui shows its internals to the Gui.Renderer assembly, among them its copy of the shared UnstableApiAttribute; this project's own copy is the one used. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+  </ItemGroup>
+  <!-- The Cases draw real sprite atlases: the helpers that make PNGs, an in-memory content folder and a loaded atlas are the Content and Graphics Cases' own files. -->
+  <ItemGroup>
+    <Compile Include="..\DotNetGE.Content.Cases\PngWriter.cs" Link="Shared\PngWriter.cs" />
+    <Compile Include="..\DotNetGE.Content.Cases\MemoryFiles.cs" Link="Shared\MemoryFiles.cs" />
+    <Compile Include="..\DotNetGE.Graphics.Cases\BakedSprites.cs" Link="Shared\BakedSprites.cs" />
+    <Compile Include="..\DotNetGE.Graphics.Cases\SpriteRig.cs" Link="Shared\SpriteRig.cs" />
+  </ItemGroup>
+  <!-- The font text is drawn with: Lato, hash-pinned and fetched into the Oracle cache by `oracles fetch`. A missing font skips the Cases that draw text, and CI refuses to build without it. -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(OracleCache)font-lato-regular/Lato-Regular.ttf" LogicalName="fonts/lato-regular" Condition="Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')" />
+  </ItemGroup>
+  <Target Name="RequireRenderingFonts" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true' and !Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')">
+    <Error Text="The rendering fonts are not in the Oracle cache. Fetch them first: dotnet run --project eng/Build -- oracles fetch (CI runs it before the build)." />
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.Null\DotNetGE.Rhi.Null.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
+  </ItemGroup>
+</Project>

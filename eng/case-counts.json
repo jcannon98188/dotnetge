@@ -43,9 +43,14 @@
       "hardware": true
     },
     {
+      "name": "Rhi.D3D12",
+      "host": "tests/DotNetGE.Rhi.D3D12.Host",
+      "expectedCount": 72
+    },
+    {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 15,
+      "expectedCount": 21,
       "hardware": true
     },
     {
@@ -93,7 +98,13 @@
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
-      "expectedCount": 40
+      "expectedCount": 66
+    },
+    {
+      "name": "GuiRenderer",
+      "host": "tests/DotNetGE.Gui.Renderer.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Gui.Renderer.Cases.Host.Wasm",
+      "expectedCount": 24
     },
     {
       "name": "TextShaping",
@@ -118,6 +129,12 @@
       "host": "tests/DotNetGE.Audio.Cases.Host",
       "wasmHost": "tests/DotNetGE.Audio.Cases.Host.Wasm",
       "expectedCount": 55
+    },
+    {
+      "name": "Animation",
+      "host": "tests/DotNetGE.Animation.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Animation.Cases.Host.Wasm",
+      "expectedCount": 54
     },
     {
       "name": "Platform.Browser.Wire",
@@ -157,7 +174,7 @@
       "name": "Input",
       "host": "tests/DotNetGE.Input.Cases.Host",
       "wasmHost": "tests/DotNetGE.Input.Cases.Host.Wasm",
-      "expectedCount": 73
+      "expectedCount": 74
     },
     {
       "name": "Scenes",

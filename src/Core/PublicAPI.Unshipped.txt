@@ -1291,3 +1291,12 @@ DotNetGE.Localisation.StringKey.operator ==(DotNetGE.Localisation.StringKey, Dot
 [unstable] DotNetGE.Hosting.InputEventKind.LocaleChanged = 25 -> DotNetGE.Hosting.InputEventKind
 [unstable] DotNetGE.Hosting.PlatformInfo.PreferredLocales.get -> System.Collections.Generic.IReadOnlyList<string>
 [unstable] DotNetGE.Hosting.PlatformInfo.PreferredLocales.init -> void
+[unstable] DotNetGE.Input.InputConsumption
+[unstable] DotNetGE.Input.InputConsumption.Consume(int) -> void
+[unstable] DotNetGE.Input.InputConsumption.Count.get -> int
+[unstable] DotNetGE.Input.InputConsumption.InputConsumption() -> void
+[unstable] DotNetGE.Input.InputConsumption.IsConsumed(int) -> bool
+[unstable] DotNetGE.Input.InputRouter
+[unstable] DotNetGE.Input.InputRouter.Invoke(in DotNetGE.Hosting.InputBatch, DotNetGE.Input.InputConsumption) -> void
+[unstable] DotNetGE.Input.InputService.GuiRouter.get -> DotNetGE.Input.InputRouter?
+[unstable] DotNetGE.Input.InputService.GuiRouter.set -> void
