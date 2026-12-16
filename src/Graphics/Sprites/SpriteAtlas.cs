@@ -108,7 +108,7 @@ public readonly struct SpriteFrame
 /// itself is loaded; unloading the last of them destroys the pages.
 /// </summary>
 [UnstableApi]
-public sealed class SpriteAtlas
+public sealed class SpriteAtlas : ISampledPages
 {
     private readonly Device _device;
     private readonly BakedTextureData[] _pages;

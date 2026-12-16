@@ -46,13 +46,27 @@ public struct SpriteInstance
     public Vector4 Tint;
 }
 
-/// <summary>A run of sprites drawn together: consecutive in drawing order and sampling the same atlas page, so one bind of the page and one draw call covers them.</summary>
-/// <param name="Atlas">The atlas whose page the sprites sample.</param>
-/// <param name="Page">The page of the atlas.</param>
-/// <param name="FirstInstance">The index of the first sprite of the run in the batcher's instances.</param>
-/// <param name="InstanceCount">How many sprites are in the run.</param>
+/// <summary>
+/// One tilemap as the batcher sees it: the world matrix its top-left corner is placed by, the loaded map and the Tilemap Component's settings. The Render System makes one per Entity that has a
+/// <see cref="Tilemap"/> whose asset is loaded.
+/// </summary>
+/// <param name="Entity">The Entity's value, which orders it among sprites and maps at the same layer and depth.</param>
+/// <param name="World">Where the map's top-left corner is, and how its pixels are turned and scaled into the world.</param>
+/// <param name="Map">The loaded map.</param>
+/// <param name="Tint">The colour multiplied into every tile, linear red, green, blue and alpha.</param>
+/// <param name="SortLayer">The sort layer of the whole map.</param>
+/// <param name="RenderLayer">The render layer, 0 to 31.</param>
+/// <param name="PixelsPerUnit">Tile pixels to a world unit; 0 or less means <see cref="Sprite.DefaultPixelsPerUnit"/>.</param>
 [UnstableApi]
-public readonly record struct SpriteBatch(SpriteAtlas Atlas, int Page, int FirstInstance, int InstanceCount);
+public readonly record struct TilemapCandidate(ulong Entity, Matrix4x4 World, TilemapAsset Map, Vector4 Tint, int SortLayer, byte RenderLayer, float PixelsPerUnit);
+
+/// <summary>A run of quads drawn together: consecutive in drawing order and sampling the same page, so one bind of the page and one draw call covers them.</summary>
+/// <param name="Pages">The atlas or tilemap whose page the quads sample.</param>
+/// <param name="Page">The page: of an atlas, one of its pages; of a tilemap, one of its tilesets.</param>
+/// <param name="FirstInstance">The index of the first quad of the run in the batcher's instances.</param>
+/// <param name="InstanceCount">How many quads are in the run.</param>
+[UnstableApi]
+public readonly record struct SpriteBatch(ISampledPages Pages, int Page, int FirstInstance, int InstanceCount);
 
 /// <summary>What the batcher needs to know about a camera: its view matrix (for depth), its view-projection matrix (for culling) and the render layers it shows.</summary>
 /// <param name="View">The view matrix.</param>
@@ -79,10 +93,15 @@ public sealed class SpriteBatcher
     private Item[] _items = new Item[64];
     private SpriteCandidate[] _kept = new SpriteCandidate[64];
     private readonly List<SpriteBatch> _batches = [];
+    private readonly List<MapState> _maps = [];
+    private readonly List<LayerRef> _layers = [];
     private int _count;
 
-    /// <summary>The sprites of the last <see cref="Build"/> in drawing order.</summary>
+    /// <summary>The quads of the last <see cref="Build(in SpriteCameraView, ReadOnlySpan{SpriteCandidate}, ReadOnlySpan{TilemapCandidate})"/> in drawing order.</summary>
     public ReadOnlySpan<SpriteInstance> Instances => _instances.AsSpan(0, _count);
+
+    /// <summary>How many cells of tile layers the last build looked at: the cells of the rows and columns that the view can reach, which is close to the cells in view however big the maps are.</summary>
+    public int TilesConsidered { get; private set; }
 
     /// <summary>The batches of the last <see cref="Build"/>, in drawing order; each indexes <see cref="Instances"/>.</summary>
     public IReadOnlyList<SpriteBatch> Batches => _batches;
@@ -137,12 +156,29 @@ public sealed class SpriteBatcher
         return new Vector4(u0, v0, u1, v1);
     }
 
-    /// <summary>Works out what <paramref name="camera"/> draws of <paramref name="sprites"/>; returns how many sprites that is.</summary>
-    public int Build(in SpriteCameraView camera, ReadOnlySpan<SpriteCandidate> sprites)
+    /// <summary>Works out what <paramref name="camera"/> draws of <paramref name="sprites"/>; returns how many quads that is.</summary>
+    public int Build(in SpriteCameraView camera, ReadOnlySpan<SpriteCandidate> sprites) => Build(camera, sprites, default);
+
+    /// <summary>
+    /// Works out what <paramref name="camera"/> draws of <paramref name="sprites"/> and of the tile layers of <paramref name="maps"/>; returns how many quads that is. Each visible tile layer is one item in
+    /// the drawing order, sorted like a sprite by its map's sort layer and depth, and the layers of a map keep their order. A layer draws its filled cells in the map's render order, and only the
+    /// cells the view can reach are looked at (<see cref="TilesConsidered"/>).
+    /// </summary>
+    public int Build(in SpriteCameraView camera, ReadOnlySpan<SpriteCandidate> sprites, ReadOnlySpan<TilemapCandidate> maps)
     {
         _batches.Clear();
+        _maps.Clear();
+        _layers.Clear();
         _count = 0;
-        EnsureCapacity(sprites.Length);
+        TilesConsidered = 0;
+
+        var layerCapacity = 0;
+        foreach (var map in maps)
+        {
+            layerCapacity += map.Map?.Layers.Count ?? 0;
+        }
+
+        EnsureCapacity(sprites.Length, sprites.Length + layerCapacity);
 
         var kept = 0;
         foreach (var sprite in sprites)
@@ -165,34 +201,137 @@ public sealed class SpriteBatcher
             kept++;
         }
 
-        Array.Sort(_items, 0, kept, ItemComparer.Instance);
-
-        for (var i = 0; i < kept; i++)
+        var items = kept;
+        foreach (var candidate in maps)
         {
-            var sprite = _kept[_items[i].Source];
-            var frame = sprite.Asset.Frame;
-            _instances[i] = new SpriteInstance
+            if (candidate.Map is null || candidate.Tint.W <= 0f || (uint)candidate.RenderLayer >= 32 || ((camera.LayerMask >> candidate.RenderLayer) & 1) == 0)
             {
-                Model = sprite.World,
-                Rect = QuadRect(frame, sprite.PixelsPerUnit, sprite.Flags),
-                Uv = QuadUv(frame, sprite.Flags),
-                Tint = sprite.Tint,
-            };
-
-            var last = _batches.Count - 1;
-            if (last >= 0 && ReferenceEquals(_batches[last].Atlas, sprite.Asset.Atlas) && _batches[last].Page == frame.Page)
-            {
-                _batches[last] = _batches[last] with { InstanceCount = _batches[last].InstanceCount + 1 };
+                continue;
             }
-            else
+
+            var viewZ = Vector4.Transform(new Vector4(candidate.World.Translation, 1), camera.View).Z;
+            var mapIndex = _maps.Count;
+            _maps.Add(new MapState(candidate, camera.ViewProjection));
+            var layers = candidate.Map.Layers;
+            for (var layer = 0; layer < layers.Count; layer++)
             {
-                _batches.Add(new SpriteBatch(sprite.Asset.Atlas, frame.Page, i, 1));
+                if (layers[layer].Visible && layers[layer].Opacity > 0f)
+                {
+                    // The layers of one map are sorted by their position in the map: they tie on everything else, and the order of a tie is the order they were added in.
+                    _items[items++] = new Item(candidate.SortLayer, -viewZ, candidate.Entity, kept + _layers.Count);
+                    _layers.Add(new LayerRef(mapIndex, layer));
+                }
             }
         }
 
-        _count = kept;
+        Array.Sort(_items, 0, items, ItemComparer.Instance);
+
+        for (var i = 0; i < items; i++)
+        {
+            var source = _items[i].Source;
+            if (source >= kept)
+            {
+                var layer = _layers[source - kept];
+                EmitLayer(camera, _maps[layer.Map], layer.Layer);
+                continue;
+            }
+
+            var sprite = _kept[source];
+            var frame = sprite.Asset.Frame;
+            Append(
+                new SpriteInstance
+                {
+                    Model = sprite.World,
+                    Rect = QuadRect(frame, sprite.PixelsPerUnit, sprite.Flags),
+                    Uv = QuadUv(frame, sprite.Flags),
+                    Tint = sprite.Tint,
+                },
+                sprite.Asset.Atlas,
+                frame.Page);
+        }
+
         Array.Clear(_kept, 0, kept);
-        return kept;
+        _maps.Clear();
+        _layers.Clear();
+        return _count;
+    }
+
+    private void Append(in SpriteInstance instance, ISampledPages pages, int page)
+    {
+        if (_count == _instances.Length)
+        {
+            Array.Resize(ref _instances, _instances.Length * 2);
+        }
+
+        var index = _count++;
+        _instances[index] = instance;
+        var last = _batches.Count - 1;
+        if (last >= 0 && ReferenceEquals(_batches[last].Pages, pages) && _batches[last].Page == page)
+        {
+            _batches[last] = _batches[last] with { InstanceCount = _batches[last].InstanceCount + 1 };
+        }
+        else
+        {
+            _batches.Add(new SpriteBatch(pages, page, index, 1));
+        }
+    }
+
+    private void EmitLayer(in SpriteCameraView camera, in MapState state, int layerIndex)
+    {
+        var map = state.Candidate.Map;
+        var layer = map.Layers[layerIndex];
+        var tint = state.Candidate.Tint * layer.Tint;
+        tint.W *= layer.Opacity;
+        if (tint.W <= 0f)
+        {
+            return;
+        }
+
+        // The layer is shifted by its offset, which is the same as looking at the grid through a view shifted the other way.
+        var offsetX = layer.OffsetX;
+        var offsetY = layer.OffsetY;
+        var view = new Vector4(state.View.X - offsetX, state.View.Y - offsetY, state.View.Z - offsetX, state.View.W - offsetY);
+        var grid = state.Grid;
+        var tilesets = map.Tilesets;
+
+        // The render order is Tiled's, which only an orthogonal map has; the other projections always draw left to right and top to bottom.
+        var order = grid.Orientation == TilemapOrientation.Orthogonal ? map.RenderOrder : TilemapRenderOrder.RightDown;
+        var rowsDown = order is TilemapRenderOrder.RightDown or TilemapRenderOrder.LeftDown;
+        var columnsRight = order is TilemapRenderOrder.RightDown or TilemapRenderOrder.RightUp;
+        for (var n = 0; n < grid.Height; n++)
+        {
+            var row = rowsDown ? n : grid.Height - 1 - n;
+            if (!TileGeometry.VisibleColumns(grid, row, state.Reach, view, out var first, out var last))
+            {
+                continue;
+            }
+
+            TilesConsidered += last - first + 1;
+            for (var k = first; k <= last; k++)
+            {
+                var column = columnsRight ? k : first + last - k;
+                if (!map.TryResolve(layer.GidAt(column, row), out var tile))
+                {
+                    continue;
+                }
+
+                var tileset = tilesets[tile.Tileset];
+                var origin = grid.CellOrigin(column, row);
+
+                // The tile hangs from the bottom of its cell, so its bottom-left corner is the cell's origin plus the cell's height down, moved by the layer's and the tileset's offsets; y is negated
+                // because the map's pixels run down and the world's run up.
+                var model = new Matrix4x4(TileGeometry.FlipMatrix(tile.Flip, tileset.TileWidth, tileset.TileHeight))
+                    * Matrix4x4.CreateTranslation(origin.X + offsetX + tileset.OffsetX, -(origin.Y + offsetY + grid.TileHeight + tileset.OffsetY), 0)
+                    * state.PixelsToWorld;
+                var rect = new Vector4(0, 0, tileset.TileWidth, tileset.TileHeight);
+                if (IsOutside(rect, model * camera.ViewProjection))
+                {
+                    continue;
+                }
+
+                Append(new SpriteInstance { Model = model, Rect = rect, Uv = tileset.TileUv(tile.LocalId), Tint = tint }, map, tile.Tileset);
+            }
+        }
     }
 
     private static bool IsOutside(in Vector4 rect, in Matrix4x4 toClip)
@@ -241,17 +380,89 @@ public sealed class SpriteBatcher
         return outsideAll != 0;
     }
 
-    private void EnsureCapacity(int count)
+    private void EnsureCapacity(int sprites, int items)
     {
-        if (_instances.Length >= count)
+        if (_kept.Length < sprites)
         {
-            return;
+            _kept = new SpriteCandidate[Math.Max(sprites, _kept.Length * 2)];
         }
 
-        var size = Math.Max(count, _instances.Length * 2);
-        _instances = new SpriteInstance[size];
-        _items = new Item[size];
-        _kept = new SpriteCandidate[size];
+        if (_items.Length < items)
+        {
+            _items = new Item[Math.Max(items, _items.Length * 2)];
+        }
+    }
+
+    private readonly record struct LayerRef(int Map, int Layer);
+
+    /// <summary>What the batcher works out once about a map for one camera: its grid, how far its tiles reach, which part of it the camera sees and how its pixels become world units.</summary>
+    private readonly struct MapState
+    {
+        public MapState(in TilemapCandidate candidate, in Matrix4x4 viewProjection)
+        {
+            Candidate = candidate;
+            var map = candidate.Map;
+            var pixelsPerUnit = candidate.PixelsPerUnit > 0 ? candidate.PixelsPerUnit : Sprite.DefaultPixelsPerUnit;
+            Grid = new TileGrid(map.Orientation, map.StaggerAxis, map.StaggerIndex, map.Width, map.Height, map.TileWidth, map.TileHeight, map.HexSideLength);
+            var reach = new TileReach(0, 0, 0, 0);
+            var tilesets = map.Tilesets;
+            for (var i = 0; i < tilesets.Count; i++)
+            {
+                var tileset = tilesets[i];
+                var each = TileGeometry.Reach(map.TileHeight, tileset.TileWidth, tileset.TileHeight, tileset.OffsetX, tileset.OffsetY);
+                reach = i == 0 ? each : reach.Union(each);
+            }
+
+            Reach = reach;
+            PixelsToWorld = Matrix4x4.CreateScale(1f / pixelsPerUnit) * candidate.World;
+            View = ViewInPixels(viewProjection, candidate.World, pixelsPerUnit);
+        }
+
+        public TilemapCandidate Candidate { get; }
+
+        public TileGrid Grid { get; }
+
+        public TileReach Reach { get; }
+
+        /// <summary>Tile pixels (x right, y up from the tile's own origin) into world units: scaled by the pixels per unit, then moved by the entity's world matrix.</summary>
+        public Matrix4x4 PixelsToWorld { get; }
+
+        /// <summary>The part of the map the camera can see, in the map's pixels with y down: left, top, right, bottom; infinite when it cannot be told.</summary>
+        public Vector4 View { get; }
+
+        private static Vector4 ViewInPixels(in Matrix4x4 viewProjection, in Matrix4x4 world, float pixelsPerUnit)
+        {
+            // The eight corners of the view volume are taken back to the map's pixels; the box around them holds every point of the volume, so the plane of the map inside it too.
+            var everything = new Vector4(float.NegativeInfinity, float.NegativeInfinity, float.PositiveInfinity, float.PositiveInfinity);
+            if (!Matrix4x4.Invert(viewProjection, out var inverseViewProjection) || !Matrix4x4.Invert(world, out var inverseWorld))
+            {
+                return everything;
+            }
+
+            var min = new Vector2(float.MaxValue);
+            var max = new Vector2(float.MinValue);
+            for (var corner = 0; corner < 8; corner++)
+            {
+                var clip = new Vector4((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? 0 : 1, 1);
+                var point = Vector4.Transform(clip, inverseViewProjection);
+                if (!(MathF.Abs(point.W) > 1e-12f))
+                {
+                    return everything;
+                }
+
+                var local = Vector3.Transform(new Vector3(point.X, point.Y, point.Z) / point.W, inverseWorld);
+                var pixel = new Vector2(local.X * pixelsPerUnit, -local.Y * pixelsPerUnit);
+                if (!float.IsFinite(pixel.X) || !float.IsFinite(pixel.Y))
+                {
+                    return everything;
+                }
+
+                min = Vector2.Min(min, pixel);
+                max = Vector2.Max(max, pixel);
+            }
+
+            return new Vector4(min.X, min.Y, max.X, max.Y);
+        }
     }
 
     private readonly record struct Item(int SortLayer, float Distance, ulong Entity, int Source);

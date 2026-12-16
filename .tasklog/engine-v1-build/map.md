@@ -60,6 +60,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [3D Renderer](tickets/24-3d-renderer.md): 3D Renderer: glTF import, PBR shader, shadow map, 34 Renderer3D Cases (merge b32ba1f)
 - [Text assets and localisation](tickets/34-text-assets-and-localisation.md): Text assets and localisation: typed Strings catalogue, LocaleService, CLDR plurals, 50 Cases (merge 9125026)
 - [Particles](tickets/41-particles.md): Particles: 37 Cases on CoreCLR/AOT/WASM, Vulkan and D3D12 slot comparison (merge c576eed)
+- [GUI tweens](tickets/44-gui-tweens.md): GUI tweens on unscaled time, GuiLayout 73 and GuiRenderer 29 Cases on all three lanes (merge 360696b)
 
 ## Not yet specified
 
