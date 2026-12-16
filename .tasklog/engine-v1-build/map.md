@@ -55,6 +55,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Hardware Lane and nightly](tickets/54-hardware-lane-and-nightly.md): Hardware Lane and nightly: real-GPU suites, fresh-seed nightly with drift and benchmark checks, release gated on Hardware Lane for the exact commit; workflows not yet run on GitHub.
 - [Physics3D](tickets/40-physics3d.md): Physics3D (Jolt-parity rigid bodies, SIMD, character controller); arm64 and Jolt drift pinning unverified, joint springs and some motors missing.
 - [Animation sampling and Sprite Clips](tickets/42-animation-sampling-and-sprite-clips.md): Animation sampling and Sprite Clips, 54 Cases on CoreCLR/AOT/WASM (merge bd93e3a)
+- [D3D12 Backend](tickets/26-d3d12-backend.md): D3D12 Backend, 72/72 Conformance on WARP and NVIDIA; hand-written bindings, no presentation (merge 474b37a)
 
 ## Not yet specified
 
