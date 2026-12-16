@@ -68,6 +68,7 @@ jobs:
         env:
           DOTNETGE_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
           DOTNETGE_REAL_WINDOW: ${{ matrix.real-window }}
-          # The Vulkan Backend's conformance run must find an adapter where one was installed, not skip.
+          # The Vulkan Backend's conformance run and the image tests (tests/DotNetGE.Images.Cases) must find an adapter where one was installed, not skip.
+          # The Windows lane installs none (WARP has no Vulkan driver), so the image tests skip there.
           DOTNETGE_REQUIRE_VULKAN: ${{ matrix.vulkan-software }}
         run: ${{ matrix.command }}

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A thin executable host for the image Cases: `dotnet run` runs them on CoreCLR against the Vulkan Backend. `record-goldens` as the first argument regenerates the goldens
+    from the Vulkan reference Backend instead of running the Cases. There is no NativeAOT or Mono WASM host: the Cases need a native Vulkan driver and the Shader Compiler.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\DotNetGE.Images.Cases\DotNetGE.Images.Cases.csproj" />
+  </ItemGroup>
+</Project>
