@@ -45,6 +45,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Vulkan bindings and Backend](tickets/19-vulkan-bindings-and-backend.md): Vulkan bindings and Backend; 72/72 conformance on a real GPU; software-adapter CI and Linux presentation unverified.
 - [Prediction and lag compensation](tickets/50-prediction-and-lag-compensation.md): Prediction, reconciliation and lag compensation; 8 new Net Cases; interpolation not included.
 - [Managed DXIL backend](tickets/25-managed-dxil-backend.md): Managed DXIL backend validated by dxv and dxc-parts; WARP runs compute only; several WGSL constructs declined.
+- [First pixels](tickets/20-first-pixels.md): First pixels: triangle goldens and Tint differential on lavapipe and RTX; hosted Linux lanes unverified.
 
 ## Not yet specified
 

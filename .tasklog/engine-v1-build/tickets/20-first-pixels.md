@@ -1,12 +1,11 @@
 ---
 kind: ticket
 title: First pixels
-status: claimed
-claimed_by: implement-spec-orchestrator
+status: resolved
 blocked_by: [18, 19]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-16T03:45:20Z
+updated: 2026-12-16T05:25:53Z
 ---
 
 ## Question
@@ -19,3 +18,7 @@ Parent spec: `engine-architecture/spec` (ADRs 0008, 0009, 0020).
 - [ ] The triangle renders and read-back pixels match the golden within a named per-test tolerance.
 - [ ] The execution differential against Tint output agrees on the same adapter.
 - [ ] The image test runs in the Merge Gate on a software adapter.
+
+## Answer
+
+Implemented and merged into integration/engine-v1-build as b50dc69. `.\build.cmd ci` exits 0. First pixels: WGSL compiled by the Shader Compiler and drawn through the RHI on the Vulkan Backend into goldens (suite Images.Vulkan, 6 Cases) in tests/DotNetGE.Images.Cases and .Host. Flat and interpolated triangles pass on lavapipe and on the RTX 2060 SUPER; goldens recorded on lavapipe; Tint differential executes our SPIR-V and Tint's on the same adapter with 0 differing texels on both adapters (skips on linux-arm64, no Dawn Tint build). Tolerances are named in tolerances.json with reasons (DNGE0024 rejects 0). Unverified or not done: hosted Linux x64/arm64 lanes not run (DOTNETGE_REQUIRE_VULKAN=1 makes a missing lavapipe a failure there); the Windows hosted lane has no software Vulkan adapter so the six Cases skip (noted in merge-gate.yml); goldens were recorded on Mesa 26.3.1 for Windows, not Ubuntu's mesa-vulkan-drivers; no Change Fragment (no public API change).
