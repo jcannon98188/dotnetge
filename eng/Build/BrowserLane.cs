@@ -113,7 +113,7 @@ public static class BrowserLane
         return failures.Count == 0 ? 0 : 1;
     }
 
-    private static int Unavailable(bool inCi, string what, TextWriter output)
+    internal static int Unavailable(bool inCi, string what, TextWriter output)
     {
         if (inCi)
         {
@@ -139,7 +139,7 @@ public static class BrowserLane
         return run;
     }
 
-    private static (int Exit, string Stdout) Capture(string workingDirectory, string file, IEnumerable<string> arguments, TextWriter output)
+    internal static (int Exit, string Stdout) Capture(string workingDirectory, string file, IEnumerable<string> arguments, TextWriter output)
     {
         output.WriteLine("> " + file + " " + string.Join(' ', arguments));
         output.Flush();

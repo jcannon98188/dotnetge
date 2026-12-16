@@ -55,6 +55,39 @@ public sealed partial class ReleaseWorkflowTests
     }
 
     [TestMethod]
+    public void Only_a_stable_tag_reaches_nuget_and_a_prerelease_tag_makes_a_GitHub_prerelease_of_the_sample_game()
+    {
+        var release = Workflow("release.yml");
+
+        var publishJob = release[release.IndexOf("\n  publish:", System.StringComparison.Ordinal)..];
+        StringAssert.Contains(publishJob, "!contains(github.ref_name, '-')");
+        StringAssert.Contains(release, "needs: gates");
+
+        var candidate = release[release.IndexOf("\n  candidate-builds:", System.StringComparison.Ordinal)..release.IndexOf("\n  publish:", System.StringComparison.Ordinal)];
+        StringAssert.Contains(candidate, "contains(github.ref_name, '-')");
+        StringAssert.Contains(candidate, "crate-dash --tag");
+        StringAssert.Contains(candidate, "--prerelease");
+        StringAssert.Contains(candidate, "--verify-tag");
+        Assert.IsFalse(candidate.Contains("--publish", System.StringComparison.Ordinal), "A release candidate is never pushed to nuget.org.");
+        Assert.IsFalse(candidate.Contains("id-token", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void The_release_candidate_builds_the_sample_game_on_every_host_the_Merge_Gate_does()
+    {
+        var release = Workflow("release.yml");
+        var gate = Workflow("merge-gate.yml");
+
+        foreach (var os in new[] { "windows-latest", "ubuntu-latest", "ubuntu-24.04-arm" })
+        {
+            StringAssert.Contains(release, "os: " + os);
+            StringAssert.Contains(gate, "os: " + os);
+        }
+
+        StringAssert.Contains(release, "dotnet workload install wasm-tools");
+    }
+
+    [TestMethod]
     public void The_release_requires_the_merge_gate_and_the_hardware_lane()
     {
         var required = JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(RepoPaths.Root, "eng", "release-gates.json")));

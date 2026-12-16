@@ -72,6 +72,18 @@
       "value": 2,
       "reason": "The expected texel is half white over blue or green in linear light, worked out by hand and stored through the sRGB transfer function (187.5 rounds to 187 or 188); two steps cover the Backend's rounding of the blend and of the encode and the hand calculation's own."
     },
+    "crate-dash-channel": {
+      "value": 2,
+      "reason": "The world is sprites sampled with nearest filtering from exact 8-bit texels at one image pixel to a screen pixel and drawn opaque, and the HUD is boxes with whole-pixel edges in the Theme's colors, so every texel but a glyph edge should match exactly; the glyphs are coverage-blended Lato, which implementations may round by a step or two on the sRGB encode. Measured: the golden recorded on Mesa lavapipe (llvmpipe, WSL Ubuntu) and the same scene on an NVIDIA RTX 2060 SUPER differ in 1227 of 123200 texels, every one by a single level in one or more channels, so two steps are slack for the next rasterizer."
+    },
+    "crate-dash-edge-fraction": {
+      "value": 0.002,
+      "reason": "Every sprite edge and box edge in the scene falls on a whole pixel, half a pixel from the nearest sample center, so rasterizers must agree on coverage; the texels that can differ are the ones a shader blends or encodes (the antialiased edges of the label's glyphs, and any fill whose sRGB encode a rasterizer rounds the other way), measured at 1227 of the 123200 texels between lavapipe and the NVIDIA device, none by more than one level, so none exceeds the channel tolerance. It rejects a shifted sprite, a lost tile or a moved bar but not that rounding."
+    },
+    "crate-dash-probe": {
+      "value": 2,
+      "reason": "The expected texels are the art's exact 8-bit colors, which the sRGB target decodes and re-encodes unchanged, and the camera's clear color and the Theme's colors, linear floats worked out by hand through the sRGB transfer function and rounded to 8 bits (63.2, 123.6, 187.5 and so on); two steps cover the Backend's rounding of the encode and the hand calculation's own."
+    },
     "colored-triangle-probe": {
       "value": 2,
       "reason": "The expected texel is the barycentric blend worked out by hand in real numbers, which the Backend rounds to 8 bits after interpolating in floating point; two steps cover the rounding and the hand calculation's own rounding."

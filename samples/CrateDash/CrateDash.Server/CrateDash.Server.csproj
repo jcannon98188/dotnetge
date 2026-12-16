@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The dedicated Server of Crate Dash (ADR 0005, ADR 0029): a headless Launcher, published with NativeAOT by the sample game lane of eng/Build
+    (`dotnet publish -p:PublishNativeAot=true`). It runs the Game's rules on the headless Platform Layer in real time and serves Clients over UDP or WebSocket.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>CrateDash.Server</AssemblyName>
+    <RootNamespace>CrateDash.DedicatedServer</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(PublishNativeAot)' == 'true'">true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\CrateDash.Game\CrateDash.Game.csproj" />
+  </ItemGroup>
+</Project>
