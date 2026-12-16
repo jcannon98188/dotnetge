@@ -154,7 +154,7 @@ public static class CharacterController3D
             var total = 0f;
             for (var i = 0; i < count; i++)
             {
-                var separation = Jm.Dot(planes[i].Normal, delta) + planes[i].Offset + Slop;
+                var separation = Jm.Dot(planes[i].Normal, delta) + planes[i].Offset - Slop;
                 var push = -separation;
                 var accumulated = planes[i].Push;
                 planes[i].Push = MathF.Max(accumulated + push, 0f);

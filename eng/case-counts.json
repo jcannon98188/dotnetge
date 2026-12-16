@@ -129,6 +129,12 @@
       "expectedCount": 109
     },
     {
+      "name": "Physics3D",
+      "host": "tests/DotNetGE.Physics3D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Physics3D.Cases.Host.Wasm",
+      "expectedCount": 91
+    },
+    {
       "name": "Net",
       "host": "tests/DotNetGE.Net.Cases.Host",
       "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
