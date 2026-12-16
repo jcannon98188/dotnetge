@@ -473,6 +473,48 @@
       ]
     },
     {
+      "name": "font-sarabun-regular",
+      "tool": "Sarabun Regular (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/sarabun/Sarabun-Regular.ttf",
+          "sha256": "226d4f368fbc0457990ddef2692679badfd2c1a4e89e5ac4d43c10ba7743b2f1",
+          "file": "Sarabun-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-thai",
+      "tool": "Noto Sans Thai (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosansthai/NotoSansThai[wdth,wght].ttf",
+          "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+          "file": "NotoSansThai[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-lao",
+      "tool": "Noto Sans Lao (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosanslao/NotoSansLao[wdth,wght].ttf",
+          "sha256": "9608b94603a82d09a8038946f9775242f99e3b3459b7f1e4d5b335b578cd7ab3",
+          "file": "NotoSansLao[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
       "name": "unicode-data",
       "tool": "UnicodeData.txt (Unicode Character Database)",
       "kind": "corpus",

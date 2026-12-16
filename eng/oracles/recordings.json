@@ -1345,6 +1345,66 @@
         "outputSha256": "380097b7d48d42359559ee577f01f515de2aee9c23bf15126451f6acbdd2acdf",
         "exitCode": 0
       }
+    },
+    {
+      "name": "hb-shape-sarabun-regular-thai",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-sarabun-regular/Sarabun-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Thai",
+        "--language=th",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-thai.txt",
+      "output": "tests/recordings/hb-shape/sarabun-regular.thai.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "6fd48026985fe73bdf642b7a7715e1cebac7cbf4ee82c65ee08e7527628cfcbc",
+        "outputSha256": "d71ea2a91447cc744e006b38aac082191ba06892d5314dded08dbba7beef71bd",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-noto-sans-thai-thai",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-noto-sans-thai/NotoSansThai[wdth,wght].ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Thai",
+        "--language=th",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-thai.txt",
+      "output": "tests/recordings/hb-shape/noto-sans-thai.thai.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "6fd48026985fe73bdf642b7a7715e1cebac7cbf4ee82c65ee08e7527628cfcbc",
+        "outputSha256": "665f3763c58d9184279e5997f0347622b135cc09211f2700882475a51c92f0de",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-noto-sans-lao-lao",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-noto-sans-lao/NotoSansLao[wdth,wght].ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Laoo",
+        "--language=lo",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-lao.txt",
+      "output": "tests/recordings/hb-shape/noto-sans-lao.lao.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "60de878633a5b85a0980cd391f5b829e9df20a5b5fa92eb4e5d923d1567fc887",
+        "outputSha256": "77b8ce93c10a7bbab1fae1a4bf5ff0dfbe88963835196a372ee035aa413a1178",
+        "exitCode": 0
+      }
     }
   ]
 }

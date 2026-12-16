@@ -131,8 +131,7 @@ internal sealed partial class LayoutApplier
             b.Idx = 0;
             ret = ApplyForward(lookup);
             if (_isGsub)
-            {
-                b.Sync();
+            {                b.Sync();
             }
         }
         else
@@ -565,7 +564,10 @@ internal sealed partial class LayoutApplier
     private void ApplyLookups(int count, int lookupCount, int recordsPos, int matchEnd)
     {
         var b = _b;
-        var mp = _mp;
+
+        // The matched positions are this rule's own: a nested context or ligature lookup refills the shared match array.
+        Span<int> mp = stackalloc int[MaxContextLength * 2];
+        _mp.AsSpan(0, count).CopyTo(mp);
         var bl = b.BacktrackLen;
         var end = bl + matchEnd - b.Idx;
         var delta0 = bl - b.Idx;
@@ -642,7 +644,7 @@ internal sealed partial class LayoutApplier
                 next -= delta;
             }
 
-            Array.Copy(mp, next, mp, next + delta, count - next);
+            mp.Slice(next, count - next).CopyTo(mp.Slice(next + delta));
             next += delta;
             count += delta;
             for (var j = idx + 1; j < next; j++)

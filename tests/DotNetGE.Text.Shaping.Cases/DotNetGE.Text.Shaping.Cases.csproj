@@ -15,7 +15,8 @@
     <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\recordings\hb-shape\*.txt" LogicalName="hb-shape/%(Filename)%(Extension)" />
+    <!-- WithCulture="false": a recording named for a script variant such as "lao" would otherwise be taken for a culture's satellite resource. -->
+    <EmbeddedResource Include="..\recordings\hb-shape\*.txt" LogicalName="hb-shape/%(Filename)%(Extension)" WithCulture="false" />
     <EmbeddedResource Include="allowlist.txt" LogicalName="allowlist.txt" />
   </ItemGroup>
   <!-- The fonts. Each is embedded as fonts/<name> when it has been fetched; a missing font skips its Cases, and CI refuses to build without them. -->
@@ -37,6 +38,9 @@
     <EmbeddedResource Include="$(OracleCache)font-scheherazade-new-regular/ScheherazadeNew-Regular.ttf" LogicalName="fonts/scheherazade-new-regular" Condition="Exists('$(OracleCache)font-scheherazade-new-regular/ScheherazadeNew-Regular.ttf')" />
     <EmbeddedResource Include="$(OracleCache)font-noto-naskh-arabic/NotoNaskhArabic[wght].ttf" LogicalName="fonts/noto-naskh-arabic" Condition="Exists('$(OracleCache)font-noto-naskh-arabic/NotoNaskhArabic[wght].ttf')" />
     <EmbeddedResource Include="$(OracleCache)font-noto-sans-syriac/NotoSansSyriac[wght].ttf" LogicalName="fonts/noto-sans-syriac" Condition="Exists('$(OracleCache)font-noto-sans-syriac/NotoSansSyriac[wght].ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-sarabun-regular/Sarabun-Regular.ttf" LogicalName="fonts/sarabun-regular" Condition="Exists('$(OracleCache)font-sarabun-regular/Sarabun-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-noto-sans-thai/NotoSansThai[wdth,wght].ttf" LogicalName="fonts/noto-sans-thai" Condition="Exists('$(OracleCache)font-noto-sans-thai/NotoSansThai[wdth,wght].ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-noto-sans-lao/NotoSansLao[wdth,wght].ttf" LogicalName="fonts/noto-sans-lao" Condition="Exists('$(OracleCache)font-noto-sans-lao/NotoSansLao[wdth,wght].ttf')" />
   </ItemGroup>
   <Target Name="RequireShapingFonts" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true' and !Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')">
     <Error Text="The shaping fonts are not in the Oracle cache. Fetch them first: dotnet run --project eng/Build -- oracles fetch (CI runs it before the build)." />

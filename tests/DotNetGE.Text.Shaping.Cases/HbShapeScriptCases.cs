@@ -35,6 +35,9 @@ public static class HbShapeScriptCases
         new("scheherazade-new-regular", "arabic", "arabic", "Arab", "ar", true, "arabic"),
         new("noto-naskh-arabic", "arabic", "arabic", "Arab", "ar", true, "arabic"),
         new("noto-sans-syriac", "syriac", "syriac", "Syrc", "syr", true, "arabic"),
+        new("sarabun-regular", "thai", "thai", "Thai", "th", false, "thai"),
+        new("noto-sans-thai", "thai", "thai", "Thai", "th", false, "thai"),
+        new("noto-sans-lao", "lao", "lao", "Laoo", "lo", false, "thai"),
     ];
 
     [Case(Name = "hb-shape-david-libre-regular-hebrew")]
@@ -96,6 +99,15 @@ public static class HbShapeScriptCases
 
     [Case(Name = "hb-shape-noto-sans-syriac-syriac")]
     public static void Noto_sans_syriac_syriac() => Verify("noto-sans-syriac", "syriac");
+
+    [Case(Name = "hb-shape-sarabun-regular-thai")]
+    public static void Sarabun_regular_thai() => Verify("sarabun-regular", "thai");
+
+    [Case(Name = "hb-shape-noto-sans-thai-thai")]
+    public static void Noto_sans_thai_thai() => Verify("noto-sans-thai", "thai");
+
+    [Case(Name = "hb-shape-noto-sans-lao-lao")]
+    public static void Noto_sans_lao_lao() => Verify("noto-sans-lao", "lao");
 
     /// <summary>Every registered engine is gated by at least one recording (the Latin recordings gate the default engine), and each recording gates the engine its script uses.</summary>
     [Case(Name = "script-engines-are-gated")]

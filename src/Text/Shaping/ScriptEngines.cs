@@ -42,6 +42,7 @@ internal static class ScriptEngines
         DefaultShaper.Instance,
         HebrewShaper.Instance,
         ArabicShaper.Instance,
+        ThaiShaper.Instance,
     ];
 
     /// <summary>The scripts each engine serves, for the gate that every registered engine has recordings.</summary>
@@ -77,6 +78,7 @@ internal static class ScriptEngines
             // Arabic always uses its own shaper; the other joining scripts do unless the font was designed for the default script.
             "Arab" => ArabicShaper.Instance,
             "Syrc" when gsubScript != DefaultScriptTag => ArabicShaper.Instance,
+            "Thai" or "Laoo" => ThaiShaper.Instance,
             _ => DefaultShaper.Instance,
         };
     }
@@ -88,6 +90,7 @@ internal static class ScriptEngines
     {
         "Hebr" => "hebrew",
         "Arab" or "Syrc" => "arabic",
+        "Thai" or "Laoo" => "thai",
         _ => "default",
     };
 
@@ -152,6 +155,8 @@ internal static class ScriptEngines
         Add("Hebr", true, "hebr");
         Add("Arab", true, "arab");
         Add("Syrc", true, "syrc");
+        Add("Thai", false, "thai");
+        Add("Laoo", false, "lao ");
         return d;
     }
 }
