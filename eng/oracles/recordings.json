@@ -945,6 +945,198 @@
         "outputSha256": "8bef1aadab8645b034e0d45806e6ba0937f37e90f09f7256e0de411612057a4f",
         "exitCode": 0
       }
+    },
+    {
+      "name": "audio-flac-mono-44100-level8",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/flac-mono-44100-level8.flac",
+      "output": "tests/recordings/audio/flac-mono-44100-level8.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "fe8086066232d270d69f94be0e25c0eb9cae86f5210a1c5fec99c7009488a364",
+        "outputSha256": "458f6a5279b043b7230d318e6a9ff5f8b5e01ea73bbefc6719b7edd664f2dc90",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "audio-flac-stereo-48000-level5",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/flac-stereo-48000-level5.flac",
+      "output": "tests/recordings/audio/flac-stereo-48000-level5.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "6cc37ffb2e8f7ee8e0aa66be64267bbe575ff13df0d22bc9725d60a598a39541",
+        "outputSha256": "6c31f5416618a6d082cc5557e08093af3e431ff189a0cbcf720130d4c98b582f",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "audio-flac-stereo-44100-level0",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/flac-stereo-44100-level0.flac",
+      "output": "tests/recordings/audio/flac-stereo-44100-level0.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "ac9b0fc048d915c2df518356bb88b427e3c523ffb2778e69c630a7a9327071a9",
+        "outputSha256": "795279cf4714d50268c3c8bc8054e68057cd3fc83877c5ff147b7b6a6121e452",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "audio-flac-mono-22050-noise",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/flac-mono-22050-noise.flac",
+      "output": "tests/recordings/audio/flac-mono-22050-noise.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "0d7e696b5cf91f57d3c5e74cbe36752eb7ae57cf764fff852e338ffc10b83e20",
+        "outputSha256": "6ce1e9ee1e893e83b77ba73017b2d59164d1bf3783506cf510ba97e9d855b8f1",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "audio-vorbis-mono-44100-q5",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-c:a",
+        "libvorbis",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/vorbis-mono-44100-q5.ogg",
+      "output": "tests/recordings/audio/vorbis-mono-44100-q5.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "8ded27e9ff372aea770f2354c488e973ccf9b44d1b562256334ce705d2111f19",
+        "outputSha256": "5b5ea75b588e27f13af18b30c43b5a0b617c2c5a32ef6e56dd4bbeb691e1b469",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "audio-vorbis-stereo-48000-q3",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-c:a",
+        "libvorbis",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/vorbis-stereo-48000-q3.ogg",
+      "output": "tests/recordings/audio/vorbis-stereo-48000-q3.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "3fd213671712dce3ec3055b15a75daa6e02ec5ee1b10c7eb6681fbf8182d9819",
+        "outputSha256": "fe4a7f87be291d29d5ef1146620cf2ba8259b8f7772a16c665ab609d3f61ac53",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "audio-vorbis-stereo-44100-q8",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-c:a",
+        "libvorbis",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/vorbis-stereo-44100-q8.ogg",
+      "output": "tests/recordings/audio/vorbis-stereo-44100-q8.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "cd298f09ff4e23c578dc9fa5c25027a8cc6b3e6c9de577c61d57a5118c77dd62",
+        "outputSha256": "80abed930bcba997f4244fd7be755b8fcc00ad9415a876b97117c96ced2c5b79",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "audio-vorbis-mono-22050-qm1",
+      "oracle": "ffmpeg",
+      "mode": "binary",
+      "args": [
+        "-v",
+        "error",
+        "-nostdin",
+        "-c:a",
+        "libvorbis",
+        "-i",
+        "{input}",
+        "-f",
+        "s16le",
+        "-"
+      ],
+      "input": "tests/recordings/audio/vorbis-mono-22050-qm1.ogg",
+      "output": "tests/recordings/audio/vorbis-mono-22050-qm1.pcm",
+      "recorded": {
+        "oracleVersion": "b6.1.1",
+        "inputSha256": "dfea5d68ef95288cb81641f2590ece5fbdb73caf05c9f6aad5612bb920d7d611",
+        "outputSha256": "b651fd4c76783a4e0045b9837e4cfec0896687ab3ec51ff416953092a993d5bd",
+        "exitCode": 0
+      }
     }
   ]
 }

@@ -7,11 +7,13 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Threading.Tasks;
 
 namespace DotNetGE.Build;
 
 /// <summary>The result of one Oracle process run.</summary>
-public sealed record OracleRun(int ExitCode, string Output);
+/// <remarks><paramref name="Bytes"/> is the exact standard output, which a binary recording stores; a runner of a text Oracle may leave it null.</remarks>
+public sealed record OracleRun(int ExitCode, string Output, byte[]? Bytes = null);
 
 /// <summary>How an Oracle tool is run; replaced in tests so no test needs a native tool.</summary>
 public interface IOracleRunner
@@ -29,7 +31,6 @@ public sealed class ProcessOracleRunner : IOracleRunner
             WorkingDirectory = workingDirectory,
             UseShellExecute = false,
             RedirectStandardOutput = true,
-            StandardOutputEncoding = Encoding.UTF8,
         };
         foreach (var a in args)
         {
@@ -37,14 +38,20 @@ public sealed class ProcessOracleRunner : IOracleRunner
         }
 
         using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start " + executable);
-        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stdout = Task.Run(() =>
+        {
+            using var buffer = new MemoryStream();
+            process.StandardOutput.BaseStream.CopyTo(buffer);
+            return buffer.ToArray();
+        });
         if (!process.WaitForExit(TimeSpan.FromMinutes(2)))
         {
             process.Kill(entireProcessTree: true);
             throw new InvalidOperationException($"{Path.GetFileName(executable)} did not finish within two minutes.");
         }
 
-        return new OracleRun(process.ExitCode, stdout.GetAwaiter().GetResult());
+        var bytes = stdout.GetAwaiter().GetResult();
+        return new OracleRun(process.ExitCode, new UTF8Encoding(false).GetString(bytes), bytes);
     }
 }
 
@@ -60,7 +67,7 @@ public static class OracleRecordings
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
-    private sealed record Recording(string Name, string Oracle, IReadOnlyList<string> Args, string Input, string Output, RecordedStamp? Recorded, bool IsVerdicts = false, string Pattern = "*");
+    private sealed record Recording(string Name, string Oracle, IReadOnlyList<string> Args, string Input, string Output, RecordedStamp? Recorded, bool IsVerdicts = false, string Pattern = "*", bool IsBinary = false);
 
     private sealed record RecordedStamp(string OracleVersion, string InputSha256, string OutputSha256, int ExitCode);
 
@@ -107,15 +114,27 @@ public static class OracleRecordings
             }
 
             var run = Execute(recording, executable, inputPath, runner);
-            var text = Normalise(run.Output);
             var outputPath = FullPath(repo, recording.Output);
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
-            File.WriteAllText(outputPath, text, new UTF8Encoding(false));
+            string outputHash;
+            if (recording.IsBinary)
+            {
+                var bytes = run.Bytes ?? Encoding.UTF8.GetBytes(run.Output);
+                File.WriteAllBytes(outputPath, bytes);
+                outputHash = Convert.ToHexStringLower(SHA256.HashData(bytes));
+            }
+            else
+            {
+                var text = Normalise(run.Output);
+                File.WriteAllText(outputPath, text, new UTF8Encoding(false));
+                outputHash = HashText(text);
+            }
+
             nodes[i]!["recorded"] = new JsonObject
             {
                 ["oracleVersion"] = version,
                 ["inputSha256"] = HashInput(recording, inputPath),
-                ["outputSha256"] = HashText(text),
+                ["outputSha256"] = outputHash,
                 ["exitCode"] = run.ExitCode,
             };
             output.WriteLine($"recorded {recording.Name} with {recording.Oracle} {version} (exit code {run.ExitCode}) into {recording.Output}");
@@ -179,7 +198,7 @@ public static class OracleRecordings
             {
                 diagnostics.Add(Bad($"Recording {r.Name}: output file {r.Output} does not exist." + hint));
             }
-            else if (HashText(Normalise(File.ReadAllText(FullPath(repo, r.Output)))) != r.Recorded.OutputSha256)
+            else if (HashOutput(r, FullPath(repo, r.Output)) != r.Recorded.OutputSha256)
             {
                 diagnostics.Add(Bad($"Recording {r.Name}: the output {r.Output} was changed by hand; it may only be regenerated from the live Oracle." + hint));
             }
@@ -246,11 +265,22 @@ public static class OracleRecordings
 
             var inputPath = FullPath(repo, recording.Input);
             var run = Execute(recording, executable, inputPath, runner);
-            var live = Normalise(run.Output);
-            var committed = Normalise(File.ReadAllText(FullPath(repo, recording.Output)));
-            var problem = run.ExitCode != recording.Recorded.ExitCode
-                ? $"exit code is {run.ExitCode} but {recording.Recorded.ExitCode} was recorded"
-                : live != committed ? FirstDifference(committed, live) : null;
+            string? problem;
+            if (run.ExitCode != recording.Recorded.ExitCode)
+            {
+                problem = $"exit code is {run.ExitCode} but {recording.Recorded.ExitCode} was recorded";
+            }
+            else if (recording.IsBinary)
+            {
+                problem = FirstByteDifference(File.ReadAllBytes(FullPath(repo, recording.Output)), run.Bytes ?? Encoding.UTF8.GetBytes(run.Output));
+            }
+            else
+            {
+                var live = Normalise(run.Output);
+                var committed = Normalise(File.ReadAllText(FullPath(repo, recording.Output)));
+                problem = live != committed ? FirstDifference(committed, live) : null;
+            }
+
             if (problem is null)
             {
                 output.WriteLine($"recording {recording.Name}: no drift ({recording.Oracle} {recording.Recorded.OracleVersion}).");
@@ -265,6 +295,25 @@ public static class OracleRecordings
         output.WriteLine(failures == 0 ? "Oracle drift check passed." : $"Oracle drift check failed: {failures} recording(s).");
         return failures;
     }
+
+    private static string? FirstByteDifference(byte[] recorded, byte[] live)
+    {
+        for (var i = 0; i < Math.Max(recorded.Length, live.Length); i++)
+        {
+            var x = i < recorded.Length ? recorded[i].ToString("x2", System.Globalization.CultureInfo.InvariantCulture) : "end";
+            var y = i < live.Length ? live[i].ToString("x2", System.Globalization.CultureInfo.InvariantCulture) : "end";
+            if (x != y)
+            {
+                return $"first difference at byte {i}: recorded {x} but live {y} ({recorded.Length} bytes recorded, {live.Length} live)";
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The hash of a recorded output: the exact bytes of a binary recording, else the normalised text.</summary>
+    private static string HashOutput(Recording recording, string path) =>
+        recording.IsBinary ? Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))) : HashText(Normalise(File.ReadAllText(path)));
 
     private static string FirstDifference(string recorded, string live)
     {
@@ -295,7 +344,7 @@ public static class OracleRecordings
     private static string HashInput(Recording recording, string inputPath) =>
         recording.IsVerdicts
             ? HashText(string.Concat(InputFiles(recording, inputPath).Select(file => Path.GetFileName(file) + "\t" + HashFile(file) + "\n")))
-            : HashFile(inputPath);
+            : recording.IsBinary ? Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(inputPath))) : HashFile(inputPath);
 
     /// <summary>
     /// Runs the Oracle for a recording. A verdicts recording runs it once per file of the input directory and records one line per file:
@@ -367,7 +416,8 @@ public static class OracleRecordings
                 ? new RecordedStamp(r["oracleVersion"]!.GetValue<string>(), r["inputSha256"]!.GetValue<string>(), r["outputSha256"]!.GetValue<string>(), r["exitCode"]!.GetValue<int>())
                 : null,
             o["mode"]?.GetValue<string>() == "verdicts",
-            o["pattern"]?.GetValue<string>() ?? "*")).ToList();
+            o["pattern"]?.GetValue<string>() ?? "*",
+            o["mode"]?.GetValue<string>() == "binary")).ToList();
 
     private static string FullPath(string repo, string relative) => Path.Combine(repo, relative.Replace('/', Path.DirectorySeparatorChar));
 
