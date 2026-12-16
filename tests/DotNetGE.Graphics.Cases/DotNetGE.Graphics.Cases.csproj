@@ -5,6 +5,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />

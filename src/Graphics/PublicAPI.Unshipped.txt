@@ -12,5 +12,47 @@ DotNetGE.Graphics.StartupOptions.AdapterOverride.init -> void
 DotNetGE.Graphics.StartupOptions.Preference.get -> DotNetGE.Graphics.PowerPreference
 DotNetGE.Graphics.StartupOptions.Preference.init -> void
 DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
+[unstable] DotNetGE.Graphics.Camera
+[unstable] DotNetGE.Graphics.Camera.Camera() -> void
+[unstable] DotNetGE.Graphics.Camera.ClearColor -> System.Numerics.Vector4
+[unstable] DotNetGE.Graphics.Camera.FarPlane -> float
+[unstable] DotNetGE.Graphics.Camera.Flags -> DotNetGE.Graphics.CameraFlags
+[unstable] DotNetGE.Graphics.Camera.LayerMask -> uint
+[unstable] DotNetGE.Graphics.Camera.NearPlane -> float
+[unstable] DotNetGE.Graphics.Camera.Order -> int
+[unstable] DotNetGE.Graphics.Camera.Orthographic(float, float, float) -> DotNetGE.Graphics.Camera
+[unstable] DotNetGE.Graphics.Camera.OrthographicSize -> float
+[unstable] DotNetGE.Graphics.Camera.Perspective(float, float, float) -> DotNetGE.Graphics.Camera
+[unstable] DotNetGE.Graphics.Camera.Projection -> DotNetGE.Graphics.CameraProjection
+[unstable] DotNetGE.Graphics.Camera.VerticalFov -> float
+[unstable] DotNetGE.Graphics.Camera.ViewportHeight -> float
+[unstable] DotNetGE.Graphics.Camera.ViewportWidth -> float
+[unstable] DotNetGE.Graphics.Camera.ViewportX -> float
+[unstable] DotNetGE.Graphics.Camera.ViewportY -> float
+[unstable] DotNetGE.Graphics.CameraFlags
+[unstable] DotNetGE.Graphics.CameraFlags.ClearsColor = 1 -> DotNetGE.Graphics.CameraFlags
+[unstable] DotNetGE.Graphics.CameraFlags.None = 0 -> DotNetGE.Graphics.CameraFlags
+[unstable] DotNetGE.Graphics.CameraMath
+[unstable] DotNetGE.Graphics.CameraMath.Aspect(in DotNetGE.Graphics.Camera, uint, uint) -> float
+[unstable] DotNetGE.Graphics.CameraMath.Projection(in DotNetGE.Graphics.Camera, float) -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Graphics.CameraMath.Sees(in DotNetGE.Graphics.Camera, int) -> bool
+[unstable] DotNetGE.Graphics.CameraMath.View(in DotNetGE.Transforms.WorldTransform) -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Graphics.CameraMath.ViewProjection(in DotNetGE.Graphics.Camera, in DotNetGE.Transforms.WorldTransform, uint, uint) -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Graphics.CameraMath.ViewportPixels(in DotNetGE.Graphics.Camera, uint, uint) -> DotNetGE.Graphics.CameraViewport
+[unstable] DotNetGE.Graphics.CameraMath.WorldToScreen(in DotNetGE.Graphics.Camera, in DotNetGE.Transforms.WorldTransform, uint, uint, System.Numerics.Vector3) -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.CameraProjection
+[unstable] DotNetGE.Graphics.CameraProjection.Orthographic = 1 -> DotNetGE.Graphics.CameraProjection
+[unstable] DotNetGE.Graphics.CameraProjection.Perspective = 0 -> DotNetGE.Graphics.CameraProjection
+[unstable] DotNetGE.Graphics.CameraViewport
+[unstable] DotNetGE.Graphics.CameraViewport.CameraViewport() -> void
+[unstable] DotNetGE.Graphics.CameraViewport.CameraViewport(float, float, float, float) -> void
+[unstable] DotNetGE.Graphics.CameraViewport.Height.get -> float
+[unstable] DotNetGE.Graphics.CameraViewport.Height.init -> void
+[unstable] DotNetGE.Graphics.CameraViewport.Width.get -> float
+[unstable] DotNetGE.Graphics.CameraViewport.Width.init -> void
+[unstable] DotNetGE.Graphics.CameraViewport.X.get -> float
+[unstable] DotNetGE.Graphics.CameraViewport.X.init -> void
+[unstable] DotNetGE.Graphics.CameraViewport.Y.get -> float
+[unstable] DotNetGE.Graphics.CameraViewport.Y.init -> void
 [unstable] DotNetGE.Graphics.StartupCheck
 [unstable] DotNetGE.Graphics.StartupCheck.Select(DotNetGE.Rhi.RequirementSet, DotNetGE.Rhi.IAdapterSource, DotNetGE.Graphics.StartupOptions?) -> DotNetGE.Graphics.AdapterSelection
