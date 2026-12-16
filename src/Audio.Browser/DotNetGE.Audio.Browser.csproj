@@ -1,8 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DotNetGEBrowserFamily>true</DotNetGEBrowserFamily>
     <DotNetGEExemptionReason>Browser family: the only assemblies allowed to use JSImport and JSExport (ADR 0029).</DotNetGEExemptionReason>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The engine and its bridges ship beside the assembly; a game's page serves them from the dotnetge-audio folder of the package. -->
+    <None Include="js\*.mjs" Pack="true" PackagePath="dotnetge-audio" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Audio\DotNetGE.Audio.csproj" />
   </ItemGroup>
