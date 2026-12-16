@@ -13,4 +13,4 @@ The portable text rendering suite: glyph rasters, distance fields, the Glyph Atl
 - Ships: no, repo-only.
 - Adding a project edge means editing `eng/dependencies.json` in the same change.
 
-Allowed references: `DotNetGE.Core`, `DotNetGE.Text`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`
+Allowed references: `DotNetGE.Content.Build`, `DotNetGE.Core`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`, `DotNetGE.Text`

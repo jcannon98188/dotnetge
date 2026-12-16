@@ -9,4 +9,4 @@ The portable localisation suite of the text package: the CLDR 49 conformance dat
 - CI expects exactly the Case count in `eng/case-counts.json`; changing the suite means changing that file.
 - Adding a project edge means editing `eng/dependencies.json` in the same change.
 
-Allowed references: `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`, `DotNetGE.Text`
+Allowed references: `DotNetGE.Content.Build`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`, `DotNetGE.Text`
