@@ -169,21 +169,21 @@ internal sealed class CrateDashScene : Scene
 
         using var spriteRenderer = new SpriteRenderer(device, spriteShader, TextureFormat.Rgba8UnormSrgb);
         using var guiRenderer = new GuiRenderer(device, guiShader, TextureFormat.Rgba8UnormSrgb, fonts, 1 << 22);
-        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "crate dash scene"));
+        using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
+        var target = graphics.Backbuffer;
 
         var camera = Camera.Orthographic(7);
         camera.ClearColor = Sky;
         camera.LayerMask = 1u << 0;
         var cameraTransform = new WorldTransform { Matrix = Matrix4x4.CreateTranslation(0, 6, 0) };
 
-        var encoder = device.CreateCommandEncoder("crate dash scene");
+        var encoder = graphics.CreateCommandEncoder("crate dash scene");
         var spriteStats = spriteRenderer.Record(encoder, new SpriteRenderTarget(target, (uint)Width, (uint)Height), [new SpriteCameraInput(camera, cameraTransform, 1)], sprites.ToArray());
         var guiStats = guiRenderer.Record(encoder, new GuiRenderTarget(target, (uint)Width, (uint)Height), commands.ToArray(), world, assets);
         encoder.Finish();
-        device.Queue.Submit(encoder);
         Assert.True(spriteStats.Passes == 1 && spriteStats.Sprites == sprites.Count, $"{Name}: the sprite renderer drew {spriteStats} but should have made 1 pass over {sprites.Count} sprites");
         Assert.True(guiStats.MissingGlyphs == 0, $"{Name}: the GUI renderer drew {guiStats} but should have every glyph in its first frame");
-        return ReadBack(device, target);
+        return ReadBack(graphics);
     }
 
     /// <summary>Bakes the Game's three images into a pixel-art atlas the way a Game's build does and loads it onto the Device.</summary>
