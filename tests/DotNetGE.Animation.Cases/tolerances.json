@@ -12,6 +12,38 @@
       "value": 0.000002,
       "reason": "The cubic Bezier easing solves the curve for x in double and returns a float, so the result is within one float rounding (6e-8 for values up to 1) plus the stopping tolerance of its Newton iteration; the reference bisects to machine precision. 2e-6 leaves room for the steepest curves (x1 = x2 = 0), where a small error in x moves y by up to 10 times as much."
     },
+    "pose-matrix": {
+      "value": 0.0001,
+      "reason": "A pose is float matrices multiplied down a chain of up to four joints (and a skin matrix is one more product) after float keyframe sampling, while the reference works in double from the same float keys. Rest scales of 0.9 to 1.2 and layer scales of 0.6 to 1.4 compound along the chain, translations reach a few metres, and a rotation key is only a unit quaternion to about 6e-8, so elements of 10 or so carry a few 1e-6 of float error and the product of several of them tens of 1e-6."
+    },
+    "pose-morph": {
+      "value": 0.000005,
+      "reason": "A morph weight is a float keyframe sample (values in [0, 1], tangents up to 1 over spans of up to 0.6 seconds) blended with float weights; the reference blends the same float keys in double, so only the sampler's few 1e-6 of float error and the blend's rounding remain."
+    },
+    "ik-reach": {
+      "value": 0.0001,
+      "reason": "An analytic two-bone solution is a float unit-vector construction (a law of cosines, a square root and two shortest-arc rotations) followed by a float forward-kinematics pass down three joints, and the Game Cases add a float inverse and product of a root matrix that is rotated and scaled by 1.5, so positions of a few metres come out a few 1e-6 from the exact ones. 1e-4 is a hundred times that and ten times below the smallest bone length it must tell apart (0.1)."
+    },
+    "ik-bone-length": {
+      "value": 0.00001,
+      "reason": "A solver only turns joints, so a bone's length is changed only by float rounding in the rotations and matrix products down the chain, a few ulps of the position magnitudes (up to about 2.5 metres, about 1.2e-7 per ulp) summed over the six joints of the longest chain."
+    },
+    "ik-ccd-reach": {
+      "value": 0.001,
+      "reason": "Cyclic coordinate descent is iterative: it sweeps the chain up to 128 times and stops when the tip is within 1e-4 of the target, and the approach to a target at the edge of the chain's reach (a nearly straight chain) or that cannot be reached (a straight chain) is geometric and slow. 1e-3 is a third of a percent of the 0.3 metre bones of the Cases' chain, an error nobody can see in a pose."
+    },
+    "ik-aim": {
+      "value": 0.00001,
+      "reason": "Look-at is one shortest-arc rotation of a float unit vector, whose cross product with the exact direction is the sine of the aiming error: float rounding in the vectors, the quaternion and its rotation of the axis leaves a few 1e-7 of it."
+    },
+    "ik-limit": {
+      "value": 0.001,
+      "reason": "A CCD limit is enforced by a spherical blend toward the joint's rest rotation by the ratio of the limit to the measured turn, and the turn is measured in float, so a joint can sit a few 1e-6 radians past its limit; the Case also reads the turn back from the pose's float rotation, which is a unit quaternion to 6e-8, and an angle from a half angle doubles that."
+    },
+    "ik-blend": {
+      "value": 0.00001,
+      "reason": "A joint at half weight is a float spherical blend of its original and fully solved rotations, so its turn is half the full turn up to the rounding of two unit quaternions (6e-8 each) and an angle that doubles it."
+    },
     "time-math": {
       "value": 0.000000001,
       "reason": "Loop and playback positions are doubles computed with a remainder and a subtraction from times up to a few hundred seconds, so they are exact to about 1e-13; the reference steps through the timeline segment by segment and sums, which adds a few more roundings of the same size."
