@@ -66,6 +66,12 @@ public sealed class MeshRenderer : IDisposable
     private readonly TextureHandle _whiteTexture;
     private readonly TextureHandle _noShadowTexture;
     private readonly SamplerHandle _sampler;
+    private readonly VertexBufferLayout[] _litVertices;
+    private readonly VertexBufferLayout[] _shadowVertices;
+    private readonly ShaderModuleDescriptor? _skinnedPbrShader;
+    private readonly ShaderModuleDescriptor? _skinnedShadowShader;
+    private readonly Dictionary<SkinAsset, CachedSkin> _skins = new(ReferenceEqualityComparer.Instance);
+    private readonly List<SkinAsset> _staleSkins = [];
     private readonly Dictionary<MaterialAsset, CachedMaterial> _materialGroups = new(ReferenceEqualityComparer.Instance);
     private readonly List<MeshCameraInput> _sortedCameras = [];
     private readonly List<Pass> _passes = [];
@@ -73,6 +79,12 @@ public sealed class MeshRenderer : IDisposable
     private readonly byte[] _frameBytes = new byte[FrameSize];
     private readonly byte[] _lightBytes = new byte[LightBufferSize];
     private ObjectData[] _objects = new ObjectData[64];
+    private CachedSkin?[] _deformed = new CachedSkin?[64];
+    private Vector4[] _skinFrame = new Vector4[64];
+    private int _skinFrameCount;
+    private int _skinFrameCapacity;
+    private SkinPipelines? _skinPipelines;
+    private BufferHandle _skinFrameBuffer;
     private BufferHandle _frameBuffer;
     private BufferHandle _objectBuffer;
     private BufferHandle _lightBuffer;
@@ -90,8 +102,18 @@ public sealed class MeshRenderer : IDisposable
     /// <summary>
     /// Makes a renderer that draws into targets of <paramref name="targetFormat"/>, with the modules of <see cref="PbrShader"/> and <see cref="ShadowShader"/> in whatever format this Device's
     /// Backend takes. <paramref name="pool"/> is where the depth buffer and the shadow map are rented from; the renderer gives them back before <see cref="Record"/> returns.
+    /// <paramref name="skinnedPbrShader"/> and <paramref name="skinnedShadowShader"/> are the modules of <see cref="PbrShader.SkinnedWgsl"/> and <see cref="ShadowShader.SkinnedWgsl"/> (ADR 0028): with them
+    /// the renderer deforms a mesh whose candidate carries a <see cref="MeshDeformation"/>, making their pipelines the first time one is drawn, and without them such a mesh is drawn in its bind pose.
     /// </summary>
-    public MeshRenderer(Device device, ShaderModuleDescriptor pbrShader, ShaderModuleDescriptor shadowShader, TextureFormat targetFormat, TransientTexturePool pool, uint shadowMapSize = 2048)
+    public MeshRenderer(
+        Device device,
+        ShaderModuleDescriptor pbrShader,
+        ShaderModuleDescriptor shadowShader,
+        TextureFormat targetFormat,
+        TransientTexturePool pool,
+        uint shadowMapSize = 2048,
+        ShaderModuleDescriptor? skinnedPbrShader = null,
+        ShaderModuleDescriptor? skinnedShadowShader = null)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(pbrShader);
@@ -102,6 +124,8 @@ public sealed class MeshRenderer : IDisposable
         TargetFormat = targetFormat;
         ShadowMapSize = shadowMapSize;
         _pool = pool;
+        _skinnedPbrShader = skinnedPbrShader;
+        _skinnedShadowShader = skinnedShadowShader;
         _frameLayout = device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(
         [
             new BindGroupLayoutEntry(0, ShaderStage.Vertex | ShaderStage.Fragment, BindingKind.UniformBuffer, HasDynamicOffset: true, MinBindingSize: FrameSize),
@@ -130,7 +154,7 @@ public sealed class MeshRenderer : IDisposable
         _shadowPipelineLayout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([_shadowLayout], "mesh shadows"));
         _litShader = device.CreateShaderModule(pbrShader);
         _shadowShader = device.CreateShaderModule(shadowShader);
-        VertexBufferLayout[] lit =
+        _litVertices =
         [
             new VertexBufferLayout(
                 MeshAsset.VertexStride,
@@ -141,14 +165,14 @@ public sealed class MeshRenderer : IDisposable
                     new VertexAttribute(VertexFormat.Float32x4, MeshAsset.TangentOffset, 3),
                 ]),
         ];
-        VertexBufferLayout[] shadow = [new VertexBufferLayout(MeshAsset.VertexStride, [new VertexAttribute(VertexFormat.Float32x3, MeshAsset.PositionOffset, 0)])];
+        _shadowVertices = [new VertexBufferLayout(MeshAsset.VertexStride, [new VertexAttribute(VertexFormat.Float32x3, MeshAsset.PositionOffset, 0)])];
         _opaquePipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(_litPipelineLayout, new ProgrammableStage(_litShader, PbrShader.VertexEntry))
         {
             Fragment = new ProgrammableStage(_litShader, PbrShader.FragmentEntry),
             ColorFormats = [targetFormat],
             DepthFormat = DepthFormat,
             Blend = BlendMode.Opaque,
-            VertexBuffers = lit,
+            VertexBuffers = _litVertices,
             Label = "meshes opaque",
         });
         _blendPipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(_litPipelineLayout, new ProgrammableStage(_litShader, PbrShader.VertexEntry))
@@ -157,7 +181,7 @@ public sealed class MeshRenderer : IDisposable
             ColorFormats = [targetFormat],
             DepthFormat = DepthFormat,
             Blend = BlendMode.Alpha,
-            VertexBuffers = lit,
+            VertexBuffers = _litVertices,
             Label = "meshes blend",
         });
         _shadowPipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(_shadowPipelineLayout, new ProgrammableStage(_shadowShader, ShadowShader.VertexEntry))
@@ -166,7 +190,7 @@ public sealed class MeshRenderer : IDisposable
             ColorFormats = [ShadowFormat],
             DepthFormat = DepthFormat,
             Blend = BlendMode.Opaque,
-            VertexBuffers = shadow,
+            VertexBuffers = _shadowVertices,
             Label = "mesh shadows",
         });
         _sampler = device.CreateSampler(new SamplerDescriptor
@@ -252,12 +276,30 @@ public sealed class MeshRenderer : IDisposable
             pass.SetPipeline(_shadowPipeline);
             pass.SetBindGroup(0, ShadowGroup(), [(uint)(_sortedCameras.Count * FrameStride)]);
             BufferHandle lastVertices = default;
+            var skinnedBound = false;
+            CachedSkin? lastSkin = null;
             for (var i = 0; i < meshes.Length; i++)
             {
                 ref readonly var candidate = ref meshes[i];
                 if ((candidate.Flags & MeshInstanceFlags.NoCastShadows) != 0)
                 {
                     continue;
+                }
+
+                // A deformed caster has a pipeline of its own, whose layout adds the skin's group, so the light's group is bound again after each switch.
+                var skin = _deformed[i];
+                if ((skin is not null) != skinnedBound)
+                {
+                    skinnedBound = skin is not null;
+                    pass.SetPipeline(skinnedBound ? _skinPipelines!.Shadow : _shadowPipeline);
+                    pass.SetBindGroup(0, ShadowGroup(), [(uint)(_sortedCameras.Count * FrameStride)]);
+                    lastSkin = null;
+                }
+
+                if (skin is not null && !ReferenceEquals(skin, lastSkin))
+                {
+                    pass.SetBindGroup(1, skin.Group);
+                    lastSkin = skin;
                 }
 
                 var mesh = candidate.Mesh;
@@ -334,18 +376,33 @@ public sealed class MeshRenderer : IDisposable
             passes++;
             if (count > 0)
             {
-                encoderPass.SetPipeline(_opaquePipeline);
-                encoderPass.SetBindGroup(0, FrameGroup(shadow ? shadowMap : _noShadowTexture), [(uint)(pass.Camera * FrameStride)]);
+                var frameGroup = FrameGroup(shadow ? shadowMap : _noShadowTexture);
+                ReadOnlySpan<uint> frameOffset = [(uint)(pass.Camera * FrameStride)];
                 BufferHandle lastVertices = default;
                 MaterialAsset? lastMaterial = null;
-                var blendBound = false;
+                CachedSkin? lastSkin = null;
+                RenderPipelineHandle bound = default;
+                var skinnedBound = false;
                 for (var d = 0; d < count; d++)
                 {
                     var draw = _draws[pass.FirstDraw + d];
-                    if (draw.Blended && !blendBound)
+                    var skin = _deformed[draw.Candidate];
+                    var wanted = skin is null
+                        ? (draw.Blended ? _blendPipeline : _opaquePipeline)
+                        : (draw.Blended ? _skinPipelines!.Blend : _skinPipelines!.Opaque);
+                    if (wanted != bound)
                     {
-                        encoderPass.SetPipeline(_blendPipeline);
-                        blendBound = true;
+                        // The skinned pipelines have a layout of their own (the skin's group after the frame's and the material's), so crossing between them and the plain ones binds everything again.
+                        var crossed = bound.Value == 0 || (skin is not null) != skinnedBound;
+                        encoderPass.SetPipeline(wanted);
+                        bound = wanted;
+                        skinnedBound = skin is not null;
+                        if (crossed)
+                        {
+                            encoderPass.SetBindGroup(0, frameGroup, frameOffset);
+                            lastMaterial = null;
+                            lastSkin = null;
+                        }
                     }
 
                     var mesh = meshes[draw.Candidate].Mesh;
@@ -360,6 +417,12 @@ public sealed class MeshRenderer : IDisposable
                     {
                         encoderPass.SetBindGroup(1, MaterialGroup(draw.Material));
                         lastMaterial = draw.Material;
+                    }
+
+                    if (skin is not null && !ReferenceEquals(skin, lastSkin))
+                    {
+                        encoderPass.SetBindGroup(2, skin.Group);
+                        lastSkin = skin;
                     }
 
                     var submesh = mesh.Submeshes[draw.Submesh];
@@ -383,6 +446,7 @@ public sealed class MeshRenderer : IDisposable
         }
 
         EvictUnusedMaterialGroups();
+        EvictUnusedSkins();
         return new MeshRenderStats(passes, drawn, shadowDraws);
     }
 
@@ -401,6 +465,14 @@ public sealed class MeshRenderer : IDisposable
         }
 
         _materialGroups.Clear();
+        foreach (var skin in _skins.Values)
+        {
+            skin.Destroy(Device);
+        }
+
+        _skins.Clear();
+        _skinPipelines?.Destroy(Device);
+        DestroyIfSet(ref _skinFrameBuffer);
         DestroyIfSet(ref _frameGroup);
         DestroyIfSet(ref _shadowGroup);
         DestroyIfSet(ref _frameBuffer);
@@ -434,14 +506,22 @@ public sealed class MeshRenderer : IDisposable
             Array.Resize(ref _objects, Math.Max(meshes.Length, _objects.Length * 2));
         }
 
+        if (_deformed.Length < meshes.Length)
+        {
+            Array.Resize(ref _deformed, Math.Max(meshes.Length, _deformed.Length * 2));
+        }
+
+        _skinFrameCount = 0;
         for (var i = 0; i < meshes.Length; i++)
         {
             var model = meshes[i].World;
+            var block = PrepareDeformation(meshes[i], out var skin);
+            _deformed[i] = skin;
             _objects[i] = new ObjectData
             {
                 Model = model,
                 Normal = Matrix4x4.Invert(model, out var inverse) ? Matrix4x4.Transpose(inverse) : model,
-                Flags = new Vector4((meshes[i].Flags & MeshInstanceFlags.NoReceiveShadows) == 0 ? 1 : 0, 0, 0, 0),
+                Flags = new Vector4((meshes[i].Flags & MeshInstanceFlags.NoReceiveShadows) == 0 ? 1 : 0, block, 0, 0),
             };
         }
 
@@ -450,6 +530,203 @@ public sealed class MeshRenderer : IDisposable
         {
             Device.Queue.WriteBuffer(_objectBuffer, 0, MemoryMarshal.AsBytes(_objects.AsSpan(0, meshes.Length)));
         }
+
+        WriteSkinFrame(meshes.Length);
+    }
+
+    /// <summary>
+    /// Decides whether a candidate is deformed this frame and, if it is, appends its block to the frame's palette and returns the block's first index plus one (0 for a mesh that is not deformed); <paramref name="skin"/>
+    /// is the skin's GPU data. A mesh is deformed when the renderer has the skinned shaders and the candidate has a skin with either joints (and a palette that has all the joints the skin names) or morph targets
+    /// with a weight that is not 0; any other mesh is drawn as it is, which is its bind pose.
+    /// </summary>
+    private int PrepareDeformation(in MeshCandidate candidate, out CachedSkin? skin)
+    {
+        skin = null;
+        if (_skinnedPbrShader is null || _skinnedShadowShader is null || candidate.Deformation is not { } deformation)
+        {
+            return 0;
+        }
+
+        var source = deformation.Skin;
+        var targets = source.MorphTargetCount;
+        var morphs = false;
+        for (var t = 0; t < targets && !morphs; t++)
+        {
+            morphs = deformation.Morph[t] != 0;
+        }
+
+        var cached = SkinData(source);
+        var joints = source.HasJoints && deformation.Joints is { } palette && palette.Length > cached.MaxJoint ? palette : null;
+        if (joints is null && !morphs)
+        {
+            return 0;
+        }
+
+        EnsureSkinPipelines();
+        cached.LastUsed = _frame;
+        skin = cached;
+        var jointCount = joints?.Length ?? 0;
+        var first = _skinFrameCount;
+        var needed = first + 3 + (4 * jointCount);
+        if (_skinFrame.Length < needed)
+        {
+            Array.Resize(ref _skinFrame, Math.Max(needed, _skinFrame.Length * 2));
+        }
+
+        _skinFrame[first] = new Vector4(source.VertexCount, joints is null ? 0 : 1, source.HasJoints ? source.VertexCount * 2 : 0, 0);
+        for (var half = 0; half < 2; half++)
+        {
+            _skinFrame[first + 1 + half] = new Vector4(
+                Weight(deformation.Morph, targets, (half * 4) + 0),
+                Weight(deformation.Morph, targets, (half * 4) + 1),
+                Weight(deformation.Morph, targets, (half * 4) + 2),
+                Weight(deformation.Morph, targets, (half * 4) + 3));
+        }
+
+        for (var j = 0; j < jointCount; j++)
+        {
+            var m = joints![j];
+            var at = first + 3 + (4 * j);
+            _skinFrame[at] = new Vector4(m.M11, m.M12, m.M13, m.M14);
+            _skinFrame[at + 1] = new Vector4(m.M21, m.M22, m.M23, m.M24);
+            _skinFrame[at + 2] = new Vector4(m.M31, m.M32, m.M33, m.M34);
+            _skinFrame[at + 3] = new Vector4(m.M41, m.M42, m.M43, m.M44);
+        }
+
+        _skinFrameCount = needed;
+        return first + 1;
+    }
+
+    private static float Weight(in MorphWeights weights, int targets, int index) => index < targets ? weights[index] : 0;
+
+    /// <summary>Uploads the frame's palette blocks and makes sure every skin they use has a bind group over the buffer that holds them.</summary>
+    private void WriteSkinFrame(int meshCount)
+    {
+        if (_skinFrameCount == 0)
+        {
+            return;
+        }
+
+        if (_skinFrameBuffer.Value == 0 || _skinFrameCount > _skinFrameCapacity)
+        {
+            _skinFrameCapacity = Math.Max(_skinFrameCount, _skinFrameCapacity * 2);
+            DestroyIfSet(ref _skinFrameBuffer);
+            _skinFrameBuffer = Device.CreateBuffer(new BufferDescriptor((ulong)_skinFrameCapacity * 16, BufferUsage.Storage | BufferUsage.CopyDst, "mesh skin palette"));
+        }
+
+        Device.Queue.WriteBuffer(_skinFrameBuffer, 0, MemoryMarshal.AsBytes(_skinFrame.AsSpan(0, _skinFrameCount)));
+        for (var i = 0; i < meshCount; i++)
+        {
+            if (_deformed[i] is { } skin && (skin.Group.Value == 0 || skin.GroupFrameBuffer != _skinFrameBuffer))
+            {
+                DestroyIfSet(ref skin.Group);
+                skin.Group = Device.CreateBindGroup(new BindGroupDescriptor(
+                    _skinPipelines!.Layout,
+                    [BindGroupEntry.ForBuffer(0, _skinFrameBuffer), BindGroupEntry.ForBuffer(1, skin.Buffer)],
+                    "mesh skin"));
+                skin.GroupFrameBuffer = _skinFrameBuffer;
+            }
+        }
+    }
+
+    /// <summary>The GPU data of a skin: its joints and weights and its morph deltas as one storage buffer (see <see cref="SkinShader"/>), made the first time the skin is drawn.</summary>
+    private CachedSkin SkinData(SkinAsset skin)
+    {
+        if (_skins.TryGetValue(skin, out var existing))
+        {
+            return existing;
+        }
+
+        var vertices = skin.VertexCount;
+        var vectors = (skin.HasJoints ? vertices * 2 : 0) + (skin.MorphTargetCount * vertices * 2);
+        var data = new float[Math.Max(vectors, 1) * 4];
+        var at = 0;
+
+        // An influence of weight 0 is skipped by the shader, so only the joints the skin really uses have to be in the palette.
+        var used = skin.UsedJoints;
+        var maxJoint = used.Length == 0 ? -1 : used[^1];
+        if (skin.HasJoints)
+        {
+            var joints = skin.Joints;
+            var weights = skin.Weights;
+            for (var v = 0; v < vertices; v++)
+            {
+                for (var k = 0; k < SkinAsset.Influences; k++)
+                {
+                    data[at + k] = joints[(v * SkinAsset.Influences) + k];
+                    data[at + 4 + k] = weights[(v * SkinAsset.Influences) + k];
+                }
+
+                at += 8;
+            }
+        }
+
+        var positions = skin.PositionDeltas;
+        var normals = skin.NormalDeltas;
+        for (var t = 0; t < skin.MorphTargetCount; t++)
+        {
+            for (var v = 0; v < vertices; v++)
+            {
+                var delta = ((t * vertices) + v) * 3;
+                positions.Slice(delta, 3).CopyTo(data.AsSpan(at, 3));
+                if (skin.HasMorphNormals)
+                {
+                    normals.Slice(delta, 3).CopyTo(data.AsSpan(at + 4, 3));
+                }
+
+                at += 8;
+            }
+        }
+
+        var buffer = Device.CreateBuffer(new BufferDescriptor((ulong)data.Length * sizeof(float), BufferUsage.Storage | BufferUsage.CopyDst, "mesh skin"));
+        Device.Queue.WriteBuffer(buffer, 0, MemoryMarshal.AsBytes(data.AsSpan()));
+        return _skins[skin] = new CachedSkin(buffer, maxJoint);
+    }
+
+    /// <summary>Makes the skinned variants of the shaders' pipelines the first time a deformed mesh is drawn.</summary>
+    private void EnsureSkinPipelines()
+    {
+        if (_skinPipelines is not null)
+        {
+            return;
+        }
+
+        var layout = Device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(
+        [
+            new BindGroupLayoutEntry(0, ShaderStage.Vertex, BindingKind.ReadOnlyStorageBuffer),
+            new BindGroupLayoutEntry(1, ShaderStage.Vertex, BindingKind.ReadOnlyStorageBuffer),
+        ],
+            "mesh skin"));
+        var litLayout = Device.CreatePipelineLayout(new PipelineLayoutDescriptor([_frameLayout, _materialLayout, layout], "meshes skinned"));
+        var shadowLayout = Device.CreatePipelineLayout(new PipelineLayoutDescriptor([_shadowLayout, layout], "mesh shadows skinned"));
+        var litShader = Device.CreateShaderModule(_skinnedPbrShader!);
+        var shadowShader = Device.CreateShaderModule(_skinnedShadowShader!);
+        RenderPipelineHandle Lit(BlendMode blend, string label) => Device.CreateRenderPipeline(new RenderPipelineDescriptor(litLayout, new ProgrammableStage(litShader, PbrShader.VertexEntry))
+        {
+            Fragment = new ProgrammableStage(litShader, PbrShader.FragmentEntry),
+            ColorFormats = [TargetFormat],
+            DepthFormat = DepthFormat,
+            Blend = blend,
+            VertexBuffers = _litVertices,
+            Label = label,
+        });
+        _skinPipelines = new SkinPipelines(
+            layout,
+            litLayout,
+            shadowLayout,
+            litShader,
+            shadowShader,
+            Lit(BlendMode.Opaque, "meshes skinned opaque"),
+            Lit(BlendMode.Alpha, "meshes skinned blend"),
+            Device.CreateRenderPipeline(new RenderPipelineDescriptor(shadowLayout, new ProgrammableStage(shadowShader, ShadowShader.VertexEntry))
+            {
+                Fragment = new ProgrammableStage(shadowShader, ShadowShader.FragmentEntry),
+                ColorFormats = [ShadowFormat],
+                DepthFormat = DepthFormat,
+                Blend = BlendMode.Opaque,
+                VertexBuffers = _shadowVertices,
+                Label = "mesh shadows skinned",
+            }));
     }
 
     /// <summary>Adds the ambient lights, takes the first directional light and the first point lights, writes the point lights to their buffer and returns the frame constants that do not depend on the camera.</summary>
@@ -629,6 +906,24 @@ public sealed class MeshRenderer : IDisposable
         return group;
     }
 
+    private void EvictUnusedSkins()
+    {
+        _staleSkins.Clear();
+        foreach (var (skin, cached) in _skins)
+        {
+            if (_frame - cached.LastUsed > UnusedFramesBeforeEviction)
+            {
+                _staleSkins.Add(skin);
+            }
+        }
+
+        foreach (var skin in _staleSkins)
+        {
+            _skins[skin].Destroy(Device);
+            _skins.Remove(skin);
+        }
+    }
+
     private void EvictUnusedMaterialGroups()
     {
         List<MaterialAsset>? stale = null;
@@ -728,6 +1023,63 @@ public sealed class MeshRenderer : IDisposable
         public Vector4 BaseColor;
         public Vector4 Emissive;
         public Vector4 Factors;
+    }
+
+    /// <summary>A skin's data on the GPU: its storage buffer, the bind group that pairs it with the frame's palette buffer, and the highest joint any influence of weight above 0 names.</summary>
+    private sealed class CachedSkin(BufferHandle buffer, int maxJoint)
+    {
+        public readonly BufferHandle Buffer = buffer;
+
+        public readonly int MaxJoint = maxJoint;
+
+        public BindGroupHandle Group;
+
+        public BufferHandle GroupFrameBuffer;
+
+        public long LastUsed;
+
+        public void Destroy(Device device)
+        {
+            if (Group.Value != 0)
+            {
+                device.Destroy(Group);
+                Group = default;
+            }
+
+            device.Destroy(Buffer);
+        }
+    }
+
+    /// <summary>The pipelines and layouts of the skinned variants, made the first time a deformed mesh is drawn.</summary>
+    private sealed class SkinPipelines(
+        BindGroupLayoutHandle layout,
+        PipelineLayoutHandle litLayout,
+        PipelineLayoutHandle shadowLayout,
+        ShaderModuleHandle litShader,
+        ShaderModuleHandle shadowShader,
+        RenderPipelineHandle opaque,
+        RenderPipelineHandle blend,
+        RenderPipelineHandle shadow)
+    {
+        public BindGroupLayoutHandle Layout { get; } = layout;
+
+        public RenderPipelineHandle Opaque { get; } = opaque;
+
+        public RenderPipelineHandle Blend { get; } = blend;
+
+        public RenderPipelineHandle Shadow { get; } = shadow;
+
+        public void Destroy(Device device)
+        {
+            device.Destroy(Opaque);
+            device.Destroy(Blend);
+            device.Destroy(Shadow);
+            device.Destroy(litShader);
+            device.Destroy(shadowShader);
+            device.Destroy(litLayout);
+            device.Destroy(shadowLayout);
+            device.Destroy(Layout);
+        }
     }
 
     private sealed class CachedMaterial(BufferHandle buffer, BindGroupHandle group)

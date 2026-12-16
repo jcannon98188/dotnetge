@@ -58,7 +58,7 @@ public static class MeshSystems
                     encoder.Finish();
                     renderer.Device.Queue.Submit(encoder);
                 },
-                reads: [Camera.Descriptor, MeshInstance.Descriptor, DirectionalLight.Descriptor, PointLight.Descriptor, AmbientLight.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
+                reads: [Camera.Descriptor, MeshInstance.Descriptor, SkinnedMesh.Descriptor, MorphWeights.Descriptor, DirectionalLight.Descriptor, PointLight.Descriptor, AmbientLight.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
                 isExclusive: true),
         ];
     }
@@ -78,6 +78,7 @@ public static class MeshSystems
         cameras.Clear();
         meshes.Clear();
         lights.Clear();
+        var palettes = SkinPalettes.Of(world);
         for (var a = 0; a < world.ArchetypeCount; a++)
         {
             var archetype = world.GetArchetype(a);
@@ -88,6 +89,8 @@ public static class MeshSystems
 
             var hasCamera = archetype.Has(Camera.Descriptor);
             var hasMesh = archetype.Has(MeshInstance.Descriptor);
+            var hasSkin = hasMesh && archetype.Has(SkinnedMesh.Descriptor);
+            var hasMorph = hasSkin && archetype.Has(MorphWeights.Descriptor);
             var hasDirectional = archetype.Has(DirectionalLight.Descriptor);
             var hasPoint = archetype.Has(PointLight.Descriptor);
             var hasAmbient = archetype.Has(AmbientLight.Descriptor);
@@ -115,6 +118,8 @@ public static class MeshSystems
                 if (hasMesh)
                 {
                     var columns = chunk.GetColumn<MeshInstance>();
+                    var skins = hasSkin ? chunk.GetColumn<SkinnedMesh>() : default;
+                    var morphs = hasMorph ? chunk.GetColumn<MorphWeights>() : default;
                     for (var i = 0; i < columns.Length; i++)
                     {
                         var instance = columns[i];
@@ -129,8 +134,20 @@ public static class MeshSystems
                             continue;
                         }
 
+                        MeshDeformation? deformation = null;
+                        if (hasSkin && !skins[i].Skin.IsNull)
+                        {
+                            // A mesh whose skin is not loaded yet is not drawn, like one whose mesh is not.
+                            if (!assets.TryGet(skins[i].Skin, out var skin) || skin is null)
+                            {
+                                continue;
+                            }
+
+                            deformation = Deform(skin, skins[i].Skeleton, hasMorph ? morphs[i] : null, palettes);
+                        }
+
                         var matrix = Placed(interpolates, previous, worlds, i, alpha);
-                        meshes.Add(new MeshCandidate(entities[i].Value, matrix, mesh, material, instance.RenderLayer, instance.Flags));
+                        meshes.Add(new MeshCandidate(entities[i].Value, matrix, mesh, material, instance.RenderLayer, instance.Flags, deformation));
                     }
                 }
 
@@ -165,6 +182,24 @@ public static class MeshSystems
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// What deforms a skinned mesh this frame: the skeleton's palette when it has one, and the morph weights the mesh Entity's own <see cref="MorphWeights"/> gives, else the palette's, else none (every weight 0).
+    /// </summary>
+    private static MeshDeformation Deform(SkinAsset skin, Entity skeleton, MorphWeights? own, SkinPalettes palettes)
+    {
+        var found = palettes.TryGet(skeleton, out var palette);
+        var morph = own ?? default;
+        if (own is null && found)
+        {
+            for (var i = 0; i < Math.Min(palette.Morph.Length, MorphWeights.Capacity); i++)
+            {
+                morph[i] = palette.Morph[i];
+            }
+        }
+
+        return new MeshDeformation(skin, found ? palette.Joints : null, morph);
     }
 
     private static Matrix4x4 Placed(bool interpolates, ReadOnlySpan<PreviousWorldTransform> previous, ReadOnlySpan<WorldTransform> worlds, int index, float alpha) =>

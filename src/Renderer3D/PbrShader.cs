@@ -19,8 +19,7 @@ public static class PbrShader
     /// <summary>The fragment entry point.</summary>
     public const string FragmentEntry = "fs";
 
-    /// <summary>The WGSL source.</summary>
-    public const string Wgsl = """
+    private const string Declarations = """
         // The 3D Renderer's forward PBR shader (ADR 0010, ADR 0011, ADR 0023). Matrices are System.Numerics' row-vector matrices uploaded as they are, which WGSL reads as their
         // transposes, so 'matrix * column' here is 'row * matrix' there. Group 0 is the frame: the camera, the objects and the lights of the frame, and the shadow map. Group 1 is one material.
 
@@ -87,7 +86,9 @@ public static class PbrShader
             @location(3) tangent : vec4<f32>,
             @location(4) receives : f32,
         }
+        """;
 
+    private const string PlainVertex = """
         @vertex
         fn vs(input : VertexInput) -> VertexOutput {
             let object = objects[input.instance];
@@ -101,7 +102,37 @@ public static class PbrShader
             out.receives = object.flags.x;
             return out;
         }
+        """;
 
+    // The skinned vertex stage (ADR 0028): the same outputs as the plain one, from a position, normal and tangent that SkinShader.Functions first morphs and then skins, by the object's block of the Skin Palette
+    // and the skin's own per-vertex data, both read from storage buffers in group 2 by the vertex's index.
+    private const string SkinnedVertex = """
+        struct SkinnedVertexInput {
+            @location(0) position : vec3<f32>,
+            @location(1) normal : vec3<f32>,
+            @location(2) uv : vec2<f32>,
+            @location(3) tangent : vec4<f32>,
+            @builtin(vertex_index) vertex : u32,
+            @builtin(instance_index) instance : u32,
+        }
+
+        @vertex
+        fn vs(input : SkinnedVertexInput) -> VertexOutput {
+            let object = objects[input.instance];
+            let deformed = deform(input.position, input.normal, input.tangent.xyz, input.vertex, u32(object.flags.y) - 1u);
+            let world = object.model * vec4<f32>(deformed.position, 1.0);
+            var out : VertexOutput;
+            out.position = frame.view_proj * world;
+            out.world = world.xyz;
+            out.normal = (object.normal * vec4<f32>(deformed.normal, 0.0)).xyz;
+            out.uv = input.uv;
+            out.tangent = vec4<f32>((object.model * vec4<f32>(deformed.tangent, 0.0)).xyz, input.tangent.w);
+            out.receives = object.flags.x;
+            return out;
+        }
+        """;
+
+    private const string Fragment = """
         fn distribution_ggx(n_dot_h : f32, alpha : f32) -> f32 {
             let a2 = alpha * alpha;
             let d = (n_dot_h * n_dot_h) * (a2 - 1.0) + 1.0;
@@ -235,6 +266,19 @@ public static class PbrShader
         }
         """;
 
+    /// <summary>The WGSL source.</summary>
+    public const string Wgsl = Declarations + "\n\n" + PlainVertex + "\n\n" + Fragment;
+
+    /// <summary>
+    /// The WGSL source of the skinned variant (ADR 0028): the same fragment stage and the same groups 0 and 1, and a vertex stage that first adds the morph targets' deltas, weighted by the object's morph weights, and
+    /// then blends up to four joint matrices of the object's Skin Palette by the vertex's own weights. Group 2 holds the two storage buffers it reads: binding 0 is the frame's palette blocks (see
+    /// <see cref="SkinShader"/>) and binding 1 is the skin's per-vertex data.
+    /// </summary>
+    public const string SkinnedWgsl = Declarations + "\n\n" + SkinShader.PbrBindings + "\n\n" + SkinShader.Functions + "\n\n" + SkinnedVertex + "\n\n" + Fragment;
+
     /// <summary>The shader as a module for the browser Backend, which takes WGSL source.</summary>
     public static ShaderModuleDescriptor Module() => new(ShaderFormat.Wgsl, Encoding.UTF8.GetBytes(Wgsl), "pbr");
+
+    /// <summary>The skinned shader as a module for the browser Backend, which takes WGSL source.</summary>
+    public static ShaderModuleDescriptor SkinnedModule() => new(ShaderFormat.Wgsl, Encoding.UTF8.GetBytes(SkinnedWgsl), "pbr skinned");
 }
