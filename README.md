@@ -21,7 +21,7 @@ This is what the code does today. The per-package READMEs under `src/` and `tool
 
 | Area | State |
 | --- | --- |
-| ECS (`DotNetGE.Core`) | Archetype chunks of unmanaged Components, 64-bit generational Entities, Command Buffers, generated Systems with declared access, a deterministic scheduler with serial, shuffled and parallel executors, Change Versions, Prediction Sets, Snapshots, Scenes, Recordings. |
+| ECS (`DotNetGE.Core`) | Archetype chunks of unmanaged Components, 64-bit generational Entities, Command Buffers, generated Systems with declared access, a deterministic scheduler with serial and parallel executors, Change Versions, Prediction Sets, Snapshots, Scenes, Recordings. |
 | Services in Core | Time, Platform, Assets and Content Packs, Input (Actions, Bindings, Local Players, Gestures), the Transform family. |
 | Rendering | An RHI shaped like WebGPU, with Vulkan, Direct3D 12, WebGPU and null Backends; a managed WGSL Shader Compiler with SPIR-V and DXIL output; a Graphics Service; a 2D Renderer, a 3D Renderer and a GUI Renderer; GPU Particles. |
 | Optional packages | Physics 2D (a Box2D v3.1.1 port) and Physics 3D (Jolt-parity solver), Animation (sprite clips, skeletons, IK), Audio (Voices, Buses, WAV, FLAC and Vorbis), Net (server-authoritative replication, Prediction, lag compensation), a retained GUI with flexbox layout, an immediate-mode Debug UI, Text (Latin, Hebrew, Arabic, Syriac, Thai and Lao shaping). |
