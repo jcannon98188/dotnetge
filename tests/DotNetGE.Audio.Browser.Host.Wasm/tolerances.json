@@ -1,0 +1,8 @@
+{
+  "tolerances": {
+    "webaudio-sample": {
+      "value": 0.0000002,
+      "reason": "Chromium's AudioBufferSourceNode and the managed mixer both read a clip with linear interpolation in single precision, so the samples agree except where they accumulate a read position at a pitch that is not a whole or half sample. Measured on chrome-headless-shell: identical bits at pitch 1, at half the rate and in a loop, and at most one unit in the last place of a float near 0.5 (6e-8) at pitch 1.3. The allowance is three of those."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The Mono WASM host for the WebAudio Backend's Chromium Cases (ADR 0006, ADR 0020, ADR 0025, ADR 0033): the Cases run inside the Mono runtime in a Web Worker with a
+    WebAudioBackend over BrowserAudioHost, while the engine and the AudioContext live on the page's main thread, joined by a message port. It is published for
+    browser-wasm and driven by main.mjs, which serves it to chrome-headless-shell (the pinned Oracle of ADR 0027) and sends the user gesture that lifts the Audio Lock as
+    a trusted input event over the DevTools protocol. Given the flag engine, main.mjs instead runs the JavaScript half's own Cases (engine-cases.mjs) under Node with a
+    fake AudioContext. Built by the cases lane of eng/Build, not by DotNetGE.slnx, so a plain build never needs the browser-wasm runtime pack.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DotNetGEBrowserFamily>true</DotNetGEBrowserFamily>
+    <DotNetGEExemptionReason>Browser family: this test host drives the WebAudio engine through the Backend's JSImport calls (ADR 0029).</DotNetGEExemptionReason>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Audio\DotNetGE.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Audio.Browser\DotNetGE.Audio.Browser.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+  </ItemGroup>
+</Project>

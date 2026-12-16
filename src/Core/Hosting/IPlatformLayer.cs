@@ -53,6 +53,12 @@ public sealed class PlatformInfo
     /// </summary>
     public IReadOnlyList<string> PreferredLocales { get; init; }
 
+    /// <summary>
+    /// True when the layer can play audio: it implements <see cref="IAudioSinkProvider"/> (a real device behind an Audio Sink) or the Audio package has a Backend for
+    /// it (the browser). Append-only (ADR 0025); a layer that leaves it false plays silently.
+    /// </summary>
+    public bool AudioOutput { get; init; }
+
     /// <summary>The layer's name, for logs and diagnostics.</summary>
     public string Name { get; }
 
