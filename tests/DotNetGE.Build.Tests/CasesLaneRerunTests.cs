@@ -20,6 +20,15 @@ public sealed class CasesLaneRerunTests
     }
 
     [TestMethod]
+    public void A_host_line_that_is_not_an_event_does_not_stop_the_list_being_read()
+    {
+        // The Vulkan and image hosts print the adapter they chose before the events (the Hardware Lane reads it back).
+        var ndjson = "Vulkan adapter: NVIDIA GeForce RTX 2060 SUPER (Discrete).\n{\"event\":\"list\",\"name\":\"A.One\",\"capabilities\":[]}\n";
+
+        CollectionAssert.AreEqual(new[] { "A.One" }, CasesLane.ListedNames(ndjson).ToArray());
+    }
+
+    [TestMethod]
     public void The_build_program_rejects_a_seed_that_is_not_a_number()
     {
         var output = new StringWriter();

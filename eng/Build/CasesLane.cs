@@ -26,7 +26,7 @@ public static class CasesLane
     /// <paramref name="Hosts"/> restricts the hosts it runs on (null means all of them) and <paramref name="WasmArgs"/> are extra
     /// arguments for the WASM host's launcher; a suite that only runs on Mono WASM (in a browser) has an empty <paramref name="Host"/>.
     /// </summary>
-    public sealed record Suite(string Name, string Host, string? WasmHost, int ExpectedCount, IReadOnlyList<string>? Hosts = null, IReadOnlyList<string>? WasmArgs = null)
+    public sealed record Suite(string Name, string Host, string? WasmHost, int ExpectedCount, IReadOnlyList<string>? Hosts = null, IReadOnlyList<string>? WasmArgs = null, bool Hardware = false)
     {
         public bool CoreClrOnly => WasmHost is null;
     }
@@ -42,7 +42,8 @@ public static class CasesLane
                 s.TryGetProperty("wasmHost", out var wasm) ? wasm.GetString() : null,
                 s.GetProperty("expectedCount").GetInt32(),
                 StringList(s, "hosts"),
-                StringList(s, "wasmArgs")))
+                StringList(s, "wasmArgs"),
+                s.TryGetProperty("hardware", out var hardware) && hardware.GetBoolean()))
             .ToArray();
     }
 
@@ -67,6 +68,11 @@ public static class CasesLane
         var names = new List<string>();
         foreach (var line in ndjson.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
+            if (!line.StartsWith('{'))
+            {
+                continue; // a plain-text line, such as the adapter a Vulkan or image host names, is not an event
+            }
+
             using var doc = JsonDocument.Parse(line);
             if (doc.RootElement.TryGetProperty("event", out var kind) && kind.GetString() == "list")
             {
@@ -81,9 +87,14 @@ public static class CasesLane
     /// Runs the suites on the chosen hosts and returns the number of failed runs. With <paramref name="caseName"/> only the suite that lists that Case runs,
     /// and only that Case; <paramref name="seed"/> forces the seed of a random Case (ADR 0020).
     /// </summary>
-    public static int Run(string repo, string configuration, IReadOnlyCollection<string> hosts, TextWriter output, string? caseName = null, ulong? seed = null)
+    public static int Run(string repo, string configuration, IReadOnlyCollection<string> hosts, TextWriter output, string? caseName = null, ulong? seed = null, Func<Suite, bool>? suiteFilter = null, string artifactsName = "cases")
     {
         var suites = LoadSuites(repo);
+        if (suiteFilter is not null)
+        {
+            suites = suites.Where(suiteFilter).ToArray();
+        }
+
         if (caseName is not null)
         {
             suites = suites.Where(s => SuiteListsCase(repo, configuration, s, caseName, output)).ToArray();
@@ -94,7 +105,7 @@ public static class CasesLane
             }
         }
 
-        var artifacts = Path.Combine(repo, "artifacts", "cases");
+        var artifacts = Path.Combine(repo, "artifacts", artifactsName);
         Directory.CreateDirectory(artifacts);
         var failures = 0;
 
