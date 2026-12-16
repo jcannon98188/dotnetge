@@ -1,5 +1,6 @@
 {
   "maxBundleBytes": 12000000,
+  "maxCanvasBundleBytes": 26000000,
   "maxLinearMemoryBytes": 536870912,
-  "reason": "ADR 0006: the Game gets about 512 MB of WebAssembly linear memory, which never shrinks. The bundle ceiling is the Mono AOT publish of the smoke launcher (9.4 MB measured, uncompressed, the .br and .gz copies not counted) plus about 25% headroom, not a target; lower it as the engine slims."
+  "reason": "ADR 0006: the Game gets about 512 MB of WebAssembly linear memory, which never shrinks. The bundle ceilings are the Mono AOT publishes of the browser launchers plus about 25% headroom, not targets; lower them as the engine slims. maxBundleBytes is the smoke launcher (9.4 MB measured, uncompressed, the .br and .gz copies not counted); maxCanvasBundleBytes is the canvas launcher, which also carries the 2D, 3D and GUI Renderers, the shaders, the Content Build and the audio engine (20.9 MB measured)."
 }

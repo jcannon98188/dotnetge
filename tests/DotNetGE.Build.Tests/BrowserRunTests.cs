@@ -35,6 +35,21 @@ public sealed class BrowserRunTests
     }
 
     [TestMethod]
+    public void A_run_counts_the_Cases_that_passed()
+    {
+        Assert.AreEqual(2, BrowserRun.Parse(Good).Passed);
+    }
+
+    [TestMethod]
+    public void A_skipped_Case_is_a_problem_because_a_browser_Case_that_does_not_run_proves_nothing()
+    {
+        var run = BrowserRun.Parse(Good.Replace("\"name\":\"Launcher.Browser.B\",\"capabilities\":[],\"outcome\":\"passed\"", "\"name\":\"Launcher.Browser.B\",\"capabilities\":[],\"outcome\":\"skipped\"", System.StringComparison.Ordinal));
+
+        Assert.IsTrue(run.Problems.Exists(p => p.Contains("skipped", System.StringComparison.Ordinal) && p.Contains("Launcher.Browser.B", System.StringComparison.Ordinal)), string.Join("\n", run.Problems));
+        Assert.AreEqual(1, run.Passed);
+    }
+
+    [TestMethod]
     public void A_run_that_never_finished_is_a_problem()
     {
         var run = BrowserRun.Parse("{\"event\":\"run-start\",\"registered\":2}\n");

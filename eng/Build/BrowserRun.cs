@@ -18,6 +18,7 @@ public sealed record BrowserRun(string? Placement, long LinearMemoryBytes, List<
         long memory = 0;
         var finished = false;
         var ok = false;
+        var passed = 0;
         foreach (var line in ndjson.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             JsonDocument doc;
@@ -43,6 +44,13 @@ public sealed record BrowserRun(string? Placement, long LinearMemoryBytes, List<
                     case "case" when root.TryGetProperty("outcome", out var outcome) && outcome.GetString() == "failed":
                         var message = root.TryGetProperty("message", out var m) ? m.GetString() : "no message";
                         problems.Add($"Case failed: {root.GetProperty("name").GetString()}: {message}");
+                        break;
+                    case "case" when root.TryGetProperty("outcome", out var skippedOutcome) && skippedOutcome.GetString() == "skipped":
+                        // A Case that skips proves nothing: in this lane the browser is there to be run against, so a skip is a failure (ADR 0020).
+                        problems.Add($"Case skipped: {root.GetProperty("name").GetString()}");
+                        break;
+                    case "case" when root.TryGetProperty("outcome", out var passedOutcome) && passedOutcome.GetString() == "passed":
+                        passed++;
                         break;
                     case "error":
                         problems.Add("run error: " + root.GetProperty("message").GetString());
@@ -73,6 +81,9 @@ public sealed record BrowserRun(string? Placement, long LinearMemoryBytes, List<
             problems.Add("the run reported no linear memory measurement, so the memory budget could not be checked");
         }
 
-        return new BrowserRun(placement, memory, problems);
+        return new BrowserRun(placement, memory, problems) { Passed = passed };
     }
+
+    /// <summary>How many Cases the run reported as passed.</summary>
+    public int Passed { get; init; }
 }
