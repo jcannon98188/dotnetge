@@ -81,7 +81,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 34
+      "expectedCount": 47
     },
     {
       "name": "Renderer2D",
