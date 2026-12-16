@@ -1,5 +1,5 @@
 // Completion Records (ADR 0021): everything WebGPU reports asynchronously, appended by the executor for the Backend to drain at Frame start.
-// A record is a little-endian u32 header (kind in the low 16 bits, length in words in the high 16) and a payload of u32 words; text and blobs are a
+// A record is a little-endian u32 header (kind in the low 8 bits, length in words in the high 24, so a record can carry up to 64 MiB) and a payload of u32 words; text and blobs are a
 // u32 byte length and the bytes padded to a word. src/Rhi.WebGpu/CompletionRecords.cs reads them, and both sides assert the same golden bytes.
 
 export const CompletionKind = Object.freeze({ PipelineReady: 1, PipelineFailed: 2, Readback: 3, FrameDone: 4, Error: 5, DeviceLost: 6 });
@@ -16,7 +16,7 @@ function record(kind, words, blobs = []) {
   const size = 4 + words.length * 4 + blobs.reduce((n, b) => n + blobSize(b.length), 0);
   const bytes = new Uint8Array(size);
   const view = new DataView(bytes.buffer);
-  view.setUint32(0, (((size / 4) << 16) | kind) >>> 0, true);
+  view.setUint32(0, (((size / 4) << 8) | kind) >>> 0, true);
   let at = 4;
   for (const w of words) {
     view.setUint32(at, w >>> 0, true);

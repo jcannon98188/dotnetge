@@ -90,7 +90,7 @@ export function createWorkerBridge({ port, control, ring, timeoutMs = 30000 }) {
       let written = 0;
       while (available - written >= 4) {
         const at = (tail + written) % capacity;
-        const size = (words.getUint32(at, true) >>> 16) * 4;
+        const size = (words.getUint32(at, true) >>> 8) * 4;
         if (size > destination.byteLength - written) {
           if (written === 0) return -size;
           break;

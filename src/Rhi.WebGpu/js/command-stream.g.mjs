@@ -25,9 +25,9 @@ export const Opcodes = Object.freeze({
   DestroyComputePipeline: 18,
   WriteBuffer: 19,
   WriteTexture: 20,
-  WriteBufferArena: 21,
-  ReadBuffer: 22,
-  ReadTexture: 23,
+  ReadBuffer: 21,
+  ReadTexture: 22,
+  WriteBufferArena: 23,
   EndFrame: 24,
   BeginRenderPass: 32,
   EndRenderPass: 33,
@@ -64,9 +64,9 @@ export const OpcodeNames = Object.freeze({
   18: 'DestroyComputePipeline',
   19: 'WriteBuffer',
   20: 'WriteTexture',
-  21: 'WriteBufferArena',
-  22: 'ReadBuffer',
-  23: 'ReadTexture',
+  21: 'ReadBuffer',
+  22: 'ReadTexture',
+  23: 'WriteBufferArena',
   24: 'EndFrame',
   32: 'BeginRenderPass',
   33: 'EndRenderPass',
@@ -378,28 +378,28 @@ export function decodeStream(bytes, handlers) {
         handler.call(handlers, r.handle(), r.u32(), r.u32(), r.u32(), r.u32(), r.u32(), r.u32(), r.bytes());
         break;
       case 21:
+        handler = handlers.ReadBuffer;
+        if (handler === undefined) {
+          throw new Error('No handler for ReadBuffer.');
+        }
+
+        handler.call(handlers, r.handle(), r.u64(), r.u64(), r.u32());
+        break;
+      case 22:
+        handler = handlers.ReadTexture;
+        if (handler === undefined) {
+          throw new Error('No handler for ReadTexture.');
+        }
+
+        handler.call(handlers, r.handle(), r.u32(), r.u64(), r.u32());
+        break;
+      case 23:
         handler = handlers.WriteBufferArena;
         if (handler === undefined) {
           throw new Error('No handler for WriteBufferArena.');
         }
 
         handler.call(handlers, r.handle(), r.u64(), r.u64(), r.u64());
-        break;
-      case 22:
-        handler = handlers.ReadBuffer;
-        if (handler === undefined) {
-          throw new Error('No handler for ReadBuffer.');
-        }
-
-        handler.call(handlers, r.u32(), r.handle(), r.u64(), r.u64());
-        break;
-      case 23:
-        handler = handlers.ReadTexture;
-        if (handler === undefined) {
-          throw new Error('No handler for ReadTexture.');
-        }
-
-        handler.call(handlers, r.u32(), r.handle());
         break;
       case 24:
         handler = handlers.EndFrame;

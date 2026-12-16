@@ -30,7 +30,7 @@ public static class RhiCapabilities
 public static class RhiConformance
 {
     private static Func<IBackend>? s_factory;
-    private static IBackend? s_last;
+    private static readonly Queue<IBackend> s_made = new();
 
     /// <summary>The capability tags a Backend with these capabilities advertises.</summary>
     public static IReadOnlyList<string> CapabilitiesFor(BackendCapabilities capabilities)
@@ -66,25 +66,72 @@ public static class RhiConformance
         ArgumentNullException.ThrowIfNull(args);
         Use(factory);
         var all = new List<string>(args);
-        foreach (var tag in CapabilitiesFor(factory().Capabilities))
+        var probe = factory();
+        try
         {
-            all.Add("--capability");
-            all.Add(tag);
+            foreach (var tag in CapabilitiesFor(probe.Capabilities))
+            {
+                all.Add("--capability");
+                all.Add(tag);
+            }
+        }
+        finally
+        {
+            (probe as IDisposable)?.Dispose();
         }
 
-        return CaseHost.Run(all.ToArray(), GeneratedCases.All, output);
+        try
+        {
+            return CaseHost.Run(all.ToArray(), GeneratedCases.All, output);
+        }
+        finally
+        {
+            DisposeMade(keep: 0);
+        }
+    }
+
+    /// <summary>
+    /// Runs the suite for a host whose Backend cannot be created on this machine (a Vulkan host with no Vulkan driver, for example): the host advertises no capability, so every Case is
+    /// reported as skipped, and the standard runner's flags and count check still apply. A host that must not skip (CI) decides that before calling this.
+    /// </summary>
+    public static int RunWithoutBackend(string[] args, TextWriter output)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        return CaseHost.Run(args, GeneratedCases.All, output);
     }
 
     /// <summary>A Device on a fresh Backend from the factory given to <see cref="Use"/>, for the Cases to drive.</summary>
     internal static Device NewDevice(DeviceOptions? options = null)
     {
-        s_last = s_factory?.Invoke() ?? throw new InvalidOperationException("No Backend chosen: call RhiConformance.Use or RhiConformance.Run first.");
-        return DeviceFactory.Create(s_last, options);
+        var backend = s_factory?.Invoke() ?? throw new InvalidOperationException("No Backend chosen: call RhiConformance.Use or RhiConformance.Run first.");
+        lock (s_made)
+        {
+            s_made.Enqueue(backend);
+        }
+
+        // Cases run one after another and a Device is not disposable, so a Backend that holds native resources (Vulkan) is disposed a few Cases after its Case ended.
+        DisposeMade(keep: 4);
+        return DeviceFactory.Create(backend, options);
     }
 
-    /// <summary>The readback side of the Backend behind the Device <see cref="NewDevice"/> made last. The result Cases need it; a Backend that executes GPU work implements it.</summary>
-    internal static IReadbackBackend Readback =>
-        s_last as IReadbackBackend ?? throw new InvalidOperationException("The Backend executes GPU work but does not implement IReadbackBackend, which the result Cases need to see what it drew.");
+    private static void DisposeMade(int keep)
+    {
+        while (true)
+        {
+            IBackend old;
+            lock (s_made)
+            {
+                if (s_made.Count <= keep)
+                {
+                    return;
+                }
+
+                old = s_made.Dequeue();
+            }
+
+            (old as IDisposable)?.Dispose();
+        }
+    }
 
     /// <summary>Takes the Device's diagnostics and asserts they are exactly <paramref name="expected"/>, in order.</summary>
     internal static void Reported(Device device, params ValidationError[] expected)

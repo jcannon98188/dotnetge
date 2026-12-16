@@ -30,19 +30,20 @@ public sealed record WebGpuBackendOptions
 /// as Completion Records that this Backend drains at Frame start.
 /// </summary>
 [UnstableApi]
-public sealed class WebGpuBackend : IBackend, IReadbackBackend
+public sealed class WebGpuBackend : IBackend
 {
     private readonly IGpuExecutor _executor;
     private readonly WebGpuBackendOptions _options;
     private readonly CommandStreamWriter _queue = new();
+    private readonly CommandStreamWriter _reads = new();
     private readonly List<WebGpuEncoder> _submitted = [];
     private readonly HashSet<(PipelineKind Kind, uint Slot)> _pending = [];
-    private readonly Dictionary<uint, byte[]> _readbacks = [];
+    private readonly Dictionary<uint, Readback> _readbacks = [];
     private readonly List<string> _errors = [];
     private byte[] _arena = new byte[1024];
     private int _arenaLength;
     private byte[] _completions = new byte[16 * 1024];
-    private uint _nextTicket = 1;
+    private uint _nextRequestId = 1;
     private ulong _completedFrames;
 
     /// <summary>Creates the Backend over an executor.</summary>
@@ -51,7 +52,7 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
         ArgumentNullException.ThrowIfNull(executor);
         _executor = executor;
         _options = options ?? new WebGpuBackendOptions();
-        Capabilities = new BackendCapabilities(_options.Limits, _options.Features, ExecutesGpuWork: true);
+        Capabilities = new BackendCapabilities(_options.Limits, _options.Features, ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.Wgsl };
     }
 
     /// <inheritdoc />
@@ -258,7 +259,7 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
     public void EndFrame(ulong frameIndex)
     {
         // ADR 0021: completions first (they unblock this Frame's decisions), then the whole Frame as one stream: the Queue segment, each
-        // encoder's segment in System order, and the EndFrame record, executed in one call.
+        // encoder's segment in System order, the readback requests (they see everything the encoders did) and the EndFrame record, executed in one call.
         DrainCompletions();
         var frame = new CommandStreamWriter();
         frame.Append(_queue.Written);
@@ -267,9 +268,11 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
             frame.Append(encoder.Segment);
         }
 
+        frame.Append(_reads.Written);
         frame.EndFrame(frameIndex);
         _executor.Execute(frame.Written, _arena.AsSpan(0, _arenaLength));
         _queue.Clear();
+        _reads.Clear();
         _submitted.Clear();
         _arenaLength = 0;
         if (_options.Synchronous)
@@ -279,19 +282,35 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
     }
 
     /// <inheritdoc />
-    public byte[] ReadBuffer(BufferHandle buffer, ulong offset, ulong size)
+    public void ReadBuffer(BufferHandle buffer, ulong offset, ulong size, Readback readback)
     {
-        var ticket = _nextTicket++;
-        FlushQueue(tail => tail.ReadBuffer(ticket, buffer.Value, offset, size));
-        return TakeReadback(ticket);
+        var requestId = _nextRequestId++;
+        _reads.ReadBuffer(buffer.Value, offset, size, requestId);
+        _readbacks.Add(requestId, readback);
     }
 
     /// <inheritdoc />
-    public byte[] ReadTexture(TextureHandle texture)
+    public void ReadTexture(TextureHandle texture, uint mipLevel, Readback readback)
     {
-        var ticket = _nextTicket++;
-        FlushQueue(tail => tail.ReadTexture(ticket, texture.Value));
-        return TakeReadback(ticket);
+        var requestId = _nextRequestId++;
+        _reads.ReadTexture(texture.Value, mipLevel, (ulong)readback.Size, requestId);
+        _readbacks.Add(requestId, readback);
+    }
+
+    /// <inheritdoc />
+    public void WaitIdle()
+    {
+        if (!_executor.TryWaitIdle())
+        {
+            if (!_options.Synchronous)
+            {
+                return;
+            }
+
+            throw new NotSupportedException("The executor cannot block: a Synchronous WebGpuBackend needs a host that can wait for the GPU (the conformance host's Worker bridge).");
+        }
+
+        DrainCompletions();
     }
 
     private static uint Slot(ulong handle) => (uint)(handle & 0xFFFF_FFFF);
@@ -307,7 +326,7 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
         if (_pending.Contains((kind, slot)) && _options.Synchronous)
         {
             // The pipeline's create record may still be in the Queue segment: send it now (queue-level work may run early, never late), then wait.
-            FlushQueue(null);
+            FlushQueue();
         }
 
         return !_pending.Contains((kind, slot));
@@ -327,41 +346,13 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
         return offset;
     }
 
-    /// <summary>Sends the Queue segment recorded so far (and an optional trailing record) to the executor now, then waits for it to go idle.</summary>
-    private void FlushQueue(Action<CommandStreamWriter>? tail)
+    /// <summary>Sends the Queue segment recorded so far to the executor now, then waits for it to go idle.</summary>
+    private void FlushQueue()
     {
-        var stream = new CommandStreamWriter();
-        stream.Append(_queue.Written);
-        tail?.Invoke(stream);
-        _executor.Execute(stream.Written, _arena.AsSpan(0, _arenaLength));
+        _executor.Execute(_queue.Written, _arena.AsSpan(0, _arenaLength));
         _queue.Clear();
         _arenaLength = 0;
         WaitIdle();
-    }
-
-    private void WaitIdle()
-    {
-        if (!_executor.TryWaitIdle())
-        {
-            if (!_options.Synchronous)
-            {
-                return;
-            }
-
-            throw new NotSupportedException("The executor cannot block: a Synchronous WebGpuBackend needs a host that can wait for the GPU (the conformance host's Worker bridge).");
-        }
-
-        DrainCompletions();
-    }
-
-    private byte[] TakeReadback(uint ticket)
-    {
-        if (!_readbacks.Remove(ticket, out var data))
-        {
-            throw new NotSupportedException("Readback needs an executor that can block until the GPU finishes; this one did not deliver the bytes.");
-        }
-
-        return data;
     }
 
     private void DrainCompletions()
@@ -401,7 +392,20 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
                 _errors.Add($"{record.Pipeline} pipeline failed: {record.Message}");
                 break;
             case CompletionKind.Readback:
-                _readbacks[record.Ticket] = record.Data ?? [];
+                if (_readbacks.Remove(record.Ticket, out var readback))
+                {
+                    var data = record.Data ?? [];
+                    if (data.Length == readback.Size)
+                    {
+                        readback.Complete(data);
+                    }
+                    else
+                    {
+                        // The executor could not read the bytes (it reported why as an Error record), so the request is lost.
+                        readback.Fail();
+                    }
+                }
+
                 break;
             case CompletionKind.FrameDone:
                 _completedFrames = Math.Max(_completedFrames, record.Frame + 1);
@@ -412,6 +416,12 @@ public sealed class WebGpuBackend : IBackend, IReadbackBackend
             case CompletionKind.DeviceLost:
                 DeviceLostReason = record.Message ?? "unknown";
                 _errors.Add($"device lost: {record.Message} {record.Detail}");
+                foreach (var lost in _readbacks.Values)
+                {
+                    lost.Fail();
+                }
+
+                _readbacks.Clear();
                 break;
         }
     }

@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The generated Vulkan bindings (ADR 0007): blittable structs and delegate* unmanaged calls, no loader. The loader is the Backend's job. -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Generated, blittable Vulkan bindings for the DotNetGE Vulkan Backend. Unstable tier: they follow the one pinned Vulkan registry version.</Description>
+  </PropertyGroup>
 </Project>

@@ -29,12 +29,12 @@
 18 DestroyComputePipeline pipeline:handle
 19 WriteBuffer buffer:handle offset:u64 data:bytes
 20 WriteTexture texture:handle mipLevel:u32 originX:u32 originY:u32 width:u32 height:u32 bytesPerRow:u32 data:bytes
+# Readback requests, recorded after the Frame's encoders so the read sees their results. requestId is the ticket the Completion Record (Readback) answers with.
+# A texture is read one whole mip level as tightly packed rows (needs CopySrc); size is the byte count the answer holds.
+21 ReadBuffer buffer:handle offset:u64 size:u64 requestId:u32
+22 ReadTexture texture:handle mipLevel:u32 size:u64 requestId:u32
 # A large write: the bytes sit in the Frame's upload arena (stable unmanaged memory) at arenaOffset instead of inline.
-21 WriteBufferArena buffer:handle offset:u64 arenaOffset:u64 size:u64
-# Reads back a buffer range (ticket-keyed Completion Record: Readback).
-22 ReadBuffer ticket:u32 buffer:handle offset:u64 size:u64
-# Reads back mip 0 of a 2D texture as tightly packed rows (needs CopySrc).
-23 ReadTexture ticket:u32 texture:handle
+23 WriteBufferArena buffer:handle offset:u64 arenaOffset:u64 size:u64
 # The last record of a Frame stream; the executor answers it with a FrameDone Completion Record once the GPU has finished the Frame.
 24 EndFrame frame:u64
 

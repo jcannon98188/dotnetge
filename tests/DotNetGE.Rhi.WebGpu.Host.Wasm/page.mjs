@@ -17,8 +17,9 @@ const fail = (message) => log(`{"event":"error","message":${JSON.stringify(messa
 addEventListener('error', (e) => { fail('page error: ' + e.message); });
 addEventListener('unhandledrejection', (e) => { fail('unhandled rejection: ' + (e.reason?.stack ?? e.reason)); });
 
-// What the Backend asks of the adapter: nothing beyond the WebGPU baseline (ADR 0022 lets a build ask for more).
-const bootManifest = { requiredFeatures: [], optionalFeatures: [], minimumLimits: {} };
+// What the Backend asks of the adapter (ADR 0022 lets a build ask for more than the WebGPU defaults). The RHI Baseline promises 8 color attachments, and
+// WebGPU counts an RGBA8 target as 8 bytes of its per-sample budget, so eight of them need 64 where the default limit is 32.
+const bootManifest = { requiredFeatures: [], optionalFeatures: [], minimumLimits: { maxColorAttachmentBytesPerSample: 64 } };
 
 try {
   if (!crossOriginIsolated) throw new Error('The page is not cross-origin isolated, so a SharedArrayBuffer is unavailable.');

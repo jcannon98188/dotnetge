@@ -57,9 +57,10 @@
 [unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
 [unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
 [unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.Name.get -> string
-[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong) -> byte[]
-[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.ReadTexture(DotNetGE.Rhi.TextureHandle) -> byte[]
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.ReadTexture(DotNetGE.Rhi.TextureHandle, uint, DotNetGE.Rhi.Readback) -> void
 [unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WaitIdle() -> void
 [unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WebGpuBackend(DotNetGE.Rhi.WebGpu.IGpuExecutor, DotNetGE.Rhi.WebGpu.WebGpuBackendOptions?) -> void
 [unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
 [unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void

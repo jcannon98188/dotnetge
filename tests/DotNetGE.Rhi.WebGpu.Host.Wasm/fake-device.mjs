@@ -81,11 +81,12 @@ export function createFakeDevice() {
         },
         // Rows are 4-byte texels; each row's bytes are (row * 16 + column) so a test can see which bytes survive the un-padding.
         copyTextureToBuffer(source, destination, size) {
-          const [width, height] = size;
-          for (let row = 0; row < height; row++) {
+          const [width, height, layers = 1] = size;
+          for (let row = 0; row < height * layers; row++) {
             for (let column = 0; column < width * 4; column++) destination.buffer.data[row * destination.bytesPerRow + column] = (row * 16 + column) & 255;
           }
           ops.push(['copyTextureToBuffer', destination.bytesPerRow, width, height]);
+          log.push(['copyTextureToBuffer', destination.bytesPerRow, width, height, layers, source.mipLevel ?? 0]);
         },
         finish: () => ({ ops }),
       };

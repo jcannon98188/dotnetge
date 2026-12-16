@@ -84,7 +84,7 @@ function equal(actual, expected, what) {
 }
 
 /** The kind of a Completion Record's header. */
-const kindOf = (bytes) => new DataView(bytes.buffer, bytes.byteOffset).getUint16(0, true);
+const kindOf = (bytes) => new DataView(bytes.buffer, bytes.byteOffset).getUint8(0);
 const messageOf = (bytes) => {
   const view = new DataView(bytes.buffer, bytes.byteOffset);
   const kind = kindOf(bytes);
@@ -117,14 +117,20 @@ const cases = [];
 const add = (name, fn) => cases.push({ name: `Rhi.WebGpu.${name}`, fn });
 
 add('Completion_Records_have_the_golden_bytes_the_C#_reader_decodes', () => {
-  equal(hex(pipelineReady(PipelineKind.Render, 7)), '010003000100000007000000', 'pipeline ready');
-  equal(hex(frameDone(5)), '040003000500000000000000', 'frame done');
-  equal(hex(errorRecord('boom')), '05000300040000006' + '26f6f6d', 'error');
-  equal(hex(readback(2, Uint8Array.of(1, 2, 3))), '03000400020000000300000001020300', 'readback');
+  equal(hex(pipelineReady(PipelineKind.Render, 7)), '010300000100000007000000', 'pipeline ready');
+  equal(hex(frameDone(5)), '040300000500000000000000', 'frame done');
+  equal(hex(errorRecord('boom')), '05030000040000006' + '26f6f6d', 'error');
+  equal(hex(readback(2, Uint8Array.of(1, 2, 3))), '03040000020000000300000001020300', 'readback');
+});
+
+add('A_record_larger_than_256_KiB_keeps_its_length_in_the_header', () => {
+  const big = readback(1, new Uint8Array(2097120));
+  equal(new DataView(big.buffer).getUint32(0, true) >>> 8, big.length / 4, 'the length in words');
+  equal(kindOf(big), CompletionKind.Readback, 'the kind');
 });
 
 add('A_frame_index_above_32_bits_splits_into_two_words', () => {
-  equal(hex(frameDone(TWO_32 + 2)), '040003000200000001000000', 'frame done');
+  equal(hex(frameDone(TWO_32 + 2)), '040300000200000001000000', 'frame done');
 });
 
 add('Messages_are_UTF8_padded_to_a_word', () => {
@@ -153,7 +159,7 @@ add('A_buffer_written_and_read_back_returns_the_same_bytes', async () => {
   r.executor.execute(stream(
     record('CreateBuffer', handle(2), 16, 1 | 2, ''),
     record('WriteBuffer', handle(2), 4, Uint8Array.of(9, 8, 7, 6)),
-    record('ReadBuffer', 5, handle(2), 4, 4),
+    record('ReadBuffer', handle(2), 4, 4, 5),
   ), new Uint8Array(0));
   await settle();
   equal(r.kinds(), [CompletionKind.Readback], 'records');
@@ -167,7 +173,7 @@ add('A_write_from_the_upload_arena_reads_the_arena_bytes_at_its_offset', async (
   r.executor.execute(stream(
     record('CreateBuffer', handle(1), 8, 1 | 2, ''),
     record('WriteBufferArena', handle(1), 0, 16, 8),
-    record('ReadBuffer', 1, handle(1), 0, 8),
+    record('ReadBuffer', handle(1), 0, 8, 1),
   ), arena);
   await settle();
   equal(hex(r.posted[0]), hex(readback(1, arena.subarray(16, 24))), 'the readback record');
@@ -175,12 +181,23 @@ add('A_write_from_the_upload_arena_reads_the_arena_bytes_at_its_offset', async (
 
 add('A_texture_readback_drops_the_row_padding_of_the_copy', async () => {
   const r = rig();
-  r.executor.execute(stream(record('CreateTexture', handle(1), 3, 2, 1, 1, 3, 1 | 16, ''), record('ReadTexture', 4, handle(1))), new Uint8Array(0));
+  r.executor.execute(stream(record('CreateTexture', handle(1), 3, 2, 1, 1, 3, 1 | 16, ''), record('ReadTexture', handle(1), 0, 24, 4)), new Uint8Array(0));
   await settle();
   const ops = r.device.entries('submit');
   expect(ops.length === 1, 'the copy was not submitted');
   // Rows of three 4-byte texels, copied at a 256-byte pitch, come back tightly packed: row 0 is 0..11, row 1 is 16..27.
   equal(hex(r.posted[0]), hex(readback(4, Uint8Array.from([...Array(12).keys(), ...Array.from({ length: 12 }, (_, i) => 16 + i)]))), 'the readback record');
+});
+
+add('A_texture_readback_copies_the_named_mip_level_across_every_array_layer', async () => {
+  const r = rig();
+  // 8x4 with two mip levels and two layers: mip 1 is 4x2 per layer (four 4-byte texels a row), so 2 rows * 2 layers * 16 bytes = 64 bytes.
+  r.executor.execute(stream(record('CreateTexture', handle(1), 8, 4, 2, 2, 3, 1 | 16, ''), record('ReadTexture', handle(1), 1, 64, 9)), new Uint8Array(0));
+  await settle();
+  equal(r.device.entries('copyTextureToBuffer'), [['copyTextureToBuffer', 256, 4, 2, 2, 1]], 'the copy of mip 1 across both layers');
+  const expected = [];
+  for (let row = 0; row < 4; row++) for (let column = 0; column < 16; column++) expected.push((row * 16 + column) & 255);
+  equal(hex(r.posted[0]), hex(readback(9, Uint8Array.from(expected))), 'the layers are packed one after another');
 });
 
 add('A_render_pipeline_is_announced_when_the_browser_finishes_creating_it', async () => {
@@ -391,7 +408,7 @@ add('An_oversized_completion_record_asks_the_reader_for_a_bigger_buffer', async 
   bridge.reset();
   bridge.execute(stream(
     record('CreateBuffer', handle(1), 600, 1 | 2, ''),
-    record('ReadBuffer', 1, handle(1), 0, 600),
+    record('ReadBuffer', handle(1), 0, 600, 1),
   ), new Uint8Array(0));
   await settle();
   const small = new Uint8Array(64);

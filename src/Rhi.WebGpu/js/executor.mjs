@@ -111,30 +111,25 @@ export function createExecutor({ device, post, onIdle = () => {} }) {
     ).finally(end);
   }
 
-  function readBack(ticket, source, copy, size, rowPitch, rows, rowBytes) {
+  // Copies into a mappable staging buffer on the queue (after everything submitted so far) and answers with a Readback record once it maps.
+  // `extract` turns the mapped bytes into the answer (a texture's rows are repacked there); a failure answers with no bytes, which the Backend treats as a lost request.
+  function readBack(requestId, stagingSize, copy, extract) {
     flushEncoder();
-    const staging = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const staging = device.createBuffer({ size: stagingSize, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
     const commands = device.createCommandEncoder();
     copy(commands, staging);
     queue.submit([commands.finish()]);
     begin();
     staging.mapAsync(GPUMapMode.READ).then(
       () => {
-        const mapped = new Uint8Array(staging.getMappedRange());
-        let result;
-        if (rows === 0) {
-          result = mapped.slice(0, rowBytes);
-        } else {
-          result = new Uint8Array(rows * rowBytes);
-          for (let row = 0; row < rows; row++) result.set(mapped.subarray(row * rowPitch, row * rowPitch + rowBytes), row * rowBytes);
-        }
+        const result = extract(new Uint8Array(staging.getMappedRange()));
         staging.unmap();
         staging.destroy();
-        post(readback(ticket, result));
+        post(readback(requestId, result));
       },
       (e) => {
-        report(`Readback ${ticket} failed: ${e?.message ?? e}`);
-        post(readback(ticket, new Uint8Array(0)));
+        report(`Readback ${requestId} failed: ${e?.message ?? e}`);
+        post(readback(requestId, new Uint8Array(0)));
       },
     ).finally(end);
   }
@@ -147,7 +142,7 @@ export function createExecutor({ device, post, onIdle = () => {} }) {
     DestroyBuffer(slot) { buffers[slot]?.destroy(); buffers[slot] = undefined; },
     CreateTexture(slot, width, height, depthOrLayers, mips, format, usage, name) {
       const texture = device.createTexture({ size: [width, height, depthOrLayers], mipLevelCount: mips, format: TEXTURE_FORMATS[format], usage: textureUsage(usage), label: label(name) });
-      textures[slot] = Object.assign(texture, { rhiWidth: width, rhiHeight: height, rhiTexel: BYTES_PER_TEXEL[format] });
+      textures[slot] = Object.assign(texture, { rhiWidth: width, rhiHeight: height, rhiLayers: depthOrLayers, rhiTexel: BYTES_PER_TEXEL[format] });
     },
     DestroyTexture(slot) { textures[slot]?.destroy(); textures[slot] = undefined; },
     CreateSampler(slot, u, v, w, mag, min, mip, name) {
@@ -211,18 +206,29 @@ export function createExecutor({ device, post, onIdle = () => {} }) {
       queue.writeTexture({ texture: need(textures, slot, 'Texture'), mipLevel: mip, origin: [x, y, 0] }, data, { bytesPerRow, rowsPerImage: height }, [width, height, 1]);
     },
     WriteBufferArena(slot, offset, arenaOffset, size) { queue.writeBuffer(need(buffers, slot, 'Buffer'), offset, arena, arenaOffset, size); },
-    ReadBuffer(ticket, slot, offset, size) {
+    // The Device has validated the range (multiples of 4, inside the buffer) and the mip level, so the record carries exactly what the copy needs.
+    ReadBuffer(slot, offset, size, requestId) {
       const source = need(buffers, slot, 'Buffer');
-      if (offset % 4 !== 0) throw new Error('ReadBuffer offsets must be multiples of 4 in the browser Backend.');
-      const from = offset;
-      const to = Math.min(source.size, align4(offset + size));
-      readBack(ticket, source, (commands, staging) => commands.copyBufferToBuffer(source, from, staging, 0, to - from), to - from, 0, 0, size);
+      readBack(requestId, size, (commands, staging) => commands.copyBufferToBuffer(source, offset, staging, 0, size), (mapped) => mapped.slice(0, size));
     },
-    ReadTexture(ticket, slot) {
+    ReadTexture(slot, mipLevel, size, requestId) {
       const texture = need(textures, slot, 'Texture');
-      const rowBytes = texture.rhiWidth * texture.rhiTexel;
+      const width = Math.max(1, texture.rhiWidth >> mipLevel);
+      const height = Math.max(1, texture.rhiHeight >> mipLevel);
+      const layers = texture.rhiLayers;
+      const rowBytes = width * texture.rhiTexel;
       const pitch = Math.ceil(rowBytes / 256) * 256;
-      readBack(ticket, texture, (commands, staging) => commands.copyTextureToBuffer({ texture }, { buffer: staging, bytesPerRow: pitch, rowsPerImage: texture.rhiHeight }, [texture.rhiWidth, texture.rhiHeight, 1]), pitch * texture.rhiHeight, pitch, texture.rhiHeight, rowBytes);
+      if (rowBytes * height * layers !== size) throw new Error(`ReadTexture: the request wants ${size} bytes but mip level ${mipLevel} holds ${rowBytes * height * layers}.`);
+      readBack(
+        requestId,
+        pitch * height * layers,
+        (commands, staging) => commands.copyTextureToBuffer({ texture, mipLevel }, { buffer: staging, bytesPerRow: pitch, rowsPerImage: height }, [width, height, layers]),
+        (mapped) => {
+          const result = new Uint8Array(rowBytes * height * layers);
+          for (let row = 0; row < height * layers; row++) result.set(mapped.subarray(row * pitch, row * pitch + rowBytes), row * rowBytes);
+          return result;
+        },
+      );
     },
     EndFrame(frame) {
       flushEncoder();
@@ -278,6 +284,8 @@ export function createExecutor({ device, post, onIdle = () => {} }) {
         handler(...args);
       } catch (e) {
         report(`${name}: ${e?.message ?? e}`);
+        // A request that cannot run is answered empty, so its Readback fails instead of waiting forever.
+        if (name === 'ReadBuffer' || name === 'ReadTexture') post(readback(args[args.length - 1], new Uint8Array(0)));
         // A failed pass record leaves the encoder unusable for this Frame, so drop it rather than submitting half a pass.
         if (name.startsWith('Begin') || name.startsWith('Set') || name.startsWith('Draw') || name === 'Dispatch') { pass = null; encoder = null; }
       }

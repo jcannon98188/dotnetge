@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Browser Backend
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [16, 18, 27]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T00:21:13Z
 ---
 
 ## Question

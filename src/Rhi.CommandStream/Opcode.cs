@@ -27,9 +27,13 @@ public enum Opcode : ushort
     DestroyComputePipeline = 18,
     WriteBuffer = 19,
     WriteTexture = 20,
-    WriteBufferArena = 21,
-    ReadBuffer = 22,
-    ReadTexture = 23,
+
+    // Readback requests (ADR 0021): queue-level, recorded after the Frame's encoders so the read sees their results. The answer is a Completion Record.
+    ReadBuffer = 21,
+    ReadTexture = 22,
+
+    // A large write whose bytes sit in the Frame's upload arena, and the record that ends a Frame stream.
+    WriteBufferArena = 23,
     EndFrame = 24,
 
     // Command Encoder calls: one segment per encoder.

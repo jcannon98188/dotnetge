@@ -104,7 +104,7 @@ const target = `http://127.0.0.1:${port}/?args=${encodeURIComponent(JSON.stringi
 const browser = spawn(browserPath, [
   '--headless', '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=swiftshader', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist',
-  '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+  ...(process.env.DOTNETGE_BROWSER_STDERR ? ['--enable-logging=stderr', '--v=0'] : []), '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   `--user-data-dir=${profile}`, '--window-size=1280,720', target,
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 const stderr = [];

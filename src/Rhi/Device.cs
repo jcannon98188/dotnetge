@@ -326,19 +326,31 @@ public sealed partial class Device
         lock (_gate)
         {
             _backend.EndFrame(FrameIndex);
-            FrameIndex++;
-            for (var i = 0; i < _destroyed.Count;)
+            if (!_backbuffer.IsNull)
             {
-                var (table, value, frame) = _destroyed[i];
-                if (FrameIndex >= frame + (ulong)FramesInFlight && _backend.CompletedFrameCount > frame)
-                {
-                    table.Retire(value);
-                    _destroyed.RemoveAt(i);
-                }
-                else
-                {
-                    i++;
-                }
+                // The backbuffer lives for the one Frame it was acquired in; its real destruction is deferred like any texture's.
+                DestroyHandle(Textures, _backbuffer.Value);
+                _backbuffer = default;
+            }
+
+            FrameIndex++;
+            RetireDestroyed();
+        }
+    }
+
+    private void RetireDestroyed()
+    {
+        for (var i = 0; i < _destroyed.Count;)
+        {
+            var (table, value, frame) = _destroyed[i];
+            if (FrameIndex >= frame + (ulong)FramesInFlight && _backend.CompletedFrameCount > frame)
+            {
+                table.Retire(value);
+                _destroyed.RemoveAt(i);
+            }
+            else
+            {
+                i++;
             }
         }
     }

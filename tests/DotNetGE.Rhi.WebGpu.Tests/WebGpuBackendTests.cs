@@ -179,52 +179,111 @@ public sealed class WebGpuBackendTests
     }
 
     [TestMethod]
-    public void Readback_sends_a_ticket_and_returns_the_executors_bytes()
+    public void A_readback_is_recorded_after_the_frames_encoders_and_completes_when_the_executor_answers()
     {
-        var (device, backend, executor) = New(new WebGpuBackendOptions { Synchronous = true }, canBlock: true);
+        var (device, _, executor) = New(new WebGpuBackendOptions { Synchronous = true }, canBlock: true);
         var buffer = device.CreateBuffer(new BufferDescriptor(16, BufferUsage.CopySrc | BufferUsage.CopyDst));
+        var encoder = device.CreateCommandEncoder();
+        encoder.Finish();
         executor.OnExecute = commands =>
         {
             foreach (var command in commands.Where(c => c.Name == "ReadBuffer"))
             {
-                executor.Complete(Records.Readback(command.U32("ticket"), [9, 8, 7, 6, 5]));
+                executor.Complete(Records.Readback(command.U32("requestId"), [9, 8, 7, 6, 5, 4, 3, 2]));
             }
         };
 
-        var bytes = ((IReadbackBackend)backend).ReadBuffer(buffer, 4, 5);
+        var readback = device.Queue.ReadBuffer(buffer, 4, 8);
+        device.Queue.Submit([encoder]);
+        Assert.IsFalse(readback.IsComplete, "never at the call");
+        device.EndFrame();
 
-        CollectionAssert.AreEqual(new byte[] { 9, 8, 7, 6, 5 }, bytes);
-        var read = CommandStreamReader.Decode(executor.Calls[^1].Stream).Last();
-        Assert.AreEqual("ReadBuffer", read.Name);
-        Assert.AreEqual(4UL, read.U64("offset"));
-        Assert.AreEqual(5UL, read.U64("size"));
+        Assert.IsTrue(readback.IsComplete);
+        CollectionAssert.AreEqual(new byte[] { 9, 8, 7, 6, 5, 4, 3, 2 }, readback.Data.ToArray());
+        var records = CommandStreamReader.Decode(executor.Calls[^1].Stream);
+        CollectionAssert.AreEqual(new[] { "CreateBuffer", "ReadBuffer", "EndFrame" }, records.Select(c => c.Name).ToArray());
+        Assert.AreEqual(4UL, records[1].U64("offset"));
+        Assert.AreEqual(8UL, records[1].U64("size"));
     }
 
     [TestMethod]
-    public void Readback_needs_an_executor_that_can_block()
+    public void A_texture_readback_names_its_mip_level_and_byte_count_and_ids_are_distinct()
     {
-        var (device, backend, _) = New();
+        var (device, _, executor) = New();
+        var texture = device.CreateTexture(new TextureDescriptor(8, 4, TextureFormat.Rgba8Unorm, TextureUsage.CopySrc, MipLevelCount: 2));
         var buffer = device.CreateBuffer(new BufferDescriptor(16, BufferUsage.CopySrc));
-        Assert.ThrowsExactly<NotSupportedException>(() => ((IReadbackBackend)backend).ReadBuffer(buffer, 0, 4));
+
+        _ = device.Queue.ReadTexture(texture, 1);
+        _ = device.Queue.ReadBuffer(buffer, 0, 16);
+        device.EndFrame();
+
+        var reads = CommandStreamReader.Decode(executor.Calls[^1].Stream).Where(c => c.Name.StartsWith("Read", StringComparison.Ordinal)).ToArray();
+        Assert.AreEqual(1U, reads[0].U32("mipLevel"));
+        Assert.AreEqual(4UL * 2 * 4, reads[0].U64("size"));
+        Assert.AreNotEqual(reads[0].U32("requestId"), reads[1].U32("requestId"));
+    }
+
+    [TestMethod]
+    public void A_readback_without_an_answer_stays_pending_and_completes_in_a_later_frame()
+    {
+        var (device, _, executor) = New();
+        var buffer = device.CreateBuffer(new BufferDescriptor(16, BufferUsage.CopySrc));
+        var readback = device.Queue.ReadBuffer(buffer, 0, 4);
+        device.EndFrame();
+        var requestId = CommandStreamReader.Decode(executor.Calls[^1].Stream).Single(c => c.Name == "ReadBuffer").U32("requestId");
+        Assert.IsFalse(readback.IsComplete);
+        Assert.IsFalse(readback.IsFailed);
+
+        executor.Complete(Records.Readback(requestId, [1, 2, 3, 4]));
+        device.EndFrame();
+
+        Assert.IsTrue(readback.IsComplete);
+        CollectionAssert.AreEqual(new byte[] { 1, 2, 3, 4 }, readback.Data.ToArray());
+    }
+
+    [TestMethod]
+    public void An_empty_answer_fails_the_readback_and_so_does_a_lost_device()
+    {
+        var (device, _, executor) = New();
+        var buffer = device.CreateBuffer(new BufferDescriptor(16, BufferUsage.CopySrc));
+        var first = device.Queue.ReadBuffer(buffer, 0, 4);
+        var second = device.Queue.ReadBuffer(buffer, 4, 4);
+        device.EndFrame();
+        var ids = CommandStreamReader.Decode(executor.Calls[^1].Stream).Where(c => c.Name == "ReadBuffer").Select(c => c.U32("requestId")).ToArray();
+
+        executor.Complete(Records.Readback(ids[0], []));
+        executor.Complete(Records.DeviceLost("destroyed", "gone"));
+        device.EndFrame();
+
+        Assert.IsTrue(first.IsFailed);
+        Assert.IsTrue(second.IsFailed);
+    }
+
+    [TestMethod]
+    public void A_synchronous_backend_cannot_wait_on_an_executor_that_cannot_block()
+    {
+        var (device, _, _) = New(new WebGpuBackendOptions { Synchronous = true });
+        Assert.ThrowsExactly<NotSupportedException>(() => device.EndFrame());
     }
 
     [TestMethod]
     public void A_completion_record_larger_than_the_drain_buffer_is_taken_after_asking_for_more_room()
     {
-        var (device, backend, executor) = New(new WebGpuBackendOptions { Synchronous = true }, canBlock: true);
+        var (device, _, executor) = New(new WebGpuBackendOptions { Synchronous = true }, canBlock: true);
         var buffer = device.CreateBuffer(new BufferDescriptor(100_000, BufferUsage.CopySrc));
         var big = Enumerable.Range(0, 100_000).Select(i => (byte)(i * 7)).ToArray();
         executor.OnExecute = commands =>
         {
             foreach (var command in commands.Where(c => c.Name == "ReadBuffer"))
             {
-                executor.Complete(Records.Readback(command.U32("ticket"), big));
+                executor.Complete(Records.Readback(command.U32("requestId"), big));
             }
         };
 
-        var bytes = ((IReadbackBackend)backend).ReadBuffer(buffer, 0, 100_000);
+        var readback = device.Queue.ReadBuffer(buffer, 0, 100_000);
+        device.EndFrame();
 
-        CollectionAssert.AreEqual(big, bytes);
+        CollectionAssert.AreEqual(big, readback.Data.ToArray());
         Assert.IsTrue(executor.SizeRequests > 0);
     }
 

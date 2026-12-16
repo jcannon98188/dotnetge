@@ -44,6 +44,104 @@ public sealed class Queue
         }
     }
 
+    /// <summary>
+    /// Asks for <paramref name="size"/> bytes of a buffer that has <see cref="BufferUsage.CopySrc"/>. The answer arrives asynchronously, a few Frames
+    /// later (see <see cref="Readback"/>), and includes every write and submitted encoder of the current Frame. The offset and size must be multiples of 4.
+    /// A rejected request is reported and returns a readback that is already failed.
+    /// </summary>
+    public Readback ReadBuffer(BufferHandle buffer, ulong offset, ulong size)
+    {
+        if (_device.Validating && !ValidateBufferRead(buffer, offset, size))
+        {
+            return Readback.Rejected((int)Math.Min(size, int.MaxValue));
+        }
+
+        var readback = new Readback((int)Math.Min(size, int.MaxValue));
+        lock (_device.Gate)
+        {
+            _device.Backend.ReadBuffer(buffer, offset, size, readback);
+        }
+
+        return readback;
+    }
+
+    /// <summary>
+    /// Asks for one whole mip level of a texture that has <see cref="TextureUsage.CopySrc"/>, as tightly packed rows. The answer arrives asynchronously;
+    /// see <see cref="ReadBuffer"/>.
+    /// </summary>
+    public Readback ReadTexture(TextureHandle texture, uint mipLevel = 0)
+    {
+        if (_device.Validating && !ValidateTextureRead(texture, mipLevel))
+        {
+            return Readback.Rejected(0);
+        }
+
+        lock (_device.Gate)
+        {
+            if (_device.Textures.Find(texture.Value, out var info) != HandleState.Live || info is null)
+            {
+                return Readback.Rejected(0);
+            }
+
+            var readback = new Readback(checked((int)MipBytes(info, mipLevel)));
+            _device.Backend.ReadTexture(texture, mipLevel, readback);
+            return readback;
+        }
+    }
+
+    private static ulong MipBytes(TextureDescriptor info, uint mipLevel) =>
+        (ulong)Math.Max(1u, info.Width >> (int)mipLevel) * Math.Max(1u, info.Height >> (int)mipLevel) * TextureFormats.BytesPerTexel(info.Format) * info.DepthOrArrayLayers;
+
+    private bool ValidateBufferRead(BufferHandle buffer, ulong offset, ulong size)
+    {
+        if (!_device.Resolve(_device.Buffers, buffer.Value, "readBuffer", out var info))
+        {
+            return false;
+        }
+
+        if ((info.Usage & BufferUsage.CopySrc) == 0)
+        {
+            _device.Report(ValidationError.BufferUsageMismatch, $"readBuffer: the buffer has usage {info.Usage} and needs CopySrc.");
+            return false;
+        }
+
+        if (offset % 4 != 0 || size % 4 != 0 || size == 0)
+        {
+            _device.Report(ValidationError.WriteRangeInvalid, $"readBuffer: the offset {offset} and size {size} must be multiples of 4 and the size above 0.");
+            return false;
+        }
+
+        if (offset > info.Size || size > info.Size - offset)
+        {
+            _device.Report(ValidationError.BufferOutOfBounds, $"readBuffer: the range {offset}+{size} reaches past the end of the {info.Size}-byte buffer.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool ValidateTextureRead(TextureHandle texture, uint mipLevel)
+    {
+        if (!_device.Resolve(_device.Textures, texture.Value, "readTexture", out var info))
+        {
+            return false;
+        }
+
+        if ((info.Usage & TextureUsage.CopySrc) == 0)
+        {
+            _device.Report(ValidationError.TextureUsageMismatch, $"readTexture: the texture has usage {info.Usage} and needs CopySrc.");
+            return false;
+        }
+
+        if (mipLevel >= info.MipLevelCount)
+        {
+            _device.Report(ValidationError.TextureRegionInvalid, $"readTexture: mip level {mipLevel} does not exist; the texture has {info.MipLevelCount}.");
+            return false;
+        }
+
+        return true;
+    }
+
     /// <summary>Submits one finished Command Encoder. Encoders are single-use.</summary>
     public void Submit(CommandEncoder encoder)
     {

@@ -117,7 +117,7 @@ internal static class Records
         }
 
         var bytes = new byte[4 + payload];
-        BitConverter.GetBytes(((uint)((bytes.Length / 4) << 16)) | (uint)kind).CopyTo(bytes, 0);
+        BitConverter.GetBytes(((uint)((bytes.Length / 4) << 8)) | (uint)kind).CopyTo(bytes, 0);
         var at = 4;
         foreach (var part in parts)
         {

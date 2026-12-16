@@ -266,6 +266,99 @@ public sealed class RecordedStreamTests
     }
 
     [TestMethod]
+    public void A_buffer_readback_is_recorded_after_the_frames_encoders_and_completes_when_the_frame_ends()
+    {
+        var (device, backend) = NewDevice();
+        var buffer = device.CreateBuffer(new BufferDescriptor(64, BufferUsage.CopySrc | BufferUsage.CopyDst));
+        var encoder = device.CreateCommandEncoder();
+        encoder.Finish();
+
+        var readback = device.Queue.ReadBuffer(buffer, 16, 8);
+        device.Queue.Submit(encoder);
+
+        Assert.IsFalse(readback.IsComplete);
+        Assert.ThrowsExactly<InvalidOperationException>(() => _ = readback.Data);
+        device.EndFrame();
+
+        Assert.IsTrue(readback.IsComplete);
+        Assert.AreEqual(8, readback.Data.Length);
+        var record = backend.LastFrame.Of(Opcode.ReadBuffer).Single();
+        Assert.AreEqual(buffer.Value, record.U64("buffer"));
+        Assert.AreEqual(16UL, record.U64("offset"));
+        Assert.AreEqual(8UL, record.U64("size"));
+        Assert.AreEqual("ReadBuffer", backend.LastFrame.Names[^1]);
+    }
+
+    [TestMethod]
+    public void A_texture_readback_is_tightly_packed_rows_of_one_mip_level()
+    {
+        var (device, backend) = NewDevice();
+        var texture = device.CreateTexture(new TextureDescriptor(8, 4, TextureFormat.Rgba16Float, TextureUsage.CopySrc | TextureUsage.CopyDst, MipLevelCount: 2));
+
+        var readback = device.Queue.ReadTexture(texture, 1);
+        device.EndFrame();
+
+        Assert.AreEqual(4 * 2 * 8, readback.Data.Length);
+        Assert.AreEqual(1U, backend.LastFrame.Of(Opcode.ReadTexture).Single().U32("mipLevel"));
+    }
+
+    [TestMethod]
+    public void A_readback_of_a_buffer_without_copy_src_is_reported_and_never_completes()
+    {
+        var (device, backend) = NewDevice();
+        var buffer = device.CreateBuffer(new BufferDescriptor(64, BufferUsage.CopyDst));
+
+        var readback = device.Queue.ReadBuffer(buffer, 0, 8);
+        device.EndFrame();
+
+        CollectionAssert.AreEqual(new[] { "BufferUsageMismatch" }, device.TakeDiagnostics().Select(d => d.Name).ToArray());
+        Assert.IsTrue(readback.IsFailed);
+        Assert.AreEqual(0, backend.LastFrame.Of(Opcode.ReadBuffer).Count);
+    }
+
+    [TestMethod]
+    public void A_shader_module_in_a_format_the_backend_does_not_consume_is_rejected_by_name()
+    {
+        var (device, backend) = NewDevice(new NullBackendOptions { ShaderFormat = ShaderFormat.SpirV });
+
+        var wrong = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.Wgsl, new byte[] { 1, 2, 3, 4 }));
+        var right = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, new byte[] { 3, 2, 35, 7 }));
+
+        Assert.IsTrue(wrong.IsNull);
+        Assert.IsFalse(right.IsNull);
+        Assert.AreEqual(ShaderFormat.SpirV, device.ShaderFormat);
+        CollectionAssert.AreEqual(new[] { "InvalidShaderModule" }, device.TakeDiagnostics().Select(d => d.Name).ToArray());
+        device.EndFrame();
+        Assert.AreEqual(1, backend.LastFrame.Of(Opcode.CreateShaderModule).Count);
+    }
+
+    [TestMethod]
+    public void A_spirv_blob_without_the_spirv_magic_or_a_whole_number_of_words_is_rejected_by_name()
+    {
+        var (device, _) = NewDevice(new NullBackendOptions { ShaderFormat = ShaderFormat.SpirV });
+
+        var notSpirv = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }));
+        var ragged = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, new byte[] { 3, 2, 35, 7, 0, 0 }));
+        var valid = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, new byte[] { 3, 2, 35, 7, 0, 0, 1, 0 }));
+
+        Assert.IsTrue(notSpirv.IsNull);
+        Assert.IsTrue(ragged.IsNull);
+        Assert.IsFalse(valid.IsNull);
+        CollectionAssert.AreEqual(new[] { "InvalidShaderModule", "InvalidShaderModule" }, device.TakeDiagnostics().Select(d => d.Name).ToArray());
+    }
+
+    [TestMethod]
+    public void A_backend_without_a_swapchain_cannot_present_and_says_so()
+    {
+        var (device, _) = NewDevice();
+
+        Assert.IsFalse(device.CanPresent);
+        var error = Assert.ThrowsExactly<InvalidOperationException>(() => device.AcquireBackbuffer());
+        StringAssert.Contains(error.Message, "Null");
+        Assert.ThrowsExactly<InvalidOperationException>(() => device.ConfigureSurface(null));
+    }
+
+    [TestMethod]
     public void Validation_off_still_records_everything_the_caller_asked_for()
     {
         var (device, backend) = NewDevice(deviceOptions: new DeviceOptions { Validation = false });

@@ -1,0 +1,51 @@
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
+using DotNetGE.Rhi;
+
+namespace DotNetGE.Rhi.Vulkan.Tests;
+
+/// <summary>A small window that is never shown, to give the swapchain tests a real Win32 surface. The tests are inconclusive elsewhere.</summary>
+[SuppressMessage("Interoperability", "SYSLIB1054:Use LibraryImportAttribute", Justification = "A test helper that calls three Win32 functions once.")]
+[SuppressMessage("Globalization", "CA2101:Specify marshaling for P/Invoke string arguments", Justification = "Wide strings.")]
+internal sealed class HiddenWindow : IDisposable
+{
+    private const uint WsPopup = 0x80000000;
+    private nint _handle;
+
+    public HiddenWindow()
+    {
+        // The predefined STATIC class needs no window procedure; a popup without WS_VISIBLE is never shown.
+        Instance = GetModuleHandleW(0);
+        _handle = CreateWindowExW(0, "STATIC", "DotNetGE Vulkan test", WsPopup, 0, 0, 64, 64, 0, 0, Instance, 0);
+        if (_handle == 0)
+        {
+            throw new InvalidOperationException($"CreateWindowEx failed: {Marshal.GetLastWin32Error()}.");
+        }
+    }
+
+    public nint Instance { get; }
+
+    public NativeWindow Native => new(NativeWindowKind.Win32, Instance, _handle);
+
+    public SurfaceTarget Target(uint generation, uint width = 64, uint height = 64) => new(Native, width, height, generation);
+
+    public void Dispose()
+    {
+        if (_handle != 0)
+        {
+            DestroyWindow(_handle);
+            _handle = 0;
+        }
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern nint CreateWindowExW(uint exStyle, string className, string windowName, uint style, int x, int y, int width, int height, nint parent, nint menu, nint instance, nint param);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DestroyWindow(nint window);
+
+    [DllImport("kernel32.dll")]
+    private static extern nint GetModuleHandleW(nint name);
+}

@@ -5,7 +5,7 @@ The Mono WASM host that runs the RHI Conformance Suite on the browser WebGPU Bac
 Three suites run through it (`eng/case-counts.json`, WASM only):
 
 - `Rhi.WebGpu`: the whole RHI Conformance Suite, the API-semantics Cases and the result Cases, on the browser Backend.
-- `Rhi.WebGpu.Triangle`: the triangle Case alone (`--case`), the acceptance check that a triangle renders in headless Chromium, with the expected count still the whole suite's.
+- `Rhi.WebGpu.Triangle`: the full-viewport draw Case alone (`--case`), the acceptance check that a triangle renders in headless Chromium, with the expected count still the whole suite's.
 - `Rhi.WebGpu.Executor`: the JavaScript half's own Cases in `executor-cases.mjs` (`--executor`), which run under Node against the fake device of `fake-device.mjs`: Completion Record golden bytes, the executor, both bridges and the ring, the Boot Manifest check and the Worker Host's handling of its failures.
 
 The placement of the executor on the page's own thread (the fallback of ADR 0006) cannot block, so the Backend never waits there; `createSameThreadBridge` is covered by the executor Cases, not by a Chromium run.

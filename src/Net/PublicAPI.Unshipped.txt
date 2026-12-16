@@ -1,0 +1,184 @@
+[unstable] DotNetGE.Net.Channel
+[unstable] DotNetGE.Net.Channel.ReliableOrdered = 1 -> DotNetGE.Net.Channel
+[unstable] DotNetGE.Net.Channel.ReliableUnordered = 2 -> DotNetGE.Net.Channel
+[unstable] DotNetGE.Net.Channel.UnreliableSequenced = 0 -> DotNetGE.Net.Channel
+[unstable] DotNetGE.Net.ConnectionId
+[unstable] DotNetGE.Net.ConnectionId.ConnectionId() -> void
+[unstable] DotNetGE.Net.ConnectionId.ConnectionId(int) -> void
+[unstable] DotNetGE.Net.ConnectionId.Equals(DotNetGE.Net.ConnectionId) -> bool
+[unstable] DotNetGE.Net.ConnectionId.Equals(object?) -> bool
+[unstable] DotNetGE.Net.ConnectionId.GetHashCode() -> int
+[unstable] DotNetGE.Net.ConnectionId.IsNone.get -> bool
+[unstable] DotNetGE.Net.ConnectionId.ToString() -> string
+[unstable] DotNetGE.Net.ConnectionId.Value.get -> int
+[unstable] DotNetGE.Net.ConnectionId.operator !=(DotNetGE.Net.ConnectionId, DotNetGE.Net.ConnectionId) -> bool
+[unstable] DotNetGE.Net.ConnectionId.operator ==(DotNetGE.Net.ConnectionId, DotNetGE.Net.ConnectionId) -> bool
+[unstable] DotNetGE.Net.INetMessage
+[unstable] DotNetGE.Net.INetMessage.Descriptor.get -> DotNetGE.Net.NetMessageDescriptor
+[unstable] DotNetGE.Net.ITransport
+[unstable] DotNetGE.Net.ITransport.Capabilities.get -> DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.ITransport.Connect(string) -> DotNetGE.Net.ConnectionId
+[unstable] DotNetGE.Net.ITransport.Disconnect(DotNetGE.Net.ConnectionId) -> void
+[unstable] DotNetGE.Net.ITransport.Listen(string) -> void
+[unstable] DotNetGE.Net.ITransport.Send(DotNetGE.Net.ConnectionId, DotNetGE.Net.Channel, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Net.ITransport.TryReceive(out DotNetGE.Net.TransportEvent) -> bool
+[unstable] DotNetGE.Net.LoopbackNetwork
+[unstable] DotNetGE.Net.LoopbackNetwork.Advance(System.TimeSpan) -> void
+[unstable] DotNetGE.Net.LoopbackNetwork.CreateTransport() -> DotNetGE.Net.LoopbackTransport
+[unstable] DotNetGE.Net.LoopbackNetwork.LoopbackNetwork(DotNetGE.Net.LoopbackOptions?, int) -> void
+[unstable] DotNetGE.Net.LoopbackNetwork.Now.get -> System.TimeSpan
+[unstable] DotNetGE.Net.LoopbackNetwork.Options.get -> DotNetGE.Net.LoopbackOptions
+[unstable] DotNetGE.Net.LoopbackNetwork.Retransmissions.get -> long
+[unstable] DotNetGE.Net.LoopbackNetwork.UnreliableLost.get -> long
+[unstable] DotNetGE.Net.LoopbackNetwork.UnreliableSent.get -> long
+[unstable] DotNetGE.Net.LoopbackOptions
+[unstable] DotNetGE.Net.LoopbackOptions.Jitter.get -> System.TimeSpan
+[unstable] DotNetGE.Net.LoopbackOptions.Jitter.set -> void
+[unstable] DotNetGE.Net.LoopbackOptions.Latency.get -> System.TimeSpan
+[unstable] DotNetGE.Net.LoopbackOptions.Latency.set -> void
+[unstable] DotNetGE.Net.LoopbackOptions.LoopbackOptions() -> void
+[unstable] DotNetGE.Net.LoopbackOptions.LossRate.get -> double
+[unstable] DotNetGE.Net.LoopbackOptions.LossRate.set -> void
+[unstable] DotNetGE.Net.LoopbackOptions.MaxPacketSize.get -> int
+[unstable] DotNetGE.Net.LoopbackOptions.MaxPacketSize.set -> void
+[unstable] DotNetGE.Net.LoopbackOptions.ReorderRate.get -> double
+[unstable] DotNetGE.Net.LoopbackOptions.ReorderRate.set -> void
+[unstable] DotNetGE.Net.LoopbackTransport
+[unstable] DotNetGE.Net.LoopbackTransport.Capabilities.get -> DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.LoopbackTransport.Connect(string) -> DotNetGE.Net.ConnectionId
+[unstable] DotNetGE.Net.LoopbackTransport.Disconnect(DotNetGE.Net.ConnectionId) -> void
+[unstable] DotNetGE.Net.LoopbackTransport.Dispose() -> void
+[unstable] DotNetGE.Net.LoopbackTransport.Listen(string) -> void
+[unstable] DotNetGE.Net.LoopbackTransport.Network.get -> DotNetGE.Net.LoopbackNetwork
+[unstable] DotNetGE.Net.LoopbackTransport.Send(DotNetGE.Net.ConnectionId, DotNetGE.Net.Channel, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Net.LoopbackTransport.TryReceive(out DotNetGE.Net.TransportEvent) -> bool
+[unstable] DotNetGE.Net.NetMessageAttribute
+[unstable] DotNetGE.Net.NetMessageAttribute.NetMessageAttribute() -> void
+[unstable] DotNetGE.Net.NetMessageDescriptor
+[unstable] DotNetGE.Net.NetMessageDescriptor.Fields.get -> System.ReadOnlySpan<DotNetGE.Ecs.ComponentField>
+[unstable] DotNetGE.Net.NetMessageDescriptor.LayoutHash.get -> ulong
+[unstable] DotNetGE.Net.NetMessageDescriptor.Name.get -> string
+[unstable] DotNetGE.Net.NetMessageDescriptor.NetMessageDescriptor(ulong, string, int, DotNetGE.Ecs.ComponentField[]) -> void
+[unstable] DotNetGE.Net.NetMessageDescriptor.Size.get -> int
+[unstable] DotNetGE.Net.NetMessageDescriptor.StableId.get -> ulong
+[unstable] DotNetGE.Net.NetMessageDescriptor.ToString() -> string
+[unstable] DotNetGE.Net.NetworkClient
+[unstable] DotNetGE.Net.NetworkClient.Attach(DotNetGE.Hosting.Game, DotNetGE.Ecs.World?) -> void
+[unstable] DotNetGE.Net.NetworkClient.Capabilities.get -> DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.NetworkClient.ClockOffsetTicks.get -> double
+[unstable] DotNetGE.Net.NetworkClient.ClockResyncs.get -> int
+[unstable] DotNetGE.Net.NetworkClient.Connect(string) -> void
+[unstable] DotNetGE.Net.NetworkClient.Disconnect() -> void
+[unstable] DotNetGE.Net.NetworkClient.Dispose() -> void
+[unstable] DotNetGE.Net.NetworkClient.EstimatedServerTick.get -> long
+[unstable] DotNetGE.Net.NetworkClient.Joins.get -> int
+[unstable] DotNetGE.Net.NetworkClient.LastDisconnectReason.get -> string
+[unstable] DotNetGE.Net.NetworkClient.LastServerTick.get -> long
+[unstable] DotNetGE.Net.NetworkClient.NetworkClient(DotNetGE.Net.ITransport, DotNetGE.Net.NetworkClientOptions?) -> void
+[unstable] DotNetGE.Net.NetworkClient.RejectReason.get -> string
+[unstable] DotNetGE.Net.NetworkClient.Send<T>(in T, DotNetGE.Net.Channel) -> bool
+[unstable] DotNetGE.Net.NetworkClient.ServerSendInterval.get -> int
+[unstable] DotNetGE.Net.NetworkClient.State.get -> DotNetGE.Net.NetworkClientState
+[unstable] DotNetGE.Net.NetworkClient.StatesApplied.get -> long
+[unstable] DotNetGE.Net.NetworkClient.Systems.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+[unstable] DotNetGE.Net.NetworkClient.TakeMessages<T>(System.Collections.Generic.List<DotNetGE.Net.ReceivedMessage<T>>) -> int
+[unstable] DotNetGE.Net.NetworkClient.TryGetEntity(uint, out DotNetGE.Ecs.Entity) -> bool
+[unstable] DotNetGE.Net.NetworkClientOptions
+[unstable] DotNetGE.Net.NetworkClientOptions.AutoRejoin.get -> bool
+[unstable] DotNetGE.Net.NetworkClientOptions.AutoRejoin.set -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.BuildId.get -> ulong
+[unstable] DotNetGE.Net.NetworkClientOptions.BuildId.set -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.Components.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?
+[unstable] DotNetGE.Net.NetworkClientOptions.Components.set -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.KeepAliveInterval.get -> System.TimeSpan
+[unstable] DotNetGE.Net.NetworkClientOptions.KeepAliveInterval.set -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.Messages.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Net.NetMessageDescriptor>?
+[unstable] DotNetGE.Net.NetworkClientOptions.Messages.set -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.NetworkClientOptions() -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.RetryDelay.get -> System.TimeSpan
+[unstable] DotNetGE.Net.NetworkClientOptions.RetryDelay.set -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.Timeout.get -> System.TimeSpan
+[unstable] DotNetGE.Net.NetworkClientOptions.Timeout.set -> void
+[unstable] DotNetGE.Net.NetworkClientState
+[unstable] DotNetGE.Net.NetworkClientState.Connecting = 1 -> DotNetGE.Net.NetworkClientState
+[unstable] DotNetGE.Net.NetworkClientState.Disconnected = 0 -> DotNetGE.Net.NetworkClientState
+[unstable] DotNetGE.Net.NetworkClientState.Joined = 3 -> DotNetGE.Net.NetworkClientState
+[unstable] DotNetGE.Net.NetworkClientState.Joining = 2 -> DotNetGE.Net.NetworkClientState
+[unstable] DotNetGE.Net.NetworkClientState.Rejected = 4 -> DotNetGE.Net.NetworkClientState
+[unstable] DotNetGE.Net.NetworkId
+[unstable] DotNetGE.Net.NetworkId.NetworkId() -> void
+[unstable] DotNetGE.Net.NetworkId.Value -> uint
+[unstable] DotNetGE.Net.NetworkIdAllocator
+[unstable] DotNetGE.Net.NetworkIdAllocator.Assign(DotNetGE.Ecs.World, DotNetGE.Ecs.Entity) -> void
+[unstable] DotNetGE.Net.NetworkIdAllocator.Count.get -> int
+[unstable] DotNetGE.Net.NetworkIdAllocator.NetworkIdAllocator() -> void
+[unstable] DotNetGE.Net.NetworkIdAllocator.Sweep(DotNetGE.Ecs.World) -> void
+[unstable] DotNetGE.Net.NetworkIdAllocator.TryGetEntity(DotNetGE.Ecs.World, uint, out DotNetGE.Ecs.Entity) -> bool
+[unstable] DotNetGE.Net.NetworkServer
+[unstable] DotNetGE.Net.NetworkServer.Allocator.get -> DotNetGE.Net.NetworkIdAllocator
+[unstable] DotNetGE.Net.NetworkServer.Assign(DotNetGE.Ecs.Entity) -> void
+[unstable] DotNetGE.Net.NetworkServer.Attach(DotNetGE.Hosting.Game, DotNetGE.Ecs.World?) -> void
+[unstable] DotNetGE.Net.NetworkServer.Broadcast<T>(in T, DotNetGE.Net.Channel) -> void
+[unstable] DotNetGE.Net.NetworkServer.Capabilities.get -> DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.NetworkServer.ClientJoined -> System.Action<DotNetGE.Net.ConnectionId>?
+[unstable] DotNetGE.Net.NetworkServer.ClientLeft -> System.Action<DotNetGE.Net.ConnectionId, string>?
+[unstable] DotNetGE.Net.NetworkServer.ClientRejected -> System.Action<DotNetGE.Net.ConnectionId, string>?
+[unstable] DotNetGE.Net.NetworkServer.Clients.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Net.ConnectionId>
+[unstable] DotNetGE.Net.NetworkServer.Disconnect(DotNetGE.Net.ConnectionId, string) -> void
+[unstable] DotNetGE.Net.NetworkServer.Dispose() -> void
+[unstable] DotNetGE.Net.NetworkServer.Listen(string) -> void
+[unstable] DotNetGE.Net.NetworkServer.NetworkServer(DotNetGE.Net.ITransport, DotNetGE.Net.NetworkServerOptions?) -> void
+[unstable] DotNetGE.Net.NetworkServer.RelevanceFilter.get -> System.Func<DotNetGE.Net.ConnectionId, DotNetGE.Ecs.Entity, bool>?
+[unstable] DotNetGE.Net.NetworkServer.RelevanceFilter.set -> void
+[unstable] DotNetGE.Net.NetworkServer.ReliableStatesSent.get -> long
+[unstable] DotNetGE.Net.NetworkServer.SchemaHash.get -> ulong
+[unstable] DotNetGE.Net.NetworkServer.Send<T>(DotNetGE.Net.ConnectionId, in T, DotNetGE.Net.Channel) -> bool
+[unstable] DotNetGE.Net.NetworkServer.SetSendInterval(DotNetGE.Net.ConnectionId, int) -> void
+[unstable] DotNetGE.Net.NetworkServer.StateBytesSent.get -> long
+[unstable] DotNetGE.Net.NetworkServer.StatesSent.get -> long
+[unstable] DotNetGE.Net.NetworkServer.Systems.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+[unstable] DotNetGE.Net.NetworkServer.TakeMessages<T>(System.Collections.Generic.List<DotNetGE.Net.ReceivedMessage<T>>) -> int
+[unstable] DotNetGE.Net.NetworkServer.Tick.get -> long
+[unstable] DotNetGE.Net.NetworkServerOptions
+[unstable] DotNetGE.Net.NetworkServerOptions.BuildId.get -> ulong
+[unstable] DotNetGE.Net.NetworkServerOptions.BuildId.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.Components.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?
+[unstable] DotNetGE.Net.NetworkServerOptions.Components.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.MaxUnackedStates.get -> int
+[unstable] DotNetGE.Net.NetworkServerOptions.MaxUnackedStates.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.Messages.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Net.NetMessageDescriptor>?
+[unstable] DotNetGE.Net.NetworkServerOptions.Messages.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.NetworkServerOptions() -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.SendInterval.get -> int
+[unstable] DotNetGE.Net.NetworkServerOptions.SendInterval.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.Timeout.get -> System.TimeSpan
+[unstable] DotNetGE.Net.NetworkServerOptions.Timeout.set -> void
+[unstable] DotNetGE.Net.ReceivedMessage<T>
+[unstable] DotNetGE.Net.ReceivedMessage<T>.From.get -> DotNetGE.Net.ConnectionId
+[unstable] DotNetGE.Net.ReceivedMessage<T>.Message.get -> T
+[unstable] DotNetGE.Net.ReceivedMessage<T>.ReceivedMessage() -> void
+[unstable] DotNetGE.Net.ReceivedMessage<T>.ReceivedMessage(DotNetGE.Net.ConnectionId, long, T) -> void
+[unstable] DotNetGE.Net.ReceivedMessage<T>.Tick.get -> long
+[unstable] DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.TransportCapabilities.Equals(DotNetGE.Net.TransportCapabilities) -> bool
+[unstable] DotNetGE.Net.TransportCapabilities.Equals(object?) -> bool
+[unstable] DotNetGE.Net.TransportCapabilities.GetHashCode() -> int
+[unstable] DotNetGE.Net.TransportCapabilities.HasUnorderedChannel.get -> bool
+[unstable] DotNetGE.Net.TransportCapabilities.HasUnreliableChannel.get -> bool
+[unstable] DotNetGE.Net.TransportCapabilities.MaxPacketSize.get -> int
+[unstable] DotNetGE.Net.TransportCapabilities.TransportCapabilities() -> void
+[unstable] DotNetGE.Net.TransportCapabilities.TransportCapabilities(bool, bool, int) -> void
+[unstable] DotNetGE.Net.TransportCapabilities.operator !=(DotNetGE.Net.TransportCapabilities, DotNetGE.Net.TransportCapabilities) -> bool
+[unstable] DotNetGE.Net.TransportCapabilities.operator ==(DotNetGE.Net.TransportCapabilities, DotNetGE.Net.TransportCapabilities) -> bool
+[unstable] DotNetGE.Net.TransportEvent
+[unstable] DotNetGE.Net.TransportEvent.Channel.get -> DotNetGE.Net.Channel
+[unstable] DotNetGE.Net.TransportEvent.Connection.get -> DotNetGE.Net.ConnectionId
+[unstable] DotNetGE.Net.TransportEvent.Kind.get -> DotNetGE.Net.TransportEventKind
+[unstable] DotNetGE.Net.TransportEvent.Payload.get -> System.ReadOnlyMemory<byte>
+[unstable] DotNetGE.Net.TransportEvent.Reason.get -> string
+[unstable] DotNetGE.Net.TransportEvent.TransportEvent() -> void
+[unstable] DotNetGE.Net.TransportEvent.TransportEvent(DotNetGE.Net.TransportEventKind, DotNetGE.Net.ConnectionId, DotNetGE.Net.Channel, System.ReadOnlyMemory<byte>, string) -> void
+[unstable] DotNetGE.Net.TransportEventKind
+[unstable] DotNetGE.Net.TransportEventKind.Connected = 0 -> DotNetGE.Net.TransportEventKind
+[unstable] DotNetGE.Net.TransportEventKind.Data = 2 -> DotNetGE.Net.TransportEventKind
+[unstable] DotNetGE.Net.TransportEventKind.Disconnected = 1 -> DotNetGE.Net.TransportEventKind

@@ -34,28 +34,33 @@
       "name": "Rhi.Null",
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
-      "expectedCount": 54
+      "expectedCount": 72
+    },
+    {
+      "name": "Rhi.Vulkan",
+      "host": "tests/DotNetGE.Rhi.Vulkan.Host",
+      "expectedCount": 72
     },
     {
       "name": "Rhi.WebGpu",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 54,
+      "expectedCount": 72,
       "hosts": ["wasm"]
     },
     {
       "name": "Rhi.WebGpu.Triangle",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 54,
+      "expectedCount": 72,
       "hosts": ["wasm"],
-      "wasmArgs": ["--case", "DotNetGE.Conformance.Rhi.ResultsCases.A_triangle_covers_the_centre_and_leaves_the_corners_clear"]
+      "wasmArgs": ["--case", "DotNetGE.Conformance.Rhi.ResultCases.A_draw_covers_the_viewport_with_the_fragment_color"]
     },
     {
       "name": "Rhi.WebGpu.Executor",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 37,
+      "expectedCount": 39,
       "hosts": ["wasm"],
       "wasmArgs": ["--executor"]
     },
@@ -145,6 +150,18 @@
       "host": "tests/DotNetGE.Physics2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Physics2D.Cases.Host.Wasm",
       "expectedCount": 109
+    },
+    {
+      "name": "Net",
+      "host": "tests/DotNetGE.Net.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
+      "expectedCount": 27
+    },
+    {
+      "name": "Net.Conformance.Loopback",
+      "host": "tests/DotNetGE.Net.Loopback.Conformance.Host",
+      "wasmHost": "tests/DotNetGE.Net.Loopback.Conformance.Host.Wasm",
+      "expectedCount": 15
     }
   ]
 }

@@ -1,0 +1,58 @@
+; The shader module the RHI Conformance Suite gives a Backend that consumes SPIR-V (see Gpu.Shader). Assemble with
+;   spirv-as --target-env vulkan1.3 Basic.spvasm -o Basic.spv       (and check with: spirv-val --target-env vulkan1.3 Basic.spv)
+; Three entry points, no resources:
+;   "vs"   (vertex)    a triangle that covers the whole viewport, from the vertex index alone, so no vertex buffer is read;
+;   "fs"   (fragment)  writes magenta (1, 0, 1, 1) to color attachment 0;
+;   "main" (compute)   workgroup size 1, does nothing.
+               OpCapability Shader
+               OpMemoryModel Logical GLSL450
+               OpEntryPoint Vertex %vs "vs" %gl_VertexIndex %gl_Position
+               OpEntryPoint Fragment %fs "fs" %out_color
+               OpEntryPoint GLCompute %cs "main"
+               OpExecutionMode %fs OriginUpperLeft
+               OpExecutionMode %cs LocalSize 1 1 1
+               OpDecorate %gl_VertexIndex BuiltIn VertexIndex
+               OpDecorate %gl_Position BuiltIn Position
+               OpDecorate %out_color Location 0
+       %void = OpTypeVoid
+         %fn = OpTypeFunction %void
+        %int = OpTypeInt 32 1
+      %float = OpTypeFloat 32
+    %v4float = OpTypeVector %float 4
+ %ptr_in_int = OpTypePointer Input %int
+  %ptr_out_v4 = OpTypePointer Output %v4float
+%gl_VertexIndex = OpVariable %ptr_in_int Input
+%gl_Position = OpVariable %ptr_out_v4 Output
+  %out_color = OpVariable %ptr_out_v4 Output
+      %int_1 = OpConstant %int 1
+      %int_2 = OpConstant %int 2
+    %float_0 = OpConstant %float 0
+    %float_1 = OpConstant %float 1
+    %float_2 = OpConstant %float 2
+   %float_n1 = OpConstant %float -1
+    %magenta = OpConstantComposite %v4float %float_1 %float_0 %float_1 %float_1
+         %vs = OpFunction %void None %fn
+   %vs_entry = OpLabel
+         %vi = OpLoad %int %gl_VertexIndex
+         %sh = OpShiftLeftLogical %int %vi %int_1
+         %xi = OpBitwiseAnd %int %sh %int_2
+         %yi = OpBitwiseAnd %int %vi %int_2
+         %xf = OpConvertSToF %float %xi
+         %yf = OpConvertSToF %float %yi
+         %x2 = OpFMul %float %xf %float_2
+         %y2 = OpFMul %float %yf %float_2
+          %x = OpFAdd %float %x2 %float_n1
+          %y = OpFAdd %float %y2 %float_n1
+        %pos = OpCompositeConstruct %v4float %x %y %float_0 %float_1
+               OpStore %gl_Position %pos
+               OpReturn
+               OpFunctionEnd
+         %fs = OpFunction %void None %fn
+   %fs_entry = OpLabel
+               OpStore %out_color %magenta
+               OpReturn
+               OpFunctionEnd
+         %cs = OpFunction %void None %fn
+   %cs_entry = OpLabel
+               OpReturn
+               OpFunctionEnd

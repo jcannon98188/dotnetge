@@ -102,6 +102,14 @@ public sealed class AssetService
         }
     }
 
+    /// <summary>Replaces the loader of an Asset kind (a Reload gives the Scene loader the new Game Module's Components, ADR 0004). Assets already loaded stay as they are.</summary>
+    internal void ReplaceLoader<T>(AssetLoader<T> loader)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(loader);
+        _loaders[loader.Kind] = loader;
+    }
+
     /// <summary>Starts reading the manifest of the Content Area. Asset requests made before it is read wait for it.</summary>
     /// <exception cref="InvalidOperationException">The service is already mounted.</exception>
     public void Mount()

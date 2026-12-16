@@ -82,7 +82,7 @@ public sealed class CompletionRecord
 }
 
 /// <summary>
-/// Reads the completion ring (ADR 0021): each record is a little-endian u32 header (kind in the low 16 bits, length in words in the high 16) and a payload
+/// Reads the completion ring (ADR 0021): each record is a little-endian u32 header (kind in the low 8 bits, length in words in the high 24) and a payload
 /// of u32 words, strings and blobs padded to a word as in the Command Stream. The JS executor writes it; the Backend drains it at Frame start.
 /// </summary>
 public static class CompletionRecords
@@ -103,8 +103,8 @@ public static class CompletionRecords
             }
 
             var header = BinaryPrimitives.ReadUInt32LittleEndian(bytes[position..]);
-            var kind = (CompletionKind)(header & 0xFFFF);
-            var words = (int)(header >> 16);
+            var kind = (CompletionKind)(header & 0xFF);
+            var words = (int)(header >> 8);
             if (words < 1 || (long)words * 4 > bytes.Length - position)
             {
                 throw new FormatException($"Completion record {kind} claims {words} words but fewer remain.");
