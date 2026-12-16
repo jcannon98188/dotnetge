@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace DotNetGE.Hosting;
 
 /// <summary>
@@ -40,7 +43,15 @@ public sealed class PlatformInfo
     {
         Name = name;
         Kind = kind;
+        PreferredLocales = Array.Empty<string>();
     }
+
+    /// <summary>
+    /// The user's preferred locales as BCP 47 tags, most preferred first (ADR 0024). The Game matches them against its supported locales at start-up; a layer that
+    /// cannot tell leaves the list empty, and the Game then uses its default locale. A change of the platform's language arrives as an
+    /// <see cref="InputEventKind.LocaleChanged"/> event.
+    /// </summary>
+    public IReadOnlyList<string> PreferredLocales { get; init; }
 
     /// <summary>The layer's name, for logs and diagnostics.</summary>
     public string Name { get; }

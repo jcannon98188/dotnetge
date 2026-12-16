@@ -12,7 +12,7 @@ namespace DotNetGE.Ecs;
 public sealed class TextStore
 {
     internal const byte KindText = 1;
-    private const ushort TextPayloadVersion = 1;
+    private const ushort TextPayloadVersion = 2;
     private const int DefaultSweepThreshold = 1024;
 
     private Slot[] _slots = new Slot[16];
@@ -264,6 +264,11 @@ public sealed class TextStore
             payload.F32(span.Size);
             payload.U16(span.Weight);
             payload.U64(span.Font);
+            payload.U8((byte)span.Style);
+            payload.F32(span.SizeMultiplier);
+            payload.U64(span.Language);
+            payload.U64(span.Image);
+            payload.U64(span.Link);
         }
 
         writer.I32(payload.Length);
@@ -275,16 +280,26 @@ public sealed class TextStore
         var length = reader.Count(1);
         var payload = new ByteReader(reader.Bytes(length).ToArray());
         var version = payload.U16();
-        if (version != TextPayloadVersion)
+        if (version is not (1 or TextPayloadVersion))
         {
-            throw new InvalidDataException($"The Snapshot holds a text payload of version {version}; this engine reads version {TextPayloadVersion}. Snapshots are session-local and are not loaded across engine versions.");
+            throw new InvalidDataException($"The Snapshot holds a text payload of version {version}; this engine reads versions 1 and {TextPayloadVersion}. Snapshots are session-local and are not loaded across engine versions.");
         }
 
         var text = payload.String();
-        var spans = new TextSpan[payload.Count(26)];
+
+        // Version 1 spans have colour, size, weight and font; version 2 adds style, size multiplier, language, image and link.
+        var spans = new TextSpan[payload.Count(version == 1 ? 26 : 51)];
         for (var i = 0; i < spans.Length; i++)
         {
-            spans[i] = new TextSpan(payload.I32(), payload.I32(), payload.U32(), payload.F32(), payload.U16(), payload.U64());
+            var start = payload.I32();
+            var spanLength = payload.I32();
+            var color = payload.U32();
+            var size = payload.F32();
+            var weight = payload.U16();
+            var font = payload.U64();
+            spans[i] = version == 1
+                ? new TextSpan(start, spanLength, color, size, weight, font)
+                : new TextSpan(start, spanLength, color, size, weight, font,(TextSpanStyle)payload.U8(), payload.F32(), payload.U64(), payload.U64(), payload.U64());
         }
 
         try
