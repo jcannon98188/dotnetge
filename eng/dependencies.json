@@ -1,6 +1,9 @@
 {
   "projects": {
-    "DotNetGE.Animation": { "projects": ["DotNetGE.Core", "DotNetGE.Sampling"], "packages": [] },
+    "DotNetGE.Animation": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Graphics", "DotNetGE.Sampling"], "packages": [] },
+    "DotNetGE.Animation.Cases": { "projects": ["DotNetGE.Animation", "DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Platform.Headless", "DotNetGE.Sampling", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
+    "DotNetGE.Animation.Cases.Host": { "projects": ["DotNetGE.Animation.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
+    "DotNetGE.Animation.Cases.Host.Wasm": { "projects": ["DotNetGE.Animation.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Audio": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators"], "packages": [] },
     "DotNetGE.Audio.Browser": { "projects": ["DotNetGE.Audio"], "packages": [] },
     "DotNetGE.Audio.Cases": { "projects": ["DotNetGE.Audio", "DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
