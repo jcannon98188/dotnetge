@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 64,
+      "expectedCount": 71,
       "hardware": true
     },
     {
@@ -260,6 +260,12 @@
       "name": "Net.Conformance.WebSocket",
       "host": "tests/DotNetGE.Net.WebSocket.Conformance.Host",
       "expectedCount": 15
+    },
+    {
+      "name": "CrateDash",
+      "host": "tests/DotNetGE.CrateDash.Cases.Host",
+      "wasmHost": "tests/DotNetGE.CrateDash.Cases.Host.Wasm",
+      "expectedCount": 24
     }
   ]
 }

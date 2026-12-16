@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Cases of the sample Game (ADR 0020, ADR 0029): Crate Dash's rules, HUD, audio cues and network, and the replay of its committed Recording corpus
+    (tests/recordings/crate-dash) in the Merge Gate on CoreCLR, NativeAOT and Mono WASM. The corpus is embedded so the same Recordings run on every host.
+    The assembly is named CrateDash.Cases so the generated registries live in the namespace of the Game's own code.
+  -->
+  <PropertyGroup>
+    <AssemblyName>CrateDash.Cases</AssemblyName>
+    <RootNamespace>CrateDash.Cases</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\recordings\crate-dash\*.dnrec" LogicalName="corpus/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\samples\CrateDash\CrateDash.Game\CrateDash.Game.csproj" />
+  </ItemGroup>
+</Project>

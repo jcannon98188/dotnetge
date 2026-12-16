@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The browser Launcher of Crate Dash (ADR 0006, ADR 0029): the Game started through BrowserHost and published with Mono AOT by the sample game lane of eng/Build, which runs the
+    published build in headless Chromium. Not in DotNetGE.slnx: a plain build never needs the browser-wasm runtime pack, and publishing needs the wasm-tools workload. It links no
+    Backend (the sample draws nothing yet), so it gets no Boot Manifest and the boot module skips the GPU check. The launcher props and targets of the browser Platform Layer are
+    imported from source here; a package consumer gets the same files from the DotNetGE.Platform.Browser package.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>CrateDash.Launcher.Browser</AssemblyName>
+    <RootNamespace>CrateDash.BrowserLauncher</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>
+  </PropertyGroup>
+  <Import Project="..\..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.props" />
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+    <ProjectReference Include="..\CrateDash.Game\CrateDash.Game.csproj" />
+  </ItemGroup>
+  <Import Project="..\..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.targets" />
+</Project>

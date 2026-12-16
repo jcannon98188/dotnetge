@@ -60,7 +60,16 @@
     <Project Path="tools/Tools.JsonSchema/DotNetGE.Tools.JsonSchema.csproj" />
     <Project Path="tools/Tools.DevLauncher/DotNetGE.Tools.DevLauncher.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/CrateDash/CrateDash.Game/CrateDash.Game.csproj" />
+    <Project Path="samples/CrateDash/CrateDash.Launcher.Windows/CrateDash.Launcher.Windows.csproj" />
+    <Project Path="samples/CrateDash/CrateDash.Launcher.Linux/CrateDash.Launcher.Linux.csproj" />
+    <Project Path="samples/CrateDash/CrateDash.Server/CrateDash.Server.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DotNetGE.CrateDash.Cases/DotNetGE.CrateDash.Cases.csproj" />
+    <Project Path="tests/DotNetGE.CrateDash.Cases.Host/DotNetGE.CrateDash.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.CrateDash.Tests/DotNetGE.CrateDash.Tests.csproj" />
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
     <Project Path="tests/DotNetGE.Benchmarks/DotNetGE.Benchmarks.csproj" />
     <Project Path="tests/DotNetGE.Animation.Cases/DotNetGE.Animation.Cases.csproj" />
