@@ -34,6 +34,8 @@ jobs:
             command: build.cmd ci
             # The desktop layer's real-window test needs a desktop session: the Windows runner has one.
             real-window: "1"
+            # The Direct3D 12 Backend's conformance run and image tests need an adapter: WARP is on every Windows runner.
+            d3d12: "1"
           - name: linux-x64
             os: ubuntu-latest
             command: ./build.sh ci
@@ -71,6 +73,8 @@ jobs:
           DOTNETGE_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
           DOTNETGE_REAL_WINDOW: ${{ matrix.real-window }}
           # The Vulkan Backend's conformance run and the image tests (tests/DotNetGE.Images.Cases) must find an adapter where one was installed, not skip.
-          # The Windows lane installs none (WARP has no Vulkan driver), so the image tests skip there.
+          # The Windows lane installs none (WARP has no Vulkan driver), so the Vulkan image tests skip there.
           DOTNETGE_REQUIRE_VULKAN: ${{ matrix.vulkan-software }}
+          # The Direct3D 12 Backend's conformance run and the image tests on it must find WARP on the Windows lane, not skip. They always skip elsewhere.
+          DOTNETGE_REQUIRE_D3D12: ${{ matrix.d3d12 }}
         run: ${{ matrix.command }}

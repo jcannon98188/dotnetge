@@ -40,17 +40,17 @@ internal class Scene
     public Rgba Background { get; }
 
     /// <summary>Renders the scene with the shader compiled from <see cref="Shader"/> by our Shader Compiler.</summary>
-    public virtual byte[] Render(ImageContext context) => Render(context, Shaders.Spirv(Shader));
+    public virtual byte[] Render(ImageContext context) => Render(context, Shaders.Module(Shader, context.Format));
 
-    /// <summary>Renders the scene with the given SPIR-V module (which must carry <c>vs</c> and <c>fs</c>) and returns tightly packed Rgba8 rows, the first row at the top.</summary>
+    /// <summary>Renders the scene with the given module, in the format of the context's Backend (which must carry <c>vs</c> and <c>fs</c>) and returns tightly packed Rgba8 rows, the first row at the top.</summary>
     public byte[] Render(ImageContext context, ReadOnlyMemory<byte> spirv) => Render(context, spirv, spirv);
 
     /// <summary>Renders the scene with a vertex module carrying <c>vs</c> and a fragment module carrying <c>fs</c>, as Tint emits them (one entry point per module).</summary>
     public byte[] Render(ImageContext context, ReadOnlyMemory<byte> vertexSpirv, ReadOnlyMemory<byte> fragmentSpirv)
     {
         var device = context.Device;
-        var vertexModule = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, vertexSpirv));
-        var fragmentModule = vertexSpirv.Equals(fragmentSpirv) ? vertexModule : device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, fragmentSpirv));
+        var vertexModule = device.CreateShaderModule(new ShaderModuleDescriptor(context.Format, vertexSpirv));
+        var fragmentModule = vertexSpirv.Equals(fragmentSpirv) ? vertexModule : device.CreateShaderModule(new ShaderModuleDescriptor(context.Format, fragmentSpirv));
         var layout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([]));
         var pipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(vertexModule, "vs"))
         {

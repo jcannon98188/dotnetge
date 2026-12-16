@@ -42,9 +42,14 @@
       "expectedCount": 72
     },
     {
-      "name": "Images.Vulkan",
+      "name": "Rhi.D3D12",
+      "host": "tests/DotNetGE.Rhi.D3D12.Host",
+      "expectedCount": 72
+    },
+    {
+      "name": "Images",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 11
+      "expectedCount": 17
     },
     {
       "name": "Rhi.WebGpu",

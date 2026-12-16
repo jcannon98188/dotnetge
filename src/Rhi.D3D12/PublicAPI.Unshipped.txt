@@ -1,0 +1,55 @@
+[unstable] DotNetGE.Rhi.D3D12.D3D12AdapterSource
+[unstable] DotNetGE.Rhi.D3D12.D3D12AdapterSource.D3D12AdapterSource(string?) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12AdapterSource.EnumerateAdapters() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.AdapterInfo>
+[unstable] DotNetGE.Rhi.D3D12.D3D12AdapterSource.GraphicsApiAvailable.get -> bool
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.AdapterKind.get -> DotNetGE.Rhi.AdapterKind
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.AdapterName.get -> string
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.Capabilities.get -> DotNetGE.Rhi.BackendCapabilities
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CompletedFrameCount.get -> ulong
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateBindGroup(DotNetGE.Rhi.BindGroupHandle, DotNetGE.Rhi.BindGroupDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle, DotNetGE.Rhi.BindGroupLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.BufferDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateComputePipeline(DotNetGE.Rhi.ComputePipelineHandle, DotNetGE.Rhi.ComputePipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateEncoder(string?) -> DotNetGE.Rhi.IBackendEncoder
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreatePipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle, DotNetGE.Rhi.PipelineLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle, DotNetGE.Rhi.RenderPipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateSampler(DotNetGE.Rhi.SamplerHandle, DotNetGE.Rhi.SamplerDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateShaderModule(DotNetGE.Rhi.ShaderModuleHandle, DotNetGE.Rhi.ShaderModuleDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.CreateTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureDescriptor) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.D3D12Backend(DotNetGE.Rhi.D3D12.D3D12BackendOptions?) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyBindGroup(DotNetGE.Rhi.BindGroupHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyBuffer(DotNetGE.Rhi.BufferHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyComputePipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyPipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroySampler(DotNetGE.Rhi.SamplerHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyShaderModule(DotNetGE.Rhi.ShaderModuleHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.DestroyTexture(DotNetGE.Rhi.TextureHandle) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.Dispose() -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.EndFrame(ulong) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.Name.get -> string
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.ReadTexture(DotNetGE.Rhi.TextureHandle, uint, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.WaitIdle() -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Backend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.AdapterName.get -> string?
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.AdapterName.init -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.D3D12BackendOptions() -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.EnableValidation.get -> bool
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.EnableValidation.init -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.LibraryPath.get -> string?
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.LibraryPath.init -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.Limits.get -> DotNetGE.Rhi.Limits
+[unstable] DotNetGE.Rhi.D3D12.D3D12BackendOptions.Limits.init -> void
+[unstable] DotNetGE.Rhi.D3D12.D3D12Policy
+[unstable] DotNetGE.Rhi.D3D12.D3D12Policy.IsWindowsDefaultBackend = false -> bool
+[unstable] DotNetGE.Rhi.D3D12.DxilModule
+[unstable] DotNetGE.Rhi.D3D12.DxilModule.Pack(System.Collections.Generic.IReadOnlyList<(string Name, byte[] Container)>) -> byte[]
+[unstable] DotNetGE.Rhi.D3D12.DxilModule.TryUnpack(System.ReadOnlySpan<byte>, out System.Collections.Generic.Dictionary<string, byte[]>, out string) -> bool
