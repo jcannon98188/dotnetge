@@ -1,0 +1,12 @@
+{
+  "tolerances": {
+    "camera-clip-position": {
+      "value": 0.00005,
+      "reason": "The engine builds the view and projection as single-precision matrices and the reference works in double precision from the same pose. A clip coordinate is a sum of a few products of numbers up to about 100, so it carries a few ulps of single precision (about 1e-7 relative to the largest term); the comparison is relative to max(1, |expected|). The perspective depth is the worst case, because it is a small difference of nearly equal terms near the far plane, so its check allows twenty times this value."
+    },
+    "camera-screen-pixel": {
+      "value": 0.02,
+      "reason": "A screen position in pixels is the clip position (a few ulps of single precision, up to 1e-4 near the edges of the view) times half a viewport of up to 1280 pixels, so a few hundredths of a pixel is the smallest margin that does not flake; two hundredths of a pixel is invisible and far below the half-pixel at which a sprite would land on another texel."
+    }
+  }
+}

@@ -44,5 +44,31 @@ internal static class Shaders
         }
     }
 
+    /// <summary>Compiles WGSL that an engine library carries as text (the 2D Renderer's sprite shader) with our Shader Compiler; <paramref name="name"/> only labels the diagnostics.</summary>
+    public static byte[] SpirvOf(string name, string wgsl)
+    {
+        lock (s_spirv)
+        {
+            if (s_spirv.TryGetValue(name, out var cached))
+            {
+                return cached;
+            }
+
+            var compiled = WgslCompiler.Compile(wgsl);
+            if (!compiled.Succeeded)
+            {
+                throw new CaseAssertionException($"{name} does not compile: {Describe(compiled.Diagnostics)}");
+            }
+
+            var emitted = SpirvBackend.Emit(compiled.Module!);
+            if (!emitted.Succeeded)
+            {
+                throw new CaseAssertionException($"{name} does not lower to SPIR-V: {Describe(emitted.Diagnostics)}");
+            }
+
+            return s_spirv[name] = emitted.ToBytes()!;
+        }
+    }
+
     private static string Describe(IReadOnlyList<ShaderDiagnostic> diagnostics) => string.Join(" | ", diagnostics.Select(d => d.ToString()));
 }

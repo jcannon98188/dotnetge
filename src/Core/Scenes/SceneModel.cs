@@ -5,7 +5,7 @@ using DotNetGE.Ecs;
 
 namespace DotNetGE.Scenes;
 
-/// <summary>The Component types a game defines, looked up by their full C# name or their stable id (ADR 0023: a Scene is baked after the C# compile, against the descriptors that exist then).</summary>
+/// <summary>The Component types a game defines, looked up by their full C# name or their stable id (ADR 0023: a Scene is baked after the C# compile, against the descriptors that exist then). The engine's own authored Components (the parent link, the Scene root, the local Transform and the interpolation Tag) are always included.</summary>
 [UnstableApi]
 public sealed class ComponentCatalog
 {
@@ -20,6 +20,8 @@ public sealed class ComponentCatalog
         ArgumentNullException.ThrowIfNull(descriptors);
         Add(ParentLink.Descriptor);
         Add(SceneRoot.Descriptor);
+        Add(DotNetGE.Transforms.LocalTransform.Descriptor);
+        Add(DotNetGE.Transforms.Interpolated.Descriptor);
         foreach (var descriptor in descriptors)
         {
             if (_byId.TryGetValue(descriptor.StableId, out var existing) && ReferenceEquals(existing, descriptor))
