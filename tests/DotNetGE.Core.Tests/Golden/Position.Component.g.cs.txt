@@ -10,6 +10,21 @@ namespace Sample
             0x882112BEE8070E64UL,
             "Sample.Position",
             global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Sample.Position>(),
+            false,
+            null,
+            DotNetGEFields(),
             false);
+
+        // The settable fields with their offsets measured on a real value, so the layout is the runtime's, never a guess (ADR 0023).
+        private static global::DotNetGE.Ecs.ComponentField[] DotNetGEFields()
+        {
+            var value = default(global::Sample.Position);
+            ref var start = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Sample.Position, byte>(ref value);
+            return new global::DotNetGE.Ecs.ComponentField[]
+            {
+                new global::DotNetGE.Ecs.ComponentField("X", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<float, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value.X))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<float>(), global::DotNetGE.Ecs.ComponentFieldKind.Single),
+                new global::DotNetGE.Ecs.ComponentField("Y", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<float, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value.Y))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<float>(), global::DotNetGE.Ecs.ComponentFieldKind.Single),
+            };
+        }
     }
 }

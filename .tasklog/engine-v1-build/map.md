@@ -32,6 +32,13 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Content Packs, bake and async loader](tickets/11-content-packs-bake-and-async-loader.md): Content Packs, bake and budgeted async loader landed with 39 Cases on all runtimes.
 - [Recordings and replay](tickets/09-recordings-and-replay.md): Recordings and replay landed; recorder absent from Release builds; 17 Cases on all runtimes.
 - [WGSL front-end and IR](tickets/17-wgsl-front-end-and-ir.md): WGSL front-end and IR landed; agrees with Tint on 3816/3888 corpus programs with exact divergence list.
+- [Audio Service and offline mixing](tickets/45-audio-service-and-offline-mixing.md): Audio Service and offline mixing landed; 55 Cases on all runtimes, no real device.
+- [Browser Platform Layer](tickets/27-browser-platform-layer.md): Browser Platform Layer landed; conformance 16/16 in headless Chromium, worker and same-thread.
+- [Scenes](tickets/12-scenes.md): Scenes landed; 49 Cases on all runtimes covering bake, spawn, overrides, DNGESC diagnostics and byte-identical re-bake.
+- [SDL3 bindings and desktop Platform Layer](tickets/13-sdl3-bindings-and-desktop-platform-layer.md): SDL3 bindings and desktop Platform Layer landed; conformance on dummy driver, Windows real window verified once; Linux unverified.
+- [BC texture baking](tickets/23-bc-texture-baking.md): BC texture baking landed; byte-identical encodes, PSNR-bounded decodes; not hardware-verified.
+- [Physics2D](tickets/39-physics2d.md): Physics2D landed as a Box2D port; 109 Cases on CoreCLR; recordings not drift-checked, AOT/WASM unverified.
+- [Input Service](tickets/14-input-service.md): Input Service landed; 73 Cases, deterministic Actions from Recordings; real gamepad/touch emission from platform layers not yet wired.
 
 ## Not yet specified
 

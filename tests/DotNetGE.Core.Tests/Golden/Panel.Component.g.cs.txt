@@ -11,7 +11,24 @@ namespace Sample
             "Sample.Panel",
             global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Sample.Panel>(),
             false,
-            DotNetGETextHandleOffsets());
+            DotNetGETextHandleOffsets(),
+            DotNetGEFields(),
+            false);
+
+        // The settable fields with their offsets measured on a real value, so the layout is the runtime's, never a guess (ADR 0023).
+        private static global::DotNetGE.Ecs.ComponentField[] DotNetGEFields()
+        {
+            var value = default(global::Sample.Panel);
+            ref var start = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Sample.Panel, byte>(ref value);
+            return new global::DotNetGE.Ecs.ComponentField[]
+            {
+                new global::DotNetGE.Ecs.ComponentField("Id", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<long, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value.Id))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<long>(), global::DotNetGE.Ecs.ComponentFieldKind.Int64),
+                new global::DotNetGE.Ecs.ComponentField("Top.Flag", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value.Top.Flag))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<byte>(), global::DotNetGE.Ecs.ComponentFieldKind.UInt8),
+                new global::DotNetGE.Ecs.ComponentField("Top.Title", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<global::DotNetGE.Ecs.TextHandle, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value.Top.Title))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::DotNetGE.Ecs.TextHandle>(), global::DotNetGE.Ecs.ComponentFieldKind.TextHandle),
+                new global::DotNetGE.Ecs.ComponentField("_body", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<global::DotNetGE.Ecs.TextHandle, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value._body))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::DotNetGE.Ecs.TextHandle>(), global::DotNetGE.Ecs.ComponentFieldKind.TextHandle),
+                new global::DotNetGE.Ecs.ComponentField("After", (int)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref start, ref global::System.Runtime.CompilerServices.Unsafe.As<int, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in value.After))), global::System.Runtime.CompilerServices.Unsafe.SizeOf<int>(), global::DotNetGE.Ecs.ComponentFieldKind.Int32),
+            };
+        }
 
         // Where the TextHandle fields sit, measured on a real value so the layout is the runtime's, never a guess (ADR 0018).
         private static int[] DotNetGETextHandleOffsets()

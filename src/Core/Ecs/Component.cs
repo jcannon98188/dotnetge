@@ -12,6 +12,16 @@ public sealed class ComponentAttribute : Attribute
 {
 }
 
+/// <summary>
+/// Marks a <see cref="ComponentAttribute"/> struct as replicated (ADR 0005): an Entity that has it is sent to Clients. A Scene spawned on a Server gives
+/// every spawned Entity with a replicated Component a Network Id at the spawn's safe point (ADR 0023); a Client never spawns such a Scene.
+/// </summary>
+[UnstableApi]
+[AttributeUsage(AttributeTargets.Struct, AllowMultiple = false, Inherited = false)]
+public sealed class ReplicatedAttribute : Attribute
+{
+}
+
 /// <summary>Implemented by generated code for every <see cref="ComponentAttribute"/> struct; not meant to be implemented by hand.</summary>
 public interface IComponent
 {
@@ -33,7 +43,25 @@ public sealed class ComponentDescriptor
 
     /// <summary>Creates a descriptor of a Component that holds <see cref="TextHandle"/> fields, at the byte offsets <paramref name="textHandleOffsets"/> from the start of one value. Called by generated code.</summary>
     public ComponentDescriptor(ulong stableId, string name, int size, bool isTag, int[]? textHandleOffsets)
+        : this(stableId, name, size, isTag, textHandleOffsets, null, false)
     {
+    }
+
+    /// <summary>
+    /// Creates a descriptor that also lists the settable <paramref name="fields"/> of the Component (what Scenes and JSON Schemas read) and whether it is
+    /// <paramref name="isReplicated"/> (a Scene spawned on a Server gives Entities with one a Network Id). Called by generated code.
+    /// </summary>
+    [UnstableApi]
+    public ComponentDescriptor(ulong stableId, string name, int size, bool isTag, int[]? textHandleOffsets, ComponentField[]? fields, bool isReplicated)
+    {
+        foreach (var field in fields ?? [])
+        {
+            if (field.Offset < 0 || field.Size < 0 || field.Offset + field.Size > size)
+            {
+                throw new ArgumentOutOfRangeException(nameof(fields), $"The field {field.Name} does not fit in a Component of {size} bytes.");
+            }
+        }
+
         foreach (var offset in textHandleOffsets ?? [])
         {
             if (offset < 0 || offset > size - sizeof(ulong))
@@ -54,9 +82,74 @@ public sealed class ComponentDescriptor
         Size = size;
         IsTag = isTag;
         _textHandleOffsets = textHandleOffsets is { Length: > 0 } ? (int[])textHandleOffsets.Clone() : [];
+        _fields = fields is { Length: > 0 } ? (ComponentField[])fields.Clone() : [];
+        IsReplicated = isReplicated;
+        LayoutHash = ComputeLayoutHash(size, _fields);
     }
 
     private readonly int[] _textHandleOffsets;
+    private readonly ComponentField[] _fields;
+
+    /// <summary>The settable fields of the Component in declaration order, nested structs followed (ADR 0023). Empty for a Tag and for a hand-written descriptor.</summary>
+    [UnstableApi]
+    public ReadOnlySpan<ComponentField> Fields => _fields;
+
+    /// <summary>True when the Component is marked <see cref="ReplicatedAttribute"/>.</summary>
+    [UnstableApi]
+    public bool IsReplicated { get; }
+
+    /// <summary>
+    /// A 64-bit FNV-1a hash of the size and of every field's path, offset, size and kind. A baked Scene records it for every Component it uses, so a spawn can tell
+    /// that the running layout is the one the Scene was baked against (ADR 0023).
+    /// </summary>
+    [UnstableApi]
+    public ulong LayoutHash { get; }
+
+    /// <summary>The field called <paramref name="path"/> (for example <c>Heading.Title</c>), or false when the Component has no such settable field.</summary>
+    [UnstableApi]
+    public bool TryGetField(string path, out ComponentField field)
+    {
+        foreach (var candidate in _fields)
+        {
+            if (string.Equals(candidate.Name, path, StringComparison.Ordinal))
+            {
+                field = candidate;
+                return true;
+            }
+        }
+
+        field = default;
+        return false;
+    }
+
+    private static ulong ComputeLayoutHash(int size, ComponentField[] fields)
+    {
+        var hash = 14695981039346656037UL;
+        hash = Mix(hash, (ulong)size);
+        foreach (var field in fields)
+        {
+            foreach (var c in field.Name)
+            {
+                hash = Mix(hash, c);
+            }
+
+            hash = Mix(hash, (ulong)field.Offset);
+            hash = Mix(hash, (ulong)field.Size);
+            hash = Mix(hash, (ulong)field.Kind);
+        }
+
+        return hash;
+    }
+
+    private static ulong Mix(ulong hash, ulong value)
+    {
+        for (var i = 0; i < 8; i++)
+        {
+            hash = (hash ^ ((value >> (8 * i)) & 0xFF)) * 1099511628211UL;
+        }
+
+        return hash;
+    }
 
     /// <summary>The byte offsets, from the start of one value, of every <see cref="TextHandle"/> in the Component, nested structs included. The sweep, the Snapshot, Replication and Entity cloning read them (ADR 0018). Empty for a Component with no text.</summary>
     public ReadOnlySpan<int> TextHandleOffsets => _textHandleOffsets;

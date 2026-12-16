@@ -14,7 +14,7 @@ namespace DotNetGE.Recordings;
 /// record* : u16 type, u16 version, u32 payload length, payload
 /// </code>
 /// Records, in order: <c>Start</c> (the launcher configuration), an optional <c>StartSnapshot</c>, then per Frame a <c>Frame</c> record that may be
-/// followed by a <c>Commands</c> and a <c>Checkpoint</c> record for that Frame. A record type this reader does not know is skipped; a known type
+/// followed by a <c>SurfaceDpi</c> (written only when the display density is not the default), a <c>Commands</c> and a <c>Checkpoint</c> record for that Frame. A record type this reader does not know is skipped; a known type
 /// with a version newer than this reader knows is refused, because skipping it would change what the Game is shown. Every older version of every
 /// record type stays readable: Frame version 1 had no lifecycle and no Surface generation, so the lifecycle reads as Active and the generation is
 /// derived (it advances whenever the Surface size or display scale differs from the previous Frame's).
@@ -28,12 +28,14 @@ internal static class RecordingFormat
     internal const ushort FrameType = 16;
     internal const ushort CommandsType = 17;
     internal const ushort CheckpointType = 18;
+    internal const ushort SurfaceDpiType = 19;
 
     internal const ushort StartVersion = 1;
     internal const ushort StartSnapshotVersion = 1;
     internal const ushort FrameVersion = 2;
     internal const ushort CommandsVersion = 1;
     internal const ushort CheckpointVersion = 1;
+    internal const ushort SurfaceDpiVersion = 1;
 
     private const int EventSize = 28;
 
@@ -59,6 +61,15 @@ internal static class RecordingFormat
         foreach (var frame in recording.Frames)
         {
             Append(output, FrameType, FrameVersion, WriteFrame(frame));
+
+            // The display density (ADR 0033) is its own record, written only when it is not the default, so a Recording of a Game that never sees one is byte for byte what it was.
+            if (frame.Request.Surface.PhysicalDpi != 0f)
+            {
+                var dpi = new ByteWriter();
+                dpi.F32(frame.Request.Surface.PhysicalDpi);
+                Append(output, SurfaceDpiType, SurfaceDpiVersion, dpi);
+            }
+
             if (frame.ExpectedCommands is { } commands)
             {
                 Append(output, CommandsType, CommandsVersion, WriteCommands(commands));
@@ -145,6 +156,15 @@ internal static class RecordingFormat
                     Flush(frames, ref pending);
                     pending = ReadFrame(payload, version, ref generation, ref lastSurface);
                     break;
+                case SurfaceDpiType:
+                    CheckVersion("SurfaceDpi", version, SurfaceDpiVersion);
+                    if (pending is null || pending.Dpi is not null)
+                    {
+                        throw new InvalidDataException("The Recording is damaged: a SurfaceDpi record that does not follow a Frame record.");
+                    }
+
+                    pending.Dpi = payload.F32();
+                    break;
                 case CommandsType:
                     CheckVersion("Commands", version, CommandsVersion);
                     if (pending is null || pending.Commands is not null)
@@ -195,7 +215,14 @@ internal static class RecordingFormat
     {
         if (pending is { } done)
         {
-            frames.Add(new RecordedFrame(done.Request, done.Events, done.Text, done.Data, done.Commands, done.Hash));
+            var request = done.Request;
+            if (done.Dpi is { } dpi)
+            {
+                var surface = request.Surface;
+                request = new FrameRequest(request.Timestamp, new SurfaceDescription(surface.Width, surface.Height, surface.DisplayScale, surface.Generation, surface.Orientation, dpi), request.Lifecycle);
+            }
+
+            frames.Add(new RecordedFrame(request, done.Events, done.Text, done.Data, done.Commands, done.Hash));
             pending = null;
         }
     }
@@ -364,6 +391,8 @@ internal static class RecordingFormat
         public PlatformCommand[]? Commands { get; set; }
 
         public ulong? Hash { get; set; }
+
+        public float? Dpi { get; set; }
     }
 
     /// <summary>Reads little-endian values and refuses, with a Recording-specific error, anything that runs past the end.</summary>

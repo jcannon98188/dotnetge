@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using DotNetGE.Scenes;
 
 namespace DotNetGE.Ecs;
 
@@ -24,6 +25,7 @@ public sealed unsafe partial class World : IDisposable
     private uint[] _freeIndices = new uint[16];
     private int _freeCount;
     private bool _disposed;
+    private SceneSpawner? _scenes;
     private ulong _changeVersion;
     private ulong _structureVersion;
     private readonly Dictionary<long, ulong> _tickVersions = [];
@@ -41,6 +43,13 @@ public sealed unsafe partial class World : IDisposable
 
     /// <summary>The World's Text Store: the immutable text values its Components refer to by <see cref="TextHandle"/> (ADR 0018).</summary>
     public TextStore Text { get; private set; } = new();
+
+    /// <summary>The World's Scene spawning (ADR 0023): its role, its Network Id hook and the events of the spawns a Command Buffer ran.</summary>
+    [UnstableApi]
+    public SceneSpawner Scenes => _scenes ??= new SceneSpawner(this);
+
+    /// <summary>The World's Scene spawner, or null when nothing has used it, so a World that never spawns a Scene pays nothing for it.</summary>
+    internal SceneSpawner? SceneSpawnerIfCreated => _scenes;
 
     /// <summary>The number of live Entities.</summary>
     public int EntityCount { get; private set; }
@@ -98,11 +107,27 @@ public sealed unsafe partial class World : IDisposable
         return entity;
     }
 
-    /// <summary>Destroys a live Entity and every Component on it. Its handle, and every copy of it, becomes stale.</summary>
+    /// <summary>
+    /// Destroys a live Entity and every Component on it. Its handle, and every copy of it, becomes stale. Destroying the root of a Scene instance (an Entity with
+    /// <see cref="SceneRoot"/>) also destroys every Entity that descends from it through <see cref="ParentLink"/>.
+    /// </summary>
     /// <exception cref="StaleEntityException">The handle is not a live Entity of this World.</exception>
     public void Destroy(Entity entity)
     {
         RequireAlive(entity);
+        if (_archetypes[_slots[entity.Index].Archetype].Has(SceneRoot.Descriptor))
+        {
+            foreach (var descendant in DescendantsOf(entity))
+            {
+                DestroyOne(descendant);
+            }
+        }
+
+        DestroyOne(entity);
+    }
+
+    private void DestroyOne(Entity entity)
+    {
         _structureVersion = ++_changeVersion;
         ref var slot = ref _slots[entity.Index];
         RemoveRow(_archetypes[slot.Archetype], slot.Row);
@@ -215,6 +240,23 @@ public sealed unsafe partial class World : IDisposable
                 buffer.Created.Add(Create());
                 applied++;
                 at += 1;
+                continue;
+            }
+
+            if (op == CommandBuffer.OpSpawn)
+            {
+                var root = Create();
+                buffer.Created.Add(root);
+                if (Scenes.Spawn(buffer.Spawns[CommandBuffer.Read<int>(data, at + 1)], buffer, root))
+                {
+                    applied++;
+                }
+                else
+                {
+                    skipped++;
+                }
+
+                at += 5;
                 continue;
             }
 

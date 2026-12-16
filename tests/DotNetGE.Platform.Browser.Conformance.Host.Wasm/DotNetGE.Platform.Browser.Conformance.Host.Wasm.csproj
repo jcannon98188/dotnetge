@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The Mono WASM host that runs the browser Platform Layer under Chromium (ADR 0006, ADR 0020, ADR 0021): the conformance harness of
+    Conformance.Host, but with the real JavaScript Worker Host behind it, published for browser-wasm and driven by main.mjs, which serves it to
+    chrome-headless-shell. Given the argument echo-game it instead starts a tiny Game on the browser layer and returns, for the Shim's own Cases. Built by the
+    cases lane of eng/Build, not by DotNetGE.slnx, so a plain build never needs the browser-wasm runtime pack.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DotNetGEBrowserFamily>true</DotNetGEBrowserFamily>
+    <DotNetGEExemptionReason>Browser family: this test host drives the JavaScript Worker Host through JSImport (ADR 0029).</DotNetGEExemptionReason>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\DotNetGE.Platform.Browser.Conformance.Host\BrowserHarness.cs" Link="BrowserHarness.cs" />
+    <ProjectReference Include="..\..\src\Conformance.Platform\DotNetGE.Conformance.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+  </ItemGroup>
+</Project>

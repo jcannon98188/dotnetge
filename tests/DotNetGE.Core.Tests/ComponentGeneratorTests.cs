@@ -114,6 +114,53 @@ public sealed class ComponentGeneratorTests
         }
     }
 
+    private const string Settable = """
+        using DotNetGE.Assets;
+        using DotNetGE.Ecs;
+
+        namespace Sample
+        {
+            public enum Mode : byte { A, B }
+
+            public struct Pair
+            {
+                public int First;
+                public readonly int Second;
+                private int _hidden;
+
+                public Pair(int hidden)
+                {
+                    First = 0;
+                    Second = hidden;
+                    _hidden = hidden;
+                }
+            }
+
+            [Component]
+            [Replicated]
+            public partial struct Rich
+            {
+                public bool Flag;
+                public Mode Mode;
+                public Pair Pair;
+                public Entity Target;
+                public AssetRef<object> Icon;
+                public TextHandle Title;
+                public Entity @event;
+            }
+        }
+        """;
+
+    [TestMethod]
+    public void A_Component_lists_its_settable_fields_and_whether_it_is_replicated()
+    {
+        var (diagnostics, errors, sources) = Generate(Settable);
+
+        Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
+        Assert.AreEqual(0, errors.Length, string.Join("\n", errors));
+        AssertGolden("Rich.Component.g.cs.txt", sources["Sample.Rich.Component.g.cs"]);
+    }
+
     [TestMethod]
     public void An_assembly_without_Components_generates_an_empty_registry()
     {

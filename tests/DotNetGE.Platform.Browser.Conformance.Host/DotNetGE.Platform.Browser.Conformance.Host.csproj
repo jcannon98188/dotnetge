@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A thin executable host for the Platform Layer Conformance Suite on the browser layer with a managed stand-in for the JavaScript Worker Host
+    (LoopbackBackend): `dotnet run` runs every Case on CoreCLR, and the cases lane of eng/Build also publishes it with NativeAOT. The layer is plain
+    managed code, so this proves its Frame, lifecycle and Storage logic on every runtime; the Mono WASM host (Conformance.Host.Wasm) runs the same
+    Cases with the real JavaScript Worker Host in Chromium.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(PublishNativeAot)' == 'true'">true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Conformance.Platform\DotNetGE.Conformance.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+  </ItemGroup>
+</Project>
