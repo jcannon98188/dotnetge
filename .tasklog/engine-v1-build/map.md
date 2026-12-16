@@ -72,6 +72,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Graphics Service and Vulkan window presentation](tickets/56-graphics-service-and-vulkan-window-presentation.md): Graphics Service and Vulkan live window presentation, engine shaders compiled at build time.
 - [D3D12 window presentation](tickets/57-d3d12-window-presentation.md): D3D12 live presentation and blending; debug layer and 2D/3D scenes unverified.
 - [Browser canvas presentation](tickets/58-browser-canvas-presentation.md): Browser canvas presentation and browser audio hook; golden on SwiftShader only.
+- [Sample game presented live on desktop and in the browser](tickets/59-sample-game-presented-live-on-desktop-and-in-the-browser.md): Crate Dash live on Vulkan, D3D12 and browser; release-candidate dry run, real tag unproven.
 
 ## Not yet specified
 
