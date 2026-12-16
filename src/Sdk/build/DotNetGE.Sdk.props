@@ -12,6 +12,13 @@
     -->
     <DefineConstants Condition="'$(Configuration)' != 'Release'">$(DefineConstants);DOTNETGE_RECORDER</DefineConstants>
   </PropertyGroup>
+  <PropertyGroup>
+    <!--
+      The Debug UI (ADR 0012) is stripped from Release the same way: DOTNETGE_DEBUGUI is defined in every configuration but Release and the DotNetGE.DebugUi
+      source is compiled only where it is defined, so a Release Game carries no Debug UI and nothing for it to hook.
+    -->
+    <DefineConstants Condition="'$(Configuration)' != 'Release'">$(DefineConstants);DOTNETGE_DEBUGUI</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <!-- The Launcher's texture-compression setting (ADR 0023): BC (the default), ASTC, ETC2 or None. The Requirements generator reads it and adds the matching required Feature (ADR 0022). -->
     <CompilerVisibleProperty Include="TextureCompression" />

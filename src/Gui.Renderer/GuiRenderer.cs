@@ -282,13 +282,14 @@ public sealed class GuiRenderer : IDisposable
 
     private int AddText(in GuiDrawCommand command, TextLayoutService layouts)
     {
-        if (_fonts.Count == 0 || command.Text.IsNone || command.TextSize <= 0f)
+        if (_fonts.Count == 0 || (command.Text.IsNone && command.Literal is null) || command.TextSize <= 0f)
         {
             return 0;
         }
 
         var style = new TextStyle(command.Font, command.TextSize, 1f, TextAlign.Start, command.Wrap ? TextWrap.Word : TextWrap.None, TextDirection.Ltr, AtlasMode.Bitmap);
-        var layout = layouts.Layout(command.Text, style, command.Wrap ? Math.Max(command.Bounds.Width, 1f) : float.PositiveInfinity);
+        var width = command.Wrap ? Math.Max(command.Bounds.Width, 1f) : float.PositiveInfinity;
+        var layout = command.Text.IsNone ? layouts.Layout(command.Literal!, style, width) : layouts.Layout(command.Text, style, width);
         var bounds = command.Bounds;
         var (x, y) = command.Placement switch
         {

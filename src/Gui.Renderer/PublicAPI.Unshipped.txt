@@ -8,11 +8,13 @@
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Font.get -> ulong
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Font.init -> void
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.GuiDrawCommand() -> void
-[unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.GuiDrawCommand(DotNetGE.Gui.Renderer.GuiDrawKind, DotNetGE.Ecs.Entity, DotNetGE.Gui.Renderer.GuiPixelRect, DotNetGE.Gui.Renderer.GuiPixelRect, System.Numerics.Vector4, DotNetGE.Assets.AssetId, DotNetGE.Ecs.TextHandle, ulong, float, DotNetGE.Gui.Renderer.GuiTextPlacement, bool) -> void
+[unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.GuiDrawCommand(DotNetGE.Gui.Renderer.GuiDrawKind, DotNetGE.Ecs.Entity, DotNetGE.Gui.Renderer.GuiPixelRect, DotNetGE.Gui.Renderer.GuiPixelRect, System.Numerics.Vector4, DotNetGE.Assets.AssetId, DotNetGE.Ecs.TextHandle, ulong, float, DotNetGE.Gui.Renderer.GuiTextPlacement, bool, DotNetGE.Ecs.TextValue?) -> void
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Image.get -> DotNetGE.Assets.AssetId
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Image.init -> void
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Kind.get -> DotNetGE.Gui.Renderer.GuiDrawKind
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Kind.init -> void
+[unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Literal.get -> DotNetGE.Ecs.TextValue?
+[unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Literal.init -> void
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Node.get -> DotNetGE.Ecs.Entity
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Node.init -> void
 [unstable] DotNetGE.Gui.Renderer.GuiDrawCommand.Placement.get -> DotNetGE.Gui.Renderer.GuiTextPlacement
@@ -79,9 +81,11 @@
 [unstable] DotNetGE.Gui.Renderer.GuiShader.VertexEntry = "vs" -> string
 [unstable] DotNetGE.Gui.Renderer.GuiShader.Wgsl = "// The GUI Renderer's shader (ADR 0012). Group 0: the target size in pixels (uniform) and the quads of the frame (read-only storage).\n// Group 1: the texture being drawn from and its sampler.\n\nstruct View {\n    size : vec4<f32>,\n}\n\nstruct Quad {\n    rect : vec4<f32>,\n    uv : vec4<f32>,\n    color : vec4<f32>,\n    mode : vec4<u32>,\n}\n\n@group(0) @binding(0) var<uniform> view : View;\n@group(0) @binding(1) var<storage, read> quads : array<Quad>;\n@group(1) @binding(0) var page : texture_2d<f32>;\n@group(1) @binding(1) var page_sampler : sampler;\n\nstruct VertexOutput {\n    @builtin(position) position : vec4<f32>,\n    @location(0) uv : vec2<f32>,\n    @location(1) color : vec4<f32>,\n    @location(2) @interpolate(flat) mode : u32,\n}\n\nstruct FragmentInput {\n    @location(0) uv : vec2<f32>,\n    @location(1) color : vec4<f32>,\n    @location(2) @interpolate(flat) mode : u32,\n}\n\n@vertex\nfn vs(@builtin(vertex_index) vertex : u32, @builtin(instance_index) instance : u32) -> VertexOutput {\n    // Two triangles over the corners 0 (left, top), 1 (right, top), 2 (left, bottom) and 3 (right, bottom).\n    var corners = array<u32, 6>(0u, 1u, 2u, 2u, 1u, 3u);\n    let corner = corners[vertex];\n    let across = f32(corner & 1u);\n    let down = f32((corner >> 1u) & 1u);\n    let quad = quads[instance];\n    let pixel = vec2<f32>(mix(quad.rect.x, quad.rect.z, across), mix(quad.rect.y, quad.rect.w, down));\n    var out : VertexOutput;\n    out.position = vec4<f32>(pixel.x / view.size.x * 2.0 - 1.0, 1.0 - pixel.y / view.size.y * 2.0, 0.0, 1.0);\n    out.uv = vec2<f32>(mix(quad.uv.x, quad.uv.z, across), mix(quad.uv.y, quad.uv.w, down));\n    out.color = quad.color;\n    out.mode = quad.mode.x;\n    return out;\n}\n\n@fragment\nfn fs(input : FragmentInput) -> @location(0) vec4<f32> {\n    let texel = textureSampleLevel(page, page_sampler, input.uv, 0.0);\n    var result = input.color;\n    if (input.mode == 1u) {\n        result = texel * input.color;\n    } else if (input.mode == 2u) {\n        result = vec4<f32>(input.color.rgb, input.color.a * texel.r);\n    }\n\n    return result;\n}" -> string
 [unstable] DotNetGE.Gui.Renderer.GuiSystems
-[unstable] DotNetGE.Gui.Renderer.GuiSystems.Create(DotNetGE.Gui.Renderer.GuiRenderer, DotNetGE.Gui.GuiThemeSet, DotNetGE.Assets.AssetService, System.Func<(DotNetGE.Gui.Renderer.GuiRenderTarget Target, float DisplayScale)?>, System.Collections.Generic.IReadOnlyList<string>?) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+[unstable] DotNetGE.Gui.Renderer.GuiSystems.Create(DotNetGE.Gui.Renderer.GuiRenderer, DotNetGE.Gui.GuiThemeSet, DotNetGE.Assets.AssetService, System.Func<(DotNetGE.Gui.Renderer.GuiRenderTarget Target, float DisplayScale)?>, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Gui.Renderer.IGuiCommandSource>?) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Gui.Renderer.GuiSystems.DrawSystemName = "DotNetGE.Gui.Renderer.DrawGui" -> string
 [unstable] DotNetGE.Gui.Renderer.GuiTextPlacement
 [unstable] DotNetGE.Gui.Renderer.GuiTextPlacement.Center = 1 -> DotNetGE.Gui.Renderer.GuiTextPlacement
 [unstable] DotNetGE.Gui.Renderer.GuiTextPlacement.MiddleLeft = 2 -> DotNetGE.Gui.Renderer.GuiTextPlacement
 [unstable] DotNetGE.Gui.Renderer.GuiTextPlacement.TopLeft = 0 -> DotNetGE.Gui.Renderer.GuiTextPlacement
+[unstable] DotNetGE.Gui.Renderer.IGuiCommandSource
+[unstable] DotNetGE.Gui.Renderer.IGuiCommandSource.Append(DotNetGE.Ecs.World, float, System.Collections.Generic.List<DotNetGE.Gui.Renderer.GuiDrawCommand>) -> void
