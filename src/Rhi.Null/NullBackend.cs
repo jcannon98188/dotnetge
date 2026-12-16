@@ -187,7 +187,7 @@ public sealed class NullBackend : IBackend, IAdapterSource
         _queue.Begin(Opcode.CreateRenderPipeline).U64(handle.Value).U64(descriptor.Layout.Value)
             .U64(descriptor.Vertex.Module.Value).Utf8(descriptor.Vertex.EntryPoint)
             .U64(fragment?.Module.Value ?? 0).Utf8(fragment?.EntryPoint)
-            .U32Array(colorFormats).U32((uint)descriptor.DepthFormat).U32((uint)descriptor.Topology)
+            .U32Array(colorFormats).U32((uint)descriptor.DepthFormat).U32((uint)descriptor.Topology).U32((uint)descriptor.Blend)
             .U64Array(strides).U32Array(attributes.ToArray()).Utf8(descriptor.Label).End();
         _pipelineCreatedAt[handle.Value] = _endedFrames;
     }

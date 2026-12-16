@@ -67,7 +67,12 @@ internal class Scene
         pass.End();
         encoder.Finish();
         device.Queue.Submit(encoder);
+        return ReadBack(device, target);
+    }
 
+    /// <summary>Reads the target back as tightly packed Rgba8 rows, the first row at the top, after ending frames until the Backend has the pixels; fails the Case if it never does or the Device reported anything.</summary>
+    protected byte[] ReadBack(Device device, TextureHandle target)
+    {
         var readback = device.Queue.ReadTexture(target, 0);
         for (var frame = 0; frame < 600 && !readback.IsComplete; frame++)
         {
@@ -105,6 +110,9 @@ internal static class Scenes
     /// <summary>The triangle with a red, green and blue corner, so the fragment stage receives interpolated colors, over a dark gray 64 by 64 target.</summary>
     public static readonly Scene ColoredTriangle = new("colored-triangle", "colored_triangle.wgsl", 64, 64, new Rgba(26, 26, 26, 255));
 
+    /// <summary>The 2D Renderer's sprite scene on a 128 by 64 target: see <see cref="SpriteScene"/>.</summary>
+    public static readonly SpriteScene Sprites = new();
+
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
     /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>
@@ -120,7 +128,7 @@ internal static class Scenes
         [Span(MtsdfText, "sharp", 0xFFC040FF, 44), Span(MtsdfText, "any size", 0x80E0FFFF, 18)], 6, 4);
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

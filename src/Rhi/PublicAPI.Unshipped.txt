@@ -95,6 +95,11 @@ DotNetGE.Rhi.BindingKind.Sampler = 4 -> DotNetGE.Rhi.BindingKind
 DotNetGE.Rhi.BindingKind.StorageBuffer = 2 -> DotNetGE.Rhi.BindingKind
 DotNetGE.Rhi.BindingKind.StorageTexture = 6 -> DotNetGE.Rhi.BindingKind
 DotNetGE.Rhi.BindingKind.UniformBuffer = 1 -> DotNetGE.Rhi.BindingKind
+DotNetGE.Rhi.BlendMode
+DotNetGE.Rhi.BlendMode.Additive = 3 -> DotNetGE.Rhi.BlendMode
+DotNetGE.Rhi.BlendMode.Alpha = 1 -> DotNetGE.Rhi.BlendMode
+DotNetGE.Rhi.BlendMode.Opaque = 0 -> DotNetGE.Rhi.BlendMode
+DotNetGE.Rhi.BlendMode.Premultiplied = 2 -> DotNetGE.Rhi.BlendMode
 DotNetGE.Rhi.BufferDescriptor
 DotNetGE.Rhi.BufferDescriptor.BufferDescriptor(ulong, DotNetGE.Rhi.BufferUsage, string?) -> void
 DotNetGE.Rhi.BufferDescriptor.Label.get -> string?
@@ -430,6 +435,8 @@ DotNetGE.Rhi.RenderPassEncoder.SetIndexBuffer(DotNetGE.Rhi.BufferHandle, DotNetG
 DotNetGE.Rhi.RenderPassEncoder.SetPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
 DotNetGE.Rhi.RenderPassEncoder.SetVertexBuffer(uint, DotNetGE.Rhi.BufferHandle, ulong, ulong) -> void
 DotNetGE.Rhi.RenderPipelineDescriptor
+DotNetGE.Rhi.RenderPipelineDescriptor.Blend.get -> DotNetGE.Rhi.BlendMode
+DotNetGE.Rhi.RenderPipelineDescriptor.Blend.init -> void
 DotNetGE.Rhi.RenderPipelineDescriptor.ColorFormats.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.TextureFormat>
 DotNetGE.Rhi.RenderPipelineDescriptor.ColorFormats.init -> void
 DotNetGE.Rhi.RenderPipelineDescriptor.DepthFormat.get -> DotNetGE.Rhi.TextureFormat

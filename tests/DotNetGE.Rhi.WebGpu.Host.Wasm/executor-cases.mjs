@@ -104,11 +104,11 @@ function rig(setup) {
 
 const VERTEX_SHADER = text.encode('@vertex fn vs() -> @builtin(position) vec4<f32> { return vec4<f32>(); }');
 /** The records that build a pipeline: shader, empty layouts and a render pipeline named by `entry`. */
-const pipelineRecords = (entry = 'vs') => [
+const pipelineRecords = (entry = 'vs', blend = 0) => [
   record('CreateShaderModule', handle(1), 3, VERTEX_SHADER, ''),
   record('CreateBindGroupLayout', handle(1), [], ''),
   record('CreatePipelineLayout', handle(1), [handle(1)], ''),
-  record('CreateRenderPipeline', handle(1), handle(1), handle(1), entry, handle(1), 'fs', [3], 0, 1, [16], [0, 4, 0, 0], ''),
+  record('CreateRenderPipeline', handle(1), handle(1), handle(1), entry, handle(1), 'fs', [3], 0, 1, blend, [16], [0, 4, 0, 0], ''),
 ];
 
 // ---- the Cases ----
@@ -212,6 +212,23 @@ add('A_render_pipeline_is_announced_when_the_browser_finishes_creating_it', asyn
   const created = r.device.entries('createRenderPipelineAsync')[0];
   equal(created[1], 'vs', 'the vertex entry point');
   equal(created[2], [{ arrayStride: 16, attributes: [{ format: 'float32x4', offset: 0, shaderLocation: 0 }] }], 'the vertex buffer layout');
+});
+
+add('A_render_pipelines_blend_mode_becomes_the_blend_state_of_its_color_targets', async () => {
+  const expected = [
+    undefined,
+    { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' } },
+    { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' } },
+    { color: { srcFactor: 'src-alpha', dstFactor: 'one', operation: 'add' }, alpha: { srcFactor: 'zero', dstFactor: 'one', operation: 'add' } },
+  ];
+  for (let mode = 0; mode < expected.length; mode++) {
+    const r = rig();
+    r.executor.execute(stream(...pipelineRecords('vs', mode)), new Uint8Array(0));
+    await settle();
+    const targets = r.device.entries('createRenderPipelineAsync')[0][3];
+    equal(targets.length, 1, `blend mode ${mode}: the targets`);
+    equal(targets[0].blend, expected[mode], `blend mode ${mode}: the blend state`);
+  }
 });
 
 add('A_pipeline_the_browser_rejects_is_announced_as_failed_with_its_message', async () => {

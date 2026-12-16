@@ -23,6 +23,15 @@ internal static class Probe
             $"{scene.Name} at ({x}, {y}), {what}: the texel is {actual} but should be {expected} within {tolerance} per channel");
     }
 
+    /// <summary>Like <see cref="Near"/> but looks at the colour channels only, for texels that were blended (what the blend leaves in alpha is not what the Case is about).</summary>
+    public static void NearRgb(byte[] pixels, Scene scene, int x, int y, Rgba expected, double tolerance, string what)
+    {
+        var actual = At(pixels, scene, x, y);
+        Assert.True(
+            Math.Abs(actual.R - expected.R) <= tolerance && Math.Abs(actual.G - expected.G) <= tolerance && Math.Abs(actual.B - expected.B) <= tolerance,
+            $"{scene.Name} at ({x}, {y}), {what}: the texel is {actual} but should be {expected} in red, green and blue within {tolerance} per channel");
+    }
+
     /// <summary>Asserts that the texel is exactly <paramref name="expected"/>.</summary>
     public static void Is(byte[] pixels, Scene scene, int x, int y, Rgba expected, string what)
     {
