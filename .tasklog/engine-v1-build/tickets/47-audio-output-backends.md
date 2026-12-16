@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Audio output Backends
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [13, 27, 45]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T11:19:58Z
 ---
 
 ## Question
