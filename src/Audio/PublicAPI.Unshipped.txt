@@ -11,6 +11,8 @@
 [unstable] DotNetGE.Audio.AudioClipFormat
 [unstable] DotNetGE.Audio.AudioClipFormat.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip
 [unstable] DotNetGE.Audio.AudioClipFormat.Encode(DotNetGE.Audio.AudioClip) -> byte[]
+[unstable] DotNetGE.Audio.AudioClipFormat.FromFlac(System.ReadOnlySpan<byte>) -> byte[]
+[unstable] DotNetGE.Audio.AudioClipFormat.FromVorbis(System.ReadOnlySpan<byte>) -> byte[]
 [unstable] DotNetGE.Audio.AudioClipFormat.FromWav(System.ReadOnlySpan<byte>) -> byte[]
 [unstable] DotNetGE.Audio.AudioClipFormat.Kind = "audio-clip" -> string
 [unstable] DotNetGE.Audio.AudioClipLoader

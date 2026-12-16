@@ -178,4 +178,19 @@ public static class VorbisCases
         var floorZero = VorbisWriter.Pages([packets[0], packets[1], VorbisWriter.Setup(floorType: 0), .. packets.Skip(3)], granules);
         Assert.Throws<AudioDecodeException>(() => VorbisDecoder.Decode(floorZero));
     }
-}
+
+    [Case]
+    public static void An_Ogg_Vorbis_file_bakes_into_a_clip_and_a_Game_can_pack_it_as_it_is()
+    {
+        var ogg = RecordedAudio.Bytes("vorbis-stereo-48000-q3.ogg");
+        var direct = VorbisDecoder.Decode(ogg).Samples.ToArray();
+
+        var baked = AudioClipFormat.Decode(AudioClipFormat.FromVorbis(ogg));
+        var packed = AudioClipFormat.Decode(ogg);
+
+        Assert.SequenceEqual(direct, baked.Samples.ToArray());
+        Assert.SequenceEqual(direct, packed.Samples.ToArray());
+        Assert.Equal(48000, packed.SampleRate);
+        Assert.Equal(24000, packed.FrameCount);
+        AssertWithinTolerance(RecordedAudio.Pcm("vorbis-stereo-48000-q3").AsSpan(0, 2 * 23872), packed.Samples[..(2 * 23872)]);
+    }}

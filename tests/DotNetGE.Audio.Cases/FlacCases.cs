@@ -201,4 +201,18 @@ public static class FlacCases
         Assert.SequenceEqual(Interleave(first), clip.Samples.ToArray());
         Assert.True(oneFrame < both.Length);
     }
-}
+
+    [Case]
+    public static void A_FLAC_file_bakes_into_a_clip_and_a_Game_can_pack_it_as_it_is()
+    {
+        var flac = RecordedAudio.Bytes("flac-stereo-48000-level5.flac");
+        var expected = RecordedAudio.Pcm("flac-stereo-48000-level5");
+
+        var baked = AudioClipFormat.Decode(AudioClipFormat.FromFlac(flac));
+        var packed = AudioClipFormat.Decode(flac);
+
+        Assert.SequenceEqual(expected, baked.Samples.ToArray());
+        Assert.SequenceEqual(expected, packed.Samples.ToArray());
+        Assert.Equal(48000, packed.SampleRate);
+        Assert.Equal(2, packed.Channels);
+    }}
