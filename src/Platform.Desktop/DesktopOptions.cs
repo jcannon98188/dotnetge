@@ -42,4 +42,7 @@ public sealed class DesktopOptions
 
     /// <summary>Whether the user may resize the window.</summary>
     public bool Resizable { get; init; } = true;
+
+    /// <summary>Whether the window opens hidden, for tests and tools that need the native window but no one watching it.</summary>
+    public bool Hidden { get; init; }
 }

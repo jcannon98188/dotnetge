@@ -77,6 +77,35 @@ public sealed unsafe class DesktopLayerTests
     }
 
     [TestMethod]
+    public void The_dummy_video_driver_has_no_native_window_so_the_Surface_names_none()
+    {
+        using var game = new RecordingGame();
+        using var layer = Attach(NewLayer(), game);
+
+        layer.Step();
+
+        Assert.IsTrue(game.Frames[0].Surface.Window.IsNone, "a window of the dummy driver has no handle a Graphics Backend could present into");
+    }
+
+    [TestMethod]
+    public void The_Surface_names_the_native_window_a_Graphics_Backend_presents_into_when_the_driver_has_one()
+    {
+        using var game = new RecordingGame();
+        using var layer = Attach(new DesktopPlatformLayer(new DesktopOptions { Title = "DotNetGE desktop test", InitialWidth = 320, InitialHeight = 200, VideoDriver = null, StorageRoot = _storageRoot, Hidden = true }), game);
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Inconclusive("SKIPPED: only the Win32 window handle is checked here.");
+        }
+
+        layer.Step();
+
+        var window = game.Frames[0].Surface.Window;
+        Assert.AreEqual(SurfaceWindowKind.Win32, window.Kind);
+        Assert.AreNotEqual((nint)0, window.Handle, "the HWND");
+        Assert.AreNotEqual((nint)0, window.Display, "the HINSTANCE the Vulkan surface is created with");
+    }
+
+    [TestMethod]
     public void The_Surface_reports_orientation_and_a_physical_density_when_the_display_has_them()
     {
         using var game = new RecordingGame();

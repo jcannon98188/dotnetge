@@ -337,7 +337,7 @@ public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresen
 
     private void OpenWindow()
     {
-        var flags = Sdl3.SDL_WINDOW_HIGH_PIXEL_DENSITY | (_options.Resizable ? Sdl3.SDL_WINDOW_RESIZABLE : 0UL);
+        var flags = Sdl3.SDL_WINDOW_HIGH_PIXEL_DENSITY | (_options.Resizable ? Sdl3.SDL_WINDOW_RESIZABLE : 0UL) | (_options.Hidden ? Sdl3.SDL_WINDOW_HIDDEN : 0UL);
         fixed (byte* title = Utf8Z(_options.Title))
         {
             _window = Sdl3.SDL_CreateWindow(title, _options.InitialWidth, _options.InitialHeight, flags);
@@ -488,7 +488,54 @@ public sealed unsafe class DesktopPlatformLayer : IPlatformLayer, IStartupPresen
             _surfaceKey = key;
         }
 
-        return new SurfaceDescription(key.Width, key.Height, scale, _generation, orientation, dpi);
+        return new SurfaceDescription(key.Width, key.Height, scale, _generation, orientation, dpi).WithWindow(ReadNativeWindow());
+    }
+
+    /// <summary>The operating system's window under the SDL window, which a Graphics Backend presents into. The dummy driver and any driver without a native handle give none.</summary>
+    private SurfaceWindow ReadNativeWindow()
+    {
+        var properties = Sdl3.SDL_GetWindowProperties(_window);
+        if (properties == 0)
+        {
+            return default;
+        }
+
+        var hwnd = (nint)Pointer(properties, Sdl3.SDL_PROP_WINDOW_WIN32_HWND_POINTER);
+        if (hwnd != 0)
+        {
+            return new SurfaceWindow(SurfaceWindowKind.Win32, (nint)Pointer(properties, Sdl3.SDL_PROP_WINDOW_WIN32_INSTANCE_POINTER), hwnd);
+        }
+
+        var xWindow = Number(properties, Sdl3.SDL_PROP_WINDOW_X11_WINDOW_NUMBER);
+        if (xWindow != 0)
+        {
+            return new SurfaceWindow(SurfaceWindowKind.Xlib, (nint)Pointer(properties, Sdl3.SDL_PROP_WINDOW_X11_DISPLAY_POINTER), (nint)xWindow);
+        }
+
+        var surface = (nint)Pointer(properties, "SDL.window.wayland.surface"u8);
+        if (surface != 0)
+        {
+            return new SurfaceWindow(SurfaceWindowKind.Wayland, (nint)Pointer(properties, "SDL.window.wayland.display"u8), surface);
+        }
+
+        return default;
+    }
+
+    // SDL's property names are NUL-terminated C strings; the generated constants are UTF-8 literals, and a UTF-8 literal in .NET is NUL-terminated in memory.
+    private static void* Pointer(uint properties, ReadOnlySpan<byte> name)
+    {
+        fixed (byte* key = name)
+        {
+            return Sdl3.SDL_GetPointerProperty(properties, key, null);
+        }
+    }
+
+    private static long Number(uint properties, ReadOnlySpan<byte> name)
+    {
+        fixed (byte* key = name)
+        {
+            return Sdl3.SDL_GetNumberProperty(properties, key, 0);
+        }
     }
 
     private static SurfaceOrientation ToOrientation(SDL_DisplayOrientation orientation) => orientation switch
