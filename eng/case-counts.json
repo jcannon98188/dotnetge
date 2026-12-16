@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 33,
+      "expectedCount": 40,
       "hardware": true
     },
     {
@@ -93,6 +93,12 @@
       "host": "tests/DotNetGE.Renderer2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer2D.Cases.Host.Wasm",
       "expectedCount": 33
+    },
+    {
+      "name": "Particles",
+      "host": "tests/DotNetGE.Particles.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Particles.Cases.Host.Wasm",
+      "expectedCount": 37
     },
     {
       "name": "Renderer3D",
