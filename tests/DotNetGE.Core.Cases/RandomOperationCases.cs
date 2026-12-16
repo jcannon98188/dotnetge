@@ -6,7 +6,7 @@ namespace DotNetGE.Core.Cases;
 
 /// <summary>
 /// Random operation sequences run against the ECS and the naive <see cref="ReferenceModel"/> (ADR 0020). CI uses these fixed seeds on every
-/// commit; a failure prints "[profile seed N] step S (operation)". Fresh seeds for the nightly run are the CI ticket's concern.
+/// commit; a failure prints "[profile seed N] step S (operation)". The nightly run adds fresh seeds on top (see FreshSeeds).
 /// </summary>
 public static class RandomOperationCases
 {
@@ -105,6 +105,12 @@ public static class RandomOperationCases
         foreach (var seed in RegressionSeeds)
         {
             RunOne(seed, profile, inspect);
+        }
+
+        // The nightly run salts the seeds (ADR 0027): the same number again, drawn fresh. A failure prints "[profile seed N]", and the Case's rerun command reproduces it.
+        foreach (var seed in FreshSeeds.For(count))
+        {
+            RunOne((long)(seed >> 1), profile, inspect);
         }
     }
 

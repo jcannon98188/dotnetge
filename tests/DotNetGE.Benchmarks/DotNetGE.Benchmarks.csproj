@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The nightly wall-clock benchmarks (ADR 0027): one executable that times a fixed scene of each engine layer ADR 0027 names (ECS iteration, the mixer, 2D physics, GUI layout)
+    and writes the medians as JSON. Run by the `benchmarks` lane of eng/Build in Release, nightly, on the one self-hosted machine; never on a hosted runner and never a merge gate.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Audio\DotNetGE.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\src\Physics2D\DotNetGE.Physics2D.csproj" />
+  </ItemGroup>
+</Project>
