@@ -29,6 +29,22 @@
 [unstable] DotNetGE.Conformance.Rhi.EncoderCases.The_pipelines_attachment_formats_must_match_the_pass() -> void
 [unstable] DotNetGE.Conformance.Rhi.EncoderCases.Vertex_buffers_must_fit_their_slots_usage_and_the_draw() -> void
 [unstable] DotNetGE.Conformance.Rhi.EncoderCases.With_validation_off_commands_are_forwarded_unchecked() -> void
+[unstable] DotNetGE.Conformance.Rhi.FormatCases
+[unstable] DotNetGE.Conformance.Rhi.FormatCases.A_color_and_a_depth_attachment_can_share_a_pass() -> void
+[unstable] DotNetGE.Conformance.Rhi.FormatCases.A_texture_array_reads_back_every_layer_layer_major() -> void
+[unstable] DotNetGE.Conformance.Rhi.FormatCases.Depth24Plus_is_usable_as_a_depth_attachment() -> void
+[unstable] DotNetGE.Conformance.Rhi.FormatCases.Depth32Float_clears_to_the_requested_depth() -> void
+[unstable] DotNetGE.Conformance.Rhi.FormatCases.Every_baseline_color_format_clears_to_its_exact_texel_bytes() -> void
+[unstable] DotNetGE.Conformance.Rhi.FormatCases.Every_baseline_color_format_round_trips_a_texture_write() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.A_buffer_of_the_Baseline_maximum_size_holds_data_at_both_ends() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.A_dispatch_can_use_the_Baseline_maximum_workgroup_count_in_each_dimension() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.A_draw_can_bind_the_Baseline_number_of_vertex_buffers_and_color_attachments() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.A_pipeline_can_use_the_Baseline_bind_group_limits_at_once() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.Eight_color_attachments_clear_independently() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.Every_Limit_a_Device_reports_meets_the_Baseline() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.The_largest_2D_Baseline_texture_can_be_rendered_to() -> void
+[unstable] DotNetGE.Conformance.Rhi.LimitCases.The_largest_Baseline_textures_work() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.A_reused_slot_gets_a_new_generation_so_the_old_handle_never_matches() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.A_stale_handle_is_reported_and_the_reused_slot_is_unaffected() -> void
@@ -47,6 +63,19 @@
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_frames_in_flight_window_is_configurable() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_null_handle_is_reported_by_name() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.The_validation_layer_can_be_switched_off() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_buffer_copy_moves_exactly_the_requested_range() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_clear_fills_every_texel_of_the_attachment() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_draw_covers_the_viewport_with_the_fragment_color() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_dynamic_offset_selects_which_part_of_a_buffer_a_compute_pass_writes() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_later_Queue_write_replaces_an_earlier_one() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_pass_that_draws_nothing_leaves_the_clear_color() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_queue_write_is_visible_to_a_readback_in_the_same_Frame() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_readback_completes_in_a_later_Frame_and_never_at_the_call() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_texture_write_can_target_a_sub_region_of_a_mip_level() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.A_texture_write_with_padded_rows_reads_back_tightly_packed() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.Compute_doubles_and_indexes_a_storage_buffer_and_reads_it_back() -> void
+[unstable] DotNetGE.Conformance.Rhi.ResultCases.LoadOp_Load_keeps_what_an_earlier_pass_wrote() -> void
 [unstable] DotNetGE.Conformance.Rhi.RhiCapabilities
 [unstable] DotNetGE.Conformance.Rhi.RhiCapabilities.ApiSemantics = "rhi.api-semantics" -> string
 [unstable] DotNetGE.Conformance.Rhi.RhiCapabilities.FeaturePrefix = "rhi.feature." -> string
@@ -54,4 +83,5 @@
 [unstable] DotNetGE.Conformance.Rhi.RhiConformance
 [unstable] DotNetGE.Conformance.Rhi.RhiConformance.CapabilitiesFor(DotNetGE.Rhi.BackendCapabilities) -> System.Collections.Generic.IReadOnlyList<string>
 [unstable] DotNetGE.Conformance.Rhi.RhiConformance.Run(string[], System.Func<DotNetGE.Rhi.IBackend>, System.IO.TextWriter) -> int
+[unstable] DotNetGE.Conformance.Rhi.RhiConformance.RunWithoutBackend(string[], System.IO.TextWriter) -> int
 [unstable] DotNetGE.Conformance.Rhi.RhiConformance.Use(System.Func<DotNetGE.Rhi.IBackend>) -> void

@@ -1,6 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DotNetGEAllowNativeLibraryLoad>true</DotNetGEAllowNativeLibraryLoad>
+    <DotNetGEExemptionReason>Vulkan Backend: loads the Vulkan loader library (ADR 0008, ADR 0033).</DotNetGEExemptionReason>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\Bindings.Vulkan\DotNetGE.Bindings.Vulkan.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Rhi.Vulkan.Tests" />
   </ItemGroup>
 </Project>

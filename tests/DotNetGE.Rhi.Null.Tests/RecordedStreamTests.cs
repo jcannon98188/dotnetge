@@ -333,6 +333,21 @@ public sealed class RecordedStreamTests
     }
 
     [TestMethod]
+    public void A_spirv_blob_without_the_spirv_magic_or_a_whole_number_of_words_is_rejected_by_name()
+    {
+        var (device, _) = NewDevice(new NullBackendOptions { ShaderFormat = ShaderFormat.SpirV });
+
+        var notSpirv = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }));
+        var ragged = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, new byte[] { 3, 2, 35, 7, 0, 0 }));
+        var valid = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, new byte[] { 3, 2, 35, 7, 0, 0, 1, 0 }));
+
+        Assert.IsTrue(notSpirv.IsNull);
+        Assert.IsTrue(ragged.IsNull);
+        Assert.IsFalse(valid.IsNull);
+        CollectionAssert.AreEqual(new[] { "InvalidShaderModule", "InvalidShaderModule" }, device.TakeDiagnostics().Select(d => d.Name).ToArray());
+    }
+
+    [TestMethod]
     public void A_backend_without_a_swapchain_cannot_present_and_says_so()
     {
         var (device, _) = NewDevice();

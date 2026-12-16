@@ -1,0 +1,40 @@
+; The compute shader of the RHI Conformance Suite's result Cases. Assemble with
+;   spirv-as --target-env vulkan1.3 Compute.spvasm -o Compute.spv      (and check with: spirv-val --target-env vulkan1.3 Compute.spv)
+; Entry point "main", workgroup size 8, one read-write storage buffer at group 0 binding 0 holding u32 values:
+;   data[i] = data[i] * 2 + i     for i = global invocation id x
+; Reading the old value proves the buffer's contents arrived (a Queue write); the "+ i" proves each invocation ran.
+               OpCapability Shader
+               OpMemoryModel Logical GLSL450
+               OpEntryPoint GLCompute %main "main" %gl_GlobalInvocationID %data_var
+               OpExecutionMode %main LocalSize 8 1 1
+               OpDecorate %gl_GlobalInvocationID BuiltIn GlobalInvocationId
+               OpDecorate %runtime_array ArrayStride 4
+               OpMemberDecorate %Data 0 Offset 0
+               OpDecorate %Data Block
+               OpDecorate %data_var DescriptorSet 0
+               OpDecorate %data_var Binding 0
+       %void = OpTypeVoid
+         %fn = OpTypeFunction %void
+       %uint = OpTypeInt 32 0
+        %int = OpTypeInt 32 1
+     %v3uint = OpTypeVector %uint 3
+  %ptr_in_v3 = OpTypePointer Input %v3uint
+%gl_GlobalInvocationID = OpVariable %ptr_in_v3 Input
+%runtime_array = OpTypeRuntimeArray %uint
+       %Data = OpTypeStruct %runtime_array
+%ptr_sb_Data = OpTypePointer StorageBuffer %Data
+   %data_var = OpVariable %ptr_sb_Data StorageBuffer
+%ptr_sb_uint = OpTypePointer StorageBuffer %uint
+      %int_0 = OpConstant %int 0
+     %uint_2 = OpConstant %uint 2
+       %main = OpFunction %void None %fn
+      %entry = OpLabel
+       %gid3 = OpLoad %v3uint %gl_GlobalInvocationID
+        %gid = OpCompositeExtract %uint %gid3 0
+          %p = OpAccessChain %ptr_sb_uint %data_var %int_0 %gid
+          %v = OpLoad %uint %p
+         %v2 = OpIMul %uint %v %uint_2
+          %r = OpIAdd %uint %v2 %gid
+               OpStore %p %r
+               OpReturn
+               OpFunctionEnd
