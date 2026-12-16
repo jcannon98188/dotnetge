@@ -91,6 +91,11 @@ internal sealed class RigidBody
 
     public Quaternion Rotation;
 
+    /// <summary>The centre of mass and rotation at the start of the step, kept for continuous collision.</summary>
+    public Vector3 StartPosition;
+
+    public Quaternion StartRotation;
+
     public Vector3 LinearVelocity;
 
     public Vector3 AngularVelocity;

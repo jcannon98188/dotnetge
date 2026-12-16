@@ -201,9 +201,6 @@ internal sealed partial class PhysicsWorld3D
         }
     }
 
-    private void ContinuousCollision(float dt)
-    {
-    }
 }
 
 /// <summary>A constraint between two bodies other than a contact.</summary>

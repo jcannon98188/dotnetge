@@ -317,8 +317,9 @@ internal sealed partial class PhysicsWorld3D
                 return true;
             }
 
-            // Re-measure the depth along the face normal.
-            var depth = Jm.Dot(_manifold.PointsA[0] - _manifold.PointsB[0], normal);
+            // Re-measure along the face normal: the deepest point of the shape in that direction against the plane of the triangle, as if the edge were not there.
+            var deepest = xc.Apply(convex.SupportFull(xc.RotateInverse(normal), Simd));
+            var depth = Jm.Dot(deepest - _manifold.PointsB[0], normal);
             if (depth < -Settings.SpeculativeContactDistance)
             {
                 return false;
@@ -327,6 +328,8 @@ internal sealed partial class PhysicsWorld3D
             _manifold.Normal = normal;
             _manifold.Depth = depth;
             _manifold.Count = 1;
+            _manifold.PointsA[0] = deepest;
+            _manifold.PointsB[0] = deepest - (normal * depth);
             return true;
         }
 

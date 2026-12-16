@@ -130,6 +130,8 @@ internal sealed partial class PhysicsWorld3D
         {
             if (b.IsAwake && b.Type != BodyType.Static)
             {
+                b.StartPosition = b.Position;
+                b.StartRotation = b.Rotation;
                 Integrate(b, dt);
             }
         }

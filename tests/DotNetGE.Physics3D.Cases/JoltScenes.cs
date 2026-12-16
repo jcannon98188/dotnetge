@@ -211,6 +211,18 @@ public static class JoltSceneCases
         Run("slider", s, "step-joint");
     }
 
+    [Case(Name = "jolt-scene-ccd")]
+    public static void ContinuousAgainstThinWall()
+    {
+        var s = new SceneRun { Steps = 30 };
+        s.Add("wall", BodyType.Static, new BoxShape3D(new Vector3(0.05f, 5f, 5f)), new Vector3(0f, 5f, 0f), Quaternion.Identity);
+        var ball = s.Add("ball", BodyType.Dynamic, new SphereShape3D(0.1f), new Vector3(-10f, 5f, 0f), Quaternion.Identity);
+        ball.LinearVelocity = new Vector3(400f, 0f, 0f);
+        ball.GravityScale = 0f;
+        ball.Bullet = true;
+        Run("ccd", s, "step");
+    }
+
     [Case(Name = "jolt-scene-fixed")]
     public static void Fixed()
     {
@@ -231,7 +243,6 @@ public static class JoltSceneCases
     private static void Run(string scene, SceneRun s, string tolerance, int settledFrom = int.MaxValue)
     {
         var rows = Load(scene);
-        if (Environment.GetEnvironmentVariable("JOLT_REPORT") == "1") { Report(scene, s, rows); return; }
         var position = Jolt.Tolerance(tolerance + "-position-m");
         var rotation = Jolt.Tolerance(tolerance + "-rotation");
         var velocity = Jolt.Tolerance(tolerance + "-velocity");
@@ -264,29 +275,6 @@ public static class JoltSceneCases
                 Assert.Equal(row.Active, body.IsAwake, where + ": awake");
             }
         }
-    }
-
-    private static void Report(string scene, SceneRun s, List<StepRow> rows)
-    {
-        float mp = 0, mr = 0, mv = 0; var awakeDiff = "";
-        for (var step = 1; step <= s.Steps; step++)
-        {
-            s.BeforeStep?.Invoke(step);
-            s.World.Step(SceneRun.Dt);
-            foreach (var row in rows)
-            {
-                if (row.Step != step) continue;
-                var b = s.Bodies[row.Name];
-                var sign = Quaternion.Dot(b.Rotation, row.Rotation) < 0 ? -1f : 1f;
-                var q = new Quaternion(sign * b.Rotation.X, sign * b.Rotation.Y, sign * b.Rotation.Z, sign * b.Rotation.W);
-                mp = MathF.Max(mp, (b.Origin - row.Position).Length());
-                mr = MathF.Max(mr, MathF.Max(MathF.Max(MathF.Abs(q.X - row.Rotation.X), MathF.Abs(q.Y - row.Rotation.Y)), MathF.Max(MathF.Abs(q.Z - row.Rotation.Z), MathF.Abs(q.W - row.Rotation.W))));
-                mv = MathF.Max(mv, MathF.Max((b.LinearVelocity - row.Linear).Length(), (b.AngularVelocity - row.Angular).Length()));
-                if (Environment.GetEnvironmentVariable("JOLT_VERBOSE") == "1") Console.Error.WriteLine("ROW " + scene + " " + step + " " + row.Name + " dpos " + (b.Origin - row.Position) + " jolt " + row.Position + " rot " + b.Rotation + " vs " + row.Rotation + " v " + b.LinearVelocity + " vs " + row.Linear);
-                if (b.IsAwake != row.Active) awakeDiff += " " + step + row.Name;
-            }
-        }
-        Console.Error.WriteLine("REPORT " + scene + " pos " + mp + " rot " + mr + " vel " + mv + " awake-diff" + awakeDiff);
     }
 
     private static List<StepRow> Load(string scene)
