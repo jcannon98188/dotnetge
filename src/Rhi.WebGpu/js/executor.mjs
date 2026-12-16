@@ -21,6 +21,9 @@ const BLEND_STATES = [
 const LOAD_OPS =[undefined, 'load', 'clear'];
 const STORE_OPS = [undefined, 'store', 'discard'];
 const WGSL = 3;
+// The WebGPU texture usage bits the canvas context is configured with (the RHI's TextureUsage flags are WebGPU's own).
+const TEXTURE_COPY_SRC = 1;
+const TEXTURE_RENDER_ATTACHMENT = 16;
 const TWO_32 = 4294967296;
 
 /** The slot of a handle carried inside a u64 array (a Number, exact below 2^53): the low word. */
@@ -57,9 +60,11 @@ function bindingLayout(entry) {
  * @param {GPUDevice} o.device
  * @param {(record: Uint8Array) => void} o.post   Appends one Completion Record to the completion ring.
  * @param {() => void} [o.onIdle]   Called whenever the last outstanding asynchronous operation resolves.
+ * @param {HTMLCanvasElement|OffscreenCanvas} [o.canvas]   The canvas the Game presents to (ADR 0021): the executor sizes it and configures its WebGPU context from the stream's
+ *   ConfigureSurface records, and takes the Frame's backbuffer from the context at BindBackbuffer. Without one, a stream that presents is reported as an error.
  * @returns {{execute: (stream: Uint8Array, arena: Uint8Array) => void, readonly pending: number}}
  */
-export function createExecutor({ device, post, onIdle = () => {} }) {
+export function createExecutor({ device, post, onIdle = () => {}, canvas = null }) {
   const queue = device.queue;
   const buffers = [];
   const textures = [];
@@ -75,6 +80,8 @@ export function createExecutor({ device, post, onIdle = () => {} }) {
   let pass = null;
   let passKind = 0;
   let fatal = null;
+  let context = null;
+  let configured = false;
 
   const begin = () => { pending++; };
   const end = () => { if (--pending === 0) onIdle(); };
@@ -151,7 +158,8 @@ export function createExecutor({ device, post, onIdle = () => {} }) {
       const texture = device.createTexture({ size: [width, height, depthOrLayers], mipLevelCount: mips, format: TEXTURE_FORMATS[format], usage: textureUsage(usage), label: label(name) });
       textures[slot] = Object.assign(texture, { rhiWidth: width, rhiHeight: height, rhiLayers: depthOrLayers, rhiTexel: BYTES_PER_TEXEL[format] });
     },
-    DestroyTexture(slot) { textures[slot]?.destroy(); textures[slot] = undefined; },
+    // A backbuffer belongs to the canvas, which makes the next one itself: its handle is dropped, the texture is not destroyed.
+    DestroyTexture(slot) { if (!textures[slot]?.rhiBackbuffer) textures[slot]?.destroy(); textures[slot] = undefined; },
     CreateSampler(slot, u, v, w, mag, min, mip, name) {
       samplers[slot] = device.createSampler({
         addressModeU: ADDRESS_MODES[u], addressModeV: ADDRESS_MODES[v], addressModeW: ADDRESS_MODES[w],
@@ -236,6 +244,26 @@ export function createExecutor({ device, post, onIdle = () => {} }) {
           return result;
         },
       );
+    },
+    // Presentation (ADR 0021, ADR 0033). A zero size is a surface the platform lost: the context is dropped quietly (once) and the next size brings it back.
+    ConfigureSurface(width, height, format, generation) {
+      if (canvas === null) throw new Error('ConfigureSurface: this executor has no canvas to present to.');
+      if (width === 0 || height === 0) {
+        if (configured) context.unconfigure();
+        configured = false;
+        return;
+      }
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      context ??= canvas.getContext('webgpu');
+      if (context === null) throw new Error('ConfigureSurface: the canvas has no WebGPU context (it already has another kind).');
+      context.configure({ device, format: TEXTURE_FORMATS[format], usage: TEXTURE_COPY_SRC | TEXTURE_RENDER_ATTACHMENT, alphaMode: 'opaque' });
+      configured = true;
+    },
+    BindBackbuffer(slot) {
+      if (!configured) throw new Error('BindBackbuffer: no surface is configured, so there is no backbuffer.');
+      const texture = context.getCurrentTexture();
+      textures[slot] = Object.assign(texture, { rhiWidth: texture.width, rhiHeight: texture.height, rhiLayers: 1, rhiTexel: 4, rhiBackbuffer: true });
     },
     EndFrame(frame) {
       flushEncoder();

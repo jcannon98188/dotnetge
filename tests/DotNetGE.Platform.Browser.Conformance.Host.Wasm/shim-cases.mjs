@@ -159,6 +159,101 @@ export async function runShimCases({ runtimeUrl, log, args, canvas: _unused }) {
     } finally { shim.stop(); s.dispose(); }
   });
 
+  add('A_Shim_with_no_graphics_and_no_audio_hands_the_host_neither_and_sizes_the_canvas_itself', async () => {
+    const s = stage();
+    globalThis.__stubHost = { received: [], reply: null };
+    const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'same-thread', hostUrl: '/t/stub-host.mjs' });
+    try {
+      await shim.ready;
+      const init = globalThis.__stubHost.received[0];
+      equal(['graphics' in init, 'audio' in init], [false, false], 'the init message carries neither');
+      equal(s.canvas.width, init.surface.width, 'the Shim sized the canvas');
+      if (shim.audio() !== null) throw new Error('an audio engine was made');
+    } finally { shim.stop(); s.dispose(); }
+  });
+
+  add('A_Shim_with_graphics_hands_its_canvas_to_the_host_on_this_thread_and_leaves_its_size_to_the_Surface', async () => {
+    const s = stage();
+    globalThis.__stubHost = { received: [], reply: null };
+    const before = [s.canvas.width, s.canvas.height];
+    const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'same-thread', hostUrl: '/t/stub-host.mjs', graphics: true, webgpuModuleUrl: '/gpu/worker-extension.mjs' });
+    try {
+      await shim.ready;
+      const init = globalThis.__stubHost.received[0];
+      if (init.graphics?.canvas !== s.canvas) throw new Error('the init message does not carry the page canvas');
+      equal(init.graphics.module.endsWith('/gpu/worker-extension.mjs'), true, 'the module of the WebGPU package');
+      equal([s.canvas.width, s.canvas.height], before, 'the Shim did not size a canvas the executor sizes');
+      const resized = globalThis.__stubHost.received.length;
+      s.canvas.style.width = '320px';
+      await until(() => globalThis.__stubHost.received.length > resized, 'a Surface message');
+      equal([s.canvas.width, s.canvas.height], before, 'nor after a resize');
+      equal(decodeLifecycle(globalThis.__stubHost.received.at(-1)).width, Math.round(320 * (window.devicePixelRatio || 1)), 'the resize is a Surface message');
+    } finally { shim.stop(); s.dispose(); }
+  });
+
+  add('A_Shim_with_graphics_in_a_Web_Worker_transfers_the_canvas_as_an_OffscreenCanvas', async () => {
+    const s = stage();
+    document.title = '';
+    const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'worker', workerUrl: '/t/stub-worker.mjs', graphics: true, webgpuModuleUrl: '/gpu/worker-extension.mjs' });
+    try {
+      await shim.ready;
+      const dpr = window.devicePixelRatio || 1;
+      await until(() => document.title.startsWith('graphics:'), 'the worker to report what it was handed');
+      equal(document.title, `graphics:true;audio:none;surface:${Math.round(640 * dpr)}x${Math.round(360 * dpr)}`, 'what the worker was handed');
+      // The canvas has been transferred, so setting its size would throw: a resize must still be a plain Surface message.
+      s.canvas.style.width = '320px';
+      await wait(100);
+      if (shim.placement() !== 'worker') throw new Error('not in a worker');
+    } finally { shim.stop(); s.dispose(); }
+  });
+
+  add('A_Shim_with_audio_runs_the_engine_here_and_hands_the_host_a_port_to_it', async () => {
+    const s = stage();
+    document.title = '';
+    const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'worker', workerUrl: '/t/stub-worker.mjs', audio: true, audioModuleUrl: '/audio/worker-extension.mjs' });
+    try {
+      await shim.ready;
+      await until(() => document.title.startsWith('graphics:'), 'the worker to report what it was handed');
+      equal(document.title.split(';').slice(0, 2), ['graphics:none', 'audio:true'], 'the worker was handed a MessagePort');
+      if (shim.audio() === null) throw new Error('the page has no audio engine host');
+    } finally { shim.stop(); s.dispose(); }
+  });
+
+  add('A_change_of_the_device_pixel_ratio_is_a_new_Surface_even_though_the_canvas_layout_did_not_change', async () => {
+    const s = stage();
+    globalThis.__stubHost = { received: [], reply: null };
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+    const realMatchMedia = window.matchMedia;
+    const queries = [];
+    let ratio = 1;
+    window.matchMedia = (text) => {
+      const listeners = new Set();
+      const query = { text, addEventListener: (_, l) => listeners.add(l), removeEventListener: (_, l) => listeners.delete(l), fire: () => [...listeners].forEach((l) => l()) };
+      queries.push(query);
+      return query;
+    };
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => ratio });
+    try {
+      const shim = createShim({ canvas: s.canvas, runtimeUrl, placement: 'same-thread', hostUrl: '/t/stub-host.mjs' });
+      try {
+        await shim.ready;
+        equal(queries.map((q) => q.text), ['(resolution: 1dppx)'], 'the watch for the current ratio');
+        const before = globalThis.__stubHost.received.length;
+        ratio = 2;
+        queries[0].fire();
+        const surface = decodeLifecycle(globalThis.__stubHost.received.at(-1));
+        equal(globalThis.__stubHost.received.length, before + 1, 'one Surface message');
+        equal([surface.type, surface.width, surface.height, surface.scale], ['surface', 1280, 720, 2], 'the Surface at the new ratio');
+        equal(s.canvas.width, 1280, 'the canvas follows the ratio');
+        equal(queries.map((q) => q.text), ['(resolution: 1dppx)', '(resolution: 2dppx)'], 'the watch is made again for the new ratio');
+      } finally { shim.stop(); }
+    } finally {
+      window.matchMedia = realMatchMedia;
+      if (descriptor) Object.defineProperty(window, 'devicePixelRatio', descriptor); else delete window.devicePixelRatio;
+      s.dispose();
+    }
+  });
+
   add('The_Shim_reports_the_linear_memory_the_host_announces_and_keeps_the_high_water_mark', async () => {
     const s = stage();
     globalThis.__stubHost = { received: [], reply: null };

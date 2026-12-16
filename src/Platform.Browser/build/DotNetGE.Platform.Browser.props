@@ -19,5 +19,9 @@
     <DotNetGEBrowserJsDir Condition="'$(DotNetGEBrowserJsDir)' == ''">$(_DotNetGEBrowserRoot)dotnetge-browser\</DotNetGEBrowserJsDir>
     <DotNetGEBrowserLauncherDir Condition="'$(DotNetGEBrowserLauncherDir)' == '' and Exists('$(_DotNetGEBrowserRoot)launcher')">$(_DotNetGEBrowserRoot)launcher\</DotNetGEBrowserLauncherDir>
     <DotNetGEBrowserLauncherDir Condition="'$(DotNetGEBrowserLauncherDir)' == ''">$(_DotNetGEBrowserRoot)dotnetge-browser\launcher\</DotNetGEBrowserLauncherDir>
+    <!-- Where the WebGPU and WebAudio packages' modules live (the source tree of the repo, or set the property to the dotnetge-webgpu / dotnetge-audio folder of the package):
+         a Launcher that references the Backend gets its module published as dotnetge-webgpu/ or dotnetge-audio/ beside dotnetge-browser/, which is where the Shim looks. -->
+    <DotNetGEWebGpuJsDir Condition="'$(DotNetGEWebGpuJsDir)' == '' and Exists('$(_DotNetGEBrowserRoot)..\Rhi.WebGpu\js')">$(_DotNetGEBrowserRoot)..\Rhi.WebGpu\js\</DotNetGEWebGpuJsDir>
+    <DotNetGEWebAudioJsDir Condition="'$(DotNetGEWebAudioJsDir)' == '' and Exists('$(_DotNetGEBrowserRoot)..\Audio.Browser\js')">$(_DotNetGEBrowserRoot)..\Audio.Browser\js\</DotNetGEWebAudioJsDir>
   </PropertyGroup>
 </Project>

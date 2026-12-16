@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The browser Launcher whose Game draws to the page's canvas and is heard (ADR 0006, ADR 0021, ADR 0025, ADR 0033), which the browser lane of eng/Build publishes with Mono AOT and drives in
+    headless Chromium: the Graphics Service over the WebGPU Backend, the 2D, 3D and GUI Renderers drawing into its backbuffer, and the Audio Service over the WebAudio Backend. The assets are baked in
+    memory at start by the Content Build, so the Launcher carries no content folder. Not in DotNetGE.slnx: a plain build never needs the browser-wasm runtime pack, and publishing needs the wasm-tools
+    workload.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>
+    <TextureCompression>None</TextureCompression>
+  </PropertyGroup>
+  <Import Project="..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.props" />
+  <!-- The Game bakes real PNGs and a real glTF model: the helpers that write them and keep an in-memory content folder are the Content and Graphics Cases' own files. -->
+  <ItemGroup>
+    <Compile Include="..\DotNetGE.Content.Cases\PngWriter.cs" Link="Shared\PngWriter.cs" />
+    <Compile Include="..\DotNetGE.Content.Cases\MemoryFiles.cs" Link="Shared\MemoryFiles.cs" />
+    <Compile Include="..\DotNetGE.Content.Cases\GltfModels.cs" Link="Shared\GltfModels.cs" />
+    <Compile Include="..\DotNetGE.Graphics.Cases\BakedSprites.cs" Link="Shared\BakedSprites.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="TextureCompression" />
+    <ProjectReference Include="..\..\src\Audio\DotNetGE.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Audio.Browser\DotNetGE.Audio.Browser.csproj" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\EngineShaders\DotNetGE.EngineShaders.csproj" />
+    <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
+    <ProjectReference Include="..\..\src\Renderer3D\DotNetGE.Renderer3D.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.WebGpu\DotNetGE.Rhi.WebGpu.csproj" />
+    <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
+    <ProjectReference Include="..\..\src\Launcher.Generators\DotNetGE.Launcher.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Import Project="..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.targets" />
+</Project>

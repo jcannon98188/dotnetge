@@ -30,7 +30,7 @@ public sealed record WebGpuBackendOptions
 /// as Completion Records that this Backend drains at Frame start.
 /// </summary>
 [UnstableApi]
-public sealed class WebGpuBackend : IBackend
+public sealed class WebGpuBackend : IBackend, IPresentingBackend
 {
     private readonly IGpuExecutor _executor;
     private readonly WebGpuBackendOptions _options;
@@ -45,6 +45,7 @@ public sealed class WebGpuBackend : IBackend
     private byte[] _completions = new byte[16 * 1024];
     private uint _nextRequestId = 1;
     private ulong _completedFrames;
+    private SurfaceTarget? _surface;
 
     /// <summary>Creates the Backend over an executor.</summary>
     public WebGpuBackend(IGpuExecutor executor, WebGpuBackendOptions? options = null)
@@ -69,6 +70,35 @@ public sealed class WebGpuBackend : IBackend
 
     /// <summary>The reason the device was lost, or null while it is not.</summary>
     public string? DeviceLostReason { get; private set; }
+
+    /// <inheritdoc />
+    public TextureFormat SurfaceFormat => TextureFormat.Bgra8Unorm;
+
+    /// <inheritdoc />
+    public SurfaceStatus ConfigureSurface(SurfaceTarget? target)
+    {
+        // Only a canvas with a size can be presented to; anything else drops the configuration (told to the executor once, so a lost surface and a missing one cost the same).
+        var presentable = target is { Window.Kind: NativeWindowKind.Canvas, Width: > 0, Height: > 0 } ? target : null;
+        if (presentable == _surface)
+        {
+            return _surface is null ? SurfaceStatus.Unavailable : SurfaceStatus.Ready;
+        }
+
+        _surface = presentable;
+        _queue.ConfigureSurface(presentable?.Width ?? 0, presentable?.Height ?? 0, (uint)SurfaceFormat, presentable?.Generation ?? 0);
+        return presentable is null ? SurfaceStatus.Unavailable : SurfaceStatus.Ready;
+    }
+
+    /// <inheritdoc />
+    public bool TryAcquireBackbuffer(out uint width, out uint height)
+    {
+        // The executor takes the texture from the canvas when it replays BindBackbuffer, so acquiring is knowing the canvas is configured and how big it is.
+        (width, height) = _surface is { } surface ? (surface.Width, surface.Height) : (0u, 0u);
+        return _surface is not null;
+    }
+
+    /// <inheritdoc />
+    public void BindBackbuffer(TextureHandle backbuffer) => _queue.BindBackbuffer(backbuffer.Value);
 
     /// <inheritdoc />
     public void CreateBuffer(BufferHandle handle, BufferDescriptor descriptor) =>

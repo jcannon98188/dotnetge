@@ -1,6 +1,7 @@
 <Project>
   <!--
-    What publishing a browser Launcher adds to its output (ADR 0006, ADR 0022): the page and boot module, the Shim and Worker Host modules, and the Boot Manifest
+    What publishing a browser Launcher adds to its output (ADR 0006, ADR 0022): the page and boot module, the Shim and Worker Host modules, the WebGPU and WebAudio
+    modules of the Backends the Launcher references (dotnetge-webgpu/ and dotnetge-audio/), and the Boot Manifest
     the Requirements generator computed, written next to the application as dotnetge.boot-manifest.json. Publish with
     `dotnet publish -c Release -o <dir>`; the static site to deploy is <dir>/wwwroot.
 
@@ -36,11 +37,19 @@
       <_DotNetGEWwwroot>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))wwwroot\</_DotNetGEWwwroot>
     </PropertyGroup>
     <ItemGroup>
+      <_DotNetGEWebGpuReference Include="@(ProjectReference)" Condition="'%(Filename)' == 'DotNetGE.Rhi.WebGpu'" />
+      <_DotNetGEWebGpuReference Include="@(PackageReference)" Condition="'%(Identity)' == 'DotNetGE.Rhi.WebGpu'" />
+      <_DotNetGEWebAudioReference Include="@(ProjectReference)" Condition="'%(Filename)' == 'DotNetGE.Audio.Browser'" />
+      <_DotNetGEWebAudioReference Include="@(PackageReference)" Condition="'%(Identity)' == 'DotNetGE.Audio.Browser'" />
+      <_DotNetGEWebGpuModule Include="$(DotNetGEWebGpuJsDir)*.mjs" Condition="'@(_DotNetGEWebGpuReference)' != '' and '$(DotNetGEWebGpuJsDir)' != ''" />
+      <_DotNetGEWebAudioModule Include="$(DotNetGEWebAudioJsDir)*.mjs" Condition="'@(_DotNetGEWebAudioReference)' != '' and '$(DotNetGEWebAudioJsDir)' != ''" />
       <_DotNetGEShimModule Include="$(DotNetGEBrowserJsDir)*.mjs" />
       <_DotNetGEPageFile Include="$(DotNetGEBrowserLauncherDir)dotnetge-boot.mjs" />
       <_DotNetGEPageFile Include="$(DotNetGEBrowserLauncherDir)index.html" Condition="!Exists('$(MSBuildProjectDirectory)\wwwroot\index.html')" />
     </ItemGroup>
     <Copy SourceFiles="@(_DotNetGEShimModule)" DestinationFolder="$(_DotNetGEWwwroot)dotnetge-browser" />
+    <Copy SourceFiles="@(_DotNetGEWebGpuModule)" DestinationFolder="$(_DotNetGEWwwroot)dotnetge-webgpu" />
+    <Copy SourceFiles="@(_DotNetGEWebAudioModule)" DestinationFolder="$(_DotNetGEWwwroot)dotnetge-audio" />
     <Copy SourceFiles="@(_DotNetGEPageFile)" DestinationFolder="$(_DotNetGEWwwroot)" />
     <DotNetGEWriteBootManifest AssemblyPath="@(IntermediateAssembly->'%(FullPath)')" OutputFile="$(_DotNetGEWwwroot)dotnetge.boot-manifest.json">
       <Output TaskParameter="Written" PropertyName="_DotNetGEBootManifestWritten" />

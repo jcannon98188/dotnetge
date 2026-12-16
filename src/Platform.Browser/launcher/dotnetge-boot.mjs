@@ -17,15 +17,31 @@ export async function loadBootManifest(base = here) {
   return response.text();
 }
 
+/** Whether the published application carries the JavaScript module `path` (relative to the application), which a Launcher gets by linking the package that ships it. */
+async function hasModule(path) {
+  try {
+    return (await fetch(new URL(path, here), { method: 'HEAD', cache: 'no-store' })).ok;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Starts the Game on `canvas`. Takes the options of `createShim` (`appArgs`, `placement`, `storageName`, `onMemory`, ...) and fills in the runtime URL and the
- * Boot Manifest of this application. Returns the Shim; `shim.ready` settles when the Game runs or rejects with a Start-up Failure that is already on the page.
+ * Starts the Game on `canvas`. Takes the options of `createShim` (`appArgs`, `placement`, `storageName`, `onMemory`, ...) and fills in the runtime URL, the
+ * Boot Manifest of this application and the browser modules it carries: a Launcher with the WebGPU Backend has its Frames presented to the canvas (`graphics`), and one
+ * with the WebAudio Backend is heard (`audio`). Returns the Shim; `shim.ready` settles when the Game runs or rejects with a Start-up Failure that is already on the page.
  */
 export async function start({ canvas, ...options }) {
   const bootManifest = await loadBootManifest();
+  const [graphics, audio] = await Promise.all([
+    bootManifest === undefined ? false : hasModule('dotnetge-webgpu/worker-extension.mjs'),
+    hasModule('dotnetge-audio/worker-extension.mjs'),
+  ]);
   return createShim({
     runtimeUrl: new URL('_framework/dotnet.js', here).href,
     ...(bootManifest === undefined ? {} : { bootManifest }),
+    graphics,
+    audio,
     ...options,
     canvas,
   });

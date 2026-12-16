@@ -10,6 +10,7 @@ import {
 } from '../../src/Audio.Browser/js/audio-protocol.mjs';
 import { createAudioEngine, watchGestures } from '../../src/Audio.Browser/js/audio-engine.mjs';
 import { attachEngine, createInbox, createSameThreadBridge, createWorkerBridge, moduleImports } from '../../src/Audio.Browser/js/audio-host.mjs';
+import { attachPageAudio, createAudioImports } from '../../src/Audio.Browser/js/worker-extension.mjs';
 import { FakeAudioContext, FakeEventTarget, createFakePorts } from './fake-audio.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -444,6 +445,31 @@ add('The_gesture_watch_of_the_page_unlocks_the_current_engine_and_a_page_with_no
   equal(0, target.count(), 'the watch ended');
   bridge.open(2);
   equal(0, bridge.drain(new Uint8Array(24)), 'an engine on a running context has nothing to report');
+});
+
+add('The_page_audio_module_carries_a_Games_calls_over_a_real_message_channel_to_an_engine_on_the_page_and_its_completions_back', async () => {
+  class SuspendedContext extends FakeAudioContext { constructor() { super({ state: 'suspended' }); } }
+  const target = new FakeEventTarget();
+  const errors = [];
+  const page = attachPageAudio({ gestureTarget: target, onError: (m) => errors.push(m), AudioContextClass: SuspendedContext });
+  try {
+    const imports = createAudioImports({ port: page.port });
+    equal(['close', 'drain', 'open', 'send'], Object.keys(imports).sort(), 'the functions the Backend imports');
+    imports.open(2);
+    const buffer = new Uint8Array(96);
+    const arrived = async () => { for (let i = 0; i < 50; i++) { await new Promise((r) => setTimeout(r, 2)); const n = imports.drain(buffer); if (n > 0) return n; } return 0; };
+    equal(24, await arrived(), 'the lock record crossed the channel');
+    equal({ kind: 1, value: 1, voice: 0n, frame: 0 }, decodeCompletion(buffer), 'the Audio Lock');
+    imports.send(encodeAddClip(0, 1, 48000, Int16Array.of(1, 2, 3)));
+    for (let i = 0; i < 50 && page.host.engine.clipCount === 0; i++) await new Promise((r) => setTimeout(r, 2));
+    equal(1, page.host.engine.clipCount, 'the clip reached the engine on the page');
+    target.dispatch('click');
+    equal(24, await arrived(), 'the gesture on the page lifted the lock and said so');
+    equal(0, decodeCompletion(buffer).value, 'unlocked');
+    equal([], errors, 'errors');
+  } finally {
+    page.dispose();
+  }
 });
 
 /**

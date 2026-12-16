@@ -1324,6 +1324,7 @@ DotNetGE.Localisation.StringKey.operator ==(DotNetGE.Localisation.StringKey, Dot
 [unstable] DotNetGE.Hosting.SurfaceDescription.Window.get -> DotNetGE.Hosting.SurfaceWindow
 [unstable] DotNetGE.Hosting.SurfaceDescription.WithWindow(DotNetGE.Hosting.SurfaceWindow) -> DotNetGE.Hosting.SurfaceDescription
 [unstable] DotNetGE.Hosting.SurfaceWindowKind
+[unstable] DotNetGE.Hosting.SurfaceWindowKind.Canvas = 4 -> DotNetGE.Hosting.SurfaceWindowKind
 [unstable] DotNetGE.Hosting.SurfaceWindowKind.None = 0 -> DotNetGE.Hosting.SurfaceWindowKind
 [unstable] DotNetGE.Hosting.SurfaceWindowKind.Win32 = 1 -> DotNetGE.Hosting.SurfaceWindowKind
 [unstable] DotNetGE.Hosting.SurfaceWindowKind.Xlib = 2 -> DotNetGE.Hosting.SurfaceWindowKind

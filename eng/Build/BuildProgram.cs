@@ -40,7 +40,9 @@ public static class BuildProgram
                   for the release candidate. A missing wasm-tools workload or Chromium is a loud skip on a developer machine and a failure in CI.
           browser Publish the browser Launcher (tests/DotNetGE.Launcher.Browser.Smoke) with Mono AOT, run it in headless Chromium in both Game
                   placements and check the bundle size and the linear-memory high-water mark against eng/browser-budget.json, then check that
-                  an over-budget build fails. Needs the wasm-tools workload and the pinned chrome-headless-shell (build oracles fetch): a loud
+                  an over-budget build fails. Then publish the Canvas Launcher (tests/DotNetGE.Launcher.Browser.Canvas) the same way and check that its
+                  canvas frame matches the golden, that resize and pixel-ratio changes are followed, that its tone is heard and that surface loss and
+                  restore are recovered. Needs the wasm-tools workload and the pinned chrome-headless-shell (build oracles fetch): a loud
                   skip on a developer machine, a failure in CI.
           hardware  The Hardware Lane (ADR 0027), for the self-hosted GPU runner: fetch the Oracles, build, then run the suites eng/case-counts.json marks
                   "hardware" (the Vulkan Backend's result tests, the image tests, the Shader Compiler suite with its D3D12 differential) on a real GPU.

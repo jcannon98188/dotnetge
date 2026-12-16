@@ -18,6 +18,9 @@ public static class BrowserLane
     /// <summary>The Launcher the lane publishes and runs, relative to the repo root.</summary>
     public const string Project = "tests/DotNetGE.Launcher.Browser.Smoke";
 
+    /// <summary>The Launcher whose Game draws to the page's canvas and is heard, relative to the repo root (ticket 58).</summary>
+    public const string CanvasProject = "tests/DotNetGE.Launcher.Browser.Canvas";
+
     /// <summary>How much the over-budget run asks the Game to allocate (MiB). The budget it is checked against is <see cref="TightenedMemoryBudget"/>.</summary>
     private const int AllocateMib = 96;
 
@@ -102,15 +105,67 @@ public static class BrowserLane
             failures.Add("error DNGE0413: The bundle budget check did not fail a bundle one byte over its budget.");
         }
 
+        var canvasExit = RunCanvas(repo, work, budget.ForCanvas(), inCi, output, failures);
+        if (canvasExit is not null)
+        {
+            return canvasExit.Value;
+        }
+
         foreach (var failure in failures)
         {
             output.WriteLine("   " + failure);
         }
 
         output.WriteLine(failures.Count == 0
-            ? "Browser lane passed: the published Launcher runs in headless Chromium within its budgets and the budget check fails what exceeds them."
+            ? "Browser lane passed: the published Launchers run in headless Chromium within their budgets, the Canvas Launcher's frame matches its golden and its tone is heard, and the budget check fails what exceeds them."
             : $"Browser lane failed: {failures.Count} problem(s).");
         return failures.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The second half of the lane (ticket 58): publishes the Canvas Launcher with Mono AOT and runs it in both placements. Its Cases check that the Game draws live to the page's canvas with the 2D, 3D and GUI
+    /// Renderers, that a presented frame matches the golden within the named tolerance, that resize and device pixel ratio changes are followed, that the tone reaches the page's audio output and that surface loss
+    /// and restore leave no console error. Returns an exit code only when the lane cannot go on (a missing prerequisite); problems are added to <paramref name="failures"/>.
+    /// </summary>
+    private static int? RunCanvas(string repo, string work, BrowserBudget budget, bool inCi, TextWriter output, List<string> failures)
+    {
+        var publish = Path.Combine(work, "publish-canvas");
+        if (Directory.Exists(publish))
+        {
+            Directory.Delete(publish, recursive: true);
+        }
+
+        output.WriteLine($"== Browser: publish {CanvasProject} with Mono AOT, run it in headless Chromium, compare its canvas to the golden and listen to its audio output");
+        var (publishExit, publishOutput) = Capture(repo, "dotnet", ["publish", CanvasProject, "-c", "Release", "-o", publish, "-nologo"], output);
+        if (publishExit != 0)
+        {
+            if (IsMissingWorkload(publishOutput))
+            {
+                return Unavailable(inCi, "the Mono AOT publish needs the wasm-tools workload (dotnet workload install wasm-tools)", output);
+            }
+
+            failures.Add("error DNGE0415: The AOT publish of the browser Canvas Launcher failed.");
+            return null;
+        }
+
+        var wwwroot = Path.Combine(publish, "wwwroot");
+        var bundle = BrowserBudget.BundleSize(wwwroot);
+        output.WriteLine($"   published canvas bundle: {bundle} bytes (budget {budget.MaxBundleBytes})");
+
+        foreach (var placement in new[] { "worker", "same-thread" })
+        {
+            var run = RunBrowser(repo, wwwroot, work, placement, [], output, out var noBrowser, "canvas-" + placement, CanvasProject);
+            if (noBrowser)
+            {
+                return Unavailable(inCi, "no Chromium: run `build oracles fetch` for the pinned chrome-headless-shell, or set DOTNETGE_CHROME", output);
+            }
+
+            failures.AddRange(run.Problems.Select(p => $"canvas {placement} placement: {p}"));
+            failures.AddRange(budget.Check(bundle, run.LinearMemoryBytes).Select(d => $"canvas {placement} placement: {d}"));
+            output.WriteLine($"   canvas {placement} placement: {run.Passed} Case(s) passed, linear memory {run.LinearMemoryBytes} bytes");
+        }
+
+        return null;
     }
 
     internal static int Unavailable(bool inCi, string what, TextWriter output)
@@ -125,9 +180,9 @@ public static class BrowserLane
         return 0;
     }
 
-    private static BrowserRun RunBrowser(string repo, string wwwroot, string work, string placement, string[] extra, TextWriter output, out bool noBrowser, string? label = null)
+    private static BrowserRun RunBrowser(string repo, string wwwroot, string work, string placement, string[] extra, TextWriter output, out bool noBrowser, string? label = null, string project = Project)
     {
-        var (exit, stdout) = Capture(repo, "node", [Path.Combine(repo, Project.Replace('/', Path.DirectorySeparatorChar), "main.mjs"), wwwroot, "--placement", placement, .. extra], output);
+        var (exit, stdout) = Capture(repo, "node", [Path.Combine(repo, project.Replace('/', Path.DirectorySeparatorChar), "main.mjs"), wwwroot, "--placement", placement, .. extra], output);
         File.WriteAllText(Path.Combine(work, $"Launcher.Browser.{label ?? placement}.ndjson"), stdout);
         noBrowser = exit == 2;
         var run = BrowserRun.Parse(stdout);

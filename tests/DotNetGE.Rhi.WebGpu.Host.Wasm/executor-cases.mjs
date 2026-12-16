@@ -9,9 +9,9 @@ import { createExecutor } from '../../src/Rhi.WebGpu/js/executor.mjs';
 import { CompletionKind, PipelineKind, deviceLost, error as errorRecord, frameDone, pipelineFailed, pipelineReady, readback } from '../../src/Rhi.WebGpu/js/completions.mjs';
 import { attachExecutor, createSameThreadBridge, createSharedBuffers, createWorkerBridge } from '../../src/Rhi.WebGpu/js/gpu-host.mjs';
 import { acquireDevice, checkBootManifest, parseBootManifest, requestAdapter } from '../../src/Platform.Browser/js/boot-manifest.mjs';
-import { createWorkerHost } from '../../src/Platform.Browser/js/worker-host.mjs';
+import { createWorkerHost, loadExtensions } from '../../src/Platform.Browser/js/worker-host.mjs';
 import { ReasonCode } from '../../src/Platform.Browser/js/protocol.mjs';
-import { createFakeDevice, installGpuGlobals } from './fake-device.mjs';
+import { createFakeCanvas, createFakeDevice, installGpuGlobals } from './fake-device.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TWO_32 = 4294967296;
@@ -93,13 +93,14 @@ const messageOf = (bytes) => {
 };
 
 /** An executor over a fake device that collects every Completion Record. */
-function rig(setup) {
+function rig(setup, { canvas = false } = {}) {
   const device = createFakeDevice();
+  const surface = canvas ? createFakeCanvas(device) : undefined;
   const posted = [];
   let idle = 0;
-  const executor = createExecutor({ device, post: (r) => posted.push(r), onIdle: () => { idle++; } });
+  const executor = createExecutor({ device, canvas: surface, post: (r) => posted.push(r), onIdle: () => { idle++; } });
   setup?.(device);
-  return { device, posted, executor, get idleCalls() { return idle; }, kinds: () => posted.map(kindOf) };
+  return { device, canvas: surface, posted, executor, get idleCalls() { return idle; }, kinds: () => posted.map(kindOf) };
 }
 
 const VERTEX_SHADER = text.encode('@vertex fn vs() -> @builtin(position) vec4<f32> { return vec4<f32>(); }');
@@ -541,6 +542,226 @@ add('The_Worker_Host_with_no_Boot_Manifest_does_not_ask_the_GPU_anything', async
   });
   await host.receive({ type: 'init', protocol: 1, interfaceVersion: 1, runtimeUrl: '/x' });
   equal(asked, 0, 'GPU checks');
+});
+
+// ---- presentation to a canvas (ADR 0021, ADR 0033) ----
+
+const BGRA8 = 5; // TextureFormat.Bgra8Unorm
+const COPY_SRC_AND_RENDER_ATTACHMENT = 1 | 16;
+
+add('Configuring_the_surface_sizes_the_canvas_and_configures_its_context_for_the_device_in_the_backbuffer_format', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 640, 360, BGRA8, 3), record('EndFrame', 0)), new Uint8Array(0));
+  equal([r.canvas.width, r.canvas.height], [640, 360], 'the drawing buffer size');
+  equal(r.device.entries('configure'), [['configure', 'bgra8unorm', COPY_SRC_AND_RENDER_ATTACHMENT, 'opaque', true]], 'the context configuration');
+  equal(r.kinds(), [], 'no Completion Record: a surface is not an error');
+});
+
+add('A_backbuffer_bound_to_a_handle_is_the_texture_the_canvas_hands_out_that_frame_and_passes_render_into_it', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(
+    record('ConfigureSurface', 64, 32, BGRA8, 1),
+    record('BindBackbuffer', handle(4)),
+    record('BeginRenderPass', '', [handle(4)], [2, 1], [0, 0, 1, 1], 0, 0, 0, 1),
+    record('EndRenderPass'),
+    record('EndFrame', 0),
+  ), new Uint8Array(0));
+  equal(r.device.entries('getCurrentTexture'), [['getCurrentTexture', 64, 32]], 'one texture taken from the canvas');
+  equal(r.device.entries('renderTarget'), [['renderTarget', [1]]], 'the pass renders into the canvas texture');
+  equal(r.kinds(), [], 'no errors');
+});
+
+add('A_new_backbuffer_each_frame_is_taken_fresh_and_destroying_its_handle_never_destroys_the_canvas_texture', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 8, 8, BGRA8, 1), record('BindBackbuffer', handle(2)), record('EndFrame', 0)), new Uint8Array(0));
+  r.executor.execute(stream(record('DestroyTexture', handle(2)), record('BindBackbuffer', handle(2)), record('BeginRenderPass', '', [handle(2)], [2, 1], [0, 0, 0, 1], 0, 0, 0, 1), record('EndRenderPass'), record('EndFrame', 1)), new Uint8Array(0));
+  equal(r.device.entries('destroyBackbuffer').length, 0, 'the canvas texture destroyed');
+  equal(r.device.entries('renderTarget'), [['renderTarget', [2]]], 'the second frame renders into the second texture');
+  equal(r.kinds(), [], 'no errors');
+});
+
+add('A_backbuffer_can_be_read_back_like_any_texture', async () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 3, 2, BGRA8, 1), record('BindBackbuffer', handle(1)), record('ReadTexture', handle(1), 0, 24, 7)), new Uint8Array(0));
+  await settle();
+  equal(r.device.entries('copyTextureToBuffer'), [['copyTextureToBuffer', 256, 3, 2, 1, 0]], 'the copy of the backbuffer');
+  equal(r.kinds(), [CompletionKind.Readback], 'records');
+});
+
+add('A_zero_size_surface_drops_the_context_configuration_without_an_error_and_a_later_size_configures_it_again', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 64, 32, BGRA8, 1), record('EndFrame', 0)), new Uint8Array(0));
+  r.executor.execute(stream(record('ConfigureSurface', 0, 0, BGRA8, 2), record('EndFrame', 1)), new Uint8Array(0));
+  equal(r.device.entries('unconfigure').length, 1, 'the context unconfigured once');
+  r.executor.execute(stream(record('ConfigureSurface', 0, 0, BGRA8, 3), record('EndFrame', 2)), new Uint8Array(0));
+  equal(r.device.entries('unconfigure').length, 1, 'a surface that is already gone is not dropped twice');
+  r.executor.execute(stream(record('ConfigureSurface', 128, 64, BGRA8, 4), record('BindBackbuffer', handle(1)), record('EndFrame', 3)), new Uint8Array(0));
+  equal([r.canvas.width, r.canvas.height], [128, 64], 'the canvas size after the surface came back');
+  equal(r.device.entries('configure').length, 2, 'the context configured again');
+  equal(r.device.entries('getCurrentTexture'), [['getCurrentTexture', 128, 64]], 'a backbuffer from the restored surface');
+  equal(r.kinds(), [], 'no errors through the loss and the recovery');
+});
+
+add('A_surface_on_an_executor_with_no_canvas_is_reported_not_thrown', () => {
+  const r = rig();
+  r.executor.execute(stream(record('ConfigureSurface', 64, 32, BGRA8, 1), record('EndFrame', 0)), new Uint8Array(0));
+  equal(r.kinds(), [CompletionKind.Error], 'records');
+  expect(messageOf(r.posted[0]).includes('no canvas'), `the message was '${messageOf(r.posted[0])}'`);
+});
+
+add('A_backbuffer_asked_for_while_the_surface_is_gone_is_reported_and_the_frame_still_ends', async () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 0, 0, BGRA8, 1), record('BindBackbuffer', handle(1)), record('EndFrame', 0)), new Uint8Array(0));
+  await settle();
+  equal(r.kinds(), [CompletionKind.Error, CompletionKind.FrameDone], 'records');
+});
+
+// ---- the Worker Host's browser modules (ADR 0006, ADR 0021, ADR 0025) ----
+
+const webgpuModule = new URL('../../src/Rhi.WebGpu/js/worker-extension.mjs', import.meta.url).href;
+const audioModule = new URL('../../src/Audio.Browser/js/worker-extension.mjs', import.meta.url).href;
+
+/** A `navigator.gpu` whose adapter has `features` and gives `device`; `asked` records the descriptor the device was requested with. */
+const fakeGpu = (device, features = [], asked = []) => ({
+  requestAdapter: async () => ({ features: new Set(features), limits: { maxBindGroups: 4 }, requestDevice: async (descriptor) => { asked.push(descriptor); return device; } }),
+});
+
+add('A_Game_with_a_canvas_gets_a_device_for_the_Boot_Manifest_and_a_webgpu_module_that_presents_to_the_canvas', async () => {
+  const device = createFakeDevice();
+  const canvas = createFakeCanvas(device);
+  const asked = [];
+  const result = await loadExtensions(
+    { graphics: { canvas, module: webgpuModule } },
+    { manifest: manifest(['depth-clip-control'], [], { maxBindGroups: 4 }), log: () => {}, onDeviceLost: () => {}, gpu: fakeGpu(device, ['depth-clip-control'], asked) });
+  equal(Object.keys(result.modules), ['dotnetge-webgpu'], 'modules');
+  equal(Object.keys(result.modules['dotnetge-webgpu']).sort(), ['drain', 'execute', 'reset', 'waitIdle'], 'the functions the Backend imports');
+  equal(asked, [{ requiredFeatures: ['depth-clip-control'], requiredLimits: { maxBindGroups: 4 } }], 'the device request');
+
+  const gpuModule = result.modules['dotnetge-webgpu'];
+  gpuModule.execute(stream(record('ConfigureSurface', 64, 32, BGRA8, 1), record('BindBackbuffer', handle(1)), record('EndFrame', 0)), new Uint8Array(0));
+  equal([canvas.width, canvas.height], [64, 32], 'the executor sized the canvas from the surface the Game configured');
+  equal(canvas.state.configured?.device === device, true, 'the context is configured for the device');
+  equal(device.entries('getCurrentTexture'), [['getCurrentTexture', 64, 32]], 'the Frame got its backbuffer from the canvas');
+});
+
+add('A_Game_with_no_canvas_and_no_audio_gets_no_modules_and_no_device_request', async () => {
+  const asked = [];
+  const result = await loadExtensions({}, { manifest: null, log: () => {}, onDeviceLost: () => {}, gpu: fakeGpu(createFakeDevice(), [], asked) });
+  equal(result.modules, {}, 'modules');
+  equal(asked, [], 'device requests');
+});
+
+add('A_canvas_Game_with_no_Boot_Manifest_asks_for_a_device_with_no_requirements', async () => {
+  const asked = [];
+  await loadExtensions({ graphics: { canvas: createFakeCanvas(createFakeDevice()), module: webgpuModule } }, { manifest: null, log: () => {}, onDeviceLost: () => {}, gpu: fakeGpu(createFakeDevice(), [], asked) });
+  equal(asked, [{ requiredFeatures: [], requiredLimits: {} }], 'the device request');
+});
+
+add('A_validation_error_the_device_raises_is_logged_as_an_error_not_lost', async () => {
+  const device = createFakeDevice();
+  const logged = [];
+  await loadExtensions({ graphics: { canvas: createFakeCanvas(device), module: webgpuModule } }, { manifest: null, log: (level, text) => logged.push([level, text]), onDeviceLost: () => {}, gpu: fakeGpu(device) });
+  device.fire('uncapturederror', { error: { message: 'Invalid texture' } });
+  equal(logged, [['error', 'GPU error: Invalid texture']], 'log');
+});
+
+add('The_Worker_Host_fails_with_the_Reason_Code_when_the_adapter_lacks_what_a_canvas_Game_needs_and_never_loads_the_runtime', async () => {
+  const messages = [];
+  let loaded = 0;
+  const host = createWorkerHost({
+    post: (m) => messages.push(m),
+    loadRuntime: async () => { loaded++; throw new Error('should not load'); },
+    scheduler: { request: () => 0, cancel() {} },
+    createStorage: () => ({}),
+    createExtensions: (init, options) => loadExtensions(init, { ...options, gpu: fakeGpu(createFakeDevice(), []) }),
+  });
+  await host.receive({
+    type: 'init', protocol: 1, interfaceVersion: 1, runtimeUrl: '/x', bootManifest: JSON.stringify(manifest(['texture-compression-bc'], [], {})),
+    graphics: { canvas: createFakeCanvas(createFakeDevice()), module: webgpuModule },
+  });
+  equal(messages.find((m) => m.type === 'failed')?.reasonCode, ReasonCode.featureMissing, 'reason code');
+  equal(loaded, 0, 'runtime loads');
+});
+
+add('The_device_of_a_canvas_Game_being_lost_is_a_device_lost_failure_and_a_destroyed_one_is_not', async () => {
+  const messages = [];
+  const device = createFakeDevice();
+  const host = createWorkerHost({
+    post: (m) => messages.push(m),
+    loadRuntime: async () => new Promise(() => {}),
+    scheduler: { request: () => 0, cancel() {} },
+    createStorage: () => ({}),
+    createExtensions: (init, options) => loadExtensions(init, { ...options, gpu: fakeGpu(device) }),
+  });
+  host.receive({ type: 'init', protocol: 1, interfaceVersion: 1, runtimeUrl: '/x', graphics: { canvas: createFakeCanvas(device), module: webgpuModule } });
+  await settle();
+  device.loseDevice({ reason: 'unknown', message: 'driver reset' });
+  await settle();
+  equal(messages.filter((m) => m.type === 'failed').map((m) => m.reasonCode), [ReasonCode.deviceLost], 'failures');
+
+  const quiet = [];
+  const other = createFakeDevice();
+  const second = createWorkerHost({
+    post: (m) => quiet.push(m),
+    loadRuntime: async () => new Promise(() => {}),
+    scheduler: { request: () => 0, cancel() {} },
+    createStorage: () => ({}),
+    createExtensions: (init, options) => loadExtensions(init, { ...options, gpu: fakeGpu(other) }),
+  });
+  second.receive({ type: 'init', protocol: 1, interfaceVersion: 1, runtimeUrl: '/x', graphics: { canvas: createFakeCanvas(other), module: webgpuModule } });
+  await settle();
+  other.loseDevice({ reason: 'destroyed', message: 'the page closed it' });
+  await settle();
+  equal(quiet.filter((m) => m.type === 'failed'), [], 'a device the page destroyed is not a failure');
+});
+
+add('A_Game_with_an_audio_port_gets_a_dotnetge_audio_module_that_carries_calls_to_the_page_and_completions_back', async () => {
+  const posted = [];
+  const port = { onmessage: null, postMessage: (message, transfer) => posted.push({ message, transfer }) };
+  const result = await loadExtensions({ audio: { port, module: audioModule } }, { manifest: null, log: () => {}, onDeviceLost: () => {} });
+  equal(Object.keys(result.modules), ['dotnetge-audio'], 'modules');
+  const imports = result.modules['dotnetge-audio'];
+  equal(Object.keys(imports).sort(), ['close', 'drain', 'open', 'send'], 'the functions the Backend imports');
+  imports.open(2);
+  imports.send(Uint8Array.of(1, 2, 3, 4));
+  equal(posted.map((p) => Object.keys(p.message)), [['open'], ['message']], 'what the page was sent');
+  equal(posted[0].message.open, 2, 'the channel count');
+  const completion = new Uint8Array(24);
+  completion[0] = 1;
+  port.onmessage({ data: { completion: completion.buffer } });
+  const destination = new Uint8Array(48);
+  equal(imports.drain(destination), 24, 'the completion the page sent back');
+  imports.close();
+  equal(posted.at(-1).message, { close: true }, 'close');
+});
+
+add('The_Worker_Host_gives_the_runtime_the_modules_of_the_init_message_beside_its_own', async () => {
+  const seen = [];
+  const host = createWorkerHost({
+    post: () => {},
+    loadRuntime: async ({ modules }) => { seen.push(Object.keys(modules)); throw new Error('stop here'); },
+    scheduler: { request: () => 0, cancel() {} },
+    createStorage: () => ({}),
+    createExtensions: async () => ({ modules: { 'dotnetge-webgpu': {}, 'dotnetge-audio': {} } }),
+  });
+  await host.receive({ type: 'init', protocol: 1, interfaceVersion: 1, runtimeUrl: '/x' });
+  equal(seen, [['dotnetge-webgpu', 'dotnetge-audio']], 'modules handed to the runtime');
+});
+
+add('A_module_that_cannot_load_is_a_boot_failure_that_names_it_and_the_runtime_is_not_loaded', async () => {
+  const messages = [];
+  let loaded = 0;
+  const host = createWorkerHost({
+    post: (m) => messages.push(m),
+    loadRuntime: async () => { loaded++; },
+    scheduler: { request: () => 0, cancel() {} },
+    createStorage: () => ({}),
+  });
+  await host.receive({ type: 'init', protocol: 1, interfaceVersion: 1, runtimeUrl: '/x', audio: { port: {}, module: new URL('./missing-module.mjs', import.meta.url).href } });
+  const failure = messages.find((m) => m.type === 'failed');
+  equal(failure?.reasonCode, ReasonCode.bootFailed, 'reason code');
+  expect(failure.detail.includes('browser module'), `the detail was '${failure.detail}'`);
+  equal(loaded, 0, 'runtime loads');
 });
 
 /**

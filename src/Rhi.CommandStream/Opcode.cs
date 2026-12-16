@@ -36,6 +36,10 @@ public enum Opcode : ushort
     WriteBufferArena = 23,
     EndFrame = 24,
 
+    // Presentation to a browser canvas: the surface configuration and the Frame's backbuffer handle.
+    ConfigureSurface = 25,
+    BindBackbuffer = 26,
+
     // Command Encoder calls: one segment per encoder.
     BeginRenderPass = 32,
     EndRenderPass = 33,

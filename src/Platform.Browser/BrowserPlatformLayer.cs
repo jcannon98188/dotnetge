@@ -26,8 +26,11 @@ public sealed class BrowserPlatformLayer : IPlatformLayer, IStartupPresenter
     private TimeSpan _clock;
     private bool _resumed;
 
-    /// <summary>Creates a layer whose Surface starts as <paramref name="surface"/> (default 1280 by 720 at scale 1); the Shim sends the real size first thing.</summary>
-    public BrowserPlatformLayer(SurfaceDescription? surface = null) => Surface = surface ?? new SurfaceDescription(1280, 720, 1f, 1);
+    /// <summary>The window every Surface of this layer names: the page's one canvas (ADR 0021), which its executor presents to. The handle is 1 because a window with no handle is no window.</summary>
+    public static SurfaceWindow PageCanvas { get; } = new(SurfaceWindowKind.Canvas, 0, 1);
+
+    /// <summary>Creates a layer whose Surface starts as <paramref name="surface"/> (default 1280 by 720 at scale 1); the Shim sends the real size first thing. Whatever it is, the Surface's window is the page's canvas.</summary>
+    public BrowserPlatformLayer(SurfaceDescription? surface = null) => Surface = (surface ?? new SurfaceDescription(1280, 720, 1f, 1)).WithWindow(PageCanvas);
 
     /// <inheritdoc />
     public int InterfaceVersion => PlatformInterface.Version;
@@ -130,7 +133,7 @@ public sealed class BrowserPlatformLayer : IPlatformLayer, IStartupPresenter
         switch (shim.Kind)
         {
             case ShimMessageKind.Surface:
-                Surface = new SurfaceDescription(shim.Width, shim.Height, shim.Scale, Surface.Generation + 1);
+                Surface = new SurfaceDescription(shim.Width, shim.Height, shim.Scale, Surface.Generation + 1).WithWindow(PageCanvas);
                 break;
             case ShimMessageKind.Suspend:
                 Suspend();

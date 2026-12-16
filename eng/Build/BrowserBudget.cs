@@ -15,13 +15,23 @@ public sealed record BrowserBudget(long MaxBundleBytes, long MaxLinearMemoryByte
 {
     public const string RelativePath = "eng/browser-budget.json";
 
+    /// <summary>
+    /// The most bytes the published bundle of the Canvas Launcher (the 2D, 3D and GUI Renderers, the shaders, the Content Build and the audio engine on top of the Smoke Launcher's runtime) may have.
+    /// Absent from the file it is <see cref="MaxBundleBytes"/>.
+    /// </summary>
+    public long MaxCanvasBundleBytes { get; init; } = MaxBundleBytes;
+
+    /// <summary>The budget the Canvas Launcher's publish is checked against: this one with its bundle ceiling replaced by <see cref="MaxCanvasBundleBytes"/>.</summary>
+    public BrowserBudget ForCanvas() => this with { MaxBundleBytes = MaxCanvasBundleBytes };
+
     /// <summary>Parses the budget file; a missing or non-positive number is a <see cref="FormatException"/>.</summary>
     public static BrowserBudget Parse(string json)
     {
         try
         {
             using var doc = JsonDocument.Parse(json);
-            return new BrowserBudget(Positive(doc.RootElement, "maxBundleBytes"), Positive(doc.RootElement, "maxLinearMemoryBytes"));
+            var budget = new BrowserBudget(Positive(doc.RootElement, "maxBundleBytes"), Positive(doc.RootElement, "maxLinearMemoryBytes"));
+            return doc.RootElement.TryGetProperty("maxCanvasBundleBytes", out _) ? budget with { MaxCanvasBundleBytes = Positive(doc.RootElement, "maxCanvasBundleBytes") } : budget;
         }
         catch (JsonException e)
         {

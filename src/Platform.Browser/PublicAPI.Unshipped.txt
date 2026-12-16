@@ -62,3 +62,4 @@
 [unstable] DotNetGE.Platform.Browser.ShimMessageKind.Resume = 3 -> DotNetGE.Platform.Browser.ShimMessageKind
 [unstable] DotNetGE.Platform.Browser.ShimMessageKind.Surface = 1 -> DotNetGE.Platform.Browser.ShimMessageKind
 [unstable] DotNetGE.Platform.Browser.ShimMessageKind.Suspend = 2 -> DotNetGE.Platform.Browser.ShimMessageKind
+[unstable] DotNetGE.Platform.Browser.BrowserPlatformLayer.PageCanvas.get -> DotNetGE.Hosting.SurfaceWindow

@@ -69,6 +69,20 @@ public sealed class BrowserBudgetTests
     }
 
     [TestMethod]
+    public void The_Canvas_Launcher_has_its_own_bundle_ceiling_and_falls_back_to_the_shared_one()
+    {
+        var shared = BrowserBudget.Parse(Json);
+        Assert.AreEqual(1000, shared.ForCanvas().MaxBundleBytes);
+
+        var own = BrowserBudget.Parse("""{ "maxBundleBytes": 1000, "maxCanvasBundleBytes": 5000, "maxLinearMemoryBytes": 536870912 }""");
+        Assert.AreEqual(1000, own.MaxBundleBytes);
+        Assert.AreEqual(5000, own.ForCanvas().MaxBundleBytes);
+        Assert.AreEqual(0, own.ForCanvas().Check(bundleBytes: 5000, linearMemoryBytes: 1).Count);
+        Assert.AreEqual("DNGE0410", own.ForCanvas().Check(bundleBytes: 5001, linearMemoryBytes: 1).Single().Id);
+        Assert.ThrowsExactly<FormatException>(() => BrowserBudget.Parse("""{ "maxBundleBytes": 1000, "maxCanvasBundleBytes": 0, "maxLinearMemoryBytes": 5 }"""));
+    }
+
+    [TestMethod]
     public void The_size_of_a_bundle_counts_each_file_once_and_skips_the_precompressed_copies()
     {
         using var repo = new FakeRepo();

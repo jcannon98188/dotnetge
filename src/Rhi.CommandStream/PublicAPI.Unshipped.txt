@@ -60,6 +60,8 @@
 [unstable] DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.BeginComputePass = 34 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.BeginRenderPass = 32 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.BindBackbuffer = 26 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.ConfigureSurface = 25 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.CopyBufferToBuffer = 43 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateBindGroup = 13 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.CreateBindGroupLayout = 9 -> DotNetGE.Rhi.CommandStream.Opcode
