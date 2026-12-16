@@ -69,6 +69,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Remaining script shaping](tickets/31-remaining-script-shaping.md): Hebrew, Arabic/Syriac, Thai/Lao engines gated; Indic/Khmer/Myanmar/USE/Hangul not built.
 - [FLAC, Vorbis and streaming](tickets/46-flac-vorbis-and-streaming.md): FLAC/Vorbis decoders and audio streaming; WebAudio streaming not implemented.
 - [Sample game and release candidate](tickets/55-sample-game-and-release-candidate.md): Crate Dash sample merged; offline render and replay only, no live presentation or real release run.
+- [Graphics Service and Vulkan window presentation](tickets/56-graphics-service-and-vulkan-window-presentation.md): Graphics Service and Vulkan live window presentation, engine shaders compiled at build time.
 
 ## Not yet specified
 
