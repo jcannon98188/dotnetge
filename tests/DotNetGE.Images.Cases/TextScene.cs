@@ -127,8 +127,7 @@ internal sealed class TextSession : IDisposable
         Atlas.TakeUploads();
 
         var device = context.Device;
-        var spirv = Shaders.Spirv("text.wgsl");
-        var module = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, spirv));
+        var module = device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, Shaders.Module("text.wgsl", device.ShaderFormat)));
         var layoutHandle = device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(
         [
             new BindGroupLayoutEntry(0, ShaderStage.Fragment, BindingKind.UniformBuffer),

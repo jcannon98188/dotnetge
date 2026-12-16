@@ -43,9 +43,14 @@
       "hardware": true
     },
     {
+      "name": "Rhi.D3D12",
+      "host": "tests/DotNetGE.Rhi.D3D12.Host",
+      "expectedCount": 72
+    },
+    {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 15,
+      "expectedCount": 21,
       "hardware": true
     },
     {

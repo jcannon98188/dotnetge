@@ -1,2 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The D3D12 and DXGI bindings (ADR 0007): blittable structs and COM interfaces called through their vtables with delegate* unmanaged, no loader. The loader is the
+    Backend's job. They are written by hand and checked against the C layouts by tests/DotNetGE.Bindings.D3D12.Tests: DXGI is hand-written by design (ADR 0007), and
+    the D3D12 part is too until the generator reads the DirectX-Headers (see the README).
+  -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Blittable Direct3D 12 and DXGI bindings for the DotNetGE D3D12 Backend. Unstable tier: they follow the Direct3D 12 interfaces of Windows 10 and later.</Description>
+  </PropertyGroup>
 </Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A thin executable host for the RHI Conformance Suite on the Direct3D 12 Backend: `dotnet run` runs the whole suite (API semantics and the result Cases: clears,
+    copies, compute with readback, every Baseline format and Limit) on the first Direct3D 12 adapter, or on the one DOTNETGE_D3D12_ADAPTER names (CI names WARP,
+    "Microsoft Basic Render Driver"). Where Direct3D 12 does not exist it runs only the Cases that need no Backend and says so, unless DOTNETGE_REQUIRE_D3D12=1,
+    which makes a missing adapter a failure (CI sets it on the Windows lane).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Conformance.Rhi\DotNetGE.Conformance.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
+  </ItemGroup>
+</Project>

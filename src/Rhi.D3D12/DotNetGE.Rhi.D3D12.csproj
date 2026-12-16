@@ -1,6 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DotNetGEAllowNativeLibraryLoad>true</DotNetGEAllowNativeLibraryLoad>
+    <DotNetGEExemptionReason>D3D12 Backend: loads d3d12.dll and dxgi.dll, the system's Direct3D 12 runtime (ADR 0008, ADR 0009).</DotNetGEExemptionReason>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\Bindings.D3D12\DotNetGE.Bindings.D3D12.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Rhi.D3D12.Tests" />
   </ItemGroup>
 </Project>
