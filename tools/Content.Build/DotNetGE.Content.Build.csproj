@@ -12,6 +12,9 @@
     <Compile Include="..\..\src\Core\Assets\AssetIdentity.cs" Link="Shared\AssetIdentity.cs" />
     <Compile Include="..\..\src\Core\Assets\ContentPackFormat.cs" Link="Shared\ContentPackFormat.cs" />
     <Compile Include="..\..\src\Graphics\Sprites\AtlasFormat.cs" Link="Shared\AtlasFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Meshes\MeshFormat.cs" Link="Shared\MeshFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Meshes\ModelFormat.cs" Link="Shared\ModelFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Materials\MaterialFormat.cs" Link="Shared\MaterialFormat.cs" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Content.Cases" />
