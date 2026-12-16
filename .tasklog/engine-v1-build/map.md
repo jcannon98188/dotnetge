@@ -48,6 +48,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [First pixels](tickets/20-first-pixels.md): First pixels: triangle goldens and Tint differential on lavapipe and RTX; hosted Linux lanes unverified.
 - [Browser Backend](tickets/28-browser-backend.md): Browser WebGPU Backend; 72/72 conformance in headless Chromium; canvas presentation and hardware GPU untested.
 - [Asset and shader reload](tickets/52-asset-and-shader-reload.md): Asset and shader reload keeping AssetRef valid; launcher --content run only under tests.
+- [UDP and WebSocket Transports](tickets/49-udp-and-websocket-transports.md): UDP and WebSocket Transports; conformance 15/15 and 14/15; browser connection and non-Windows untested.
 
 ## Not yet specified
 
