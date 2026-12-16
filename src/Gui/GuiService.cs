@@ -18,6 +18,7 @@ public sealed class GuiService
     public const string LayoutSystemName = "DotNetGE.Gui.Layout";
 
     private readonly List<GuiEvent> _events = [];
+    private readonly List<Entity> _running = [];
     private Game? _game;
     private World? _world;
     private GuiRouter? _router;
@@ -28,9 +29,23 @@ public sealed class GuiService
     /// <summary>The GUI Events of the Frame being run, in the order they happened. The list is cleared when the Frame's input is routed, so read it in the Frame's Phases and copy what you keep.</summary>
     public IReadOnlyList<GuiEvent> Events => _events;
 
-    /// <summary>The Systems the GUI needs: the layout pass, in the Update Phase, which keeps every <see cref="GuiRect"/> current for the next Frame's routing and for drawing.</summary>
+    /// <summary>
+    /// The Systems the GUI needs, both in the Update Phase: the tween System, which advances every <see cref="GuiTween"/> by the Time Service's real <c>Delta</c> (unscaled time, so a paused or slowed game
+    /// clock never reaches it) and sends <see cref="GuiEventKind.TweenFinished"/> into <see cref="Events"/>, and the layout pass, which keeps every <see cref="GuiRect"/> current for the next Frame's routing and for drawing.
+    /// </summary>
     public IReadOnlyList<SystemDescriptor> Systems() =>
     [
+        new SystemDescriptor(
+            GuiTweens.SystemName,
+            Phase.Update,
+            (world, _) => GuiTweens.Update(
+                world,
+                (_game ?? throw new InvalidOperationException("Attach the GuiService to the Game before running it.")).Services.Get<TimeService>().Delta.TotalSeconds,
+                _events,
+                _running),
+            reads: [GuiNode.Descriptor],
+            writes: [GuiTween.Descriptor, GuiLook.Descriptor, GuiTransform.Descriptor],
+            isExclusive: true),
         new SystemDescriptor(
             LayoutSystemName,
             Phase.Update,

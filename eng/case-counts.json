@@ -1,4 +1,4 @@
-{
+﻿{
   "suites": [
     {
       "name": "Smoke",
@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 39,
+      "expectedCount": 46,
       "hardware": true
     },
     {
@@ -95,6 +95,12 @@
       "expectedCount": 33
     },
     {
+      "name": "Particles",
+      "host": "tests/DotNetGE.Particles.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Particles.Cases.Host.Wasm",
+      "expectedCount": 37
+    },
+    {
       "name": "Renderer3D",
       "host": "tests/DotNetGE.Renderer3D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
@@ -104,13 +110,13 @@
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
-      "expectedCount": 66
+      "expectedCount": 73
     },
     {
       "name": "GuiRenderer",
       "host": "tests/DotNetGE.Gui.Renderer.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Renderer.Cases.Host.Wasm",
-      "expectedCount": 24
+      "expectedCount": 29
     },
     {
       "name": "TextShaping",
