@@ -51,6 +51,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [UDP and WebSocket Transports](tickets/49-udp-and-websocket-transports.md): UDP and WebSocket Transports; conformance 15/15 and 14/15; browser connection and non-Windows untested.
 - [Browser publish and Chromium lane](tickets/29-browser-publish-and-chromium-lane.md): Browser publish (Mono AOT), Boot Manifest, budget check (DNGE0410/0411) and Chromium lane; Windows-verified only, Linux CI untested.
 - [Glyph Atlases and text rendering](tickets/33-glyph-atlases-and-text-rendering.md): Glyph Atlases and text rendering: managed FreeType-parity rasteriser, bitmap and MTSDF atlases, cached Layout Service; Latin/LTR shaping only.
+- [Render foundation and 2D Renderer](tickets/21-render-foundation-and-2d-renderer.md): 2D Renderer foundation: batched sprite rendering, cameras, Transform interpolation; goldens on lavapipe; no BC atlases, viewport/scissor or Y-sort yet.
 
 ## Not yet specified
 
