@@ -28,7 +28,7 @@
       "name": "Platform.Conformance.Headless",
       "host": "tests/DotNetGE.Platform.Headless.Conformance.Host",
       "wasmHost": "tests/DotNetGE.Platform.Headless.Conformance.Host.Wasm",
-      "expectedCount": 21
+      "expectedCount": 16
     },
     {
       "name": "Rhi.Null",
@@ -51,7 +51,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 16
+      "expectedCount": 21
     },
     {
       "name": "GuiLayout",
