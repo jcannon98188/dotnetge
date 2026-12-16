@@ -307,6 +307,8 @@ public enum Blend
 {
     Zero = 1,
     One = 2,
+    SrcAlpha = 5,
+    InvSrcAlpha = 6,
 }
 
 /// <summary>A blend operation (<c>D3D12_BLEND_OP</c>).</summary>
@@ -837,6 +839,10 @@ public unsafe struct RootParameter
     /// <summary>For a root descriptor: its register space.</summary>
     [FieldOffset(12)]
     public uint RegisterSpace;
+
+    /// <summary>For 32-bit root constants: how many values.</summary>
+    [FieldOffset(16)]
+    public uint Num32BitValues;
 
     [FieldOffset(24)]
     public ShaderVisibility ShaderVisibility;

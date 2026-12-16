@@ -101,7 +101,7 @@ internal sealed class GuiScene : Scene
         var commands = new System.Collections.Generic.List<GuiDrawCommand>();
         GuiDrawList.Build(world, Themes(), 1f, commands);
 
-        var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("gui", GuiShader.Wgsl), "gui");
+        var shader = Shaders.Descriptor(device, "gui", GuiShader.Wgsl, "gui");
         using var renderer = new GuiRenderer(device, shader, TextureFormat.Rgba8Unorm, fonts, 1 << 22);
         using var graphics = BeginFrame(device, TextureFormat.Rgba8Unorm);
         var target = graphics.Backbuffer;

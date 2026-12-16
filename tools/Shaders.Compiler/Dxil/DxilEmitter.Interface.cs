@@ -13,6 +13,11 @@ internal sealed partial class DxilEmitter
     private readonly Dictionary<IrVariable, (ResourceInfo Info, LlvmValue Handle)> _handles = [];
     private readonly Dictionary<IrIoVariable, SigElement> _inputElements = [];
     private readonly Dictionary<IrIoVariable, SigElement> _outputElements = [];
+    private ResourceInfo? _firstInstance;
+    private LlvmValue? _firstInstanceHandle;
+
+    /// <summary>The register space of the constant buffer that carries a draw's first instance (see <see cref="DeclareFirstInstance"/>); the Direct3D 12 Backend's root signature declares the same space.</summary>
+    public const int FirstInstanceSpace = 4000;
 
     // ---- resources ---------------------------------------------------------------------------------------------------------------
 
@@ -140,6 +145,35 @@ internal sealed partial class DxilEmitter
             var handle = DxOp("createHandle", string.Empty, _handleType, Reads, 57, C8(resource.Class), CI(resource.RangeId), CI(resource.LowerBound), CB(false));
             _handles[variable] = (resource, handle);
         }
+
+        if (_firstInstance is { } first)
+        {
+            _firstInstanceHandle = DxOp("createHandle", string.Empty, _handleType, Reads, 57, C8(first.Class), CI(first.RangeId), CI(first.LowerBound), CB(false));
+        }
+    }
+
+    /// <summary>
+    /// WebGPU's <c>instance_index</c> counts from the draw's first instance, while Direct3D's <c>SV_InstanceID</c> always starts at 0. A vertex entry point that reads <c>instance_index</c> therefore declares a constant
+    /// buffer of one value in register b0 of <see cref="FirstInstanceSpace"/>, which the Direct3D 12 Backend binds as a root constant and sets before every draw, and adds it to <c>SV_InstanceID</c>.
+    /// </summary>
+    private void DeclareFirstInstance(ShaderInfo info)
+    {
+        if (_entry.Stage != ShaderStage.Vertex || !_entry.Inputs.Any(i => i.Builtin == "instance_index"))
+        {
+            return;
+        }
+
+        _firstInstance = new ResourceInfo
+        {
+            Class = 2,
+            Type = _m.Types.Struct("struct.FirstInstance", _i32),
+            CbufferBytes = 16,
+            RangeId = info.Resources.Count(r => r.Class == 2),
+            Space = FirstInstanceSpace,
+            LowerBound = 0,
+            Name = "FirstInstance",
+        };
+        info.Resources.Add(_firstInstance);
     }
 
     private (ResourceInfo Info, LlvmValue Handle) HandleOf(IrExpr expression)
@@ -271,6 +305,17 @@ internal sealed partial class DxilEmitter
         }
         else
         {
+            // The vertex shader always writes the position to its first output register, and Direct3D 12 links a fragment input to the vertex output of the same register, so a fragment shader with varyings that
+            // does not read the position still has it in its input signature, unused and first, as if the shader had declared it: its varyings then start at the second register, as the vertex shader's do.
+            if (info.Inputs.Any(e => e.Kind == 0) && !info.Inputs.Any(e => e.Kind == 3))
+            {
+                info.Inputs.Insert(0, new SigElement { Name = "SV_Position", Kind = 3, Interpolation = 4, Component = ComponentOf(Norm(ScalarKind.F32)), Cols = 4 });
+                for (var id = 0; id < info.Inputs.Count; id++)
+                {
+                    info.Inputs[id].Id = id;
+                }
+            }
+
             Allocate(info.Inputs, firstRow: 0, positionFirst: true);
             foreach (var element in info.Outputs)
             {
@@ -292,7 +337,9 @@ internal sealed partial class DxilEmitter
             position.StartCol = 0;
         }
 
-        foreach (var element in elements.Where(e => e.Kind is 0 or 13))
+        // The user elements go first and the front-face flag after them, as DXC allocates: a system value that is only a fragment input must not move the registers of the varyings, which have to match the
+        // vertex shader's outputs register for register, and the vertex shader has no such value.
+        foreach (var element in elements.Where(e => e.Kind == 0).Concat(elements.Where(e => e.Kind == 13)))
         {
             var width = (1 << element.Cols) - 1;
             var placed = false;
@@ -383,7 +430,13 @@ internal sealed partial class DxilEmitter
         var loaded = new List<LlvmValue>();
         for (var c = 0; c < element.Cols; c++)
         {
-            var value = DxOp("loadInput", Overload(machine), Machine(machine), Pure, 4, CI(element.Id), CI(0), C8(c), UndefI32);
+            LlvmValue value = DxOp("loadInput", Overload(machine), Machine(machine), Pure, 4, CI(element.Id), CI(0), C8(c), UndefI32);
+            if (io.Builtin == "instance_index" && _firstInstanceHandle is { } firstHandle)
+            {
+                var row = DxOp("cbufferLoadLegacy", "i32", CBufRet(ScalarKind.U32), Reads, 59, firstHandle, CI(0));
+                value = Bin("add", value, ExtractValue(row, 0, _i32));
+            }
+
             loaded.Add(kind == ScalarKind.Bool ? ICmp("ne", value, CI(0)) : value);
         }
 

@@ -60,6 +60,9 @@ internal sealed unsafe class PipelineLayoutEntry
     public BindGroupLayoutRecord[] Groups = [];
     public int[] ViewParameter = [];
     public int[] SamplerParameter = [];
+
+    /// <summary>The root parameter of the one 32-bit constant a vertex shader adds to its instance index (the draw's first instance), after the descriptor tables.</summary>
+    public int FirstInstanceParameter;
     public bool UsesUav;
 }
 

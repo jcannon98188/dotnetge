@@ -37,17 +37,7 @@ public sealed unsafe partial class D3D12Backend
         var blend = new BlendDesc();
         for (var i = 0; i < 8; i++)
         {
-            blend.RenderTarget[i] = new RenderTargetBlendDesc
-            {
-                SrcBlend = Blend.One,
-                DestBlend = Blend.Zero,
-                BlendOp = BlendOp.Add,
-                SrcBlendAlpha = Blend.One,
-                DestBlendAlpha = Blend.Zero,
-                BlendOpAlpha = BlendOp.Add,
-                LogicOp = LogicOp.Noop,
-                RenderTargetWriteMask = 15,
-            };
+            blend.RenderTarget[i] = D3D12Mapping.BlendTarget(descriptor.Blend);
         }
 
         var hasDepth = descriptor.DepthFormat != TextureFormat.Undefined;
@@ -70,7 +60,7 @@ public sealed unsafe partial class D3D12Backend
                 PS = new ShaderBytecode { Code = pFragment, Length = (nuint)fragment.Length },
                 BlendState = blend,
                 SampleMask = 0xFFFFFFFF,
-                RasterizerState = new RasterizerDesc { FillMode = FillMode.Solid, CullMode = CullMode.None, DepthClipEnable = 1 },
+                RasterizerState = new RasterizerDesc { FillMode = FillMode.Solid, CullMode = CullMode.None, FrontCounterClockwise = 1, DepthClipEnable = 1 },
                 DepthStencilState = new DepthStencilDesc
                 {
                     DepthEnable = hasDepth ? 1 : 0,

@@ -16,6 +16,9 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
 {
     private const int MaxFramesInFlight = 3;
 
+    /// <summary>The register space of the root constant that carries a draw's first instance; the Shader Compiler's DXIL backend declares the same one (<c>DxilEmitter.FirstInstanceSpace</c>).</summary>
+    private const uint FirstInstanceSpace = 4000;
+
     private readonly D3D12Context _cx;
     private readonly CpuDescriptorAllocator _rtv;
     private readonly CpuDescriptorAllocator _dsv;
@@ -367,7 +370,10 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
         }
 
         var rangeArray = ranges.ToArray();
-        var parameters = new RootParameter[tables.Count];
+        // After the tables, one root constant: the draw's first instance. Direct3D's SV_InstanceID starts at 0 for every draw while WebGPU's instance_index starts at the first instance, so the DXIL backend adds this
+        // value (register b0 of space FirstInstanceSpace) to SV_InstanceID in every vertex shader that reads instance_index, and the translator sets it before each draw.
+        entry.FirstInstanceParameter = tables.Count;
+        var parameters = new RootParameter[tables.Count + 1];
         void* blob = null;
         void* error = null;
         fixed (DescriptorRange* pRanges = rangeArray)
@@ -383,6 +389,15 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
                     ShaderVisibility = ShaderVisibility.All,
                 };
             }
+
+            parameters[tables.Count] = new RootParameter
+            {
+                ParameterType = RootParameterType.Constants32Bit,
+                ShaderRegister = 0,
+                RegisterSpace = FirstInstanceSpace,
+                Num32BitValues = 1,
+                ShaderVisibility = ShaderVisibility.Vertex,
+            };
 
             var root = new RootSignatureDesc
             {

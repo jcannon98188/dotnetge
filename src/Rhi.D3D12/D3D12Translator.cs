@@ -249,7 +249,7 @@ internal sealed unsafe class D3D12Translator
                 _index = (command.Buffer, command.IndexFormat, command.N0, command.N1);
                 break;
             case CmdKind.Draw:
-                if (PrepareDraw(indexed: false))
+                if (PrepareDraw(indexed: false, command.U3))
                 {
                     Gfx.DrawInstanced(_list, command.U0, command.U1, command.U2, command.U3);
                     AfterWork();
@@ -257,7 +257,7 @@ internal sealed unsafe class D3D12Translator
 
                 break;
             case CmdKind.DrawIndexed:
-                if (PrepareDraw(indexed: true))
+                if (PrepareDraw(indexed: true, command.U3))
                 {
                     Gfx.DrawIndexedInstanced(_list, command.U0, command.U1, command.U2, command.I0, command.U3);
                     AfterWork();
@@ -371,7 +371,7 @@ internal sealed unsafe class D3D12Translator
     }
 
     // With the validation layer off a draw or dispatch can arrive without a pipeline (the Device forwards commands unchecked): there is nothing to run, so it is skipped.
-    private bool PrepareDraw(bool indexed)
+    private bool PrepareDraw(bool indexed, uint firstInstance)
     {
         if (!_inRender || _pipeline is not { IsCompute: false } pipeline)
         {
@@ -384,6 +384,7 @@ internal sealed unsafe class D3D12Translator
         }
 
         BindGroups(compute: false);
+        Gfx.SetGraphicsRoot32BitConstant(_list, (uint)pipeline.Layout.FirstInstanceParameter, firstInstance, 0);
 
         var strides = pipeline.VertexStrides;
         if (strides.Length > 0)

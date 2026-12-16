@@ -283,6 +283,9 @@ public static unsafe class GraphicsCommandList
     public static void SetGraphicsRootDescriptorTable(void* self, uint rootParameterIndex, GpuDescriptorHandle baseDescriptor)
         => ((delegate* unmanaged<void*, uint, GpuDescriptorHandle, void>)Com.Slot(self, 32))(self, rootParameterIndex, baseDescriptor);
 
+    public static void SetGraphicsRoot32BitConstant(void* self, uint rootParameterIndex, uint value, uint destOffsetIn32BitValues)
+        => ((delegate* unmanaged<void*, uint, uint, uint, void>)Com.Slot(self, 34))(self, rootParameterIndex, value, destOffsetIn32BitValues);
+
     public static void IASetIndexBuffer(void* self, IndexBufferView* view) => ((delegate* unmanaged<void*, IndexBufferView*, void>)Com.Slot(self, 43))(self, view);
 
     public static void IASetVertexBuffers(void* self, uint startSlot, uint count, VertexBufferView* views)
