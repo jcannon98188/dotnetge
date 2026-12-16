@@ -16,7 +16,7 @@
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 39
+      "expectedCount": 62
     },
     {
       "name": "Platform.Headless",
@@ -106,6 +106,12 @@
       "expectedCount": 17
     },
     {
+      "name": "Input",
+      "host": "tests/DotNetGE.Input.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Input.Cases.Host.Wasm",
+      "expectedCount": 73
+    },
+    {
       "name": "Scenes",
       "host": "tests/DotNetGE.Scenes.Cases.Host",
       "wasmHost": "tests/DotNetGE.Scenes.Cases.Host.Wasm",
@@ -114,7 +120,25 @@
     {
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
-      "expectedCount": 124
+      "expectedCount": 199
+    },
+    {
+      "name": "Physics2D",
+      "host": "tests/DotNetGE.Physics2D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Physics2D.Cases.Host.Wasm",
+      "expectedCount": 109
+    },
+    {
+      "name": "Net",
+      "host": "tests/DotNetGE.Net.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
+      "expectedCount": 27
+    },
+    {
+      "name": "Net.Conformance.Loopback",
+      "host": "tests/DotNetGE.Net.Loopback.Conformance.Host",
+      "wasmHost": "tests/DotNetGE.Net.Loopback.Conformance.Host.Wasm",
+      "expectedCount": 15
     }
   ]
 }

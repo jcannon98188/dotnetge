@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the dev launcher (ADR 0004, ADR 0020, MSTest): Game Modules are written as C# source, compiled in the test with Roslyn and the Core generators into a real
+    assembly on disk, hosted by DevHost and rebuilt in place, exactly as a developer's rebuild replaces the module file. The one test that runs the module in the desktop Platform
+    Layer needs the pinned SDL3 library (eng/Sdl3Native.targets copies it next to the test binary): missing locally it skips, and under CI it fails.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Sdl3Mode>Copy</Sdl3Mode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
+    <ProjectReference Include="..\..\tools\Tools.DevLauncher\DotNetGE.Tools.DevLauncher.csproj" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)eng/Sdl3Native.targets" />
+</Project>

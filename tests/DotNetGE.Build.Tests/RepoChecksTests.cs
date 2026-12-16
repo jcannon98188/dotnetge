@@ -125,6 +125,45 @@ public sealed class RepoChecksTests
     }
 
     [TestMethod]
+    [DataRow("src/DotNetGE.A/DotNetGE.A.csproj")]
+    [DataRow("Directory.Build.props")]
+    [DataRow("eng/Some.targets")]
+    public void A_build_file_other_than_the_dev_launchers_that_allows_AssemblyLoadContext_is_reported_as_DNGE0008(string path)
+    {
+        using var repo = new FakeRepo();
+        repo.WriteAllowList("""{ "projects": { "DotNetGE.A": { "projects": [], "packages": [] } } }""");
+        repo.AddProject("src", "DotNetGE.A");
+        repo.Write(path, "<Project><PropertyGroup><DotNetGEAllowAssemblyLoadContext>true</DotNetGEAllowAssemblyLoadContext></PropertyGroup></Project>");
+
+        var diagnostic = Run(repo).Single();
+
+        Assert.AreEqual("DNGE0008", diagnostic.Id);
+        Assert.AreEqual(path, diagnostic.Path);
+    }
+
+    [TestMethod]
+    public void The_dev_launcher_may_allow_AssemblyLoadContext()
+    {
+        using var repo = new FakeRepo();
+        repo.WriteAllowList("""{ "projects": { "DotNetGE.Tools.DevLauncher": { "projects": [], "packages": [] } } }""");
+        repo.Write(RepoChecks.AssemblyLoadContextProject, "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><DotNetGEAllowAssemblyLoadContext>true</DotNetGEAllowAssemblyLoadContext></PropertyGroup></Project>");
+        repo.Write("tools/Tools.DevLauncher/README.md", "# DotNetGE.Tools.DevLauncher\n\nAllowed references: none\n");
+
+        CollectionAssert.AreEqual(System.Array.Empty<Diagnostic>(), Run(repo));
+    }
+
+    [TestMethod]
+    public void A_build_file_that_only_names_the_property_in_a_condition_is_not_an_opt_out()
+    {
+        using var repo = new FakeRepo();
+        repo.WriteAllowList("""{ "projects": { "DotNetGE.A": { "projects": [], "packages": [] } } }""");
+        repo.AddProject("src", "DotNetGE.A");
+        repo.Write("eng/Some.targets", "<Project><ItemGroup><AdditionalFiles Include=\"x\" Condition=\"'$(DotNetGEAllowAssemblyLoadContext)' != 'true'\" /></ItemGroup></Project>");
+
+        CollectionAssert.AreEqual(System.Array.Empty<Diagnostic>(), Run(repo));
+    }
+
+    [TestMethod]
     public void Desktop_and_linux_arm64_runtime_identifiers_are_allowed()
     {
         using var repo = new FakeRepo();

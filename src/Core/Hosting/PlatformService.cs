@@ -66,6 +66,9 @@ public sealed class PlatformService
     /// <summary>The commands issued since the last drain, in order, without draining them (the recorder reads them at the end of a Frame).</summary>
     internal IReadOnlyList<PlatformCommand> Pending => _commands;
 
+    /// <summary>Records a command issued by an engine Service (the Input Service's rumble and pointer lock requests).</summary>
+    internal void Issue(in PlatformCommand command) => _commands.Add(command);
+
     /// <summary>Moves the commands recorded since the last drain, in the order issued, to the end of <paramref name="into"/> and clears them.</summary>
     /// <returns>How many commands were moved.</returns>
     public int DrainCommands(List<PlatformCommand> into)
@@ -142,4 +145,10 @@ public enum PlatformCommandKind
 
     /// <summary>Read the blob named <see cref="PlatformCommand.Text"/> from <see cref="PlatformCommand.Area"/>; answered by <see cref="InputEventKind.StorageReadCompleted"/>.</summary>
     StorageRead = 3,
+
+    /// <summary>Rumble a gamepad. <see cref="PlatformCommand.Id"/> is the gamepad's id and <see cref="PlatformCommand.Data"/> is eight bytes, little-endian: the low-frequency motor (u16, 0 to 65535), the high-frequency motor (u16) and the duration in milliseconds (u32). A layer that cannot rumble ignores it; rumble is cosmetic.</summary>
+    Rumble = 4,
+
+    /// <summary>Lock or release the pointer. <see cref="PlatformCommand.Id"/> is 1 to lock (hide the cursor, report relative motion) and 0 to release. The layer answers with <see cref="InputEventKind.PointerLockChanged"/>.</summary>
+    PointerLock = 5,
 }

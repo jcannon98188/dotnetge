@@ -231,7 +231,7 @@ internal sealed partial class Checker
 
     private sealed class InterfaceState
     {
-        public HashSet<int> Locations { get; } = [];
+        public HashSet<(int Location, int BlendSrc)> Locations { get; } = [];
 
         public HashSet<string> Builtins { get; } = new(StringComparer.Ordinal);
 
@@ -290,7 +290,7 @@ internal sealed partial class Checker
 
             foreach (var member in structure.Members)
             {
-                AddInterfaceValue(entry, member.Name, member.Type, member.Location, member.Builtin, member.InterpolateType, member.InterpolateSampling, member.Invariant, span, input, state);
+                AddInterfaceValue(entry, member.Name, member.Type, member.Location, member.Builtin, member.InterpolateType, member.InterpolateSampling, member.Invariant, member.BlendSrc, span, input, state);
             }
 
             return;
@@ -298,13 +298,13 @@ internal sealed partial class Checker
 
         var temporary = new StructMember(name, type, 0);
         ApplyMemberAttributes(temporary, new MemberDecl { Name = name, Type = new IdentExpr { Name = name, Span = span }, Attributes = attributes, Span = span });
-        AddInterfaceValue(entry, name, type, temporary.Location, temporary.Builtin, temporary.InterpolateType, temporary.InterpolateSampling, temporary.Invariant, span, input, state);
+        AddInterfaceValue(entry, name, type, temporary.Location, temporary.Builtin, temporary.InterpolateType, temporary.InterpolateSampling, temporary.Invariant, temporary.BlendSrc, span, input, state);
     }
 
-    private void AddInterfaceValue(IrEntryPoint entry, string name, IrType type, int? location, string? builtin, string? interpolateType, string? interpolateSampling, bool invariant, SourceSpan span, bool input, InterfaceState state)
+    private void AddInterfaceValue(IrEntryPoint entry, string name, IrType type, int? location, string? builtin, string? interpolateType, string? interpolateSampling, bool invariant, int? blendSrc, SourceSpan span, bool input, InterfaceState state)
     {
         var direction = input ? "input" : "output";
-        var variable = new IrIoVariable(name, type) { Location = location, Builtin = builtin };
+        var variable = new IrIoVariable(name, type) { Location = location, Builtin = builtin, Invariant = invariant, BlendSrc = blendSrc };
         if (location is null && builtin is null)
         {
             Err(Diagnostics.InvalidEntryPoint, span, $"The {direction} '{name}' needs a @location or @builtin attribute.");
@@ -327,7 +327,7 @@ internal sealed partial class Checker
             {
                 Err(Diagnostics.InvalidLocation, span, $"A @location value must be a numeric scalar or vector, not '{type}'.");
             }
-            else if (!state.Locations.Add(index))
+            else if (!state.Locations.Add((index, blendSrc ?? 0)))
             {
                 Err(Diagnostics.InvalidLocation, span, $"The @location({index}) is used more than once among the {direction}s.");
             }

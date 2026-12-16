@@ -1,0 +1,7 @@
+---
+kind: feature
+packages: DotNetGE.Core
+---
+`DotNetGE.Core` adds the authoring contract for changed Component layouts that the dev launcher's Hot Reload uses (ADR 0004). A Game Module marks a static method `[ComponentConverter("Game.Health")]` (with `From = "Game.OldName"` for a renamed type) taking one `in ComponentConversion`; the launcher calls it when a Component's layout changed between two builds, and the method reads the old fields (`ReadOld<T>`, `OldHas`) and writes the new ones (`WriteNew<T>`) by name. Both types are `[unstable]`. The rest of the Reload plumbing in Core (swapping the World and Schedule of a running Game at a Frame boundary, re-binding the Input Service and the Scene catalog) is internal and reachable only by the dev launcher.
+
+The dev launcher itself (`tools/Tools.DevLauncher`, development only, never shipped) loads a built Game Module into a collectible `AssemblyLoadContext`, runs it in the desktop Platform Layer and reloads the whole module when the file is rebuilt: the World becomes a Snapshot, the Snapshot is rewritten for the new Component layouts (fields added, removed or renamed, authored converters, dropped Components), and the new Systems continue from it at the same Frame. A Reload that fails leaves the old build running. It is the only project allowed to use `AssemblyLoadContext`, and the repo check DNGE0008 fails the build if any other project opts out of that ban.

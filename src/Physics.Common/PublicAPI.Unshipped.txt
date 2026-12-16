@@ -1,0 +1,35 @@
+DotNetGE.Physics.BodyType
+DotNetGE.Physics.BodyType.Dynamic = 2 -> DotNetGE.Physics.BodyType
+DotNetGE.Physics.BodyType.Kinematic = 1 -> DotNetGE.Physics.BodyType
+DotNetGE.Physics.BodyType.Static = 0 -> DotNetGE.Physics.BodyType
+DotNetGE.Physics.CollisionFilter
+DotNetGE.Physics.CollisionFilter.Categories.get -> ulong
+DotNetGE.Physics.CollisionFilter.CollisionFilter() -> void
+DotNetGE.Physics.CollisionFilter.CollisionFilter(ulong, ulong, int) -> void
+DotNetGE.Physics.CollisionFilter.Default.get -> DotNetGE.Physics.CollisionFilter
+DotNetGE.Physics.CollisionFilter.Group.get -> int
+DotNetGE.Physics.CollisionFilter.Mask.get -> ulong
+DotNetGE.Physics.CollisionFilter.ShouldCollide(DotNetGE.Physics.CollisionFilter) -> bool
+DotNetGE.Physics.ContactEvent
+DotNetGE.Physics.ContactEvent.ColliderA.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics.ContactEvent.ColliderB.get -> DotNetGE.Ecs.Entity
+DotNetGE.Physics.ContactEvent.ContactEvent() -> void
+DotNetGE.Physics.ContactEvent.ContactEvent(DotNetGE.Physics.ContactEventKind, DotNetGE.Ecs.Entity, DotNetGE.Ecs.Entity) -> void
+DotNetGE.Physics.ContactEvent.Kind.get -> DotNetGE.Physics.ContactEventKind
+DotNetGE.Physics.ContactEventKind
+DotNetGE.Physics.ContactEventKind.BeginContact = 0 -> DotNetGE.Physics.ContactEventKind
+DotNetGE.Physics.ContactEventKind.EndContact = 1 -> DotNetGE.Physics.ContactEventKind
+DotNetGE.Physics.ContactEventKind.SensorEnter = 2 -> DotNetGE.Physics.ContactEventKind
+DotNetGE.Physics.ContactEventKind.SensorExit = 3 -> DotNetGE.Physics.ContactEventKind
+DotNetGE.Physics.PhysicsMaterial
+DotNetGE.Physics.PhysicsMaterial.Default.get -> DotNetGE.Physics.PhysicsMaterial
+DotNetGE.Physics.PhysicsMaterial.Friction.get -> float
+DotNetGE.Physics.PhysicsMaterial.MixFriction(DotNetGE.Physics.PhysicsMaterial, DotNetGE.Physics.PhysicsMaterial) -> float
+DotNetGE.Physics.PhysicsMaterial.MixRestitution(DotNetGE.Physics.PhysicsMaterial, DotNetGE.Physics.PhysicsMaterial) -> float
+DotNetGE.Physics.PhysicsMaterial.PhysicsMaterial() -> void
+DotNetGE.Physics.PhysicsMaterial.PhysicsMaterial(float, float, float) -> void
+DotNetGE.Physics.PhysicsMaterial.Restitution.get -> float
+DotNetGE.Physics.PhysicsMaterial.RollingResistance.get -> float
+DotNetGE.Physics.PhysicsSystemSets
+DotNetGE.Physics.PhysicsSystemSets.Step2D = "Physics2D.Step" -> string
+DotNetGE.Physics.PhysicsSystemSets.Step3D = "Physics3D.Step" -> string

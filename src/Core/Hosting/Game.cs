@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DotNetGE.Assets;
 using DotNetGE.Ecs;
+using DotNetGE.Input;
 using DotNetGE.Scenes;
 using DotNetGE.Systems;
 
@@ -41,6 +42,8 @@ public sealed partial class Game : IDisposable
         Services.Add(_time);
         _platform = new PlatformService();
         Services.Add(_platform);
+        Input = new InputService(_platform, _worlds, options.Input ?? new InputOptions());
+        Services.Add(Input);
         if (options.ContentArea is { } contentArea)
         {
             Assets = new AssetService(contentArea, options.AssetBudget, options.ExpectedContentBuildId);
@@ -63,6 +66,10 @@ public sealed partial class Game : IDisposable
     /// <summary>The Asset Service, or null when the Game was created without a <see cref="GameOptions.ContentArea"/>. It is also in <see cref="Services"/>.</summary>
     [UnstableApi]
     public AssetService? Assets { get; }
+
+    /// <summary>The Input Service: Local Players, Input Snapshots, Actions, Gestures, rebinding, rumble and pointer lock (ADR 0031). It is also in <see cref="Services"/>.</summary>
+    [UnstableApi]
+    public InputService Input { get; }
 
     /// <summary>The Scene Service, or null when the Game was created without both a <see cref="GameOptions.ContentArea"/> and <see cref="GameOptions.Components"/>. It is also in <see cref="Services"/>.</summary>
     [UnstableApi]
@@ -115,6 +122,7 @@ public sealed partial class Game : IDisposable
         try
         {
             var delta = _hasPrevious ? request.Timestamp - _previousTimestamp : TimeSpan.Zero;
+            var previousTicks = _hasPrevious ? _previousTimestamp.Ticks : request.Timestamp.Ticks;
             _previousTimestamp = request.Timestamp;
             _hasPrevious = true;
 
@@ -143,12 +151,16 @@ public sealed partial class Game : IDisposable
                 }
             }
 
+            // The Input Service routes the batch and splits it across the Fixed Updates this Frame owes, so it needs to know how many there are before the Input Phase.
+            var accumulatorBefore = _accumulator;
+            var steps = Accumulate(delta, out var owed);
+            Input.BeginFrame(in request, in input, previousTicks, accumulatorBefore, _time.FixedUpdatesPerSecond, owed, steps);
             RunPhase(Phase.Input);
 
-            var steps = Accumulate(delta);
             for (var step = 0; step < steps; step++)
             {
                 _time.FixedUpdateCount++;
+                Input.BeginTick(step + 1);
                 RunPhase(Phase.FixedUpdate);
                 foreach (var slot in _slots)
                 {
@@ -158,6 +170,7 @@ public sealed partial class Game : IDisposable
 
             _time.InterpolationAlpha = (double)_accumulator / TimeSpan.TicksPerSecond;
 
+            Input.BeginFrameView();
             RunPhase(Phase.Update);
             RunPhase(Phase.Render);
             SweepText();
@@ -251,12 +264,12 @@ public sealed partial class Game : IDisposable
     /// ticks and a whole number of Hz never drifts. Returns the whole steps to run, capped; the whole steps beyond the cap are dropped and only the
     /// fraction of a step is kept.
     /// </summary>
-    private int Accumulate(TimeSpan delta)
+    private int Accumulate(TimeSpan delta, out long owed)
     {
         // A delta is clamped to an hour: far beyond the cap's worth, and it keeps ticks times the rate far from overflow.
         var ticks = Math.Min(delta.Ticks, TimeSpan.TicksPerHour);
         _accumulator += ticks * _time.FixedUpdatesPerSecond;
-        var owed = _accumulator / TimeSpan.TicksPerSecond;
+        owed = _accumulator / TimeSpan.TicksPerSecond;
         var run = (int)Math.Min(owed, _maxFixedUpdatesPerFrame);
         _accumulator %= TimeSpan.TicksPerSecond;
         return run;
@@ -264,6 +277,7 @@ public sealed partial class Game : IDisposable
 
     private void RunPhase(Phase phase)
     {
+        Input.EnterPhase(phase);
         foreach (var slot in _slots)
         {
             slot.Schedule.Run(phase, slot.World, _executor);

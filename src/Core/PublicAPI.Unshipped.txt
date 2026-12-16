@@ -167,6 +167,20 @@ DotNetGE.Ecs.CommandBufferResult.Skipped.get -> int
 DotNetGE.Ecs.CommandBufferResult.Skipped.init -> void
 DotNetGE.Ecs.ComponentAttribute
 DotNetGE.Ecs.ComponentAttribute.ComponentAttribute() -> void
+[unstable] DotNetGE.Ecs.ComponentConversion
+[unstable] DotNetGE.Ecs.ComponentConversion.ComponentConversion() -> void
+[unstable] DotNetGE.Ecs.ComponentConversion.From.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.ComponentConversion.NewBytes.get -> System.Span<byte>
+[unstable] DotNetGE.Ecs.ComponentConversion.OldBytes.get -> System.ReadOnlySpan<byte>
+[unstable] DotNetGE.Ecs.ComponentConversion.OldHas(string) -> bool
+[unstable] DotNetGE.Ecs.ComponentConversion.ReadOld<T>(string) -> T
+[unstable] DotNetGE.Ecs.ComponentConversion.To.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.ComponentConversion.WriteNew<T>(string, T) -> void
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.Component.get -> string
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.ComponentConverterAttribute(string) -> void
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.From.get -> string?
+[unstable] DotNetGE.Ecs.ComponentConverterAttribute.From.init -> void
 DotNetGE.Ecs.ComponentDescriptor
 DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool) -> void
 DotNetGE.Ecs.ComponentDescriptor.ComponentDescriptor(ulong, string, int, bool, int[]?) -> void
@@ -798,3 +812,408 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Hosting.SurfaceDescription.SurfaceDescription() -> void
 [unstable] DotNetGE.Hosting.SurfaceDescription.SurfaceDescription(int, int, float, uint) -> void
 [unstable] DotNetGE.Hosting.SurfaceDescription.Width.get -> int
+[unstable] DotNetGE.Hosting.Game.Input.get -> DotNetGE.Input.InputService
+[unstable] DotNetGE.Hosting.GameOptions.Input.get -> DotNetGE.Input.InputOptions?
+[unstable] DotNetGE.Hosting.GameOptions.Input.set -> void
+[unstable] DotNetGE.Hosting.InputEventKind.GamepadAxis = 19 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.GamepadButtonDown = 17 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.GamepadButtonUp = 18 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.GamepadConnected = 15 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.GamepadDisconnected = 16 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.PointerDelta = 14 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.PointerLockChanged = 24 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.TouchCancel = 23 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.TouchDown = 20 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.TouchMove = 21 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.InputEventKind.TouchUp = 22 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.PointerLock = 5 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Hosting.PlatformCommandKind.Rumble = 4 -> DotNetGE.Hosting.PlatformCommandKind
+[unstable] DotNetGE.Input.ActionCatalog
+[unstable] DotNetGE.Input.ActionCatalog.ActionCatalog(System.Collections.Generic.IEnumerable<DotNetGE.Input.ActionDescriptor>) -> void
+[unstable] DotNetGE.Input.ActionCatalog.Actions.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.ActionDescriptor>
+[unstable] DotNetGE.Input.ActionCatalog.Count.get -> int
+[unstable] DotNetGE.Input.ActionCatalog.Find(string) -> DotNetGE.Input.ActionDescriptor?
+[unstable] DotNetGE.Input.ActionCatalog.IndexOfMap(string) -> int
+[unstable] DotNetGE.Input.ActionCatalog.Maps.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Input.ActionDescriptor
+[unstable] DotNetGE.Input.ActionDescriptor.ActionDescriptor(string, string, DotNetGE.Input.ActionKind, int) -> void
+[unstable] DotNetGE.Input.ActionDescriptor.FullName.get -> string
+[unstable] DotNetGE.Input.ActionDescriptor.Index.get -> int
+[unstable] DotNetGE.Input.ActionDescriptor.Kind.get -> DotNetGE.Input.ActionKind
+[unstable] DotNetGE.Input.ActionDescriptor.Map.get -> string
+[unstable] DotNetGE.Input.ActionDescriptor.Name.get -> string
+[unstable] DotNetGE.Input.ActionDescriptor.ToString() -> string
+[unstable] DotNetGE.Input.ActionKind
+[unstable] DotNetGE.Input.ActionKind.Axis1D = 1 -> DotNetGE.Input.ActionKind
+[unstable] DotNetGE.Input.ActionKind.Axis2D = 2 -> DotNetGE.Input.ActionKind
+[unstable] DotNetGE.Input.ActionKind.Button = 0 -> DotNetGE.Input.ActionKind
+[unstable] DotNetGE.Input.ActionMapAttribute
+[unstable] DotNetGE.Input.ActionMapAttribute.ActionMapAttribute(string) -> void
+[unstable] DotNetGE.Input.ActionMapAttribute.Name.get -> string
+[unstable] DotNetGE.Input.ActionStates
+[unstable] DotNetGE.Input.ActionStates.ActiveMaps.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Input.ActionStates.ApplyRebind(DotNetGE.Input.RebindResult) -> bool
+[unstable] DotNetGE.Input.ActionStates.BindingsOf(string) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.Binding>
+[unstable] DotNetGE.Input.ActionStates.Catalog.get -> DotNetGE.Input.ActionCatalog
+[unstable] DotNetGE.Input.ActionStates.ClearInjected(int) -> void
+[unstable] DotNetGE.Input.ActionStates.Defaults.get -> DotNetGE.Input.BindingSet
+[unstable] DotNetGE.Input.ActionStates.Get(DotNetGE.Input.Axis1DAction, int) -> float
+[unstable] DotNetGE.Input.ActionStates.Get(DotNetGE.Input.Axis2DAction, int) -> System.Numerics.Vector2
+[unstable] DotNetGE.Input.ActionStates.Get(DotNetGE.Input.ButtonAction, int) -> DotNetGE.Input.ButtonState
+[unstable] DotNetGE.Input.ActionStates.Inject(DotNetGE.Input.Axis1DAction, float, int) -> void
+[unstable] DotNetGE.Input.ActionStates.Inject(DotNetGE.Input.Axis2DAction, System.Numerics.Vector2, int) -> void
+[unstable] DotNetGE.Input.ActionStates.Inject(DotNetGE.Input.ButtonAction, bool, int) -> void
+[unstable] DotNetGE.Input.ActionStates.InjectTap(DotNetGE.Input.ButtonAction, int) -> void
+[unstable] DotNetGE.Input.ActionStates.IsMapActive(string) -> bool
+[unstable] DotNetGE.Input.ActionStates.PlayerCount.get -> int
+[unstable] DotNetGE.Input.ActionStates.PopMap(string) -> void
+[unstable] DotNetGE.Input.ActionStates.PushMap(string, bool) -> void
+[unstable] DotNetGE.Input.ActionStates.ResetAllBindings() -> void
+[unstable] DotNetGE.Input.ActionStates.ResetBinding(string, string) -> bool
+[unstable] DotNetGE.Input.ActionStates.SetBinding(string, DotNetGE.Input.Binding) -> void
+[unstable] DotNetGE.Input.ActionStates.SetMapEnabled(string, bool) -> void
+[unstable] DotNetGE.Input.Axis1DAction
+[unstable] DotNetGE.Input.Axis1DAction.Axis1DAction() -> void
+[unstable] DotNetGE.Input.Axis1DAction.Axis1DAction(int) -> void
+[unstable] DotNetGE.Input.Axis1DAction.Equals(DotNetGE.Input.Axis1DAction) -> bool
+[unstable] DotNetGE.Input.Axis1DAction.Equals(object?) -> bool
+[unstable] DotNetGE.Input.Axis1DAction.GetHashCode() -> int
+[unstable] DotNetGE.Input.Axis1DAction.Index.get -> int
+[unstable] DotNetGE.Input.Axis1DAction.operator !=(DotNetGE.Input.Axis1DAction, DotNetGE.Input.Axis1DAction) -> bool
+[unstable] DotNetGE.Input.Axis1DAction.operator ==(DotNetGE.Input.Axis1DAction, DotNetGE.Input.Axis1DAction) -> bool
+[unstable] DotNetGE.Input.Axis1DActionAttribute
+[unstable] DotNetGE.Input.Axis1DActionAttribute.Axis1DActionAttribute(string) -> void
+[unstable] DotNetGE.Input.Axis1DActionAttribute.Name.get -> string
+[unstable] DotNetGE.Input.Axis2DAction
+[unstable] DotNetGE.Input.Axis2DAction.Axis2DAction() -> void
+[unstable] DotNetGE.Input.Axis2DAction.Axis2DAction(int) -> void
+[unstable] DotNetGE.Input.Axis2DAction.Equals(DotNetGE.Input.Axis2DAction) -> bool
+[unstable] DotNetGE.Input.Axis2DAction.Equals(object?) -> bool
+[unstable] DotNetGE.Input.Axis2DAction.GetHashCode() -> int
+[unstable] DotNetGE.Input.Axis2DAction.Index.get -> int
+[unstable] DotNetGE.Input.Axis2DAction.operator !=(DotNetGE.Input.Axis2DAction, DotNetGE.Input.Axis2DAction) -> bool
+[unstable] DotNetGE.Input.Axis2DAction.operator ==(DotNetGE.Input.Axis2DAction, DotNetGE.Input.Axis2DAction) -> bool
+[unstable] DotNetGE.Input.Axis2DActionAttribute
+[unstable] DotNetGE.Input.Axis2DActionAttribute.Axis2DActionAttribute(string) -> void
+[unstable] DotNetGE.Input.Axis2DActionAttribute.Name.get -> string
+[unstable] DotNetGE.Input.Binding
+[unstable] DotNetGE.Input.Binding.AxisOf(string, DotNetGE.Input.InputControl, DotNetGE.Input.InputControl, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingProcessor>?) -> DotNetGE.Input.Binding
+[unstable] DotNetGE.Input.Binding.Binding(string, DotNetGE.Input.BindingShape, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.InputControl>, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.InputControl>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingProcessor>?) -> void
+[unstable] DotNetGE.Input.Binding.CompositeOf(string, DotNetGE.Input.InputControl, DotNetGE.Input.InputControl, DotNetGE.Input.InputControl, DotNetGE.Input.InputControl, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingProcessor>?) -> DotNetGE.Input.Binding
+[unstable] DotNetGE.Input.Binding.Controls.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.InputControl>
+[unstable] DotNetGE.Input.Binding.Id.get -> string
+[unstable] DotNetGE.Input.Binding.Modifiers.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.InputControl>
+[unstable] DotNetGE.Input.Binding.PairOf(string, DotNetGE.Input.InputControl, DotNetGE.Input.InputControl, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingProcessor>?) -> DotNetGE.Input.Binding
+[unstable] DotNetGE.Input.Binding.Parts.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Input.Binding.Processors.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingProcessor>
+[unstable] DotNetGE.Input.Binding.Shape.get -> DotNetGE.Input.BindingShape
+[unstable] DotNetGE.Input.Binding.Single(string, DotNetGE.Input.InputControl, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.InputControl>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingProcessor>?) -> DotNetGE.Input.Binding
+[unstable] DotNetGE.Input.Binding.ToString() -> string
+[unstable] DotNetGE.Input.Binding.Uses(DotNetGE.Input.InputControl) -> bool
+[unstable] DotNetGE.Input.Binding.WithControl(string?, DotNetGE.Input.InputControl, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.InputControl>?) -> DotNetGE.Input.Binding
+[unstable] DotNetGE.Input.Binding.WithProcessors(System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingProcessor>) -> DotNetGE.Input.Binding
+[unstable] DotNetGE.Input.BindingConflict
+[unstable] DotNetGE.Input.BindingConflict.Action.get -> string
+[unstable] DotNetGE.Input.BindingConflict.BindingConflict() -> void
+[unstable] DotNetGE.Input.BindingConflict.BindingConflict(string, string) -> void
+[unstable] DotNetGE.Input.BindingConflict.BindingId.get -> string
+[unstable] DotNetGE.Input.BindingConflict.Equals(DotNetGE.Input.BindingConflict) -> bool
+[unstable] DotNetGE.Input.BindingConflict.Equals(object?) -> bool
+[unstable] DotNetGE.Input.BindingConflict.GetHashCode() -> int
+[unstable] DotNetGE.Input.BindingConflict.ToString() -> string
+[unstable] DotNetGE.Input.BindingConflict.operator !=(DotNetGE.Input.BindingConflict, DotNetGE.Input.BindingConflict) -> bool
+[unstable] DotNetGE.Input.BindingConflict.operator ==(DotNetGE.Input.BindingConflict, DotNetGE.Input.BindingConflict) -> bool
+[unstable] DotNetGE.Input.BindingOverrides
+[unstable] DotNetGE.Input.BindingOverrides.BindingOverrides() -> void
+[unstable] DotNetGE.Input.BindingOverrides.Clear() -> void
+[unstable] DotNetGE.Input.BindingOverrides.Count.get -> int
+[unstable] DotNetGE.Input.BindingOverrides.Find(string, string) -> DotNetGE.Input.Binding?
+[unstable] DotNetGE.Input.BindingOverrides.Parse(string) -> DotNetGE.Input.BindingOverrides
+[unstable] DotNetGE.Input.BindingOverrides.Remove(string, string) -> bool
+[unstable] DotNetGE.Input.BindingOverrides.Set(string, DotNetGE.Input.Binding) -> void
+[unstable] DotNetGE.Input.BindingOverrides.ToText() -> string
+[unstable] DotNetGE.Input.BindingProcessor
+[unstable] DotNetGE.Input.BindingProcessor.BindingProcessor() -> void
+[unstable] DotNetGE.Input.BindingProcessor.BindingProcessor(DotNetGE.Input.ProcessorKind, float, float) -> void
+[unstable] DotNetGE.Input.BindingProcessor.Deadzone(float, float) -> DotNetGE.Input.BindingProcessor
+[unstable] DotNetGE.Input.BindingProcessor.Equals(DotNetGE.Input.BindingProcessor) -> bool
+[unstable] DotNetGE.Input.BindingProcessor.Equals(object?) -> bool
+[unstable] DotNetGE.Input.BindingProcessor.First.get -> float
+[unstable] DotNetGE.Input.BindingProcessor.GetHashCode() -> int
+[unstable] DotNetGE.Input.BindingProcessor.Invert.get -> DotNetGE.Input.BindingProcessor
+[unstable] DotNetGE.Input.BindingProcessor.Kind.get -> DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.BindingProcessor.Normalise.get -> DotNetGE.Input.BindingProcessor
+[unstable] DotNetGE.Input.BindingProcessor.Scale(float, float?) -> DotNetGE.Input.BindingProcessor
+[unstable] DotNetGE.Input.BindingProcessor.Second.get -> float
+[unstable] DotNetGE.Input.BindingProcessor.ToString() -> string
+[unstable] DotNetGE.Input.BindingProcessor.TryParse(string?, out DotNetGE.Input.BindingProcessor) -> bool
+[unstable] DotNetGE.Input.BindingProcessor.operator !=(DotNetGE.Input.BindingProcessor, DotNetGE.Input.BindingProcessor) -> bool
+[unstable] DotNetGE.Input.BindingProcessor.operator ==(DotNetGE.Input.BindingProcessor, DotNetGE.Input.BindingProcessor) -> bool
+[unstable] DotNetGE.Input.BindingSet
+[unstable] DotNetGE.Input.BindingSet.Actions.get -> System.Collections.Generic.IReadOnlyCollection<string>
+[unstable] DotNetGE.Input.BindingSet.BindingSet(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.IReadOnlyList<DotNetGE.Input.Binding>>>) -> void
+[unstable] DotNetGE.Input.BindingSet.BindingsOf(string) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.Binding>
+[unstable] DotNetGE.Input.BindingSet.Empty.get -> DotNetGE.Input.BindingSet
+[unstable] DotNetGE.Input.BindingSet.Parse(string) -> DotNetGE.Input.BindingSet
+[unstable] DotNetGE.Input.BindingSet.ToText() -> string
+[unstable] DotNetGE.Input.BindingSet.TryParse(string, out DotNetGE.Input.BindingSet, out string) -> bool
+[unstable] DotNetGE.Input.BindingShape
+[unstable] DotNetGE.Input.BindingShape.Axis = 1 -> DotNetGE.Input.BindingShape
+[unstable] DotNetGE.Input.BindingShape.Composite = 3 -> DotNetGE.Input.BindingShape
+[unstable] DotNetGE.Input.BindingShape.Control = 0 -> DotNetGE.Input.BindingShape
+[unstable] DotNetGE.Input.BindingShape.Pair = 2 -> DotNetGE.Input.BindingShape
+[unstable] DotNetGE.Input.ButtonAction
+[unstable] DotNetGE.Input.ButtonAction.ButtonAction() -> void
+[unstable] DotNetGE.Input.ButtonAction.ButtonAction(int) -> void
+[unstable] DotNetGE.Input.ButtonAction.Equals(DotNetGE.Input.ButtonAction) -> bool
+[unstable] DotNetGE.Input.ButtonAction.Equals(object?) -> bool
+[unstable] DotNetGE.Input.ButtonAction.GetHashCode() -> int
+[unstable] DotNetGE.Input.ButtonAction.Index.get -> int
+[unstable] DotNetGE.Input.ButtonAction.operator !=(DotNetGE.Input.ButtonAction, DotNetGE.Input.ButtonAction) -> bool
+[unstable] DotNetGE.Input.ButtonAction.operator ==(DotNetGE.Input.ButtonAction, DotNetGE.Input.ButtonAction) -> bool
+[unstable] DotNetGE.Input.ButtonActionAttribute
+[unstable] DotNetGE.Input.ButtonActionAttribute.ButtonActionAttribute(string) -> void
+[unstable] DotNetGE.Input.ButtonActionAttribute.Name.get -> string
+[unstable] DotNetGE.Input.ButtonState
+[unstable] DotNetGE.Input.ButtonState.ButtonState() -> void
+[unstable] DotNetGE.Input.ButtonState.ButtonState(bool, bool, bool, int) -> void
+[unstable] DotNetGE.Input.ButtonState.Equals(DotNetGE.Input.ButtonState) -> bool
+[unstable] DotNetGE.Input.ButtonState.Equals(object?) -> bool
+[unstable] DotNetGE.Input.ButtonState.GetHashCode() -> int
+[unstable] DotNetGE.Input.ButtonState.Held.get -> bool
+[unstable] DotNetGE.Input.ButtonState.HeldTicks.get -> int
+[unstable] DotNetGE.Input.ButtonState.Pressed.get -> bool
+[unstable] DotNetGE.Input.ButtonState.Released.get -> bool
+[unstable] DotNetGE.Input.ButtonState.ToString() -> string
+[unstable] DotNetGE.Input.ButtonState.operator !=(DotNetGE.Input.ButtonState, DotNetGE.Input.ButtonState) -> bool
+[unstable] DotNetGE.Input.ButtonState.operator ==(DotNetGE.Input.ButtonState, DotNetGE.Input.ButtonState) -> bool
+[unstable] DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.GamepadAxis = 9 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.GamepadButton = 8 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.Key = 1 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.LogicalKey = 2 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.PointerButton = 3 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.PointerDeltaX = 6 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.PointerDeltaY = 7 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.WheelX = 4 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.ControlKind.WheelY = 5 -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.DeviceKind
+[unstable] DotNetGE.Input.DeviceKind.Gamepad = 1 -> DotNetGE.Input.DeviceKind
+[unstable] DotNetGE.Input.DeviceKind.KeyboardMouse = 0 -> DotNetGE.Input.DeviceKind
+[unstable] DotNetGE.Input.DeviceKind.Touch = 2 -> DotNetGE.Input.DeviceKind
+[unstable] DotNetGE.Input.GestureEvent
+[unstable] DotNetGE.Input.GestureEvent.GestureEvent() -> void
+[unstable] DotNetGE.Input.GestureEvent.GestureEvent(DotNetGE.Input.GestureKind, DotNetGE.Input.GesturePhase, long, int, float, float, float, float, float, float) -> void
+[unstable] DotNetGE.Input.GestureEvent.Kind.get -> DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GestureEvent.Phase.get -> DotNetGE.Input.GesturePhase
+[unstable] DotNetGE.Input.GestureEvent.Pointer.get -> int
+[unstable] DotNetGE.Input.GestureEvent.Rotation.get -> float
+[unstable] DotNetGE.Input.GestureEvent.Scale.get -> float
+[unstable] DotNetGE.Input.GestureEvent.TimestampTicks.get -> long
+[unstable] DotNetGE.Input.GestureEvent.TranslationX.get -> float
+[unstable] DotNetGE.Input.GestureEvent.TranslationY.get -> float
+[unstable] DotNetGE.Input.GestureEvent.X.get -> float
+[unstable] DotNetGE.Input.GestureEvent.Y.get -> float
+[unstable] DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GestureKind.DoubleTap = 1 -> DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GestureKind.Drag = 3 -> DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GestureKind.LongPress = 2 -> DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GestureKind.Pinch = 4 -> DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GestureKind.Rotate = 5 -> DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GestureKind.TwoFingerPan = 6 -> DotNetGE.Input.GestureKind
+[unstable] DotNetGE.Input.GesturePhase
+[unstable] DotNetGE.Input.GesturePhase.Began = 1 -> DotNetGE.Input.GesturePhase
+[unstable] DotNetGE.Input.GesturePhase.Cancelled = 4 -> DotNetGE.Input.GesturePhase
+[unstable] DotNetGE.Input.GesturePhase.Changed = 2 -> DotNetGE.Input.GesturePhase
+[unstable] DotNetGE.Input.GesturePhase.Ended = 3 -> DotNetGE.Input.GesturePhase
+[unstable] DotNetGE.Input.GesturePhase.Instant = 0 -> DotNetGE.Input.GesturePhase
+[unstable] DotNetGE.Input.GestureSettings
+[unstable] DotNetGE.Input.GestureSettings.DragThresholdMm.get -> double
+[unstable] DotNetGE.Input.GestureSettings.DragThresholdMm.set -> void
+[unstable] DotNetGE.Input.GestureSettings.GestureSettings() -> void
+[unstable] DotNetGE.Input.GestureSettings.LongPressDuration.get -> System.TimeSpan
+[unstable] DotNetGE.Input.GestureSettings.LongPressDuration.set -> void
+[unstable] DotNetGE.Input.GestureSettings.PinchThresholdMm.get -> double
+[unstable] DotNetGE.Input.GestureSettings.PinchThresholdMm.set -> void
+[unstable] DotNetGE.Input.GestureSettings.RotateThresholdDegrees.get -> double
+[unstable] DotNetGE.Input.GestureSettings.RotateThresholdDegrees.set -> void
+[unstable] DotNetGE.Input.GestureSettings.ToPixels(double, double) -> double
+[unstable] DotNetGE.Input.GestureSettings.TwoFingerPanThresholdMm.get -> double
+[unstable] DotNetGE.Input.GestureSettings.TwoFingerPanThresholdMm.set -> void
+[unstable] DotNetGE.Input.InputConsumer
+[unstable] DotNetGE.Input.InputConsumer.Invoke(in DotNetGE.Input.RoutedEvent) -> bool
+[unstable] DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.Code.get -> int
+[unstable] DotNetGE.Input.InputControl.Equals(DotNetGE.Input.InputControl) -> bool
+[unstable] DotNetGE.Input.InputControl.Equals(object?) -> bool
+[unstable] DotNetGE.Input.InputControl.GamepadAxis(int) -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.GamepadButton(int) -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.GetHashCode() -> int
+[unstable] DotNetGE.Input.InputControl.InputControl() -> void
+[unstable] DotNetGE.Input.InputControl.InputControl(DotNetGE.Input.ControlKind, int) -> void
+[unstable] DotNetGE.Input.InputControl.IsModifier.get -> bool
+[unstable] DotNetGE.Input.InputControl.Key(int) -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.Kind.get -> DotNetGE.Input.ControlKind
+[unstable] DotNetGE.Input.InputControl.LogicalKey(int) -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.PointerButton(int) -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.PointerDeltaX.get -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.PointerDeltaY.get -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.ToString() -> string
+[unstable] DotNetGE.Input.InputControl.TryParse(string?, out DotNetGE.Input.InputControl) -> bool
+[unstable] DotNetGE.Input.InputControl.WheelX.get -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.WheelY.get -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputControl.operator !=(DotNetGE.Input.InputControl, DotNetGE.Input.InputControl) -> bool
+[unstable] DotNetGE.Input.InputControl.operator ==(DotNetGE.Input.InputControl, DotNetGE.Input.InputControl) -> bool
+[unstable] DotNetGE.Input.InputDevice
+[unstable] DotNetGE.Input.InputDevice.Equals(DotNetGE.Input.InputDevice) -> bool
+[unstable] DotNetGE.Input.InputDevice.Equals(object?) -> bool
+[unstable] DotNetGE.Input.InputDevice.Gamepad(int) -> DotNetGE.Input.InputDevice
+[unstable] DotNetGE.Input.InputDevice.GetHashCode() -> int
+[unstable] DotNetGE.Input.InputDevice.Id.get -> int
+[unstable] DotNetGE.Input.InputDevice.InputDevice() -> void
+[unstable] DotNetGE.Input.InputDevice.InputDevice(DotNetGE.Input.DeviceKind, int) -> void
+[unstable] DotNetGE.Input.InputDevice.KeyboardMouse.get -> DotNetGE.Input.InputDevice
+[unstable] DotNetGE.Input.InputDevice.Kind.get -> DotNetGE.Input.DeviceKind
+[unstable] DotNetGE.Input.InputDevice.ToString() -> string
+[unstable] DotNetGE.Input.InputDevice.Touch.get -> DotNetGE.Input.InputDevice
+[unstable] DotNetGE.Input.InputDevice.operator !=(DotNetGE.Input.InputDevice, DotNetGE.Input.InputDevice) -> bool
+[unstable] DotNetGE.Input.InputDevice.operator ==(DotNetGE.Input.InputDevice, DotNetGE.Input.InputDevice) -> bool
+[unstable] DotNetGE.Input.InputOptions
+[unstable] DotNetGE.Input.InputOptions.ButtonThreshold.get -> float
+[unstable] DotNetGE.Input.InputOptions.ButtonThreshold.set -> void
+[unstable] DotNetGE.Input.InputOptions.DefaultMaxLocalPlayers = 1 -> int
+[unstable] DotNetGE.Input.InputOptions.InputOptions() -> void
+[unstable] DotNetGE.Input.InputOptions.JoinByPress.get -> bool
+[unstable] DotNetGE.Input.InputOptions.JoinByPress.set -> void
+[unstable] DotNetGE.Input.InputOptions.MaxLocalPlayers.get -> int
+[unstable] DotNetGE.Input.InputOptions.MaxLocalPlayers.set -> void
+[unstable] DotNetGE.Input.InputOptions.MostLocalPlayers = 8 -> int
+[unstable] DotNetGE.Input.InputOptions.OverridesName.get -> string
+[unstable] DotNetGE.Input.InputOptions.OverridesName.set -> void
+[unstable] DotNetGE.Input.InputOptions.RebindCancel.get -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.InputOptions.RebindCancel.set -> void
+[unstable] DotNetGE.Input.InputService
+[unstable] DotNetGE.Input.InputService.AssignDevice(int, DotNetGE.Input.InputDevice) -> void
+[unstable] DotNetGE.Input.InputService.BeginRebind(int, string, string, string?) -> void
+[unstable] DotNetGE.Input.InputService.CancelRebind(int) -> void
+[unstable] DotNetGE.Input.InputService.FrameSnapshot.get -> DotNetGE.Input.InputSnapshot
+[unstable] DotNetGE.Input.InputService.GestureEvents.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.GestureEvent>
+[unstable] DotNetGE.Input.InputService.Gestures.get -> DotNetGE.Input.GestureSettings
+[unstable] DotNetGE.Input.InputService.GuiConsumer.get -> DotNetGE.Input.InputConsumer?
+[unstable] DotNetGE.Input.InputService.GuiConsumer.set -> void
+[unstable] DotNetGE.Input.InputService.IsRebinding(int) -> bool
+[unstable] DotNetGE.Input.InputService.Options.get -> DotNetGE.Input.InputOptions
+[unstable] DotNetGE.Input.InputService.Overrides.get -> DotNetGE.Input.BindingOverrides
+[unstable] DotNetGE.Input.InputService.OverridesError.get -> string?
+[unstable] DotNetGE.Input.InputService.OverridesLoaded.get -> bool
+[unstable] DotNetGE.Input.InputService.PlayerChanges.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.PlayerChange>
+[unstable] DotNetGE.Input.InputService.PlayerCount.get -> int
+[unstable] DotNetGE.Input.InputService.PlayerOf(DotNetGE.Input.InputDevice) -> int
+[unstable] DotNetGE.Input.InputService.Players.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.LocalPlayer>
+[unstable] DotNetGE.Input.InputService.PointerCaptured.get -> bool
+[unstable] DotNetGE.Input.InputService.PointerCaptured.set -> void
+[unstable] DotNetGE.Input.InputService.PointerLocked.get -> bool
+[unstable] DotNetGE.Input.InputService.PointerOverGui.get -> bool
+[unstable] DotNetGE.Input.InputService.PointerOverGui.set -> void
+[unstable] DotNetGE.Input.InputService.RebindResults.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.RebindResult>
+[unstable] DotNetGE.Input.InputService.Register(DotNetGE.Ecs.World, DotNetGE.Input.ActionCatalog, DotNetGE.Input.BindingSet, int?) -> DotNetGE.Input.ActionStates
+[unstable] DotNetGE.Input.InputService.Register(DotNetGE.Ecs.World, System.Collections.Generic.IEnumerable<DotNetGE.Input.ActionDescriptor>, DotNetGE.Input.BindingSet, int?) -> DotNetGE.Input.ActionStates
+[unstable] DotNetGE.Input.InputService.ReleaseDevice(DotNetGE.Input.InputDevice) -> bool
+[unstable] DotNetGE.Input.InputService.Rumble(int, float, float, System.TimeSpan) -> void
+[unstable] DotNetGE.Input.InputService.SetPointerLock(bool) -> void
+[unstable] DotNetGE.Input.InputService.Snapshot.get -> DotNetGE.Input.InputSnapshot
+[unstable] DotNetGE.Input.InputService.StatesOf(DotNetGE.Ecs.World) -> DotNetGE.Input.ActionStates
+[unstable] DotNetGE.Input.InputService.StopRumble(int) -> void
+[unstable] DotNetGE.Input.InputService.TickSnapshot.get -> DotNetGE.Input.InputSnapshot
+[unstable] DotNetGE.Input.InputSnapshot
+[unstable] DotNetGE.Input.InputSnapshot.Delta(DotNetGE.Input.InputControl, DotNetGE.Input.InputDevice) -> float
+[unstable] DotNetGE.Input.InputSnapshot.Empty.get -> DotNetGE.Input.InputSnapshot
+[unstable] DotNetGE.Input.InputSnapshot.Events.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.RoutedEvent>
+[unstable] DotNetGE.Input.InputSnapshot.IsDown(DotNetGE.Input.InputControl, DotNetGE.Input.InputDevice) -> bool
+[unstable] DotNetGE.Input.InputSnapshot.IsFrame.get -> bool
+[unstable] DotNetGE.Input.InputSnapshot.Level(DotNetGE.Input.InputControl, DotNetGE.Input.InputDevice) -> float
+[unstable] DotNetGE.Input.InputSnapshot.PointerLocked.get -> bool
+[unstable] DotNetGE.Input.InputSnapshot.PointerX.get -> int
+[unstable] DotNetGE.Input.InputSnapshot.PointerY.get -> int
+[unstable] DotNetGE.Input.InputSnapshot.Pressed(DotNetGE.Input.InputControl, DotNetGE.Input.InputDevice) -> bool
+[unstable] DotNetGE.Input.InputSnapshot.Released(DotNetGE.Input.InputControl, DotNetGE.Input.InputDevice) -> bool
+[unstable] DotNetGE.Input.InputSnapshot.TimestampTicks.get -> long
+[unstable] DotNetGE.Input.Keys
+[unstable] DotNetGE.Input.Keys.A = 4 -> int
+[unstable] DotNetGE.Input.Keys.Backspace = 42 -> int
+[unstable] DotNetGE.Input.Keys.D = 7 -> int
+[unstable] DotNetGE.Input.Keys.Digit1 = 30 -> int
+[unstable] DotNetGE.Input.Keys.Down = 81 -> int
+[unstable] DotNetGE.Input.Keys.Enter = 40 -> int
+[unstable] DotNetGE.Input.Keys.Escape = 41 -> int
+[unstable] DotNetGE.Input.Keys.F1 = 58 -> int
+[unstable] DotNetGE.Input.Keys.IsModifier(int) -> bool
+[unstable] DotNetGE.Input.Keys.Left = 80 -> int
+[unstable] DotNetGE.Input.Keys.LeftAlt = 226 -> int
+[unstable] DotNetGE.Input.Keys.LeftControl = 224 -> int
+[unstable] DotNetGE.Input.Keys.LeftGui = 227 -> int
+[unstable] DotNetGE.Input.Keys.LeftShift = 225 -> int
+[unstable] DotNetGE.Input.Keys.Right = 79 -> int
+[unstable] DotNetGE.Input.Keys.RightAlt = 230 -> int
+[unstable] DotNetGE.Input.Keys.RightControl = 228 -> int
+[unstable] DotNetGE.Input.Keys.RightGui = 231 -> int
+[unstable] DotNetGE.Input.Keys.RightShift = 229 -> int
+[unstable] DotNetGE.Input.Keys.S = 22 -> int
+[unstable] DotNetGE.Input.Keys.Space = 44 -> int
+[unstable] DotNetGE.Input.Keys.Tab = 43 -> int
+[unstable] DotNetGE.Input.Keys.Up = 82 -> int
+[unstable] DotNetGE.Input.Keys.W = 26 -> int
+[unstable] DotNetGE.Input.Keys.Z = 29 -> int
+[unstable] DotNetGE.Input.LocalPlayer
+[unstable] DotNetGE.Input.LocalPlayer.Gamepads.get -> System.Collections.Generic.IReadOnlyList<int>
+[unstable] DotNetGE.Input.LocalPlayer.HasDisconnectedGamepad.get -> bool
+[unstable] DotNetGE.Input.LocalPlayer.HasKeyboardMouse.get -> bool
+[unstable] DotNetGE.Input.LocalPlayer.HasTouch.get -> bool
+[unstable] DotNetGE.Input.LocalPlayer.Index.get -> int
+[unstable] DotNetGE.Input.LocalPlayer.LastUsedDevice.get -> DotNetGE.Input.DeviceKind
+[unstable] DotNetGE.Input.PlayerChange
+[unstable] DotNetGE.Input.PlayerChange.Device.get -> DotNetGE.Input.InputDevice
+[unstable] DotNetGE.Input.PlayerChange.Kind.get -> DotNetGE.Input.PlayerChangeKind
+[unstable] DotNetGE.Input.PlayerChange.Player.get -> int
+[unstable] DotNetGE.Input.PlayerChange.PlayerChange() -> void
+[unstable] DotNetGE.Input.PlayerChange.PlayerChange(DotNetGE.Input.PlayerChangeKind, int, DotNetGE.Input.InputDevice, long) -> void
+[unstable] DotNetGE.Input.PlayerChange.TimestampTicks.get -> long
+[unstable] DotNetGE.Input.PlayerChangeKind
+[unstable] DotNetGE.Input.PlayerChangeKind.Disconnected = 3 -> DotNetGE.Input.PlayerChangeKind
+[unstable] DotNetGE.Input.PlayerChangeKind.Joined = 1 -> DotNetGE.Input.PlayerChangeKind
+[unstable] DotNetGE.Input.PlayerChangeKind.Left = 2 -> DotNetGE.Input.PlayerChangeKind
+[unstable] DotNetGE.Input.PlayerChangeKind.Reconnected = 4 -> DotNetGE.Input.PlayerChangeKind
+[unstable] DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.ProcessorKind.Deadzone = 0 -> DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.ProcessorKind.Invert = 2 -> DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.ProcessorKind.InvertX = 3 -> DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.ProcessorKind.InvertY = 4 -> DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.ProcessorKind.Normalise = 5 -> DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.ProcessorKind.Scale = 1 -> DotNetGE.Input.ProcessorKind
+[unstable] DotNetGE.Input.RebindResult
+[unstable] DotNetGE.Input.RebindResult.Action.get -> string
+[unstable] DotNetGE.Input.RebindResult.BindingId.get -> string
+[unstable] DotNetGE.Input.RebindResult.Captured.get -> bool
+[unstable] DotNetGE.Input.RebindResult.Conflicts.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.BindingConflict>
+[unstable] DotNetGE.Input.RebindResult.Control.get -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.RebindResult.Modifiers.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Input.InputControl>
+[unstable] DotNetGE.Input.RebindResult.Part.get -> string?
+[unstable] DotNetGE.Input.RebindResult.Player.get -> int
+[unstable] DotNetGE.Input.RoutedEvent
+[unstable] DotNetGE.Input.RoutedEvent.Control.get -> DotNetGE.Input.InputControl
+[unstable] DotNetGE.Input.RoutedEvent.Device.get -> DotNetGE.Input.InputDevice
+[unstable] DotNetGE.Input.RoutedEvent.Kind.get -> DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Input.RoutedEvent.RoutedEvent() -> void
+[unstable] DotNetGE.Input.RoutedEvent.RoutedEvent(long, DotNetGE.Input.InputDevice, DotNetGE.Input.InputControl, DotNetGE.Input.RoutedKind, float, bool, int, int) -> void
+[unstable] DotNetGE.Input.RoutedEvent.Synthetic.get -> bool
+[unstable] DotNetGE.Input.RoutedEvent.TimestampTicks.get -> long
+[unstable] DotNetGE.Input.RoutedEvent.Value.get -> float
+[unstable] DotNetGE.Input.RoutedEvent.X.get -> int
+[unstable] DotNetGE.Input.RoutedEvent.Y.get -> int
+[unstable] DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Input.RoutedKind.Axis = 3 -> DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Input.RoutedKind.Delta = 4 -> DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Input.RoutedKind.Move = 5 -> DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Input.RoutedKind.PointerLock = 6 -> DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Input.RoutedKind.Press = 1 -> DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Input.RoutedKind.Release = 2 -> DotNetGE.Input.RoutedKind

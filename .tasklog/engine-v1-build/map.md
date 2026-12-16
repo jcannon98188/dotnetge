@@ -36,6 +36,11 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Browser Platform Layer](tickets/27-browser-platform-layer.md): Browser Platform Layer landed; conformance 16/16 in headless Chromium, worker and same-thread.
 - [Scenes](tickets/12-scenes.md): Scenes landed; 49 Cases on all runtimes covering bake, spawn, overrides, DNGESC diagnostics and byte-identical re-bake.
 - [SDL3 bindings and desktop Platform Layer](tickets/13-sdl3-bindings-and-desktop-platform-layer.md): SDL3 bindings and desktop Platform Layer landed; conformance on dummy driver, Windows real window verified once; Linux unverified.
+- [BC texture baking](tickets/23-bc-texture-baking.md): BC texture baking landed; byte-identical encodes, PSNR-bounded decodes; not hardware-verified.
+- [Physics2D](tickets/39-physics2d.md): Physics2D landed as a Box2D port; 109 Cases on CoreCLR; recordings not drift-checked, AOT/WASM unverified.
+- [Input Service](tickets/14-input-service.md): Input Service landed; 73 Cases, deterministic Actions from Recordings; real gamepad/touch emission from platform layers not yet wired.
+- [SPIR-V backend, variants and generated layouts](tickets/18-spir-v-backend-variants-and-generated-layouts.md): SPIR-V backend, Variant selection and generated layouts landed; spirv-val validated; MSBuild embedding task and CI spirv-val install outstanding.
+- [Transport, loopback and replication](tickets/48-transport-loopback-and-replication.md): Loopback Transport and replication; Net 27/27 and loopback conformance 15/15 on all three lanes; prediction and later layers deferred.
 
 ## Not yet specified
 
