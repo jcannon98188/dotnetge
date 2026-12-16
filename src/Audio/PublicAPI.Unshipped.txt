@@ -239,3 +239,47 @@
 [unstable] DotNetGE.Audio.VorbisDecoder.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip
 [unstable] DotNetGE.Audio.FlacDecoder
 [unstable] DotNetGE.Audio.FlacDecoder.Decode(System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioClip
+[unstable] DotNetGE.Audio.AudioCommandFlags.Stream = 2 -> DotNetGE.Audio.AudioCommandFlags
+[unstable] DotNetGE.Audio.AudioCompletionKind.StreamUnderrun = 3 -> DotNetGE.Audio.AudioCompletionKind
+[unstable] DotNetGE.Audio.IAudioBackend.AddStream(int, int, int, int) -> DotNetGE.Audio.AudioStreamQueue?
+[unstable] DotNetGE.Audio.IAudioBackend.RemoveStream(int) -> void
+[unstable] DotNetGE.Audio.AudioStreamFormat
+[unstable] DotNetGE.Audio.AudioStreamFormat.Kind = "audio-stream" -> string
+[unstable] DotNetGE.Audio.AudioStreamFormat.HeadLimit = 65536 -> int
+[unstable] DotNetGE.Audio.AudioStreamFormat.FromFlac(System.ReadOnlySpan<byte>) -> byte[]
+[unstable] DotNetGE.Audio.AudioStreamFormat.FromVorbis(System.ReadOnlySpan<byte>) -> byte[]
+[unstable] DotNetGE.Audio.AudioStreamFormat.FromFile(System.ReadOnlySpan<byte>) -> byte[]
+[unstable] DotNetGE.Audio.AudioStream
+[unstable] DotNetGE.Audio.AudioStream.Channels.get -> int
+[unstable] DotNetGE.Audio.AudioStream.SampleRate.get -> int
+[unstable] DotNetGE.Audio.AudioStream.FrameCount.get -> int
+[unstable] DotNetGE.Audio.AudioStream.Duration.get -> System.TimeSpan
+[unstable] DotNetGE.Audio.AudioStream.IsReleased.get -> bool
+[unstable] DotNetGE.Audio.AudioStream.Open(DotNetGE.Assets.IContentArea, string, long, int, System.ReadOnlySpan<byte>) -> DotNetGE.Audio.AudioStream
+[unstable] DotNetGE.Audio.AudioStreamLoader
+[unstable] DotNetGE.Audio.AudioStreamLoader.Kind.get -> string
+[unstable] DotNetGE.Audio.AudioStreamLoader.ReadLimit.get -> int
+[unstable] DotNetGE.Audio.AudioStreamLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Audio.AudioStream
+[unstable] DotNetGE.Audio.AudioStreamLoader.Release(DotNetGE.Audio.AudioStream) -> void
+[unstable] DotNetGE.Audio.AudioStreamLoader.AudioStreamLoader() -> void
+[unstable] DotNetGE.Audio.AudioStreamQueue
+[unstable] DotNetGE.Audio.AudioStreamQueue.AudioStreamQueue(int, int, int) -> void
+[unstable] DotNetGE.Audio.AudioStreamQueue.Channels.get -> int
+[unstable] DotNetGE.Audio.AudioStreamQueue.SampleRate.get -> int
+[unstable] DotNetGE.Audio.AudioStreamQueue.Capacity.get -> int
+[unstable] DotNetGE.Audio.AudioStreamQueue.ConsumedFrames.get -> long
+[unstable] DotNetGE.Audio.AudioStreamQueue.WrittenFrames.get -> long
+[unstable] DotNetGE.Audio.AudioStreamQueue.BufferedFrames.get -> int
+[unstable] DotNetGE.Audio.AudioStreamQueue.FreeFrames.get -> int
+[unstable] DotNetGE.Audio.AudioStreamQueue.IsCompleted.get -> bool
+[unstable] DotNetGE.Audio.AudioStreamQueue.FlushPending.get -> bool
+[unstable] DotNetGE.Audio.AudioStreamQueue.FlushedAt.get -> long
+[unstable] DotNetGE.Audio.AudioStreamQueue.TryWrite(System.ReadOnlySpan<short>) -> int
+[unstable] DotNetGE.Audio.AudioStreamQueue.Complete() -> void
+[unstable] DotNetGE.Audio.AudioStreamQueue.RequestFlush() -> void
+[unstable] DotNetGE.Audio.NullAudioBackend.AddStream(int, int, int, int) -> DotNetGE.Audio.AudioStreamQueue?
+[unstable] DotNetGE.Audio.NullAudioBackend.RemoveStream(int) -> void
+[unstable] DotNetGE.Audio.OfflineAudioBackend.AddStream(int, int, int, int) -> DotNetGE.Audio.AudioStreamQueue?
+[unstable] DotNetGE.Audio.OfflineAudioBackend.RemoveStream(int) -> void
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.AddStream(int, int, int, int) -> DotNetGE.Audio.AudioStreamQueue?
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.RemoveStream(int) -> void

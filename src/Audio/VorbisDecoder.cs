@@ -916,6 +916,9 @@ internal sealed class VorbisPacketDecoder
 
     public int SampleRate { get; private set; }
 
+    /// <summary>The most frames one packet can complete: half the long block.</summary>
+    public int MaxFrames => _longBlock / 2;
+
     /// <summary>The interleaved 16-bit samples the last <see cref="DecodePacket"/> completed; empty after the first packet, which only starts the overlap.</summary>
     public ReadOnlySpan<short> Pcm => _pcm.AsSpan(0, _pcmLength);
 
@@ -1138,6 +1141,28 @@ internal sealed class VorbisPacketDecoder
 
     /// <summary>Forgets the overlap, so the next packet starts a stream again.</summary>
     public void ResetOverlap() => _previousBlock = 0;
+
+    /// <summary>Copies what carries from one packet to the next: the size of the previous block and the second half of its windowed output, per channel. A stream saves this at a page boundary to resume there.</summary>
+    public (int PreviousBlock, float[][] Tails) SaveOverlap()
+    {
+        var tails = new float[Channels][];
+        for (var c = 0; c < Channels; c++)
+        {
+            tails[c] = _tail[c].AsSpan(0, _previousBlock / 2).ToArray();
+        }
+
+        return (_previousBlock, tails);
+    }
+
+    /// <summary>Goes back to the overlap <see cref="SaveOverlap"/> copied.</summary>
+    public void RestoreOverlap(int previousBlock, float[][] tails)
+    {
+        _previousBlock = previousBlock;
+        for (var c = 0; c < Channels; c++)
+        {
+            tails[c].CopyTo(_tail[c], 0);
+        }
+    }
 
     /// <summary>Decodes one audio packet; <see cref="Pcm"/> then holds the frames it completed.</summary>
     public void DecodePacket(byte[] packet)

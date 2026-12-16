@@ -21,6 +21,7 @@ public sealed class SoftwareAudioBackend : IAudioBackend, IAudioPull
     private readonly int _mask;
     private readonly int _channels;
     private AudioClip?[] _clips = [];
+    private AudioStreamQueue?[] _streams = [];
     private int _head;
     private int _tail;
     private int _dropped;
@@ -98,6 +99,33 @@ public sealed class SoftwareAudioBackend : IAudioBackend, IAudioPull
     }
 
     /// <inheritdoc />
+    public AudioStreamQueue? AddStream(int stream, int channels, int sampleRate, int capacityFrames)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(stream);
+        var queue = new AudioStreamQueue(channels, sampleRate, capacityFrames);
+        var old = _streams;
+        var copy = new AudioStreamQueue?[Math.Max(old.Length, stream + 1)];
+        Array.Copy(old, copy, old.Length);
+        copy[stream] = queue;
+        Volatile.Write(ref _streams, copy);
+        return queue;
+    }
+
+    /// <inheritdoc />
+    public void RemoveStream(int stream)
+    {
+        var old = _streams;
+        if ((uint)stream >= (uint)old.Length)
+        {
+            return;
+        }
+
+        var copy = (AudioStreamQueue?[])old.Clone();
+        copy[stream] = null;
+        Volatile.Write(ref _streams, copy);
+    }
+
+    /// <inheritdoc />
     public void Submit(ReadOnlySpan<AudioCommand> commands, long ticks)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -131,16 +159,28 @@ public sealed class SoftwareAudioBackend : IAudioBackend, IAudioPull
         if (head != tail)
         {
             var clips = Volatile.Read(ref _clips);
+            var streams = Volatile.Read(ref _streams);
             while (head != tail)
             {
                 ref readonly var command = ref _ring[head & _mask];
                 AudioClip? clip = null;
-                if (command.Kind == AudioCommandKind.StartVoice && (uint)command.Clip < (uint)clips.Length)
+                AudioStreamQueue? stream = null;
+                if (command.Kind == AudioCommandKind.StartVoice)
                 {
-                    clip = clips[command.Clip];
+                    if ((command.Flags & AudioCommandFlags.Stream) != 0)
+                    {
+                        if ((uint)command.Clip < (uint)streams.Length)
+                        {
+                            stream = streams[command.Clip];
+                        }
+                    }
+                    else if ((uint)command.Clip < (uint)clips.Length)
+                    {
+                        clip = clips[command.Clip];
+                    }
                 }
 
-                _engine.Apply(in command, clip);
+                _engine.Apply(in command, clip, stream);
                 head++;
             }
 

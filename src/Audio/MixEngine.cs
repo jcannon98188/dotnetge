@@ -14,6 +14,8 @@ internal sealed class MixEngine
     {
         public ulong Id;
         public AudioClip Clip = null!;
+        public AudioStreamQueue? Stream;
+        public bool Fed;
         public long StartFrame;
         public double Position;
         public double BaseStep;
@@ -26,6 +28,7 @@ internal sealed class MixEngine
     }
 
     private readonly Dictionary<int, AudioClip> _clips = [];
+    private readonly Dictionary<int, AudioStreamQueue> _streams = [];
     private readonly List<Playing> _voices;
     private readonly Stack<Playing> _free;
     private readonly bool _bounded;
@@ -74,21 +77,41 @@ internal sealed class MixEngine
 
     public void RemoveClip(int id) => _clips.Remove(id);
 
+    public void AddStream(int id, AudioStreamQueue queue) => _streams[id] = queue;
+
+    public void RemoveStream(int id) => _streams.Remove(id);
+
     /// <summary>Starts or stops denying output without reporting it: the caller reports the change itself, from a thread that owns the completion queue's producer side.</summary>
     public void SetDeniedQuietly(bool denied) => Denied = denied;
 
-    public void Apply(in AudioCommand command) =>
-        Apply(in command, command.Kind == AudioCommandKind.StartVoice && _clips.TryGetValue(command.Clip, out var found) ? found : null);
+    public void Apply(in AudioCommand command)
+    {
+        AudioClip? clip = null;
+        AudioStreamQueue? stream = null;
+        if (command.Kind == AudioCommandKind.StartVoice)
+        {
+            if ((command.Flags & AudioCommandFlags.Stream) != 0)
+            {
+                _streams.TryGetValue(command.Clip, out stream);
+            }
+            else
+            {
+                _clips.TryGetValue(command.Clip, out clip);
+            }
+        }
 
-    /// <summary>Applies a command; <paramref name="clip"/> is the clip a <see cref="AudioCommandKind.StartVoice"/> plays, resolved by the caller (null: no such clip).</summary>
-    public void Apply(in AudioCommand command, AudioClip? clip)
+        Apply(in command, clip, stream);
+    }
+
+    /// <summary>Applies a command; <paramref name="clip"/> or <paramref name="stream"/> is what a <see cref="AudioCommandKind.StartVoice"/> plays, resolved by the caller (null: no such clip or stream).</summary>
+    public void Apply(in AudioCommand command, AudioClip? clip, AudioStreamQueue? stream = null)
     {
         switch (command.Kind)
         {
             case AudioCommandKind.StartVoice:
-                if (clip is not null)
+                if (clip is not null || stream is not null)
                 {
-                    Start(command, clip);
+                    Start(command, clip, stream);
                 }
 
                 break;
@@ -155,7 +178,7 @@ internal sealed class MixEngine
         }
     }
 
-    private void Start(in AudioCommand command, AudioClip clip)
+    private void Start(in AudioCommand command, AudioClip? clip, AudioStreamQueue? stream)
     {
         Playing voice;
         if (_free.Count > 0)
@@ -174,10 +197,12 @@ internal sealed class MixEngine
         }
 
         voice.Id = command.Voice;
-        voice.Clip = clip;
+        voice.Clip = clip!;
+        voice.Stream = stream;
+        voice.Fed = false;
         voice.StartFrame = AudioFormat.FramesFromTicks(command.Ticks);
         voice.Position = 0;
-        voice.BaseStep = clip.SampleRate / (double)AudioFormat.MixRate;
+        voice.BaseStep = (stream?.SampleRate ?? clip!.SampleRate) / (double)AudioFormat.MixRate;
         voice.Pitch = command.Pitch > 0f ? command.Pitch : 1f;
         voice.Loop = (command.Flags & AudioCommandFlags.Loop) != 0;
         voice.Current = command.Gains;
@@ -193,6 +218,7 @@ internal sealed class MixEngine
         var voice = _voices[index];
         _voices.RemoveAt(index);
         voice.Clip = null!;
+        voice.Stream = null;
         _free.Push(voice);
     }
 
@@ -224,6 +250,11 @@ internal sealed class MixEngine
     // Mixes one chunk of one Voice and returns true when the Voice finished in it.
     private bool Mix(Playing voice, Span<float> window, int chunk)
     {
+        if (voice.Stream is not null)
+        {
+            return MixStream(voice, window, chunk);
+        }
+
         var first = (int)Math.Clamp(voice.StartFrame - Clock, 0, chunk);
         if (first >= chunk)
         {
@@ -310,6 +341,128 @@ internal sealed class MixEngine
 
         voice.Position = position;
         return false;
+    }
+
+    // Mixes one chunk of a stream Voice from its queue. When the queue runs dry before the stream is completed the Voice goes silent without advancing
+    // (an underrun, reported once per dry spell); when it is completed and drained the Voice finishes. Returns true when the Voice finished.
+    private bool MixStream(Playing voice, Span<float> window, int chunk)
+    {
+        var queue = voice.Stream!;
+        if (queue.ServiceFlush())
+        {
+            // The service dropped the decoded audio to give the memory back and will decode it again: the gap that follows is not an underrun.
+            voice.Fed = false;
+        }
+
+        var first = (int)Math.Clamp(voice.StartFrame - Clock, 0, chunk);
+        if (first >= chunk)
+        {
+            return false;
+        }
+
+        var completed = queue.IsCompleted;
+        var head = queue.Head;
+        var available = queue.Tail - head;
+        var channels = queue.Channels;
+        var step = voice.BaseStep * voice.Pitch;
+        var discard = window.IsEmpty;
+        var position = voice.Position;
+
+        for (var i = first; i < chunk; i++)
+        {
+            var index = (long)position;
+            if (index >= available)
+            {
+                if (completed)
+                {
+                    voice.Position = position;
+                    queue.Advance(Math.Min(index, available));
+                    Finish(voice, Clock + i);
+                    return true;
+                }
+
+                Starve(voice);
+                break;
+            }
+
+            var hasNext = index + 1 < available;
+            if (!hasNext && !completed)
+            {
+                Starve(voice);
+                break;
+            }
+
+            voice.Fed = true;
+            if (!discard)
+            {
+                var frac = (float)(position - index);
+                var o = i * _channels;
+                var at = head + index;
+                if (channels == 1)
+                {
+                    var a = queue.At(at, 0) / 32768f;
+                    var b = hasNext ? queue.At(at + 1, 0) / 32768f : 0f;
+                    var s = a + ((b - a) * frac);
+                    for (var c = 0; c < _channels; c++)
+                    {
+                        window[o + c] += s * voice.Current[c];
+                    }
+                }
+                else
+                {
+                    var la = queue.At(at, 0) / 32768f;
+                    var ra = queue.At(at, 1) / 32768f;
+                    var lb = hasNext ? queue.At(at + 1, 0) / 32768f : 0f;
+                    var rb = hasNext ? queue.At(at + 1, 1) / 32768f : 0f;
+                    var l = la + ((lb - la) * frac);
+                    var r = ra + ((rb - ra) * frac);
+                    if (_channels == 1)
+                    {
+                        window[o] += (l + r) * 0.5f * voice.Current[0];
+                    }
+                    else
+                    {
+                        window[o] += l * voice.Current[0];
+                        window[o + 1] += r * voice.Current[1];
+                    }
+                }
+            }
+
+            if (voice.RampLeft > 0)
+            {
+                for (var c = 0; c < _channels; c++)
+                {
+                    voice.Current[c] += voice.Delta[c];
+                }
+
+                if (--voice.RampLeft == 0)
+                {
+                    voice.Current = voice.Target;
+                }
+            }
+
+            position += step;
+        }
+
+        // The frames the position has passed are consumed; the queue is never advanced beyond what was written, and any rest carries to the next chunk.
+        var passed = Math.Min((long)position, available);
+        if (passed > 0)
+        {
+            queue.Advance(passed);
+            position -= passed;
+        }
+
+        voice.Position = position;
+        return false;
+    }
+
+    private void Starve(Playing voice)
+    {
+        if (voice.Fed)
+        {
+            voice.Fed = false;
+            _completions.TryEnqueue(new AudioCompletion { Kind = AudioCompletionKind.StreamUnderrun, Voice = voice.Id, Frame = Clock });
+        }
     }
 
     private void Finish(Playing voice, long frame) =>
