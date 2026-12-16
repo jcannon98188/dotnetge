@@ -9,8 +9,8 @@ namespace DotNetGE.Rhi.D3D12;
 
 /// <summary>
 /// The Direct3D 12 Backend (ADR 0008, ADR 0009). It consumes the signed DXIL the managed DXIL backend emits (<see cref="DxilModule"/>), runs on any feature level 11_0 adapter
-/// including WARP, and records every Frame into one direct command list: the Queue's writes, the submitted encoders, then the readbacks. It has no presentation yet, and it
-/// is not the Windows default Backend: Vulkan stays that until the DXIL gates pass in CI (ADR 0009, <see cref="D3D12Policy"/>).
+/// including WARP, and records every Frame into one direct command list: the Queue's writes, the submitted encoders, then the readbacks. It presents to a Win32 window through a
+/// flip-model swapchain (<see cref="IPresentingBackend"/>, ADR 0033), and it is not the Windows default Backend: Vulkan stays that until the DXIL gates pass in CI (ADR 0009, <see cref="D3D12Policy"/>).
 /// </summary>
 public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
 {
@@ -244,7 +244,7 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
     /// <inheritdoc />
     public void DestroyTexture(TextureHandle handle)
     {
-        if (_textures.TryRemove(handle.Value, out var entry))
+        if (_textures.TryRemove(handle.Value, out var entry) && entry.Owned)
         {
             if (entry.HasAttachmentView)
             {
@@ -637,6 +637,7 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
             DestroyBuffer(new BufferHandle(key));
         }
 
+        TearDownPresentation();
         _rtv.Dispose();
         _dsv.Dispose();
         _views.Dispose();

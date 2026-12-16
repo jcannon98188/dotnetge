@@ -142,7 +142,19 @@ internal sealed unsafe class D3D12Translator
 
     // ---- the readbacks ----
 
-    public void Tail(List<PendingReadback> readbacks)
+    /// <summary>Runs the Frame's readbacks, then returns the Frame's backbuffer (if it rendered to one) to the state a swapchain buffer is presented from.</summary>
+    public void Tail(List<PendingReadback> readbacks, TextureEntry? backbuffer)
+    {
+        Readbacks(readbacks);
+        if (backbuffer is not null && backbuffer.State != ResourceStates.Common)
+        {
+            _barriers.Add(ResourceBarrier.Transition(backbuffer.Resource, backbuffer.State, ResourceStates.Common));
+            backbuffer.State = ResourceStates.Common;
+            Flush();
+        }
+    }
+
+    private void Readbacks(List<PendingReadback> readbacks)
     {
         foreach (var readback in readbacks)
         {

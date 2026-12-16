@@ -2,7 +2,7 @@
   <!--
     CoreCLR-only tests of the Direct3D 12 Backend (MSTest, ADR 0020): the generated adapter runs the whole RHI Conformance Suite under MSTest on the chosen adapter
     (DOTNETGE_D3D12_ADAPTER names one; CI names WARP), and the tests written here cover what the shipped suite cannot: the Direct3D 12 limits mapping, the DXIL module pack, the
-    DXIL the Conformance Suite embeds against what the managed DXIL backend emits today, the adapter list, the Windows-default policy, and device loss as a fatal error.
+    DXIL the Conformance Suite embeds against what the managed DXIL backend emits today, the adapter list, the Windows-default policy, presentation to a hidden Win32 window with surface loss and recovery (also through the Graphics Service), and device loss as a fatal error.
     Without Direct3D 12 the Backend tests are inconclusive (DOTNETGE_REQUIRE_D3D12=1 turns that into a failure).
   -->
   <PropertyGroup>
@@ -23,6 +23,8 @@
     <PackageReference Include="MSTest" />
     <ProjectReference Include="..\..\src\Bindings.D3D12\DotNetGE.Bindings.D3D12.csproj" />
     <ProjectReference Include="..\..\src\Conformance.Rhi\DotNetGE.Conformance.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
     <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />

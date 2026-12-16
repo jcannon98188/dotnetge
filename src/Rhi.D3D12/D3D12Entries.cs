@@ -28,6 +28,10 @@ internal sealed unsafe class TextureEntry
     public uint BytesPerTexel;
     public bool IsDepth;
     public bool HasAttachmentView;
+
+    /// <summary>False for a swapchain buffer: the swapchain owns the resource and its render target view, so destroying the entry releases neither.</summary>
+    public bool Owned = true;
+
     public DescriptorBlock AttachmentBlock;
     public ResourceStates State;
 }

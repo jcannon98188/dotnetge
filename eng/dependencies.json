@@ -123,7 +123,7 @@
     "DotNetGE.Rhi.CommandStream.Tests": { "projects": ["DotNetGE.Rhi.CommandStream"], "packages": ["MSTest"] },
     "DotNetGE.Rhi.D3D12": { "projects": ["DotNetGE.Rhi", "DotNetGE.Bindings.D3D12"], "packages": [] },
     "DotNetGE.Rhi.D3D12.Host": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi.D3D12"], "packages": [] },
-    "DotNetGE.Rhi.D3D12.Tests": { "projects": ["DotNetGE.Bindings.D3D12", "DotNetGE.Conformance.Rhi", "DotNetGE.Rhi", "DotNetGE.Rhi.D3D12", "DotNetGE.Shaders.Compiler", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
+    "DotNetGE.Rhi.D3D12.Tests": { "projects": ["DotNetGE.Bindings.D3D12", "DotNetGE.Conformance.Rhi", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Rhi", "DotNetGE.Rhi.D3D12", "DotNetGE.Shaders.Compiler", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
     "DotNetGE.Rhi.Null": { "projects": ["DotNetGE.Rhi", "DotNetGE.Rhi.CommandStream"], "packages": [] },
     "DotNetGE.Rhi.Null.Host": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi.Null"], "packages": [] },
     "DotNetGE.Rhi.Null.Host.Wasm": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi.Null"], "packages": [] },

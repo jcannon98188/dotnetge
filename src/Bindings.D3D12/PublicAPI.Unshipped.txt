@@ -201,12 +201,23 @@
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.DeviceRemoved = -2005270523 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.DeviceReset = -2005270521 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.DriverInternalError = -2005270496 -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiError.InvalidCall = -2005270527 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.IsDeviceLost(int) -> bool
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.Name(int) -> string
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.NotFound = -2005270526 -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiError.Occluded = 142213121 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiFactory
+[unstable] DotNetGE.Bindings.D3D12.DxgiFactory.CreateSwapChainForHwnd(void*, void*, nint, DotNetGE.Bindings.D3D12.SwapChainDesc1*, void*, void*, void**) -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiFactory.EnumAdapters1(void*, uint, void**) -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiFactory.EnumWarpAdapter(void*, System.Guid*, void**) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiFactory.MakeWindowAssociation(void*, nint, uint) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.GetBuffer(void*, uint, System.Guid*, void**) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.GetCurrentBackBufferIndex(void*) -> uint
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.Present(void*, uint, uint) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.ResizeBuffers(void*, uint, uint, uint, DotNetGE.Bindings.D3D12.Format, uint) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiUsage
+[unstable] DotNetGE.Bindings.D3D12.DxgiUsage.RenderTargetOutput = 32 -> uint
 [unstable] DotNetGE.Bindings.D3D12.Exports
 [unstable] DotNetGE.Bindings.D3D12.Exports.CreateDevice(void*, void*, DotNetGE.Bindings.D3D12.FeatureLevel, System.Guid*, void**) -> int
 [unstable] DotNetGE.Bindings.D3D12.Exports.CreateDxgiFactory1(void*, System.Guid*, void**) -> int
@@ -328,6 +339,7 @@
 [unstable] DotNetGE.Bindings.D3D12.Iid.DxgiAdapter1 -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.DxgiFactory1 -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.DxgiFactory4 -> System.Guid
+[unstable] DotNetGE.Bindings.D3D12.Iid.DxgiSwapChain3 -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.Fence -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.GraphicsCommandList -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.PipelineState -> System.Guid
@@ -575,6 +587,23 @@
 [unstable] DotNetGE.Bindings.D3D12.SubresourceFootprint.RowPitch -> uint
 [unstable] DotNetGE.Bindings.D3D12.SubresourceFootprint.SubresourceFootprint() -> void
 [unstable] DotNetGE.Bindings.D3D12.SubresourceFootprint.Width -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.AlphaMode -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.BufferCount -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.BufferUsage -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Flags -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Format -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Height -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.SampleDesc -> DotNetGE.Bindings.D3D12.SampleDesc
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Scaling -> DotNetGE.Bindings.D3D12.SwapChainScaling
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Stereo -> int
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.SwapChainDesc1() -> void
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.SwapEffect -> DotNetGE.Bindings.D3D12.SwapEffect
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Width -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainScaling
+[unstable] DotNetGE.Bindings.D3D12.SwapChainScaling.Stretch = 0 -> DotNetGE.Bindings.D3D12.SwapChainScaling
+[unstable] DotNetGE.Bindings.D3D12.SwapEffect
+[unstable] DotNetGE.Bindings.D3D12.SwapEffect.FlipDiscard = 4 -> DotNetGE.Bindings.D3D12.SwapEffect
 [unstable] DotNetGE.Bindings.D3D12.Texture2DArraySrv
 [unstable] DotNetGE.Bindings.D3D12.Texture2DArraySrv.ArraySize -> uint
 [unstable] DotNetGE.Bindings.D3D12.Texture2DArraySrv.FirstArraySlice -> uint
@@ -640,3 +669,5 @@
 [unstable] DotNetGE.Bindings.D3D12.Viewport.TopLeftY -> float
 [unstable] DotNetGE.Bindings.D3D12.Viewport.Viewport() -> void
 [unstable] DotNetGE.Bindings.D3D12.Viewport.Width -> float
+[unstable] DotNetGE.Bindings.D3D12.WindowAssociation
+[unstable] DotNetGE.Bindings.D3D12.WindowAssociation.NoAltEnter = 2 -> uint
