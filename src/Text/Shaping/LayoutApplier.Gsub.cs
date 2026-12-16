@@ -100,6 +100,11 @@ internal sealed partial class LayoutApplier
 
         var shift = BitOperations.TrailingZeroCount(_lookupMask);
         var altIndex = (int)((_lookupMask & _b.Cur().Mask) >> shift);
+        if (altIndex == MaxFeatureValue && _random)
+        {
+            altIndex = (int)(_b.NextRandom() % (uint)count) + 1;
+        }
+
         if (altIndex > count || altIndex == 0)
         {
             return false;

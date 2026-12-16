@@ -244,10 +244,20 @@ internal sealed partial class LayoutApplier
         ReadAnchor(entryAnchor, out var entryX, out var entryY);
         var pos = b.Pos;
 
-        pos[i].XAdvance = exitX + pos[i].XOffset;
-        var d = entryX + pos[j].XOffset;
-        pos[j].XAdvance -= d;
-        pos[j].XOffset -= d;
+        if (!_b.Backward)
+        {
+            pos[i].XAdvance = exitX + pos[i].XOffset;
+            var d = entryX + pos[j].XOffset;
+            pos[j].XAdvance -= d;
+            pos[j].XOffset -= d;
+        }
+        else
+        {
+            var d = exitX + pos[i].XOffset;
+            pos[i].XAdvance -= d;
+            pos[i].XOffset -= d;
+            pos[j].XAdvance = entryX + pos[j].XOffset;
+        }
 
         var child = i;
         var parent = j;
@@ -612,20 +622,40 @@ internal sealed partial class LayoutApplier
             return;
         }
 
+        var forward = !b.Backward;
         if (j < i)
         {
-            for (var k = j; k < i; k++)
+            if (forward)
             {
-                pos[i].XOffset -= pos[k].XAdvance;
-                pos[i].YOffset -= pos[k].YAdvance;
+                for (var k = j; k < i; k++)
+                {
+                    pos[i].XOffset -= pos[k].XAdvance;
+                    pos[i].YOffset -= pos[k].YAdvance;
+                }
+            }
+            else
+            {
+                for (var k = j + 1; k < i + 1; k++)
+                {
+                    pos[i].XOffset += pos[k].XAdvance;
+                    pos[i].YOffset += pos[k].YAdvance;
+                }
             }
         }
-        else
+        else if (forward)
         {
             for (var k = i; k < j; k++)
             {
                 pos[i].XOffset += pos[k].XAdvance;
                 pos[i].YOffset += pos[k].YAdvance;
+            }
+        }
+        else
+        {
+            for (var k = i + 1; k < j + 1; k++)
+            {
+                pos[i].XOffset -= pos[k].XAdvance;
+                pos[i].YOffset -= pos[k].YAdvance;
             }
         }
     }

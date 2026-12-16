@@ -26,6 +26,12 @@ internal struct GlyphInfo
     /// <summary>The cached class-def value or syllable; unused by the Latin shaper beyond reset.</summary>
     public byte Syllable;
 
+    /// <summary>The script shaper's category of the character (Indic, Khmer, Myanmar and USE categories; the Arabic joining action is kept in <see cref="Aux"/>).</summary>
+    public byte Category;
+
+    /// <summary>The script shaper's second per-character byte (the Indic position, the Arabic action).</summary>
+    public byte Aux;
+
     /// <summary>The glyph the normalizer chose for this code point, until the glyph mapping step copies it into <see cref="Codepoint"/>.</summary>
     public uint NormalizerGlyph;
 }
@@ -251,6 +257,12 @@ internal sealed class ShapeBuffer
     public bool HasNonASCII;
     public bool HasSpaceFallback;
     public bool HasGposAttachment;
+
+    /// <summary>True when the buffer's direction is right to left (HarfBuzz's backward directions). Horizontal text only.</summary>
+    public bool Backward;
+
+    /// <summary>The state of the <c>rand</c> feature's generator (HarfBuzz's minstd_rand).</summary>
+    public uint RandomState = 1;
 
     public int BacktrackLen => HaveOutput ? OutLen : Idx;
 
@@ -696,6 +708,65 @@ internal sealed class ShapeBuffer
     }
 
     public void Reverse() => ReverseRange(0, Len);
+
+    /// <summary>
+    /// Reverses each group of consecutive glyphs <paramref name="isGroup"/> joins (given the previous and the current glyph), then the
+    /// whole buffer, so the groups' internal order is kept (<c>hb_buffer_t::reverse_groups</c>).
+    /// </summary>
+    public void ReverseGroups(GroupFunc isGroup)
+    {
+        if (Len == 0)
+        {
+            return;
+        }
+
+        var start = 0;
+        int i;
+        for (i = 1; i < Len; i++)
+        {
+            if (!isGroup(in Info[i - 1], in Info[i]))
+            {
+                ReverseRange(start, i);
+                start = i;
+            }
+        }
+
+        ReverseRange(start, i);
+        Reverse();
+    }
+
+    /// <summary>The group test of <see cref="ReverseGroups"/>.</summary>
+    public delegate bool GroupFunc(in GlyphInfo previous, in GlyphInfo current);
+
+    /// <summary>The next value of the <c>rand</c> generator (a minimal standard generator, as HarfBuzz uses).</summary>
+    public uint NextRandom()
+    {
+        RandomState = (uint)((ulong)RandomState * 48271 % 2147483647);
+        return RandomState;
+    }
+
+    /// <summary>A stable insertion sort of <c>[start, end)</c> that merges the clusters of whatever it moves (<c>hb_buffer_t::sort</c>).</summary>
+    public void Sort(int start, int end, System.Comparison<GlyphInfo> compare)
+    {
+        for (var i = start + 1; i < end; i++)
+        {
+            var j = i;
+            while (j > start && compare(Info[j - 1], Info[i]) > 0)
+            {
+                j--;
+            }
+
+            if (i == j)
+            {
+                continue;
+            }
+
+            MergeClusters(j, i + 1);
+            var t = Info[i];
+            Array.Copy(Info, j, Info, j + 1, i - j);
+            Info[j] = t;
+        }
+    }
 
     /// <summary>Removes the glyphs the filter selects, merging their clusters into the neighbours (the shaper's default-ignorable deletion).</summary>
     public void DeleteGlyphsInplace(Func<GlyphInfo, bool> filter)

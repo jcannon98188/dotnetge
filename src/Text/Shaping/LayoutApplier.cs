@@ -12,6 +12,7 @@ internal sealed partial class LayoutApplier
 {
     private const int MaxNestingLevel = 64;
     private const int MaxContextLength = 64;
+    private const int MaxFeatureValue = 255;
 
     private const int NoMatch = 0;
     private const int Matched = 1;
@@ -30,6 +31,8 @@ internal sealed partial class LayoutApplier
     private uint _lookupMask;
     private bool _autoZwnj = true;
     private bool _autoZwj = true;
+    private bool _random;
+    private bool _perSyllable;
     private uint _lookupProps;
     private int _nesting = MaxNestingLevel;
     private int _lastBase = -1;
@@ -73,8 +76,12 @@ internal sealed partial class LayoutApplier
                 SetLookupMask(map.Mask);
                 _autoZwj = map.AutoZwj;
                 _autoZwnj = map.AutoZwnj;
+                _random = map.Random;
+                _perSyllable = map.PerSyllable;
                 ApplyString(table.GetLookup(map.Index));
             }
+
+            plan.StagePause(tableIndex, stage)?.Invoke(plan, _font, _b);
         }
     }
 
@@ -677,6 +684,8 @@ internal sealed partial class LayoutApplier
         private bool _ignoreZwnj;
         private bool _ignoreZwj;
         private bool _ignoreHidden;
+        private bool _perSyllable;
+        private int _syllable;
         private uint _mask;
         private uint _props;
         private int _kind;
@@ -694,6 +703,8 @@ internal sealed partial class LayoutApplier
             _mask = contextMatch ? ~0u : c._lookupMask;
             _props = c._lookupProps;
             _kind = KindNone;
+            _perSyllable = c._tableIndex == 0 && c._perSyllable;
+            _syllable = 0;
         }
 
         public void SetProps(uint props) => _props = props;
@@ -711,9 +722,14 @@ internal sealed partial class LayoutApplier
         {
             Idx = start;
             End = c._b.Len;
+            _syllable = c._b.Idx < c._b.Len ? c._b.Info[c._b.Idx].Syllable : 0;
         }
 
-        public void ResetBack(int start) => Idx = start;
+        public void ResetBack(int start)
+        {
+            Idx = start;
+            _syllable = c._b.Idx < c._b.Len ? c._b.Info[c._b.Idx].Syllable : 0;
+        }
 
         public void ResetFast(int start)
         {
@@ -742,6 +758,11 @@ internal sealed partial class LayoutApplier
         /// <summary>Returns <see cref="Matched"/>, <see cref="NoMatch"/> or <see cref="Skipped"/> for a glyph.</summary>
         public int Match(in GlyphInfo info, int value = 0)
         {
+            if (_perSyllable && _syllable != 0 && _syllable != info.Syllable)
+            {
+                return NoMatch;
+            }
+
             var skip = MaySkip(in info);
             if (skip == SkipYes)
             {

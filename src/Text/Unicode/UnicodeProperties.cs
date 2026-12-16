@@ -64,6 +64,13 @@ internal static class UnicodeProperties
         return UnicodeTables.ModifiedCombiningClass[GetCombiningClass(u)];
     }
 
+    /// <summary>The Bidi_Mirroring_Glyph of a code point (the character that looks like its mirror image), or the code point itself.</summary>
+    public static uint GetMirroring(uint u)
+    {
+        var i = ((ReadOnlySpan<uint>)UnicodeTables.MirrorKeys).BinarySearch(u);
+        return i >= 0 ? UnicodeTables.MirrorValues[i] : u;
+    }
+
     public static bool IsVariationSelector(uint u) => (u >= 0xFE00 && u <= 0xFE0F) || (u >= 0xE0100 && u <= 0xE01EF);
 
     public static bool IsDefaultIgnorable(uint ch)

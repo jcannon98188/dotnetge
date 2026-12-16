@@ -527,6 +527,20 @@
           "file": "string.json"
         }
       ]
+    },
+    {
+      "name": "unicode-bidi-mirroring",
+      "tool": "BidiMirroring.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "18.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/18.0.0/ucd/BidiMirroring.txt",
+          "sha256": "cd54810ebf52f0e61a730c8b9cb25975de6c85f6d788a559b416afd548923fd6",
+          "file": "BidiMirroring.txt"
+        }
+      ]
     }
   ]
 }
