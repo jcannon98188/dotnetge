@@ -12,6 +12,15 @@
     <Compile Include="..\..\src\Core\Assets\AssetIdentity.cs" Link="Shared\AssetIdentity.cs" />
     <Compile Include="..\..\src\Core\Assets\ContentPackFormat.cs" Link="Shared\ContentPackFormat.cs" />
     <Compile Include="..\..\src\Graphics\Sprites\AtlasFormat.cs" Link="Shared\AtlasFormat.cs" />
+    <!--
+      The String Table text format, key identity and baked byte format are shared the same way (ADR 0024), and so is the MessageFormat 2 parser, so a message
+      that would not parse at run time fails the bake. The parser's NFC comes from Shared\Mf2Shims.cs instead of the engine's Unicode tables.
+    -->
+    <Compile Include="..\..\src\Core\Localisation\StringIdentity.cs" Link="Shared\StringIdentity.cs" />
+    <Compile Include="..\..\src\Core\Localisation\StringsFile.cs" Link="Shared\StringsFile.cs" />
+    <Compile Include="..\..\src\Core\Localisation\StringTableFormat.cs" Link="Shared\StringTableFormat.cs" />
+    <Compile Include="..\..\src\Text\Localisation\Mf2Parser.cs" Link="Shared\Mf2Parser.cs" />
+    <Compile Include="..\..\src\Text\Fonts\FontAssetFormat.cs" Link="Shared\FontAssetFormat.cs" />
     <Compile Include="..\..\src\Graphics\Meshes\MeshFormat.cs" Link="Shared\MeshFormat.cs" />
     <Compile Include="..\..\src\Graphics\Meshes\ModelFormat.cs" Link="Shared\ModelFormat.cs" />
     <Compile Include="..\..\src\Graphics\Materials\MaterialFormat.cs" Link="Shared\MaterialFormat.cs" />

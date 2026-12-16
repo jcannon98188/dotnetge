@@ -131,6 +131,8 @@
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases/DotNetGE.Shaders.Compiler.Cases.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases.Host/DotNetGE.Shaders.Compiler.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Build.Tests/DotNetGE.Shaders.Build.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Text.Localisation.Cases/DotNetGE.Text.Localisation.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Text.Localisation.Cases.Host/DotNetGE.Text.Localisation.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Text.Unicode.Cases/DotNetGE.Text.Unicode.Cases.csproj" />
     <Project Path="tests/DotNetGE.Text.Unicode.Cases.Host/DotNetGE.Text.Unicode.Cases.Host.csproj" />
   </Folder>

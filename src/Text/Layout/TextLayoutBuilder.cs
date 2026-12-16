@@ -58,13 +58,31 @@ internal static class TextLayoutBuilder
         Array.Fill(fontAt, style.Font);
         Array.Fill(sizeAt, style.Size);
         Array.Fill(colorAt, DefaultColor);
+        // Spans layer in order: a span changes only the attributes it sets (a zero font, size, size multiplier or colour inherits), so the spans of one
+        // message's markup can each carry one attribute (ADR 0024) and overlap.
         foreach (var span in value.Spans)
         {
             for (var i = span.Start; i < span.Start + span.Length; i++)
             {
-                fontAt[i] = span.Font != 0 ? span.Font : style.Font;
-                sizeAt[i] = span.Size > 0 ? span.Size : style.Size;
-                colorAt[i] = span.Color;
+                if (span.Font != 0)
+                {
+                    fontAt[i] = span.Font;
+                }
+
+                if (span.Size > 0)
+                {
+                    sizeAt[i] = span.Size;
+                }
+
+                if (span.SizeMultiplier > 0)
+                {
+                    sizeAt[i] *= span.SizeMultiplier;
+                }
+
+                if (span.Color != 0)
+                {
+                    colorAt[i] = span.Color;
+                }
             }
         }
 

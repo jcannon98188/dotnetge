@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DotNetGE.Ecs;
+using DotNetGE.Localisation;
 using DotNetGE.Text.Fonts;
 using DotNetGE.Text.Shaping;
 
@@ -13,7 +14,8 @@ namespace DotNetGE.Text.Layout;
 /// </summary>
 internal sealed class TextLayoutService
 {
-    private readonly record struct Key(ulong Handle, TextStyle Style, int WidthBits, int LocaleGeneration);
+    // A layout is keyed by a stored text's handle or, for text resolved from a String Table key, by the resolved value itself (Handle is 0 then).
+    private readonly record struct Key(ulong Handle, TextValue? Resolved, TextStyle Style, int WidthBits, int LocaleGeneration);
 
     private readonly TextStore _store;
     private readonly IFontProvider _fonts;
@@ -22,6 +24,7 @@ internal sealed class TextLayoutService
     private readonly Dictionary<Key, LinkedListNode<(Key Key, TextLayout Layout)>> _index = [];
     private readonly LinkedList<(Key Key, TextLayout Layout)> _order = new();
     private int _localeGeneration;
+    private int _observedLocale;
 
     /// <summary>Creates a service over a world's text store and the fonts it may use.</summary>
     public TextLayoutService(TextStore store, IFontProvider fonts, int capacity = 256)
@@ -46,17 +49,46 @@ internal sealed class TextLayoutService
     /// <summary>The layout of a text for a style and width constraint (infinity for none), built on first request and reused after.</summary>
     public TextLayout Layout(TextHandle handle, TextStyle style, float maxWidth)
     {
-        var key = new Key(handle.Value, style, BitConverter.SingleToInt32Bits(maxWidth), _localeGeneration);
+        var key = new Key(handle.Value, null, style, BitConverter.SingleToInt32Bits(maxWidth), _localeGeneration);
+        return TryHit(key, out var cached) ? cached : Add(key, LayoutUncached(handle, style, maxWidth));
+    }
+
+    /// <summary>
+    /// The layout of a localised reference (ADR 0024): <paramref name="key"/> is resolved in the locale service's current locale at layout time, so a locale change
+    /// shows in the next layout with nothing else to notify. The service drops every held layout the first time it sees a new locale generation.
+    /// </summary>
+    public TextLayout Layout(LocaleService locale, StringKey key, IReadOnlyDictionary<string, object?>? arguments, TextStyle style, float maxWidth)
+    {
+        ArgumentNullException.ThrowIfNull(locale);
+        if (locale.Generation != _observedLocale)
+        {
+            _observedLocale = locale.Generation;
+            NotifyLocaleChanged();
+        }
+
+        var value = locale.Resolve(key, arguments);
+        var cacheKey = new Key(0, value, style, BitConverter.SingleToInt32Bits(maxWidth), _localeGeneration);
+        return TryHit(cacheKey, out var cached) ? cached : Add(cacheKey, TextLayoutBuilder.Build(value, style, maxWidth, _fonts, _shapers));
+    }
+
+    private bool TryHit(Key key, out TextLayout layout)
+    {
         if (_index.TryGetValue(key, out var node))
         {
             Hits++;
             _order.Remove(node);
             _order.AddFirst(node);
-            return node.Value.Layout;
+            layout = node.Value.Layout;
+            return true;
         }
 
+        layout = null!;
+        return false;
+    }
+
+    private TextLayout Add(Key key, TextLayout layout)
+    {
         Misses++;
-        var layout = LayoutUncached(handle, style, maxWidth);
         var added = _order.AddFirst((key, layout));
         _index[key] = added;
         while (_index.Count > _capacity)
@@ -105,7 +137,7 @@ internal sealed class TextLayoutService
         var doomed = new List<Key>();
         foreach (var key in _index.Keys)
         {
-            if (!_store.IsValid(new TextHandle(key.Handle)))
+            if (key.Resolved is null && !_store.IsValid(new TextHandle(key.Handle)))
             {
                 doomed.Add(key);
             }
