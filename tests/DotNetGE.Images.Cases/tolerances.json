@@ -223,6 +223,102 @@
     "skinned-probe": {
       "value": 2,
       "reason": "The expected texels are worked out from the CPU's deformed positions and the ambient light times the surface's colour in linear light, stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both."
+    },
+    "d3d12-sprites-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (sprites-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): 0 per channel on the RTX 2060 SUPER."
+    },
+    "d3d12-sprites-edge-fraction": {
+      "value": 0.001,
+      "reason": "The Vulkan golden's fraction (sprites-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured 0 per channel on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-lit-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (lit-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 1 per channel (4.2 % of texels at 1) on the RTX 2060 SUPER."
+    },
+    "d3d12-lit-edge-fraction": {
+      "value": 0.01,
+      "reason": "The Vulkan golden's fraction (lit-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 1 per channel (4.2 % of texels at 1) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-gui-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (gui-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 1 per channel (1.2 % of texels at 1) on the RTX 2060 SUPER."
+    },
+    "d3d12-gui-edge-fraction": {
+      "value": 0.001,
+      "reason": "The Vulkan golden's fraction (gui-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 1 per channel (1.2 % of texels at 1) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-debugui-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (debugui-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 2 per channel on the RTX 2060 SUPER."
+    },
+    "d3d12-debugui-edge-fraction": {
+      "value": 0.002,
+      "reason": "The Vulkan golden's fraction (debugui-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 2 per channel on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-pbr-channel": {
+      "value": 3,
+      "reason": "The Vulkan golden's tolerance (pbr-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 2 per channel (12 % of texels at 1 or 2) on the RTX 2060 SUPER."
+    },
+    "d3d12-pbr-edge-fraction": {
+      "value": 0.01,
+      "reason": "The Vulkan golden's fraction (pbr-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 2 per channel (12 % of texels at 1 or 2) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-pbr-shadow-channel": {
+      "value": 3,
+      "reason": "The Vulkan golden's tolerance (pbr-shadow-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 2 per channel everywhere except 3 texels on the cube shadow's edge, which differ by 15, 32 and 46."
+    },
+    "d3d12-pbr-shadow-edge-fraction": {
+      "value": 0.015,
+      "reason": "The Vulkan golden's fraction (pbr-shadow-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 2 per channel everywhere except 3 texels on the cube shadow's edge, which differ by 15, 32 and 46, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-skinned-channel": {
+      "value": 3,
+      "reason": "The Vulkan golden's tolerance (skinned-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): 0 per channel on the RTX 2060 SUPER."
+    },
+    "d3d12-skinned-edge-fraction": {
+      "value": 0.01,
+      "reason": "The Vulkan golden's fraction (skinned-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured 0 per channel on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-skinned-shadow-channel": {
+      "value": 3,
+      "reason": "The Vulkan golden's tolerance (skinned-shadow-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 1 per channel (11 % of texels at 1) on the RTX 2060 SUPER."
+    },
+    "d3d12-skinned-shadow-edge-fraction": {
+      "value": 0.015,
+      "reason": "The Vulkan golden's fraction (skinned-shadow-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 1 per channel (11 % of texels at 1) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-tilemap-orthogonal-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (tilemap-orthogonal-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): 0 per channel on the RTX 2060 SUPER."
+    },
+    "d3d12-tilemap-orthogonal-edge-fraction": {
+      "value": 0.002,
+      "reason": "The Vulkan golden's fraction (tilemap-orthogonal-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured 0 per channel on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-tilemap-isometric-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (tilemap-isometric-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): 0 per channel on the RTX 2060 SUPER."
+    },
+    "d3d12-tilemap-isometric-edge-fraction": {
+      "value": 0.002,
+      "reason": "The Vulkan golden's fraction (tilemap-isometric-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured 0 per channel on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-tilemap-hexagonal-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (tilemap-hexagonal-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): 0 per channel on the RTX 2060 SUPER."
+    },
+    "d3d12-tilemap-hexagonal-edge-fraction": {
+      "value": 0.002,
+      "reason": "The Vulkan golden's fraction (tilemap-hexagonal-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured 0 per channel on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-crate-dash-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (crate-dash-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 1 per channel (1 % of texels at 1) on the RTX 2060 SUPER."
+    },
+    "d3d12-crate-dash-edge-fraction": {
+      "value": 0.002,
+      "reason": "The Vulkan golden's fraction (crate-dash-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 1 per channel (1 % of texels at 1) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
     }
   }
 }

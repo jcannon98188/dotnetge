@@ -5,7 +5,9 @@ namespace DotNetGE.Shaders.Compiler.Cases;
 
 /// <summary>
 /// The parts the container derives from the module (the shader feature info, the input and output signatures and the pipeline state validation part) are
-/// byte-identical to what DXC derives from the equivalent HLSL (ADR 0009, ADR 0020). Every pair here is one Shader written twice.
+/// byte-identical to what DXC derives from the equivalent HLSL (ADR 0009, ADR 0020). Every pair here is one Shader written twice. A fragment Shader with varyings that does not read
+/// <c>@builtin(position)</c> gets an unused position in its input signature, because Direct3D 12 links fragment inputs to the vertex outputs register for register and the vertex position
+/// takes the first; its HLSL twin declares an unused <c>SV_Position</c> first.
 /// </summary>
 public static class DxilOracleCases
 {
@@ -63,7 +65,7 @@ public static class DxilOracleCases
         {
             ["front facing"] = new(
                 "@fragment fn fs(@location(0) x: vec2f, @builtin(front_facing) f: bool) -> @location(0) vec4f { return vec4f(x, select(0.0, 1.0, f), 1.0); }\n",
-                "float4 fs(float2 x : TEXCOORD0, bool f : SV_IsFrontFace) : SV_Target0 { return float4(x, f ? 1.0 : 0.0, 1.0); }\n",
+                "float4 fs(float4 position : SV_Position, float2 x : TEXCOORD0, bool f : SV_IsFrontFace) : SV_Target0 { return float4(x, f ? 1.0 : 0.0, 1.0); }\n",
                 "fs",
                 "ps_6_0"),
             ["position and a user input"] = new(
@@ -88,7 +90,7 @@ public static class DxilOracleCases
                 "vs_6_0"),
             ["sample interpolation"] = new(
                 "@fragment fn fs(@location(0) @interpolate(perspective, sample) a: vec4f) -> @location(0) vec4f { return a; }\n",
-                "float4 fs(sample float4 a : TEXCOORD0) : SV_Target0 { return a; }\n",
+                "float4 fs(float4 position : SV_Position, sample float4 a : TEXCOORD0) : SV_Target0 { return a; }\n",
                 "fs",
                 "ps_6_0"),
             ["vertex with an early return"] = new(
@@ -103,7 +105,7 @@ public static class DxilOracleCases
                 "vs_6_0"),
             ["unused fragment output component"] = new(
                 "@fragment fn fs(@location(0) a: vec4f) -> @location(0) vec2f { return a.zw; }\n",
-                "float2 fs(float4 a : TEXCOORD0) : SV_Target0 { return a.zw; }\n",
+                "float2 fs(float4 position : SV_Position, float4 a : TEXCOORD0) : SV_Target0 { return a.zw; }\n",
                 "fs",
                 "ps_6_0"),
             ["packed scalars and vectors"] = new(
@@ -113,17 +115,17 @@ public static class DxilOracleCases
                 "vs_6_0"),
             ["packed fragment inputs"] = new(
                 "@fragment fn fs(@location(0) a: vec3f, @location(1) b: f32, @location(2) c: vec2f, @location(3) d: vec2f) -> @location(0) vec4f { return vec4f(a, b) + vec4f(c, d); }\n",
-                "float4 fs(float3 a : TEXCOORD0, float b : TEXCOORD1, float2 c : TEXCOORD2, float2 d : TEXCOORD3) : SV_Target0 { return float4(a, b) + float4(c, d); }\n",
+                "float4 fs(float4 position : SV_Position, float3 a : TEXCOORD0, float b : TEXCOORD1, float2 c : TEXCOORD2, float2 d : TEXCOORD3) : SV_Target0 { return float4(a, b) + float4(c, d); }\n",
                 "fs",
                 "ps_6_0"),
             ["inputs declared out of location order"] = new(
                 "@fragment fn fs(@location(3) d: vec2f, @location(1) a: vec3f, @location(2) c: f32) -> @location(0) vec4f { return vec4f(a, c) + vec4f(d, 0.0, 0.0); }\n",
-                "float4 fs(float2 d : TEXCOORD3, float3 a : TEXCOORD1, float c : TEXCOORD2) : SV_Target0 { return float4(a, c) + float4(d, 0, 0); }\n",
+                "float4 fs(float4 position : SV_Position, float2 d : TEXCOORD3, float3 a : TEXCOORD1, float c : TEXCOORD2) : SV_Target0 { return float4(a, c) + float4(d, 0, 0); }\n",
                 "fs",
                 "ps_6_0"),
             ["skipped locations"] = new(
                 "@fragment fn fs(@location(1) a: vec2f, @location(4) b: vec2f) -> @location(0) vec4f { return vec4f(a, b); }\n",
-                "float4 fs(float2 a : TEXCOORD1, float2 b : TEXCOORD4) : SV_Target0 { return float4(a, b); }\n",
+                "float4 fs(float4 position : SV_Position, float2 a : TEXCOORD1, float2 b : TEXCOORD4) : SV_Target0 { return float4(a, b); }\n",
                 "fs",
                 "ps_6_0"),
         });
@@ -146,22 +148,22 @@ public static class DxilOracleCases
                 "vs_6_0"),
             ["fragment with texture and sampler"] = new(
                 "@group(0) @binding(0) var t: texture_2d<f32>;\n@group(0) @binding(1) var s: sampler;\n@fragment fn fs(@location(0) uv: vec2f) -> @location(0) vec4f { return textureSample(t, s, uv); }\n",
-                "Texture2D<float4> t : register(t0);\nSamplerState s : register(s1);\nfloat4 fs(float2 uv : TEXCOORD0) : SV_Target0 { return t.Sample(s, uv); }\n",
+                "Texture2D<float4> t : register(t0);\nSamplerState s : register(s1);\nfloat4 fs(float4 position : SV_Position, float2 uv : TEXCOORD0) : SV_Target0 { return t.Sample(s, uv); }\n",
                 "fs",
                 "ps_6_0"),
             ["fragment with flat and centroid inputs"] = new(
                 "@fragment fn fs(@location(0) @interpolate(flat) a: u32, @location(1) @interpolate(linear, centroid) b: vec2f, @location(2) c: vec4f) -> @location(0) vec4f { return vec4f(f32(a)) + c + vec4f(b, 0.0, 0.0); }\n",
-                "float4 fs(nointerpolation uint a : TEXCOORD0, noperspective centroid float2 b : TEXCOORD1, float4 c : TEXCOORD2) : SV_Target0 { return float4(a, a, a, a) + c + float4(b, 0, 0); }\n",
+                "float4 fs(float4 position : SV_Position, nointerpolation uint a : TEXCOORD0, noperspective centroid float2 b : TEXCOORD1, float4 c : TEXCOORD2) : SV_Target0 { return float4(a, a, a, a) + c + float4(b, 0, 0); }\n",
                 "fs",
                 "ps_6_0"),
             ["fragment with several targets"] = new(
                 "struct Out { @location(0) a: vec4f, @location(1) b: vec4f }\n@fragment fn fs(@location(0) x: vec4f) -> Out { var o: Out; o.a = x; o.b = x * 2.0; return o; }\n",
-                "struct Out { float4 a : SV_Target0; float4 b : SV_Target1; };\nOut fs(float4 x : TEXCOORD0) { Out o; o.a = x; o.b = x * 2.0; return o; }\n",
+                "struct Out { float4 a : SV_Target0; float4 b : SV_Target1; };\nOut fs(float4 position : SV_Position, float4 x : TEXCOORD0) { Out o; o.a = x; o.b = x * 2.0; return o; }\n",
                 "fs",
                 "ps_6_0"),
             ["fragment with uniform and derivatives"] = new(
                 "@group(0) @binding(0) var<uniform> k: vec4f;\n@fragment fn fs(@location(0) uv: vec2f) -> @location(0) vec4f { return vec4f(dpdx(uv.x), dpdy(uv.y), k.x, k.w); }\n",
-                "cbuffer K : register(b0) { float4 k; };\nfloat4 fs(float2 uv : TEXCOORD0) : SV_Target0 { return float4(ddx(uv.x), ddy(uv.y), k.x, k.w); }\n",
+                "cbuffer K : register(b0) { float4 k; };\nfloat4 fs(float4 position : SV_Position, float2 uv : TEXCOORD0) : SV_Target0 { return float4(ddx(uv.x), ddy(uv.y), k.x, k.w); }\n",
                 "fs",
                 "ps_6_0"),
         });

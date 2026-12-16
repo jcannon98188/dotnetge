@@ -110,6 +110,9 @@ internal static class Shaders
         }
     }
 
+    /// <summary>The descriptor of WGSL that an engine library carries as text, in the format <paramref name="device"/>'s Backend consumes (see <see cref="ModuleOf"/>).</summary>
+    public static ShaderModuleDescriptor Descriptor(Device device, string name, string wgsl, string label) => new(device.ShaderFormat, ModuleOf(name, wgsl, device.ShaderFormat), label);
+
     /// <summary>Compiles WGSL that an engine library carries as text (the 2D Renderer's sprite shader) with our Shader Compiler; <paramref name="name"/> only labels the diagnostics.</summary>
     public static byte[] SpirvOf(string name, string wgsl)
     {

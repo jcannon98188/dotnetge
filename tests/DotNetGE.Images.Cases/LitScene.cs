@@ -49,8 +49,8 @@ internal sealed class LitScene : Scene
                 ? asset
                 : throw new CaseAssertionException($"{Name}: the sprite '{name}' did not load: {assets.GetStatus(AssetId.FromPath(BakedSprites.AtlasPath, name)).Message}");
 
-        var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("sprites", SpriteShader.Wgsl), "sprites");
-        var litShader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("lit-sprites", LitSpriteShader.Wgsl), "lit sprites");
+        var shader = Shaders.Descriptor(device, "sprites", SpriteShader.Wgsl, "sprites");
+        var litShader = Shaders.Descriptor(device, "lit-sprites", LitSpriteShader.Wgsl, "lit sprites");
         using var renderer = new SpriteRenderer(device, shader, litShader, TextureFormat.Rgba8UnormSrgb);
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
         var target = graphics.Backbuffer;

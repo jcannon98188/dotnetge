@@ -15,7 +15,9 @@
 [unstable] DotNetGE.Bindings.D3D12.AdapterFlags.Remote = 1 -> DotNetGE.Bindings.D3D12.AdapterFlags
 [unstable] DotNetGE.Bindings.D3D12.AdapterFlags.Software = 2 -> DotNetGE.Bindings.D3D12.AdapterFlags
 [unstable] DotNetGE.Bindings.D3D12.Blend
+[unstable] DotNetGE.Bindings.D3D12.Blend.InvSrcAlpha = 6 -> DotNetGE.Bindings.D3D12.Blend
 [unstable] DotNetGE.Bindings.D3D12.Blend.One = 2 -> DotNetGE.Bindings.D3D12.Blend
+[unstable] DotNetGE.Bindings.D3D12.Blend.SrcAlpha = 5 -> DotNetGE.Bindings.D3D12.Blend
 [unstable] DotNetGE.Bindings.D3D12.Blend.Zero = 1 -> DotNetGE.Bindings.D3D12.Blend
 [unstable] DotNetGE.Bindings.D3D12.BlendDesc
 [unstable] DotNetGE.Bindings.D3D12.BlendDesc.AlphaToCoverageEnable -> int
@@ -96,9 +98,9 @@
 [unstable] DotNetGE.Bindings.D3D12.ComparisonFunc.Less = 2 -> DotNetGE.Bindings.D3D12.ComparisonFunc
 [unstable] DotNetGE.Bindings.D3D12.ComparisonFunc.Never = 1 -> DotNetGE.Bindings.D3D12.ComparisonFunc
 [unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc
+[unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc.CS -> DotNetGE.Bindings.D3D12.ShaderBytecode
 [unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc.CachedPSO -> DotNetGE.Bindings.D3D12.CachedPipelineState
 [unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc.ComputePipelineStateDesc() -> void
-[unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc.CS -> DotNetGE.Bindings.D3D12.ShaderBytecode
 [unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc.Flags -> DotNetGE.Bindings.D3D12.PipelineStateFlags
 [unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc.NodeMask -> uint
 [unstable] DotNetGE.Bindings.D3D12.ComputePipelineStateDesc.RootSignature -> void*
@@ -199,12 +201,23 @@
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.DeviceRemoved = -2005270523 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.DeviceReset = -2005270521 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.DriverInternalError = -2005270496 -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiError.InvalidCall = -2005270527 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.IsDeviceLost(int) -> bool
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.Name(int) -> string
 [unstable] DotNetGE.Bindings.D3D12.DxgiError.NotFound = -2005270526 -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiError.Occluded = 142213121 -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiFactory
+[unstable] DotNetGE.Bindings.D3D12.DxgiFactory.CreateSwapChainForHwnd(void*, void*, nint, DotNetGE.Bindings.D3D12.SwapChainDesc1*, void*, void*, void**) -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiFactory.EnumAdapters1(void*, uint, void**) -> int
 [unstable] DotNetGE.Bindings.D3D12.DxgiFactory.EnumWarpAdapter(void*, System.Guid*, void**) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiFactory.MakeWindowAssociation(void*, nint, uint) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.GetBuffer(void*, uint, System.Guid*, void**) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.GetCurrentBackBufferIndex(void*) -> uint
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.Present(void*, uint, uint) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiSwapChain.ResizeBuffers(void*, uint, uint, uint, DotNetGE.Bindings.D3D12.Format, uint) -> int
+[unstable] DotNetGE.Bindings.D3D12.DxgiUsage
+[unstable] DotNetGE.Bindings.D3D12.DxgiUsage.RenderTargetOutput = 32 -> uint
 [unstable] DotNetGE.Bindings.D3D12.Exports
 [unstable] DotNetGE.Bindings.D3D12.Exports.CreateDevice(void*, void*, DotNetGE.Bindings.D3D12.FeatureLevel, System.Guid*, void**) -> int
 [unstable] DotNetGE.Bindings.D3D12.Exports.CreateDxgiFactory1(void*, System.Guid*, void**) -> int
@@ -271,35 +284,36 @@
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.OMSetBlendFactor(void*, float*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.OMSetRenderTargets(void*, uint, DotNetGE.Bindings.D3D12.CpuDescriptorHandle*, int, DotNetGE.Bindings.D3D12.CpuDescriptorHandle*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.OMSetStencilRef(void*, uint) -> void
-[unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.Reset(void*, void*, void*) -> int
-[unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.ResourceBarrier(void*, uint, DotNetGE.Bindings.D3D12.ResourceBarrier*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.RSSetScissorRects(void*, uint, DotNetGE.Bindings.D3D12.Rect*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.RSSetViewports(void*, uint, DotNetGE.Bindings.D3D12.Viewport*) -> void
+[unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.Reset(void*, void*, void*) -> int
+[unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.ResourceBarrier(void*, uint, DotNetGE.Bindings.D3D12.ResourceBarrier*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.SetComputeRootDescriptorTable(void*, uint, DotNetGE.Bindings.D3D12.GpuDescriptorHandle) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.SetComputeRootSignature(void*, void*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.SetDescriptorHeaps(void*, uint, void**) -> void
+[unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.SetGraphicsRoot32BitConstant(void*, uint, uint, uint) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.SetGraphicsRootDescriptorTable(void*, uint, DotNetGE.Bindings.D3D12.GpuDescriptorHandle) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.SetGraphicsRootSignature(void*, void*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsCommandList.SetPipelineState(void*, void*) -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.BlendState -> DotNetGE.Bindings.D3D12.BlendDesc
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.CachedPSO -> DotNetGE.Bindings.D3D12.CachedPipelineState
-[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.DepthStencilState -> DotNetGE.Bindings.D3D12.DepthStencilDesc
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.DS -> DotNetGE.Bindings.D3D12.ShaderBytecode
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.DSVFormat -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.DepthStencilState -> DotNetGE.Bindings.D3D12.DepthStencilDesc
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.Flags -> DotNetGE.Bindings.D3D12.PipelineStateFlags
-[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.GraphicsPipelineStateDesc() -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.GS -> DotNetGE.Bindings.D3D12.ShaderBytecode
+[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.GraphicsPipelineStateDesc() -> void
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.HS -> DotNetGE.Bindings.D3D12.ShaderBytecode
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.IBStripCutValue -> DotNetGE.Bindings.D3D12.IndexBufferStripCutValue
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.InputLayout -> DotNetGE.Bindings.D3D12.InputLayoutDesc
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.NodeMask -> uint
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.NumRenderTargets -> uint
-[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.PrimitiveTopologyType -> DotNetGE.Bindings.D3D12.PrimitiveTopologyType
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.PS -> DotNetGE.Bindings.D3D12.ShaderBytecode
+[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.PrimitiveTopologyType -> DotNetGE.Bindings.D3D12.PrimitiveTopologyType
+[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.RTVFormats -> DotNetGE.Bindings.D3D12.RenderTargetFormats
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.RasterizerState -> DotNetGE.Bindings.D3D12.RasterizerDesc
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.RootSignature -> void*
-[unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.RTVFormats -> DotNetGE.Bindings.D3D12.RenderTargetFormats
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.SampleDesc -> DotNetGE.Bindings.D3D12.SampleDesc
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.SampleMask -> uint
 [unstable] DotNetGE.Bindings.D3D12.GraphicsPipelineStateDesc.StreamOutput -> DotNetGE.Bindings.D3D12.StreamOutputDesc
@@ -325,6 +339,7 @@
 [unstable] DotNetGE.Bindings.D3D12.Iid.DxgiAdapter1 -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.DxgiFactory1 -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.DxgiFactory4 -> System.Guid
+[unstable] DotNetGE.Bindings.D3D12.Iid.DxgiSwapChain3 -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.Fence -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.GraphicsCommandList -> System.Guid
 [unstable] DotNetGE.Bindings.D3D12.Iid.PipelineState -> System.Guid
@@ -485,6 +500,7 @@
 [unstable] DotNetGE.Bindings.D3D12.ResourceStates.VertexAndConstantBuffer = 1 -> DotNetGE.Bindings.D3D12.ResourceStates
 [unstable] DotNetGE.Bindings.D3D12.RootParameter
 [unstable] DotNetGE.Bindings.D3D12.RootParameter.DescriptorRanges -> DotNetGE.Bindings.D3D12.DescriptorRange*
+[unstable] DotNetGE.Bindings.D3D12.RootParameter.Num32BitValues -> uint
 [unstable] DotNetGE.Bindings.D3D12.RootParameter.NumDescriptorRanges -> uint
 [unstable] DotNetGE.Bindings.D3D12.RootParameter.ParameterType -> DotNetGE.Bindings.D3D12.RootParameterType
 [unstable] DotNetGE.Bindings.D3D12.RootParameter.RegisterSpace -> uint
@@ -571,6 +587,23 @@
 [unstable] DotNetGE.Bindings.D3D12.SubresourceFootprint.RowPitch -> uint
 [unstable] DotNetGE.Bindings.D3D12.SubresourceFootprint.SubresourceFootprint() -> void
 [unstable] DotNetGE.Bindings.D3D12.SubresourceFootprint.Width -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.AlphaMode -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.BufferCount -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.BufferUsage -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Flags -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Format -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Height -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.SampleDesc -> DotNetGE.Bindings.D3D12.SampleDesc
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Scaling -> DotNetGE.Bindings.D3D12.SwapChainScaling
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Stereo -> int
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.SwapChainDesc1() -> void
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.SwapEffect -> DotNetGE.Bindings.D3D12.SwapEffect
+[unstable] DotNetGE.Bindings.D3D12.SwapChainDesc1.Width -> uint
+[unstable] DotNetGE.Bindings.D3D12.SwapChainScaling
+[unstable] DotNetGE.Bindings.D3D12.SwapChainScaling.Stretch = 0 -> DotNetGE.Bindings.D3D12.SwapChainScaling
+[unstable] DotNetGE.Bindings.D3D12.SwapEffect
+[unstable] DotNetGE.Bindings.D3D12.SwapEffect.FlipDiscard = 4 -> DotNetGE.Bindings.D3D12.SwapEffect
 [unstable] DotNetGE.Bindings.D3D12.Texture2DArraySrv
 [unstable] DotNetGE.Bindings.D3D12.Texture2DArraySrv.ArraySize -> uint
 [unstable] DotNetGE.Bindings.D3D12.Texture2DArraySrv.FirstArraySlice -> uint
@@ -636,3 +669,5 @@
 [unstable] DotNetGE.Bindings.D3D12.Viewport.TopLeftY -> float
 [unstable] DotNetGE.Bindings.D3D12.Viewport.Viewport() -> void
 [unstable] DotNetGE.Bindings.D3D12.Viewport.Width -> float
+[unstable] DotNetGE.Bindings.D3D12.WindowAssociation
+[unstable] DotNetGE.Bindings.D3D12.WindowAssociation.NoAltEnter = 2 -> uint

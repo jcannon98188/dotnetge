@@ -204,10 +204,10 @@ internal sealed class SkinnedScene : Scene
         var device = context.Device;
         var models = BakedModels.Load(device, null, ModelPath, Model(), new MemoryFiles(), TextureCompression.None, BakedModels.WithSkin(Skin()));
         var skin = models.Assets.TryGet(BakedModels.Skin, out var loaded) && loaded is not null ? loaded : throw new CaseAssertionException($"{Name}: the skin did not load");
-        var pbr = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr", PbrShader.Wgsl), "pbr");
-        var shadow = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-shadow", ShadowShader.Wgsl), "pbr shadow");
-        var skinnedPbr = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-skinned", PbrShader.SkinnedWgsl), "pbr skinned");
-        var skinnedShadow = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-shadow-skinned", ShadowShader.SkinnedWgsl), "pbr shadow skinned");
+        var pbr = Shaders.Descriptor(device, "pbr", PbrShader.Wgsl, "pbr");
+        var shadow = Shaders.Descriptor(device, "pbr-shadow", ShadowShader.Wgsl, "pbr shadow");
+        var skinnedPbr = Shaders.Descriptor(device, "pbr-skinned", PbrShader.SkinnedWgsl, "pbr skinned");
+        var skinnedShadow = Shaders.Descriptor(device, "pbr-shadow-skinned", ShadowShader.SkinnedWgsl, "pbr shadow skinned");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
         using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024, skinnedPbr, skinnedShadow);
         var target = graphics.Backbuffer;

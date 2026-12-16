@@ -50,7 +50,7 @@ internal sealed class SpriteScene : Scene
                 ? asset
                 : throw new CaseAssertionException($"{Name}: the sprite '{name}' did not load: {assets.GetStatus(AssetId.FromPath(BakedSprites.AtlasPath, name)).Message}");
 
-        var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("sprites", SpriteShader.Wgsl), "sprites");
+        var shader = Shaders.Descriptor(device, "sprites", SpriteShader.Wgsl, "sprites");
         using var renderer = new SpriteRenderer(device, shader, TextureFormat.Rgba8UnormSrgb);
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
         var target = graphics.Backbuffer;

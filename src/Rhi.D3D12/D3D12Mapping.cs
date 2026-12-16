@@ -38,6 +38,51 @@ internal static class D3D12Mapping
         _ => throw new InvalidOperationException($"The D3D12 Backend has no vertex format for {format}."),
     };
 
+    /// <summary>
+    /// The blend state of one render target for <paramref name="mode"/>, with the same factors as the Vulkan Backend's: straight alpha blends by the source alpha and keeps the destination's alpha scaled by its
+    /// complement, premultiplied adds the source and scales the destination by the source alpha's complement, additive adds the source scaled by its alpha. Opaque writes the source as it is.
+    /// </summary>
+    public static RenderTargetBlendDesc BlendTarget(BlendMode mode)
+    {
+        var target = new RenderTargetBlendDesc
+        {
+            SrcBlend = Blend.One,
+            DestBlend = Blend.Zero,
+            BlendOp = BlendOp.Add,
+            SrcBlendAlpha = Blend.One,
+            DestBlendAlpha = Blend.Zero,
+            BlendOpAlpha = BlendOp.Add,
+            LogicOp = LogicOp.Noop,
+            RenderTargetWriteMask = 15,
+        };
+        switch (mode)
+        {
+            case BlendMode.Alpha:
+                target.BlendEnable = 1;
+                target.SrcBlend = Blend.SrcAlpha;
+                target.DestBlend = Blend.InvSrcAlpha;
+                target.SrcBlendAlpha = Blend.One;
+                target.DestBlendAlpha = Blend.InvSrcAlpha;
+                break;
+            case BlendMode.Premultiplied:
+                target.BlendEnable = 1;
+                target.SrcBlend = Blend.One;
+                target.DestBlend = Blend.InvSrcAlpha;
+                target.SrcBlendAlpha = Blend.One;
+                target.DestBlendAlpha = Blend.InvSrcAlpha;
+                break;
+            case BlendMode.Additive:
+                target.BlendEnable = 1;
+                target.SrcBlend = Blend.SrcAlpha;
+                target.DestBlend = Blend.One;
+                target.SrcBlendAlpha = Blend.Zero;
+                target.DestBlendAlpha = Blend.One;
+                break;
+        }
+
+        return target;
+    }
+
     public static Format Index(IndexFormat format) => format == IndexFormat.Uint16 ? Format.R16Uint : Format.R32Uint;
 
     public static D3dTopology Topology(PrimitiveTopology topology) => topology switch

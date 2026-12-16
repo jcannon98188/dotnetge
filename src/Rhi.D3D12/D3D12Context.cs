@@ -7,12 +7,13 @@ using Dev = DotNetGE.Bindings.D3D12.Device;
 namespace DotNetGE.Rhi.D3D12;
 
 /// <summary>
-/// Faults a test can inject to exercise the recovery paths no healthy driver produces on demand: a lost device (ADR 0033). The fault is consumed by the next submit, which then
+/// Faults a test can inject to exercise the recovery paths no healthy driver produces on demand: a lost device or a lost surface (ADR 0033). The fault is consumed by the next submit or present, which then
 /// sees the HRESULT as though the driver had returned it.
 /// </summary>
 internal sealed class D3D12Faults
 {
     private int _submit;
+    private int _present;
 
     /// <summary>The next Frame's submit fails with <paramref name="hr"/>.</summary>
     public void FailNextSubmit(int hr) => _submit = hr;
@@ -20,6 +21,15 @@ internal sealed class D3D12Faults
     public int? TakeSubmit()
     {
         var value = Interlocked.Exchange(ref _submit, 0);
+        return value == 0 ? null : value;
+    }
+
+    /// <summary>The next present returns <paramref name="hr"/> in place of presenting; <see cref="DxgiError.InvalidCall"/> is the surface-lost result.</summary>
+    public void FailNextPresent(int hr) => _present = hr;
+
+    public int? TakePresent()
+    {
+        var value = Interlocked.Exchange(ref _present, 0);
         return value == 0 ? null : value;
     }
 }

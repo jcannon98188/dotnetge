@@ -28,6 +28,10 @@ internal sealed unsafe class TextureEntry
     public uint BytesPerTexel;
     public bool IsDepth;
     public bool HasAttachmentView;
+
+    /// <summary>False for a swapchain buffer: the swapchain owns the resource and its render target view, so destroying the entry releases neither.</summary>
+    public bool Owned = true;
+
     public DescriptorBlock AttachmentBlock;
     public ResourceStates State;
 }
@@ -60,6 +64,9 @@ internal sealed unsafe class PipelineLayoutEntry
     public BindGroupLayoutRecord[] Groups = [];
     public int[] ViewParameter = [];
     public int[] SamplerParameter = [];
+
+    /// <summary>The root parameter of the one 32-bit constant a vertex shader adds to its instance index (the draw's first instance), after the descriptor tables.</summary>
+    public int FirstInstanceParameter;
     public bool UsesUav;
 }
 

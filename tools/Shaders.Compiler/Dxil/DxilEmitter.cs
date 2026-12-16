@@ -110,6 +110,7 @@ internal sealed partial class DxilEmitter
 
         var globals = UsedGlobals(function);
         BuildResources(info, globals);
+        DeclareFirstInstance(info);
         BuildSignature(info);
         CreateHandles();
         InitializePrivates(globals);

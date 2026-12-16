@@ -54,8 +54,8 @@ public static class ParticleCases
     [Case(ImageCapabilities.Vulkan, ParticleImageCapabilities.Readback)]
     public static void Vulkan_alpha_premultiplied_and_additive_blending_give_the_texels_worked_out_by_hand() => Run(ImageBackendKind.Vulkan, BlendModes);
 
-    // There is no Direct3D 12 variant of the blending Case: the D3D12 Backend does not translate a pipeline's blend state yet (it writes One/Zero for every target), so any blended draw on it comes out
-    // unblended, for the sprite renderer as much as for Particles. Add the variant when that Backend gains blending.
+    [Case(ImageCapabilities.D3D12, ParticleImageCapabilities.Readback)]
+    public static void D3D12_alpha_premultiplied_and_additive_blending_give_the_texels_worked_out_by_hand() => Run(ImageBackendKind.D3D12, BlendModes);
 
 #if DOTNETGE_PARTICLE_READBACK
     private static void Run(ImageBackendKind kind, Action<ParticleRig> scenario)

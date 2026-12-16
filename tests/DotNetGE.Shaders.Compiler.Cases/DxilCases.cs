@@ -77,9 +77,10 @@ public static class DxilCases
 
         var expected = Dxil.Dxc("""
             struct VsOut { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
+            cbuffer FirstInstance : register(b0, space4000) { uint firstInstance; };
             VsOut vs(uint i : SV_VertexID, uint n : SV_InstanceID) {
                 VsOut o;
-                float x = (float)((int)i - 1) + (float)n;
+                float x = (float)((int)i - 1) + (float)(n + firstInstance);
                 o.pos = float4(x, 0, 0, 1);
                 o.uv = float2(x, x);
                 return o;
