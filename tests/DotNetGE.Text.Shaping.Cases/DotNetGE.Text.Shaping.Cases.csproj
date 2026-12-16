@@ -30,6 +30,9 @@
     <EmbeddedResource Include="$(OracleCache)font-david-libre-regular/DavidLibre-Regular.ttf" LogicalName="fonts/david-libre-regular" Condition="Exists('$(OracleCache)font-david-libre-regular/DavidLibre-Regular.ttf')" />
     <EmbeddedResource Include="$(OracleCache)font-alef-regular/Alef-Regular.ttf" LogicalName="fonts/alef-regular" Condition="Exists('$(OracleCache)font-alef-regular/Alef-Regular.ttf')" />
     <EmbeddedResource Include="$(OracleCache)font-noto-serif-hebrew/NotoSerifHebrew[wdth,wght].ttf" LogicalName="fonts/noto-serif-hebrew" Condition="Exists('$(OracleCache)font-noto-serif-hebrew/NotoSerifHebrew[wdth,wght].ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-mplus1p-regular/MPLUS1p-Regular.ttf" LogicalName="fonts/mplus1p-regular" Condition="Exists('$(OracleCache)font-mplus1p-regular/MPLUS1p-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-noto-sans-armenian/NotoSansArmenian[wdth,wght].ttf" LogicalName="fonts/noto-sans-armenian" Condition="Exists('$(OracleCache)font-noto-sans-armenian/NotoSansArmenian[wdth,wght].ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-noto-sans-georgian/NotoSansGeorgian[wdth,wght].ttf" LogicalName="fonts/noto-sans-georgian" Condition="Exists('$(OracleCache)font-noto-sans-georgian/NotoSansGeorgian[wdth,wght].ttf')" />
   </ItemGroup>
   <Target Name="RequireShapingFonts" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true' and !Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')">
     <Error Text="The shaping fonts are not in the Oracle cache. Fetch them first: dotnet run --project eng/Build -- oracles fetch (CI runs it before the build)." />

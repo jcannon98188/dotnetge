@@ -19,6 +19,17 @@ public static class HbShapeScriptCases
         new("david-libre-regular", "hebrew-ltr", "hebrew", "Hebr", "he", false, "hebrew"),
         new("alef-regular", "hebrew", "hebrew", "Hebr", "he", true, "hebrew"),
         new("noto-serif-hebrew", "hebrew", "hebrew", "Hebr", "he", true, "hebrew"),
+        new("gentium-plus-regular", "cyrillic", "cyrillic", "Cyrl", "ru", false, "default"),
+        new("gentium-plus-regular", "cyrillic-bg", "cyrillic", "Cyrl", "bg", false, "default"),
+        new("gentium-plus-regular", "greek", "greek", "Grek", "el", false, "default"),
+        new("charis-sil-regular", "cyrillic", "cyrillic", "Cyrl", "ru", false, "default"),
+        new("charis-sil-regular", "greek", "greek", "Grek", "el", false, "default"),
+        new("source-sans-3-regular", "cyrillic", "cyrillic", "Cyrl", "ru", false, "default"),
+        new("source-sans-3-regular", "greek", "greek", "Grek", "el", false, "default"),
+        new("cardo-regular", "greek", "greek", "Grek", "el", false, "default"),
+        new("mplus1p-regular", "cjk", "cjk", "Hani", "ja", false, "default"),
+        new("noto-sans-armenian", "armenian", "armenian", "Armn", "hy", false, "default"),
+        new("noto-sans-georgian", "georgian", "georgian", "Geor", "ka", false, "default"),
     ];
 
     [Case(Name = "hb-shape-david-libre-regular-hebrew")]
@@ -32,6 +43,39 @@ public static class HbShapeScriptCases
 
     [Case(Name = "hb-shape-noto-serif-hebrew-hebrew")]
     public static void Noto_serif_hebrew_hebrew() => Verify("noto-serif-hebrew", "hebrew");
+
+    [Case(Name = "hb-shape-gentium-plus-regular-cyrillic")]
+    public static void Gentium_plus_regular_cyrillic() => Verify("gentium-plus-regular", "cyrillic");
+
+    [Case(Name = "hb-shape-gentium-plus-regular-cyrillic-bg")]
+    public static void Gentium_plus_regular_cyrillic_bg() => Verify("gentium-plus-regular", "cyrillic-bg");
+
+    [Case(Name = "hb-shape-gentium-plus-regular-greek")]
+    public static void Gentium_plus_regular_greek() => Verify("gentium-plus-regular", "greek");
+
+    [Case(Name = "hb-shape-charis-sil-regular-cyrillic")]
+    public static void Charis_sil_regular_cyrillic() => Verify("charis-sil-regular", "cyrillic");
+
+    [Case(Name = "hb-shape-charis-sil-regular-greek")]
+    public static void Charis_sil_regular_greek() => Verify("charis-sil-regular", "greek");
+
+    [Case(Name = "hb-shape-source-sans-3-regular-cyrillic")]
+    public static void Source_sans_3_regular_cyrillic() => Verify("source-sans-3-regular", "cyrillic");
+
+    [Case(Name = "hb-shape-source-sans-3-regular-greek")]
+    public static void Source_sans_3_regular_greek() => Verify("source-sans-3-regular", "greek");
+
+    [Case(Name = "hb-shape-cardo-regular-greek")]
+    public static void Cardo_regular_greek() => Verify("cardo-regular", "greek");
+
+    [Case(Name = "hb-shape-mplus1p-regular-cjk")]
+    public static void Mplus1p_regular_cjk() => Verify("mplus1p-regular", "cjk");
+
+    [Case(Name = "hb-shape-noto-sans-armenian-armenian")]
+    public static void Noto_sans_armenian_armenian() => Verify("noto-sans-armenian", "armenian");
+
+    [Case(Name = "hb-shape-noto-sans-georgian-georgian")]
+    public static void Noto_sans_georgian_georgian() => Verify("noto-sans-georgian", "georgian");
 
     /// <summary>Every registered engine is gated by at least one recording (the Latin recordings gate the default engine), and each recording gates the engine its script uses.</summary>
     [Case(Name = "script-engines-are-gated")]

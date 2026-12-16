@@ -375,6 +375,48 @@
       ]
     },
     {
+      "name": "font-mplus1p-regular",
+      "tool": "M PLUS 1p Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/mplus1p/MPLUS1p-Regular.ttf",
+          "sha256": "2f294ad496432b1608f070d310e3aa2adcf1de4af429f4901df97ec4bd361ed1",
+          "file": "MPLUS1p-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-armenian",
+      "tool": "Noto Sans Armenian variable (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosansarmenian/NotoSansArmenian%5Bwdth,wght%5D.ttf",
+          "sha256": "0870908d8318435a5daf1cd280ae15063f990cd9ad60f3e94c734ce9e1ffef71",
+          "file": "NotoSansArmenian[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-georgian",
+      "tool": "Noto Sans Georgian variable (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosansgeorgian/NotoSansGeorgian%5Bwdth,wght%5D.ttf",
+          "sha256": "dc591156f36842d38996c4a7a17fee9bb58e45da3e2cac7a31b7d33de700adb9",
+          "file": "NotoSansGeorgian[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
       "name": "unicode-data",
       "tool": "UnicodeData.txt (Unicode Character Database)",
       "kind": "corpus",
