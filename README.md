@@ -2,34 +2,166 @@
 
 # DotNetGE
 
+A code-centric, ECS-style game engine for .NET, aimed at 2D and 3D games that run on desktop and in the browser. Games are written in C# as plain-data Components and Systems; the engine is a set of small packages with an explicit dependency graph, written in managed code from the shader compiler to the physics.
+
+DotNetGE is pre-release. The Engine Version in `Directory.Build.props` is `0.1.0`, which is the version of the next release: nothing has been published to NuGet and no release tag exists yet. Read [Status and known gaps](#status-and-known-gaps) before you plan around anything.
+
+## Goals
+
+- **Code first.** Gameplay lives in Systems, which are static C# methods the build turns into scheduled, reflection-free descriptors ([ADR 0001](docs/adr/0001-tick-driven-systems-first-game-host.md), [ADR 0003](docs/adr/0003-generated-systems-with-declared-access-and-serial-equivalent-execution.md)). There is no editor.
+- **Deterministic.** A Frame is a sequence of Fixed Updates and one Variable Update. The scheduler runs Systems as if serially, a World can be captured as a Snapshot, and a Recording replays a session and checks World hashes ([ADR 0003](docs/adr/0003-generated-systems-with-declared-access-and-serial-equivalent-execution.md), [ADR 0013](docs/adr/0013-change-versions-and-re-runnable-system-sets.md), [ADR 0020](docs/adr/0020-testing-is-oracle-first-with-native-oracles-confined-to-ci-and-dev.md)).
+- **One game, many Platform Layers.** The Game never sees an operating system. A Platform Layer (SDL3 on desktop, a Shim and Worker Host in the browser, a headless one for tests) hands it a Frame Request and an Input Batch and applies the Platform Commands it records ([ADR 0016](docs/adr/0016-platform-layer-is-data-in-per-frame-and-recorded-commands-out.md)).
+- **Our own managed stack.** Shader Compiler, text shaping and glyph atlases, GUI layout, 2D and 3D physics, audio mixing, the RHI Backends and the network protocol are written in C# in this repository ([ADR 0007](docs/adr/0007-sdl3-on-desktop-own-browser-layer-and-own-generated-bindings.md), [ADR 0009](docs/adr/0009-shaders-are-wgsl-compiled-by-our-own-managed-compiler.md), [ADR 0015](docs/adr/0015-text-is-our-own-managed-stack-with-full-script-shaping-and-on-demand-glyph-atlases.md), [ADR 0019](docs/adr/0019-physics-is-our-own-managed-engine-over-ecs-components-in-two-optional-packages.md)).
+- **AOT friendly.** Engine code avoids reflection ([ADR 0027](docs/adr/0027-ci-gates-merges-on-hosted-runners-and-reserves-hardware-and-wall-clock-for-nightly-and-release.md)). Every Case suite runs on CoreCLR, as a NativeAOT executable and on Mono WASM under Node.
+- **Oracle-first testing.** Every subsystem is checked against an Oracle (a native tool, a specification corpus, a naive model, or another configuration of our own code), and native Oracles run in CI only ([ADR 0020](docs/adr/0020-testing-is-oracle-first-with-native-oracles-confined-to-ci-and-dev.md)).
+
+## What is built
+
+This is what the code does today. The per-package READMEs under `src/` and `tools/` carry the detail.
+
+| Area | State |
+| --- | --- |
+| ECS (`DotNetGE.Core`) | Archetype chunks of unmanaged Components, 64-bit generational Entities, Command Buffers, generated Systems with declared access, a deterministic scheduler with serial, shuffled and parallel executors, Change Versions, Prediction Sets, Snapshots, Scenes, Recordings. |
+| Services in Core | Time, Platform, Assets and Content Packs, Input (Actions, Bindings, Local Players, Gestures), the Transform family. |
+| Rendering | An RHI shaped like WebGPU, with Vulkan, Direct3D 12, WebGPU and null Backends; a managed WGSL Shader Compiler with SPIR-V and DXIL output; a Graphics Service; a 2D Renderer, a 3D Renderer and a GUI Renderer; GPU Particles. |
+| Optional packages | Physics 2D (a Box2D v3.1.1 port) and Physics 3D (Jolt-parity solver), Animation (sprite clips, skeletons, IK), Audio (Voices, Buses, WAV, FLAC and Vorbis), Net (server-authoritative replication, Prediction, lag compensation), a retained GUI with flexbox layout, an immediate-mode Debug UI, Text (Latin, Hebrew, Arabic, Syriac, Thai and Lao shaping). |
+| Platform Layers | Desktop (SDL3), browser (Mono AOT, WebGPU, WebAudio), headless. |
+| Tooling | A content baker, a dev launcher with Reload, the `eng/Build` program with every CI lane, repo checks. |
+| Sample | Crate Dash, a 2D platformer with a dedicated Server, drawn live on Vulkan, Direct3D 12 and in the browser. |
+
+## Platforms and Backends
+
+| Target | Backend | Status |
+| --- | --- | --- |
+| Windows x64, desktop | Vulkan 1.3 | The default. Crate Dash is presented live and was run by hand on an NVIDIA RTX 2060 SUPER. Verified. |
+| Windows x64, desktop | Direct3D 12 | Built and presented live, opt-in with `--backend d3d12`. Not the default: `D3D12Policy.IsWindowsDefaultBackend` is `false` until the DXIL gates of [ADR 0009](docs/adr/0009-shaders-are-wgsl-compiled-by-our-own-managed-compiler.md) pass in CI. The Merge Gate runs it on WARP. |
+| Linux x64, desktop | Vulkan 1.3 | The packages build and the Case suites pass in the Merge Gate against Mesa lavapipe, and SDL3 is compiled from pinned source. The Linux Launcher has never been published or opened in a real window. Unverified. |
+| Linux arm64, desktop | Vulkan 1.3 | Build and Cases only, in the Merge Gate. There is no `linux-arm64` SDL3 pack, so no Launcher runs. Unverified. |
+| Browser | WebGPU | Mono AOT, single-threaded, the Game in a Web Worker or on the main thread. Verified only in headless `chrome-headless-shell` over SwiftShader. No run on a hardware GPU and no other browser. |
+| macOS | Metal | Designed for ([ADR 0032](docs/adr/0032-macos-and-metal-are-designed-for-as-an-apple-silicon-backend-with-text-msl-and-an-evidence-only-mac-lane.md)), no code. |
+| iOS, Android, consoles | none | Designed for ([ADR 0033](docs/adr/0033-mobile-and-console-are-designed-for-through-an-append-only-lifecycle-and-surface-contract-with-no-mobile-code-in-v1.md)), no code. A check (`DNGE0007`) keeps iOS and Android identifiers out of the build. |
+
+## Quick start
+
+You need the .NET SDK pinned in `global.json` (11.0.100 or a later feature band) and Git. The WebAssembly Cases need Node.js, and the browser lanes need the `wasm-tools` workload and the pinned Chromium (`build oracles fetch`); without them those lanes skip loudly on a developer machine and fail in CI. On Linux the build compiles SDL3 and needs `cmake`, `build-essential` and `pkg-config`.
+
+```
+# Windows                          # Linux
+.\build.cmd                        ./build.sh                 # repo checks, then build DotNetGE.slnx
+.\build.cmd test                   ./build.sh test            # build, then every test project
+.\build.cmd cases                  ./build.sh cases           # every Case suite on CoreCLR, NativeAOT and Mono WASM
+.\build.cmd ci                     ./build.sh ci              # what the Merge Gate runs
+```
+
+Run the sample game (Windows; the Linux Launcher is the same file built for Linux and is unverified):
+
+```
+dotnet run --project samples/CrateDash/CrateDash.Launcher.Windows
+dotnet run --project samples/CrateDash/CrateDash.Launcher.Windows -- --backend d3d12
+dotnet run --project samples/CrateDash/CrateDash.Server -- --self-test
+.\build.cmd crate-dash                  # publish and run everything, archive it
+```
+
+Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](docs/engine/writing-a-game.md) page walks through the code.
+
+## Build lanes
+
+`build.cmd` and `build.sh` both run `dotnet run --project eng/Build`. Every CI workflow is a thin wrapper over one lane, so any lane reproduces locally with the same command. This list follows the usage text of `eng/Build/BuildProgram.cs`; run `.\build.cmd --help` for the current one.
+
+| Lane | What it does |
+| --- | --- |
+| `check` | Repo checks only: the dependency allow-list, cycles, project READMEs, no iOS or Android (`DNGE0001` to `DNGE0008`), and the Oracle checks. |
+| `build` | `check`, then build `DotNetGE.slnx` with analyzers. Warnings are errors. The default. |
+| `test` | `build`, then every test project. |
+| `cases` | `build`, then every Case suite on CoreCLR, NativeAOT and Mono WASM (`--hosts` picks a subset). |
+| `fragments --base <ref>` | The Change Fragment gate. |
+| `release`, `release-gates` | Pack every package at one Engine Version and check the release gates. |
+| `sample` | Build the out-of-tree Platform Layer in `samples/PlatformLayer.Stub` from the packed packages and run the Platform Layer Conformance Suite on it. |
+| `crate-dash` | Publish and run Crate Dash (desktop Launcher, Server, browser Launcher) and archive it. |
+| `browser` | Publish the browser Launchers with Mono AOT, run them in headless Chromium and check the size budget. |
+| `hardware` | The Hardware Lane, for the self-hosted GPU runner. |
+| `nightly`, `benchmarks` | Fresh-seed Cases with the Oracle drift check, and the wall-clock benchmarks. |
+| `ci` | The Merge Gate lane: fetch Oracles, test, cases, browser, crate-dash, a dry-run release, then the platform-layer sample. |
+
+`build oracles fetch|record|drift|check-tolerances` is the Oracle tooling (see `eng/oracles/README.md`). [Build and test](docs/engine/build-and-test.md) explains how the lanes, Cases, goldens and the release pipeline fit together.
+
+## Repository layout
+
+```
+src/        runtime packages, one assembly each, packed at one lockstep Engine Version
+tools/      build-time and development tools (baker, Shader Compiler, dev launcher, binding generator)
+samples/    Crate Dash (the sample game and release candidate) and PlatformLayer.Stub
+tests/      Case suites, their CoreCLR, NativeAOT and Mono WASM hosts, MSTest projects, goldens, Recordings
+eng/        the build program (eng/Build), the dependency allow-list, Oracle manifest, budgets, API analyzers
+docs/       adr/ (33 architecture decision records), engine/ (this documentation), agents/ (workflow notes)
+changes/    Change Fragments
+assets/     the repository icon
+GLOSSARY.md the project's language
+```
+
+One repository, one solution (`DotNetGE.slnx`), one assembly per package, and a checked-in Dependency Allow-list that denies every project reference it does not list ([ADR 0029](docs/adr/0029-one-repo-one-solution-with-explicit-package-boundaries-and-an-allow-listed-dependency-graph.md)). `Directory.Build.props` sets `net11.0`, nullable and warnings as errors.
+
+## Documentation
+
+- [docs/engine/](docs/engine/README.md): the engine documentation, starting with the index.
+  - [Architecture](docs/engine/architecture.md): layers, packages, dependency rules and the Frame loop.
+  - [The ECS](docs/engine/ecs.md): World, Components, Systems, Queries, scheduling, Snapshots, determinism.
+  - [Core services](docs/engine/services.md): Assets, Input, Audio, Text, Net, Physics, Animation, GUI, Particles.
+  - [Rendering](docs/engine/rendering.md): the RHI, Backends, Shader Compiler, Graphics Service, Renderers, presentation.
+  - [Platform layers](docs/engine/platform-layers.md): desktop, browser, headless and the Launcher.
+  - [Build and test](docs/engine/build-and-test.md): lanes, Cases, Oracles, goldens, Recordings, the Merge Gate and the release pipeline.
+  - [Writing a game](docs/engine/writing-a-game.md): a walkthrough of Crate Dash.
+  - [Glossary pointers](docs/engine/glossary-pointers.md)
+- [GLOSSARY.md](GLOSSARY.md): the project's language. The docs use its terms exactly.
+- [docs/adr/](docs/adr): the architecture decisions, numbered 0001 to 0033.
+
+## Status and known gaps
+
+The engine is a complete first build with a playable sample, not a released product. The ticket Answers in `.tasklog/engine-v1-build/` record each gap below. This list is deliberately plain.
+
+**Release and project**
+
+- Nothing is released. The release pipeline has only been dry-run: a real `vX.Y.Z-rc.N` tag meeting a green Hardware Lane, the GitHub prerelease step and NuGet trusted publishing have not been exercised, and the NuGet.org policy cannot be checked from the repository.
+- There is no `LICENSE` file yet. Until one is added, no licence is granted for this code. A few files carry their own licences (for example the Yoga fixtures in `tests/recordings/gui-layout/YOGA-LICENSE` and the OFL fonts of the text Cases).
+- No API has shipped: there are no `PublicAPI.Shipped.txt` files, so the Stable API tier of [ADR 0030](docs/adr/0030-all-packages-version-in-lockstep-with-stable-and-unstable-api-tiers.md) has no baseline yet, and several packages state their API as Unstable.
+
+**Platforms**
+
+- Only Windows x64 has been run by hand on real hardware. The Hardware Lane exists and runs on one self-hosted Windows GPU runner, but a release candidate has not met it.
+- Linux builds and passes Cases on hosted runners against a software Vulkan adapter. The Linux desktop Launcher, real Linux windows and real speakers are unproven, and there is no `linux-arm64` SDL3 pack.
+- The browser path is verified on SwiftShader in headless Chromium only. The browser Launcher's HUD has no label because the browser has no font to hand it.
+- Metal, macOS, iOS, Android and consoles have no code.
+
+**Core**
+
+- There are no Resources and no Events types yet. Systems that need to tell each other something read data (physics contacts are read with `PhysicsQueries2D.ContactEvents`), and the Text Store's reachability sweep has no Resource or Event roots.
+- A `[System]` method may take Components, `Entity`, a `CommandBuffer` or the `World`; it cannot take a Service. Systems that need a Service are built by hand as `SystemDescriptor`s that close over it, which is what the Crate Dash host does.
+- The physics packages write their own `Pose2D` and `Pose3D` rather than the Transform family, so a game bridges them to what a Renderer draws (Crate Dash keeps a `Visual` Component in step with the pose).
+- Input Action State is not part of a Snapshot. Gamepad and touch events are handled by the Input Service and can be scripted on the headless layer, but the desktop layer does not yet emit them.
+- Reload in the dev launcher works for a single World.
+
+**Rendering and content**
+
+- The MSBuild task that compiles a game's own shaders does not exist. The engine's shaders are compiled at build time into `DotNetGE.EngineShaders`; a game's shader pipeline is a later piece of work.
+- ASTC and ETC2 texture encoders are deferred (`DNGEBK011`); BC is the only block format the baker writes. The Content Importers, Content Processors and Json Schema tool projects are skeletons.
+- The 2D Renderer has no 9-slice drawing or Y-sorting yet; the Particles and Debug UI Renderers are not wired into the dev launcher.
+- The Shader Compiler runs on CoreCLR only (it is build and dev tooling), lowers a subset of WGSL (no `f16`, subgroup operations and others, each a `WGSL7xxx` error), and its SPIR-V output relies on robust buffer access.
+
+**Services**
+
+- Text: Latin, Hebrew, Arabic, Syriac, Thai and Lao shaping are built. Indic, Khmer, Myanmar, Hangul and Universal Shaping Engine scripts are not. There is no Text Edit State Component or Composition type; the text edit model in `src/Text/Editing` is tested against a Chromium Oracle but is not wired into the GUI router, so the GUI has no editable text field yet.
+- Audio: WAV, FLAC and Vorbis decode, and Null, Offline, Software (SDL3) and WebAudio Backends. WebAudio does not stream. `DotNetGE.Conformance.Audio` is a skeleton.
+- Net: Loopback, UDP and WebSocket Transports, replication, Prediction and lag compensation. There is no interpolation of other Clients' Entities, no compression and no TLS for a listening WebSocket Transport. `DotNetGE.Net.Browser` is empty by design: the browser uses the WebSocket Transport from `DotNetGE.Net`.
+- Physics 3D has no joint springs, position-mode motors or twist limits, and continuous collision does not cover dynamic against dynamic.
+
+## Contributing and conventions
+
+- Issues are tracked in the tasklog MCP (the `.tasklog/` workspace in this repository), not on GitHub. See [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md). The domain docs are `GLOSSARY.md` and `docs/adr/` ([docs/agents/domain.md](docs/agents/domain.md)).
+- A pull request that changes a package's API adds a Change Fragment to `changes/` (see `changes/README.md`).
+- Every project under `src/`, `tools/`, `tests/` and `samples/` has a `README.md` with an `Allowed references:` line that matches `eng/dependencies.json` (`DNGE0006`).
+
+## Licence
+
+There is no `LICENSE` file in this repository yet, so no licence is granted. This README will name the licence once one is chosen.
+
 Created in [T3 Code](https://t3.codes).
-
-## Building
-
-One command builds, checks and tests a fresh clone on Windows and Linux. It needs only the .NET SDK pinned in `global.json` (11.0.100 or a later feature band).
-
-```
-build.cmd ci        # Windows
-./build.sh ci       # Linux
-```
-
-Lanes (`eng/Build`, the managed build program that both shims run):
-
-- `check`: repo checks only, no compile. The dependency allow-list (`eng/dependencies.json`, deny by default), dependency cycles, per-project READMEs and the "no iOS or Android" guard, reported as `DNGE0001` to `DNGE0007` and `DNGE0020` to `DNGE0025` (Oracle manifest, recordings, size budget, Git LFS, tolerances, the game Recording corpus budget).
-- `build` (default): `check`, then build `DotNetGE.slnx` with the analyzers. Warnings are errors.
-- `test`: `build`, then every test project.
-- `cases`: `build`, then every Case suite in `eng/case-counts.json` on CoreCLR, as a NativeAOT executable and on Mono WASM under Node (`--hosts coreclr,aot,wasm` picks a subset). Each host is told the expected Case count, so a silently missed Case fails the run. NDJSON, TRX and JUnit reports land in `artifacts/cases`.
-- `hardware`: the Hardware Lane (ADR 0027) for the one self-hosted Windows GPU runner: fetch the Oracles, build, then run the Case suites `eng/case-counts.json` marks `"hardware": true` (the Vulkan Backend's result tests, the image tests, the Shader Compiler's differential D3D12 execution) on the real GPU. The hosts are told to use a hardware adapter (`DOTNETGE_VULKAN_ADAPTER`, `DOTNETGE_IMAGE_ADAPTER`, `DOTNETGE_D3D12_ADAPTER`), and the lane fails (`DNGE0420`) when a Vulkan host reports a software adapter or none. Reports and a `summary.json` naming the commit and the adapters land in `artifacts/hardware`. `.github/workflows/hardware-lane.yml` runs it nightly and on a manual dispatch for a release candidate; the release gate waits for that run, by name, on the exact release commit.
-- `nightly`: every Case suite on CoreCLR with fresh random seeds (`DOTNETGE_SEED_SALT`, printed first so a night can be replayed), then the Oracle drift check; it fails on a failing Case or a drifted Recorded Oracle Output, and refuses a forced `DOTNETGE_SEED` (`DNGE0421`). Never a merge gate (`.github/workflows/nightly.yml`, which opens a tracked failure when it fails).
-- `benchmarks [--history <directory>]`: the wall-clock benchmarks (`tests/DotNetGE.Benchmarks`: ECS iteration, mixer, 2D physics step, GUI layout) in Release. With `--history` it compares each scene with the median of its last runs in `<directory>/history.ndjson`, appends this run, and fails (`DNGE0422`) when a scene is more than the percentage in `eng/benchmarks.json` over that median; a missing scene is `DNGE0423`. The nightly workflow keeps the history on the orphan `benchmarks` branch.
-- `fragments --base <ref>`: the Change Fragment gate. A change to a package's public-API files (`PublicAPI.Shipped.txt`, `PublicAPI.Unshipped.txt`, maintained against the API analyzer in `eng/Api.Analyzers`) fails without a matching, version-appropriate fragment in `changes/` (see `changes/README.md`). Every lane runs it when `--base` or `DOTNETGE_BASE_REF` is given; the Merge Gate passes the pull request's base.
-- `release`: packs every project under `src/` in Release at the one lockstep Engine Version (`<EngineVersion>` in `Directory.Build.props`), verifies the packages (one package per project, all at that version, engine dependencies pinned to it, a symbol package beside each), writes `artifacts/release/RELEASE_NOTES.md` from the Change Fragments and pushes to the local feed `artifacts/release/feed`. This is a dry run. `--publish` pushes to nuget.org instead and only works from a tag build in GitHub Actions with the short-lived key of NuGet trusted publishing (`.github/workflows/release.yml`, no long-lived secret). `release-gates --runs <json> --sha <commit>` checks that the Merge Gate and the Hardware Lane (`eng/release-gates.json`) are green on the release commit.
-- `sample`: builds `samples/PlatformLayer.Stub`, an out-of-tree Platform Layer, from the packed packages in the release feed only (its own build props and `nuget.config`, a restore from scratch into its own packages folder), then runs the Platform Layer Conformance Suite on it and the check that the suite fails each of the stub's deliberate defects. Needs the feed a `release` dry run fills.
-- `crate-dash`: the sample game, Crate Dash (`samples/CrateDash`, ADR 0029): NativeAOT-publishes its desktop Launcher and dedicated Server for the host's OS and runs them (the Launcher for a fixed number of Frames on SDL's dummy video driver, the Server's self-test over UDP and over WebSocket), Mono-AOT-publishes its browser Launcher and runs it in headless Chromium in both Game placements within `eng/browser-budget.json`, and archives every build under `artifacts/crate-dash/archives` (`--out` picks another directory). A missing `wasm-tools` workload or Chromium is a loud skip on a developer machine and a failure in CI (`DNGE0430` to `DNGE0435`). A `vX.Y.Z-rc.N` tag runs it on every host in `.github/workflows/release.yml` and attaches the archives to the GitHub prerelease of the release candidate, once the Merge Gate and the Hardware Lane are green on that commit.
-- `ci`: fetch the pinned Oracles, then `test`, then `cases`, then `crate-dash`, then a dry-run `release`, then `sample`, so packing every package at one version and building an out-of-tree layer from those packages are checked on every Merge Gate run. This is the lane the Merge Gate runs on x64 Windows, x64 Linux and arm64 Linux (`.github/workflows/merge-gate.yml`).
-
-`build oracles fetch|record|drift|check-tolerances` is the Oracle tooling of ADR 0020 (manifest, fetch script, Recorded Oracle Outputs, drift check, tolerances); see `eng/oracles/README.md`. `build cases --case <name> --seed <n>` reruns one Case with a fixed seed, which is the one-line command a failed random Case prints.
-
-`build convert-cases <ndjson> [--trx <file>] [--junit <file>]` converts a Case run's NDJSON to TRX and JUnit XML.
-
-The banned-API list (ADRs 0027 and 0033) is enforced as `RS0030` on every project under `src/` and, through `DotNetGE.Sdk`, on every Game Module. See `src/Sdk/build/DotNetGE.Sdk.targets` for the reasoned-exemption properties.
