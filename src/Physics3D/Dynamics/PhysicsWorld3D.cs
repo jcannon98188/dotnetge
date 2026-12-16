@@ -24,7 +24,12 @@ internal sealed partial class PhysicsWorld3D
     {
         Gravity = gravity;
         Simd = simd;
+        Ground = new RigidBody(BodyType.Static, Vector3.Zero, Quaternion.Identity);
+        Add(Ground);
     }
+
+    /// <summary>A static body at the origin without shapes: what a joint to the world is attached to.</summary>
+    public RigidBody Ground { get; }
 
     public Vector3 Gravity { get; set; }
 

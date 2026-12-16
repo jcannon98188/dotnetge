@@ -160,6 +160,72 @@ public static class JoltSceneCases
         Run("tilt-box", s, "step-topple", settledFrom: 120);
     }
 
+    [Case(Name = "jolt-scene-hinge")]
+    public static void Hinge()
+    {
+        var s = new SceneRun { Steps = 120 };
+        var arm = s.Box("arm", new Vector3(0.5f, 0.1f, 0.1f), new Vector3(1f, 5f, 0f), 0.5f);
+        var d = JointDefinition.New(JointKind.Hinge);
+        d.Anchor = new Vector3(0f, 5f, 0f);
+        s.World.Add(new Joint(s.World.Ground, arm, d));
+        Run("hinge", s, "step-joint");
+    }
+
+    [Case(Name = "jolt-scene-ball")]
+    public static void Ball()
+    {
+        var s = new SceneRun { Steps = 120 };
+        var ball = s.Add("ball", BodyType.Dynamic, new SphereShape3D(0.25f), new Vector3(2f, 5f, 0f), Quaternion.Identity);
+        ball.LinearVelocity = new Vector3(0f, 0f, 3f);
+        var d = JointDefinition.New(JointKind.Point);
+        d.Anchor = new Vector3(0f, 5f, 0f);
+        s.World.Add(new Joint(s.World.Ground, ball, d));
+        Run("ball", s, "step-joint-sphere");
+    }
+
+    [Case(Name = "jolt-scene-distance")]
+    public static void Distance()
+    {
+        var s = new SceneRun { Steps = 120 };
+        var ball = s.Add("ball", BodyType.Dynamic, new SphereShape3D(0.25f), new Vector3(0f, 3f, 0f), Quaternion.Identity);
+        ball.LinearVelocity = new Vector3(3f, 0f, 0f);
+        var d = JointDefinition.New(JointKind.Distance);
+        d.Anchor = new Vector3(0f, 5f, 0f);
+        d.Anchor2 = new Vector3(0f, 3f, 0f);
+        s.World.Add(new Joint(s.World.Ground, ball, d));
+        Run("distance", s, "step-joint-sphere");
+    }
+
+    [Case(Name = "jolt-scene-slider")]
+    public static void Slider()
+    {
+        var s = new SceneRun { Steps = 120 };
+        var box = s.Box("box", new Vector3(0.5f), new Vector3(0f, 5f, 0f), SceneRun.DefaultFriction);
+        var d = JointDefinition.New(JointKind.Slider);
+        d.Anchor = box.Position;
+        d.Axis = Vector3.Normalize(new Vector3(0.70710678f, -0.70710678f, 0f));
+        d.HasLimits = true;
+        d.MinLimit = -1f;
+        d.MaxLimit = 2f;
+        s.World.Add(new Joint(s.World.Ground, box, d));
+        Run("slider", s, "step-joint");
+    }
+
+    [Case(Name = "jolt-scene-fixed")]
+    public static void Fixed()
+    {
+        var s = new SceneRun { Steps = 120 };
+        var a = s.Box("a", new Vector3(0.5f, 0.1f, 0.1f), new Vector3(1f, 5f, 0f), 0.5f);
+        var b = s.Box("b", new Vector3(0.5f, 0.1f, 0.1f), new Vector3(2f, 5f, 0f), 0.5f);
+        var hinge = JointDefinition.New(JointKind.Hinge);
+        hinge.Anchor = new Vector3(0f, 5f, 0f);
+        s.World.Add(new Joint(s.World.Ground, a, hinge));
+        var weld = JointDefinition.New(JointKind.Fixed);
+        weld.Anchor = (a.Position + b.Position) * 0.5f;
+        s.World.Add(new Joint(a, b, weld));
+        Run("fixed", s, "step-joint");
+    }
+
     // ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     private static void Run(string scene, SceneRun s, string tolerance, int settledFrom = int.MaxValue)

@@ -83,6 +83,30 @@
     "step-topple-rest-velocity": {
       "value": 0.0001,
       "reason": "Both engines have the toppled box asleep or within 1e-5 m/s of it at the end of the scene."
+    },
+    "step-joint-position-m": {
+      "value": 0.00002,
+      "reason": "A hinge pendulum, a slider and a welded pair are solved by the same block constraints as Jolt's (a 3x3 or 2x2 effective mass inverted once per iteration, then Baumgarte position correction); the recorded runs differ by 5e-6 m at most, which is binary32 rounding of different operation orders over 120 steps."
+    },
+    "step-joint-rotation": {
+      "value": 0.00001,
+      "reason": "Quaternion components of the same scenes; 1.3e-6 is the largest difference seen."
+    },
+    "step-joint-velocity": {
+      "value": 0.0001,
+      "reason": "Velocities of the same scenes; 1.3e-5 is the largest difference seen."
+    },
+    "step-joint-sphere-position-m": {
+      "value": 0.0003,
+      "reason": "A small sphere swung by a point or distance constraint at a lever arm of 2 m: the position follows Jolt's to 1.7e-4 m, but the Baumgarte correction of the constraint error differs slightly in how it splits between the two bodies' position and rotation steps, and the error accumulates over 120 steps."
+    },
+    "step-joint-sphere-rotation": {
+      "value": 0.02,
+      "reason": "The spin of a sphere of radius 0.25 m is driven by the torque of an impulse at a 2 m lever arm and its inertia is small, so it amplifies a relative impulse difference of 1e-5 about 160 times; the quaternion differs by 9e-3 at the end of the scene while the position differs by 8e-5 m."
+    },
+    "step-joint-sphere-velocity": {
+      "value": 0.001,
+      "reason": "Same cause as step-joint-sphere-rotation, in the linear and angular velocity (3.3e-4 at most)."
     }
   }
 }
