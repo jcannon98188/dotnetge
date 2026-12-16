@@ -48,7 +48,7 @@ internal static class ScriptEngines
     {
         foreach (var (iso, _) in Scripts)
         {
-            if (EngineNameFor(iso) == engine)
+            if (EngineOf(iso) == engine)
             {
                 yield return iso;
             }
@@ -76,7 +76,8 @@ internal static class ScriptEngines
         };
     }
 
-    private static string EngineNameFor(string script) => script switch
+    /// <summary>The name of the engine that shapes a script.</summary>
+    public static string EngineOf(string script) => script switch
     {
         "Hebr" => "hebrew",
         _ => "default",

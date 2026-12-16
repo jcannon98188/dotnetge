@@ -333,6 +333,48 @@
       ]
     },
     {
+      "name": "font-david-libre-regular",
+      "tool": "David Libre Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/davidlibre/DavidLibre-Regular.ttf",
+          "sha256": "923f06e0f6dc84e1649d8cc5d5e12a8d663adf6aba83ba15baa5d559fb47b86e",
+          "file": "DavidLibre-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-alef-regular",
+      "tool": "Alef Regular (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/alef/Alef-Regular.ttf",
+          "sha256": "a32adcc953ac356906901778460083dc207d4560cb586fd9ea24ec5b186969ed",
+          "file": "Alef-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-serif-hebrew",
+      "tool": "Noto Serif Hebrew variable (SIL OFL 1.1)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notoserifhebrew/NotoSerifHebrew%5Bwdth,wght%5D.ttf",
+          "sha256": "93caef921360788dc3b0e32136bb26f16bc57717ec482d48fc7fd43820617165",
+          "file": "NotoSerifHebrew[wdth,wght].ttf"
+        }
+      ]
+    },
+    {
       "name": "unicode-data",
       "tool": "UnicodeData.txt (Unicode Character Database)",
       "kind": "corpus",

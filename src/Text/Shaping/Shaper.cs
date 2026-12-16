@@ -260,7 +260,7 @@ internal sealed class Shaper
         shaper.PostprocessGlyphs(plan, b, _font);
     }
 
-    /// <summary>Reverses a run whose requested direction is not its script's native one, keeping each base with its marks (<c>hb_ensure_native_direction</c>).</summary>
+    /// <summary>Reverses a run whose requested direction is not its script's native one, keeping each grapheme's characters in order (<c>hb_ensure_native_direction</c>).</summary>
     private static void EnsureNativeDirection(ShapeBuffer b, ShapePlan plan)
     {
         if (plan.Props.Rtl == ScriptEngines.Info(plan.Props.Script).NativeRtl || b.Len == 0)
@@ -268,7 +268,7 @@ internal sealed class Shaper
             return;
         }
 
-        b.ReverseGroups(static (in GlyphInfo previous, in GlyphInfo current) => GlyphProps.IsUnicodeMark(current));
+        b.ReverseGroups(static (in GlyphInfo previous, in GlyphInfo current) => GlyphProps.IsContinuation(current));
         b.Backward = !b.Backward;
     }
 

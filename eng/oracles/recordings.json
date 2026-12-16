@@ -945,6 +945,86 @@
         "outputSha256": "8bef1aadab8645b034e0d45806e6ba0937f37e90f09f7256e0de411612057a4f",
         "exitCode": 0
       }
+    },
+    {
+      "name": "hb-shape-david-libre-regular-hebrew",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-david-libre-regular/DavidLibre-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Hebr",
+        "--language=he",
+        "--direction=rtl"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-hebrew.txt",
+      "output": "tests/recordings/hb-shape/david-libre-regular.hebrew.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "364702be48788eb9bba6f9b5aee8bd0f8e130eb9938198f14b1c82d332f4c9d9",
+        "outputSha256": "5b4caad21b759bfce5fad90efcf51428b2584935cd92e03d64d6f5199a358da0",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-alef-regular-hebrew",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-alef-regular/Alef-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Hebr",
+        "--language=he",
+        "--direction=rtl"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-hebrew.txt",
+      "output": "tests/recordings/hb-shape/alef-regular.hebrew.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "364702be48788eb9bba6f9b5aee8bd0f8e130eb9938198f14b1c82d332f4c9d9",
+        "outputSha256": "8991621bfa272996827393ff3799cdc35dabbd3d1c692edd032547cbea5e630b",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-noto-serif-hebrew-hebrew",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-noto-serif-hebrew/NotoSerifHebrew[wdth,wght].ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Hebr",
+        "--language=he",
+        "--direction=rtl"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-hebrew.txt",
+      "output": "tests/recordings/hb-shape/noto-serif-hebrew.hebrew.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "364702be48788eb9bba6f9b5aee8bd0f8e130eb9938198f14b1c82d332f4c9d9",
+        "outputSha256": "5b50921b37f16c9d8377298d419321368f256dd84a130f7bfa74dbe9d6610847",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-david-libre-regular-hebrew-ltr",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-david-libre-regular/DavidLibre-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Hebr",
+        "--language=he",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-hebrew.txt",
+      "output": "tests/recordings/hb-shape/david-libre-regular.hebrew-ltr.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "364702be48788eb9bba6f9b5aee8bd0f8e130eb9938198f14b1c82d332f4c9d9",
+        "outputSha256": "ee90e9865705bd7da529e2fd4a17441a47f577db8fe89c43bddbba6fff69699c",
+        "exitCode": 0
+      }
     }
   ]
 }
