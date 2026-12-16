@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DotNetGE.Images.Cases;
 using DotNetGE.Testing.Cases;
 
