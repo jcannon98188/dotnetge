@@ -138,3 +138,89 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.SpriteLoader.SpriteLoader() -> void
 [unstable] DotNetGE.Graphics.StartupCheck
 [unstable] DotNetGE.Graphics.StartupCheck.Select(DotNetGE.Rhi.RequirementSet, DotNetGE.Rhi.IAdapterSource, DotNetGE.Graphics.StartupOptions?) -> DotNetGE.Graphics.AdapterSelection
+[unstable] DotNetGE.Graphics.TilemapOrientation
+[unstable] DotNetGE.Graphics.TilemapOrientation.Hexagonal = 2 -> DotNetGE.Graphics.TilemapOrientation
+[unstable] DotNetGE.Graphics.TilemapOrientation.Isometric = 1 -> DotNetGE.Graphics.TilemapOrientation
+[unstable] DotNetGE.Graphics.TilemapOrientation.Orthogonal = 0 -> DotNetGE.Graphics.TilemapOrientation
+[unstable] DotNetGE.Graphics.TilemapRenderOrder
+[unstable] DotNetGE.Graphics.TilemapRenderOrder.LeftDown = 2 -> DotNetGE.Graphics.TilemapRenderOrder
+[unstable] DotNetGE.Graphics.TilemapRenderOrder.LeftUp = 3 -> DotNetGE.Graphics.TilemapRenderOrder
+[unstable] DotNetGE.Graphics.TilemapRenderOrder.RightDown = 0 -> DotNetGE.Graphics.TilemapRenderOrder
+[unstable] DotNetGE.Graphics.TilemapRenderOrder.RightUp = 1 -> DotNetGE.Graphics.TilemapRenderOrder
+[unstable] DotNetGE.Graphics.TilemapStaggerAxis
+[unstable] DotNetGE.Graphics.TilemapStaggerAxis.X = 0 -> DotNetGE.Graphics.TilemapStaggerAxis
+[unstable] DotNetGE.Graphics.TilemapStaggerAxis.Y = 1 -> DotNetGE.Graphics.TilemapStaggerAxis
+[unstable] DotNetGE.Graphics.TilemapStaggerIndex
+[unstable] DotNetGE.Graphics.TilemapStaggerIndex.Even = 1 -> DotNetGE.Graphics.TilemapStaggerIndex
+[unstable] DotNetGE.Graphics.TilemapStaggerIndex.Odd = 0 -> DotNetGE.Graphics.TilemapStaggerIndex
+[unstable] DotNetGE.Graphics.ISampledPages
+[unstable] DotNetGE.Graphics.ISampledPages.PageCount.get -> int
+[unstable] DotNetGE.Graphics.ISampledPages.PageTexture(int) -> DotNetGE.Rhi.TextureHandle
+[unstable] DotNetGE.Graphics.ISampledPages.Sampler.get -> DotNetGE.Rhi.SamplerHandle
+[unstable] DotNetGE.Graphics.TileFlip
+[unstable] DotNetGE.Graphics.TileFlip.Diagonal = 4 -> DotNetGE.Graphics.TileFlip
+[unstable] DotNetGE.Graphics.TileFlip.Horizontal = 1 -> DotNetGE.Graphics.TileFlip
+[unstable] DotNetGE.Graphics.TileFlip.None = 0 -> DotNetGE.Graphics.TileFlip
+[unstable] DotNetGE.Graphics.TileFlip.Vertical = 2 -> DotNetGE.Graphics.TileFlip
+[unstable] DotNetGE.Graphics.TileLayer
+[unstable] DotNetGE.Graphics.TileLayer.GidAt(int, int) -> uint
+[unstable] DotNetGE.Graphics.TileLayer.Gids.get -> System.ReadOnlySpan<uint>
+[unstable] DotNetGE.Graphics.TileLayer.Name.get -> string
+[unstable] DotNetGE.Graphics.TileLayer.OffsetX.get -> float
+[unstable] DotNetGE.Graphics.TileLayer.OffsetY.get -> float
+[unstable] DotNetGE.Graphics.TileLayer.Opacity.get -> float
+[unstable] DotNetGE.Graphics.TileLayer.Tint.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Graphics.TileLayer.Visible.get -> bool
+[unstable] DotNetGE.Graphics.TileRef
+[unstable] DotNetGE.Graphics.TileRef.Flip.get -> DotNetGE.Graphics.TileFlip
+[unstable] DotNetGE.Graphics.TileRef.Flip.init -> void
+[unstable] DotNetGE.Graphics.TileRef.LocalId.get -> int
+[unstable] DotNetGE.Graphics.TileRef.LocalId.init -> void
+[unstable] DotNetGE.Graphics.TileRef.TileRef() -> void
+[unstable] DotNetGE.Graphics.TileRef.TileRef(int, int, DotNetGE.Graphics.TileFlip) -> void
+[unstable] DotNetGE.Graphics.TileRef.Tileset.get -> int
+[unstable] DotNetGE.Graphics.TileRef.Tileset.init -> void
+[unstable] DotNetGE.Graphics.Tilemap
+[unstable] DotNetGE.Graphics.Tilemap.Create(DotNetGE.Assets.AssetRef<DotNetGE.Graphics.TilemapAsset>) -> DotNetGE.Graphics.Tilemap
+[unstable] DotNetGE.Graphics.Tilemap.Map -> DotNetGE.Assets.AssetRef<DotNetGE.Graphics.TilemapAsset>
+[unstable] DotNetGE.Graphics.Tilemap.PixelsPerUnit -> float
+[unstable] DotNetGE.Graphics.Tilemap.RenderLayer -> byte
+[unstable] DotNetGE.Graphics.Tilemap.SortLayer -> int
+[unstable] DotNetGE.Graphics.Tilemap.Tilemap() -> void
+[unstable] DotNetGE.Graphics.Tilemap.Tint -> System.Numerics.Vector4
+[unstable] DotNetGE.Graphics.TilemapAsset
+[unstable] DotNetGE.Graphics.TilemapAsset.Height.get -> int
+[unstable] DotNetGE.Graphics.TilemapAsset.HexSideLength.get -> int
+[unstable] DotNetGE.Graphics.TilemapAsset.Layers.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Graphics.TileLayer>
+[unstable] DotNetGE.Graphics.TilemapAsset.Occluders.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<System.Numerics.Vector2>>
+[unstable] DotNetGE.Graphics.TilemapAsset.Orientation.get -> DotNetGE.Graphics.TilemapOrientation
+[unstable] DotNetGE.Graphics.TilemapAsset.PageCount.get -> int
+[unstable] DotNetGE.Graphics.TilemapAsset.PageTexture(int) -> DotNetGE.Rhi.TextureHandle
+[unstable] DotNetGE.Graphics.TilemapAsset.RenderOrder.get -> DotNetGE.Graphics.TilemapRenderOrder
+[unstable] DotNetGE.Graphics.TilemapAsset.Sampler.get -> DotNetGE.Rhi.SamplerHandle
+[unstable] DotNetGE.Graphics.TilemapAsset.StaggerAxis.get -> DotNetGE.Graphics.TilemapStaggerAxis
+[unstable] DotNetGE.Graphics.TilemapAsset.StaggerIndex.get -> DotNetGE.Graphics.TilemapStaggerIndex
+[unstable] DotNetGE.Graphics.TilemapAsset.TileHeight.get -> int
+[unstable] DotNetGE.Graphics.TilemapAsset.TileWidth.get -> int
+[unstable] DotNetGE.Graphics.TilemapAsset.Tilesets.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Graphics.Tileset>
+[unstable] DotNetGE.Graphics.TilemapAsset.TryResolve(uint, out DotNetGE.Graphics.TileRef) -> bool
+[unstable] DotNetGE.Graphics.TilemapAsset.Width.get -> int
+[unstable] DotNetGE.Graphics.TilemapLoader
+[unstable] DotNetGE.Graphics.TilemapLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Graphics.TilemapAsset
+[unstable] DotNetGE.Graphics.TilemapLoader.Kind.get -> string
+[unstable] DotNetGE.Graphics.TilemapLoader.Release(DotNetGE.Graphics.TilemapAsset) -> void
+[unstable] DotNetGE.Graphics.TilemapLoader.TilemapLoader(DotNetGE.Rhi.Device) -> void
+[unstable] DotNetGE.Graphics.TilemapLoader.Upload(DotNetGE.Graphics.TilemapAsset) -> void
+[unstable] DotNetGE.Graphics.Tileset
+[unstable] DotNetGE.Graphics.Tileset.Columns.get -> int
+[unstable] DotNetGE.Graphics.Tileset.FirstGid.get -> uint
+[unstable] DotNetGE.Graphics.Tileset.ImageHeight.get -> int
+[unstable] DotNetGE.Graphics.Tileset.ImageWidth.get -> int
+[unstable] DotNetGE.Graphics.Tileset.Margin.get -> int
+[unstable] DotNetGE.Graphics.Tileset.OffsetX.get -> int
+[unstable] DotNetGE.Graphics.Tileset.OffsetY.get -> int
+[unstable] DotNetGE.Graphics.Tileset.Spacing.get -> int
+[unstable] DotNetGE.Graphics.Tileset.TileCount.get -> int
+[unstable] DotNetGE.Graphics.Tileset.TileHeight.get -> int
+[unstable] DotNetGE.Graphics.Tileset.TileUv(int) -> System.Numerics.Vector4
+[unstable] DotNetGE.Graphics.Tileset.TileWidth.get -> int

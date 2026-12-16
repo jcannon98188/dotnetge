@@ -95,3 +95,26 @@
 [unstable] DotNetGE.Renderer2D.SpriteSystems.Create(DotNetGE.Renderer2D.SpriteRenderer, DotNetGE.Assets.AssetService, System.Func<double>, System.Func<DotNetGE.Renderer2D.SpriteRenderTarget?>) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Renderer2D.SpriteSystems.DrawSystemName = "DotNetGE.Renderer2D.DrawSprites" -> string
 [unstable] DotNetGE.Renderer2D.SpriteSystems.Gather(DotNetGE.Ecs.World, DotNetGE.Assets.AssetService, float, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCameraInput>, System.Collections.Generic.List<DotNetGE.Renderer2D.SpriteCandidate>) -> void
+[unstable] DotNetGE.Renderer2D.LightEdge
+[unstable] DotNetGE.Renderer2D.LightEdge.A.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightEdge.A.init -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.B.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightEdge.B.init -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.LightEdge() -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.LightEdge(System.Numerics.Vector2, System.Numerics.Vector2, System.Numerics.Vector2) -> void
+[unstable] DotNetGE.Renderer2D.LightEdge.Normal.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightEdge.Normal.init -> void
+[unstable] DotNetGE.Renderer2D.LightHull
+[unstable] DotNetGE.Renderer2D.LightHull.Area.get -> float
+[unstable] DotNetGE.Renderer2D.LightHull.Edges.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Renderer2D.LightEdge>
+[unstable] DotNetGE.Renderer2D.LightHull.IsConvex.get -> bool
+[unstable] DotNetGE.Renderer2D.LightHull.Max.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightHull.Min.get -> System.Numerics.Vector2
+[unstable] DotNetGE.Renderer2D.LightHull.Points.get -> System.Collections.Generic.IReadOnlyList<System.Numerics.Vector2>
+[unstable] DotNetGE.Renderer2D.LightHullBuilder
+[unstable] DotNetGE.Renderer2D.LightHullBuilder.Build(System.ReadOnlySpan<System.Numerics.Vector2>, out DotNetGE.Renderer2D.LightHull?) -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.Built = 0 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.SelfIntersecting = 3 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.TooFewPoints = 1 -> DotNetGE.Renderer2D.LightHullStatus
+[unstable] DotNetGE.Renderer2D.LightHullStatus.ZeroArea = 2 -> DotNetGE.Renderer2D.LightHullStatus

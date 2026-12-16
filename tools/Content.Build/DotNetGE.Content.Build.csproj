@@ -12,6 +12,7 @@
     <Compile Include="..\..\src\Core\Assets\AssetIdentity.cs" Link="Shared\AssetIdentity.cs" />
     <Compile Include="..\..\src\Core\Assets\ContentPackFormat.cs" Link="Shared\ContentPackFormat.cs" />
     <Compile Include="..\..\src\Graphics\Sprites\AtlasFormat.cs" Link="Shared\AtlasFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Tilemaps\TilemapFormat.cs" Link="Shared\TilemapFormat.cs" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Content.Cases" />
