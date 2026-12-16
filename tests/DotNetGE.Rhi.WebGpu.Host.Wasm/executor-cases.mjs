@@ -11,7 +11,7 @@ import { attachExecutor, createSameThreadBridge, createSharedBuffers, createWork
 import { acquireDevice, checkBootManifest, parseBootManifest, requestAdapter } from '../../src/Platform.Browser/js/boot-manifest.mjs';
 import { createWorkerHost } from '../../src/Platform.Browser/js/worker-host.mjs';
 import { ReasonCode } from '../../src/Platform.Browser/js/protocol.mjs';
-import { createFakeDevice, installGpuGlobals } from './fake-device.mjs';
+import { createFakeCanvas, createFakeDevice, installGpuGlobals } from './fake-device.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TWO_32 = 4294967296;
@@ -93,13 +93,14 @@ const messageOf = (bytes) => {
 };
 
 /** An executor over a fake device that collects every Completion Record. */
-function rig(setup) {
+function rig(setup, { canvas = false } = {}) {
   const device = createFakeDevice();
+  const surface = canvas ? createFakeCanvas(device) : undefined;
   const posted = [];
   let idle = 0;
-  const executor = createExecutor({ device, post: (r) => posted.push(r), onIdle: () => { idle++; } });
+  const executor = createExecutor({ device, canvas: surface, post: (r) => posted.push(r), onIdle: () => { idle++; } });
   setup?.(device);
-  return { device, posted, executor, get idleCalls() { return idle; }, kinds: () => posted.map(kindOf) };
+  return { device, canvas: surface, posted, executor, get idleCalls() { return idle; }, kinds: () => posted.map(kindOf) };
 }
 
 const VERTEX_SHADER = text.encode('@vertex fn vs() -> @builtin(position) vec4<f32> { return vec4<f32>(); }');
@@ -541,6 +542,78 @@ add('The_Worker_Host_with_no_Boot_Manifest_does_not_ask_the_GPU_anything', async
   });
   await host.receive({ type: 'init', protocol: 1, interfaceVersion: 1, runtimeUrl: '/x' });
   equal(asked, 0, 'GPU checks');
+});
+
+// ---- presentation to a canvas (ADR 0021, ADR 0033) ----
+
+const BGRA8 = 5; // TextureFormat.Bgra8Unorm
+const COPY_SRC_AND_RENDER_ATTACHMENT = 1 | 16;
+
+add('Configuring_the_surface_sizes_the_canvas_and_configures_its_context_for_the_device_in_the_backbuffer_format', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 640, 360, BGRA8, 3), record('EndFrame', 0)), new Uint8Array(0));
+  equal([r.canvas.width, r.canvas.height], [640, 360], 'the drawing buffer size');
+  equal(r.device.entries('configure'), [['configure', 'bgra8unorm', COPY_SRC_AND_RENDER_ATTACHMENT, 'opaque', true]], 'the context configuration');
+  equal(r.kinds(), [], 'no Completion Record: a surface is not an error');
+});
+
+add('A_backbuffer_bound_to_a_handle_is_the_texture_the_canvas_hands_out_that_frame_and_passes_render_into_it', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(
+    record('ConfigureSurface', 64, 32, BGRA8, 1),
+    record('BindBackbuffer', handle(4)),
+    record('BeginRenderPass', '', [handle(4)], [2, 1], [0, 0, 1, 1], 0, 0, 0, 1),
+    record('EndRenderPass'),
+    record('EndFrame', 0),
+  ), new Uint8Array(0));
+  equal(r.device.entries('getCurrentTexture'), [['getCurrentTexture', 64, 32]], 'one texture taken from the canvas');
+  equal(r.device.entries('renderTarget'), [['renderTarget', [1]]], 'the pass renders into the canvas texture');
+  equal(r.kinds(), [], 'no errors');
+});
+
+add('A_new_backbuffer_each_frame_is_taken_fresh_and_destroying_its_handle_never_destroys_the_canvas_texture', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 8, 8, BGRA8, 1), record('BindBackbuffer', handle(2)), record('EndFrame', 0)), new Uint8Array(0));
+  r.executor.execute(stream(record('DestroyTexture', handle(2)), record('BindBackbuffer', handle(2)), record('BeginRenderPass', '', [handle(2)], [2, 1], [0, 0, 0, 1], 0, 0, 0, 1), record('EndRenderPass'), record('EndFrame', 1)), new Uint8Array(0));
+  equal(r.device.entries('destroyBackbuffer').length, 0, 'the canvas texture destroyed');
+  equal(r.device.entries('renderTarget'), [['renderTarget', [2]]], 'the second frame renders into the second texture');
+  equal(r.kinds(), [], 'no errors');
+});
+
+add('A_backbuffer_can_be_read_back_like_any_texture', async () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 3, 2, BGRA8, 1), record('BindBackbuffer', handle(1)), record('ReadTexture', handle(1), 0, 24, 7)), new Uint8Array(0));
+  await settle();
+  equal(r.device.entries('copyTextureToBuffer'), [['copyTextureToBuffer', 256, 3, 2, 1, 0]], 'the copy of the backbuffer');
+  equal(r.kinds(), [CompletionKind.Readback], 'records');
+});
+
+add('A_zero_size_surface_drops_the_context_configuration_without_an_error_and_a_later_size_configures_it_again', () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 64, 32, BGRA8, 1), record('EndFrame', 0)), new Uint8Array(0));
+  r.executor.execute(stream(record('ConfigureSurface', 0, 0, BGRA8, 2), record('EndFrame', 1)), new Uint8Array(0));
+  equal(r.device.entries('unconfigure').length, 1, 'the context unconfigured once');
+  r.executor.execute(stream(record('ConfigureSurface', 0, 0, BGRA8, 3), record('EndFrame', 2)), new Uint8Array(0));
+  equal(r.device.entries('unconfigure').length, 1, 'a surface that is already gone is not dropped twice');
+  r.executor.execute(stream(record('ConfigureSurface', 128, 64, BGRA8, 4), record('BindBackbuffer', handle(1)), record('EndFrame', 3)), new Uint8Array(0));
+  equal([r.canvas.width, r.canvas.height], [128, 64], 'the canvas size after the surface came back');
+  equal(r.device.entries('configure').length, 2, 'the context configured again');
+  equal(r.device.entries('getCurrentTexture'), [['getCurrentTexture', 128, 64]], 'a backbuffer from the restored surface');
+  equal(r.kinds(), [], 'no errors through the loss and the recovery');
+});
+
+add('A_surface_on_an_executor_with_no_canvas_is_reported_not_thrown', () => {
+  const r = rig();
+  r.executor.execute(stream(record('ConfigureSurface', 64, 32, BGRA8, 1), record('EndFrame', 0)), new Uint8Array(0));
+  equal(r.kinds(), [CompletionKind.Error], 'records');
+  expect(messageOf(r.posted[0]).includes('no canvas'), `the message was '${messageOf(r.posted[0])}'`);
+});
+
+add('A_backbuffer_asked_for_while_the_surface_is_gone_is_reported_and_the_frame_still_ends', async () => {
+  const r = rig(undefined, { canvas: true });
+  r.executor.execute(stream(record('ConfigureSurface', 0, 0, BGRA8, 1), record('BindBackbuffer', handle(1)), record('EndFrame', 0)), new Uint8Array(0));
+  await settle();
+  equal(r.kinds(), [CompletionKind.Error, CompletionKind.FrameDone], 'records');
 });
 
 /**

@@ -72,7 +72,7 @@
       "name": "Rhi.WebGpu.Executor",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 40,
+      "expectedCount": 47,
       "hosts": ["wasm"],
       "wasmArgs": ["--executor"]
     },

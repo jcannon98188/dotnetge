@@ -8,6 +8,27 @@ export function installGpuGlobals() {
   globalThis.GPUMapMode = { READ: 1, WRITE: 2 };
 }
 
+/**
+ * A stand-in for a canvas and its WebGPU context, enough for the executor's presentation: the context logs configure and unconfigure, hands out a fresh texture of the
+ * configured size from getCurrentTexture (as the browser does once a Frame), and refuses to once unconfigured.
+ */
+export function createFakeCanvas(device) {
+  const state = { configured: null, textures: 0 };
+  const context = {
+    configure(configuration) { state.configured = configuration; device.log.push(['configure', configuration.format, configuration.usage, configuration.alphaMode, configuration.device === device]); },
+    unconfigure() { state.configured = null; device.log.push(['unconfigure']); },
+    getCurrentTexture() {
+      if (state.configured === null) throw new Error('The canvas context is not configured.');
+      state.textures++;
+      const texture = { width: canvas.width, height: canvas.height, current: state.textures, createView: () => ({ view: true, current: state.textures }), destroy: () => device.log.push(['destroyBackbuffer']) };
+      device.log.push(['getCurrentTexture', canvas.width, canvas.height]);
+      return texture;
+    },
+  };
+  const canvas = { width: 300, height: 150, state, getContext: (type) => { device.log.push(['getContext', type]); return type === 'webgpu' ? context : null; } };
+  return canvas;
+}
+
 export function createFakeDevice() {
   const log = [];
   const listeners = new Map();
@@ -73,7 +94,7 @@ export function createFakeDevice() {
     createCommandEncoder() {
       const ops = [];
       return {
-        beginRenderPass: (descriptor) => { ops.push(['beginRenderPass', descriptor.colorAttachments.length]); return pass('render', ops); },
+        beginRenderPass: (descriptor) => { ops.push(['beginRenderPass', descriptor.colorAttachments.length]); log.push(['renderTarget', descriptor.colorAttachments.map((a) => a.view.current ?? 0)]); return pass('render', ops); },
         beginComputePass: () => { ops.push(['beginComputePass']); return pass('compute', ops); },
         copyBufferToBuffer(source, sourceOffset, destination, destinationOffset, size) {
           destination.data.set(source.data.subarray(sourceOffset, sourceOffset + size), destinationOffset);
