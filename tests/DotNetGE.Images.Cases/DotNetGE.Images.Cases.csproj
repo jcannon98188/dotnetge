@@ -13,7 +13,17 @@
     <Compile Include="..\DotNetGE.Content.Cases\MemoryFiles.cs" Link="Shared\MemoryFiles.cs" />
     <Compile Include="..\DotNetGE.Graphics.Cases\BakedSprites.cs" Link="Shared\BakedSprites.cs" />
   </ItemGroup>
+  <!--
+    The Particle Cases (ADR 0014, ADR 0020) read the GPU pool back through the test-only hook of the Particles package, which exists in every configuration but Release (it defines
+    DOTNETGE_PARTICLE_READBACK there). The Cases are always compiled, so the Case count is the same in every configuration; without the hook their bodies are empty and the host does not
+    advertise the capability that runs them.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_PARTICLE_READBACK</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
+    <ProjectReference Include="..\DotNetGE.Particles.Cases\DotNetGE.Particles.Cases.csproj" />
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />

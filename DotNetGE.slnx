@@ -73,6 +73,9 @@
     <Project Path="tests/DotNetGE.Core.Tests/DotNetGE.Core.Tests.csproj" />
     <Project Path="tests/DotNetGE.Graphics.Cases/DotNetGE.Graphics.Cases.csproj" />
     <Project Path="tests/DotNetGE.Graphics.Cases.Host/DotNetGE.Graphics.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Particles.Cases/DotNetGE.Particles.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Particles.Cases.Host/DotNetGE.Particles.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Particles.Tests/DotNetGE.Particles.Tests.csproj" />
     <Project Path="tests/DotNetGE.Renderer2D.Cases/DotNetGE.Renderer2D.Cases.csproj" />
     <Project Path="tests/DotNetGE.Renderer2D.Cases.Host/DotNetGE.Renderer2D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Launcher.Generators.Tests/DotNetGE.Launcher.Generators.Tests.csproj" />

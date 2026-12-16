@@ -1,16 +1,16 @@
 {
   "tolerances": {
     "lut-bake": {
-      "value": 0.000001,
-      "reason": "A baked table entry is the curve evaluated in single precision at i / 31; the reference evaluates the same piecewise-linear curve in double, so the two differ by the float rounding of a few operations on values up to a few units, about 1e-7 each."
+      "value": 1e-6,
+      "reason": "The over-lifetime curve and gradient are baked in single precision; a sample is the curve's value to a float's rounding."
     },
     "ballistic-closed-form": {
-      "value": 0.000000001,
-      "reason": "The reference simulator integrates in double and the closed form of semi-implicit Euler is exact algebra, so the two differ only by the double rounding of a few dozen additions on values up to a few hundred, about 1e-13 each."
+      "value": 1e-9,
+      "reason": "The reference simulator works in double precision and the kernel's integrator is exact for a constant acceleration, so a Particle that starts exactly (a zero-width line, no hash-chosen direction) follows the closed form to the rounding of a double."
     },
     "particle-slot-float": {
-      "value": 0.0001,
-      "reason": "The GPU kernel simulates in single precision (the reference in double) over up to 60 steps: each step adds a few roundings of 6e-8 relative on positions and velocities up to about 30 units, sin and cos on the GPU are good to about 1e-6, and the lookup tables are read with a float interpolation, so the accumulated difference stays under 1e-4 in absolute terms."
+      "value": 1e-4,
+      "reason": "The kernel works in single precision and the reference in double. After a few dozen steps of positions of a few units, a float accumulates a few 1e-6; a hardware sin or cos may be off by more, so the comparison allows 1e-4, far below the size of a Particle."
     }
   }
 }

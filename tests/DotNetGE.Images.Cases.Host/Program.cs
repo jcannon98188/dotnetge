@@ -36,6 +36,12 @@ foreach (var (kind, tag, variable, name, found) in new[]
     }
 }
 
+// The Particle Cases read the GPU pool back through a test-only hook that Release builds do not contain (ADR 0014): they run only where it is compiled in.
+if (ParticleImageCapabilities.HookCompiledIn)
+{
+    capabilities.Add(ParticleImageCapabilities.Readback);
+}
+
 var arguments = new List<string>(args);
 foreach (var tag in capabilities)
 {
