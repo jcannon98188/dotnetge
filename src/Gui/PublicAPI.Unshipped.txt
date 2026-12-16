@@ -144,6 +144,20 @@ DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
 [unstable] DotNetGE.Gui.GuiBox
 [unstable] DotNetGE.Gui.GuiBox.GuiBox() -> void
 [unstable] DotNetGE.Gui.GuiBox.Style -> DotNetGE.Gui.Layout.LayoutStyle
+[unstable] DotNetGE.Gui.GuiEvent
+[unstable] DotNetGE.Gui.GuiEvent.GuiEvent() -> void
+[unstable] DotNetGE.Gui.GuiEvent.GuiEvent(DotNetGE.Gui.GuiEventKind, DotNetGE.Ecs.Entity, int, float, DotNetGE.Ecs.Entity) -> void
+[unstable] DotNetGE.Gui.GuiEvent.Id.get -> int
+[unstable] DotNetGE.Gui.GuiEvent.Kind.get -> DotNetGE.Gui.GuiEventKind
+[unstable] DotNetGE.Gui.GuiEvent.Node.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiEvent.Previous.get -> DotNetGE.Ecs.Entity
+[unstable] DotNetGE.Gui.GuiEvent.Value.get -> float
+[unstable] DotNetGE.Gui.GuiEventKind
+[unstable] DotNetGE.Gui.GuiEventKind.Clicked = 0 -> DotNetGE.Gui.GuiEventKind
+[unstable] DotNetGE.Gui.GuiEventKind.FocusChanged = 3 -> DotNetGE.Gui.GuiEventKind
+[unstable] DotNetGE.Gui.GuiEventKind.InputRejected = 4 -> DotNetGE.Gui.GuiEventKind
+[unstable] DotNetGE.Gui.GuiEventKind.TextCommitted = 2 -> DotNetGE.Gui.GuiEventKind
+[unstable] DotNetGE.Gui.GuiEventKind.ValueChanged = 1 -> DotNetGE.Gui.GuiEventKind
 [unstable] DotNetGE.Gui.GuiImage
 [unstable] DotNetGE.Gui.GuiImage.GuiImage() -> void
 [unstable] DotNetGE.Gui.GuiImage.Image -> DotNetGE.Assets.AssetId
@@ -200,9 +214,17 @@ DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
 [unstable] DotNetGE.Gui.GuiRoot.Theme -> ulong
 [unstable] DotNetGE.Gui.GuiRoot.Width -> float
 [unstable] DotNetGE.Gui.GuiScroll
+[unstable] DotNetGE.Gui.GuiScroll.ContentHeight -> float
+[unstable] DotNetGE.Gui.GuiScroll.ContentWidth -> float
 [unstable] DotNetGE.Gui.GuiScroll.GuiScroll() -> void
 [unstable] DotNetGE.Gui.GuiScroll.X -> float
 [unstable] DotNetGE.Gui.GuiScroll.Y -> float
+[unstable] DotNetGE.Gui.GuiService
+[unstable] DotNetGE.Gui.GuiService.Attach(DotNetGE.Hosting.Game, DotNetGE.Ecs.World?) -> void
+[unstable] DotNetGE.Gui.GuiService.Events.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Gui.GuiEvent>
+[unstable] DotNetGE.Gui.GuiService.GuiService() -> void
+[unstable] DotNetGE.Gui.GuiService.LayoutSystemName = "DotNetGE.Gui.Layout" -> string
+[unstable] DotNetGE.Gui.GuiService.Systems() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Gui.GuiState
 [unstable] DotNetGE.Gui.GuiState.Flags -> DotNetGE.Gui.GuiStateFlags
 [unstable] DotNetGE.Gui.GuiState.GuiState() -> void

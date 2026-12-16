@@ -33,7 +33,7 @@ public enum GuiRole : byte
     /// <summary>A text input. Its editing model belongs to a later ticket (ADR 0026); here it is a focusable node that holds text.</summary>
     TextInput = 7,
 
-    /// <summary>A box that clips its children and moves them by its <see cref="GuiScroll"/> offset, in response to the wheel and drags.</summary>
+    /// <summary>A box that clips its children and moves them by its <see cref="GuiScroll"/> offset, in response to the wheel.</summary>
     ScrollArea = 8,
 }
 
@@ -235,4 +235,10 @@ public partial struct GuiScroll
 
     /// <summary>How far the content is moved up.</summary>
     public float Y;
+
+    /// <summary>The width of the content, written by <see cref="GuiLayoutPass"/> each time it lays the area out.</summary>
+    public float ContentWidth;
+
+    /// <summary>The height of the content, written by <see cref="GuiLayoutPass"/> each time it lays the area out; the offset can reach <c>ContentHeight - height of the area</c>.</summary>
+    public float ContentHeight;
 }

@@ -26,7 +26,10 @@ public static class GuiNodes
         return root;
     }
 
-    /// <summary>Makes a child node of <paramref name="parent"/> (a GUI Root or another node).</summary>
+    /// <summary>
+    /// Makes a child node of <paramref name="parent"/> (a GUI Root or another node). A Toggle, Slider or Progress Bar also gets a <see cref="GuiValue"/> (0 to 1, at 0) and a Scroll Area a <see cref="GuiScroll"/>;
+    /// set them through <c>World.Get</c>.
+    /// </summary>
     /// <param name="world">The World.</param>
     /// <param name="parent">The parent node.</param>
     /// <param name="role">What the node is.</param>
@@ -44,6 +47,18 @@ public static class GuiNodes
         var node = world.Create();
         AddCommon(world, node, parent, role, style, sibling);
         world.Get<GuiNode>(node).Id = id;
+        switch (role)
+        {
+            case GuiRole.Toggle:
+            case GuiRole.Slider:
+            case GuiRole.ProgressBar:
+                world.Add(node, new GuiValue { Min = 0f, Max = 1f });
+                break;
+            case GuiRole.ScrollArea:
+                world.Add(node, default(GuiScroll));
+                break;
+        }
+
         return node;
     }
 

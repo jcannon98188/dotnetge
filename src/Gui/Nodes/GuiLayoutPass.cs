@@ -7,8 +7,8 @@ namespace DotNetGE.Gui;
 
 /// <summary>
 /// The layout pass over GUI nodes (ADR 0012): it reads the <see cref="GuiNode"/> tree and each node's <see cref="GuiBox"/>, runs the flexbox engine of <see cref="LayoutTree"/> under every
-/// <see cref="GuiRoot"/> and writes a screen-space <see cref="GuiRect"/> to every node. The engine keeps no state between calls except what this pass rebuilds, so the result depends only on
-/// the World and the Surface size, and a Snapshot restore needs nothing else.
+/// <see cref="GuiRoot"/> and writes a screen-space <see cref="GuiRect"/> to every node. A Scroll Area's content is moved by its <see cref="GuiScroll"/> offset, which the pass clamps to the content it finds.
+/// The engine keeps no state between calls except what this pass rebuilds, so the result depends only on the World and the Surface size, and a Snapshot restore needs nothing else.
 /// </summary>
 [UnstableApi]
 public static class GuiLayoutPass
@@ -23,47 +23,14 @@ public static class GuiLayoutPass
     public static void Compute(World world, float surfaceWidth, float surfaceHeight)
     {
         ArgumentNullException.ThrowIfNull(world);
-        var nodes = new Dictionary<Entity, Info>();
-        var roots = new List<Entity>();
-        Gather(world, nodes, roots);
-        var children = new Dictionary<Entity, List<Entity>>();
-        foreach (var (entity, info) in nodes)
+        var index = GuiTreeIndex.Build(world);
+        foreach (var root in index.Roots)
         {
-            if (info.Node.Parent.IsNull || !nodes.ContainsKey(info.Node.Parent))
-            {
-                if (world.Has<GuiRoot>(entity) && !roots.Contains(entity))
-                {
-                    roots.Add(entity);
-                }
-
-                continue;
-            }
-
-            if (!children.TryGetValue(info.Node.Parent, out var list))
-            {
-                children[info.Node.Parent] = list = [];
-            }
-
-            list.Add(entity);
-        }
-
-        foreach (var list in children.Values)
-        {
-            list.Sort((a, b) =>
-            {
-                var order = nodes[a].Node.Sibling.CompareTo(nodes[b].Node.Sibling);
-                return order != 0 ? order : a.Index.CompareTo(b.Index);
-            });
-        }
-
-        roots.Sort((a, b) => a.Index.CompareTo(b.Index));
-        foreach (var root in roots)
-        {
-            LayoutRoot(world, root, nodes, children, surfaceWidth, surfaceHeight);
+            LayoutRoot(world, root, index, surfaceWidth, surfaceHeight);
         }
     }
 
-    private static void LayoutRoot(World world, Entity root, Dictionary<Entity, Info> nodes, Dictionary<Entity, List<Entity>> children, float surfaceWidth, float surfaceHeight)
+    private static void LayoutRoot(World world, Entity root, GuiTreeIndex index, float surfaceWidth, float surfaceHeight)
     {
         var data = world.Get<GuiRoot>(root);
         var scale = data.Scale > 0f ? data.Scale : 1f;
@@ -71,15 +38,16 @@ public static class GuiLayoutPass
         var height = data.Height > 0f ? data.Height : surfaceHeight / scale;
         var tree = new LayoutTree();
         var handles = new Dictionary<Entity, int>();
+        var hidden = new HashSet<Entity>();
         var order = new List<Entity>();
-        Build(tree, root, nodes, children, handles, order, hidden: false, isRoot: true, width, height);
+        Build(tree, root, index, handles, hidden, order, parentHidden: false, width, height);
         tree.Compute(handles[root], width, height);
         var origin = new Dictionary<int, (float X, float Y)>();
         foreach (var entity in order)
         {
             var handle = handles[entity];
             ref var rect = ref world.Get<GuiRect>(entity);
-            if (nodes[entity].Hidden)
+            if (hidden.Contains(entity))
             {
                 rect = default;
                 continue;
@@ -93,69 +61,98 @@ public static class GuiLayoutPass
             origin[handle] = (x, y);
             rect = new GuiRect { X = x, Y = y, Width = local.Width, Height = local.Height };
         }
+
+        foreach (var entity in order)
+        {
+            if (!hidden.Contains(entity) && index.Nodes[entity].Node.Role == GuiRole.ScrollArea && world.Has<GuiScroll>(entity))
+            {
+                Scroll(world, entity, index);
+            }
+        }
     }
 
-    private static void Build(LayoutTree tree, Entity entity, Dictionary<Entity, Info> nodes, Dictionary<Entity, List<Entity>> children, Dictionary<Entity, int> handles, List<Entity> order, bool hidden, bool isRoot, float width, float height)
+    /// <summary>Measures a Scroll Area's content, clamps its offset to it and moves everything below the area by the offset.</summary>
+    private static void Scroll(World world, Entity area, GuiTreeIndex index)
     {
-        var info = nodes[entity];
+        var bounds = world.Get<GuiRect>(area);
+        var right = bounds.X;
+        var bottom = bounds.Y;
+        var below = new List<Entity>();
+        Collect(index, area, below);
+        foreach (var entity in below)
+        {
+            var rect = world.Get<GuiRect>(entity);
+            if (rect.Width <= 0f && rect.Height <= 0f)
+            {
+                continue;
+            }
+
+            right = Math.Max(right, rect.X + rect.Width);
+            bottom = Math.Max(bottom, rect.Y + rect.Height);
+        }
+
+        ref var scroll = ref world.Get<GuiScroll>(area);
+        scroll.ContentWidth = right - bounds.X;
+        scroll.ContentHeight = bottom - bounds.Y;
+        scroll.X = Math.Clamp(scroll.X, 0f, Math.Max(0f, scroll.ContentWidth - bounds.Width));
+        scroll.Y = Math.Clamp(scroll.Y, 0f, Math.Max(0f, scroll.ContentHeight - bounds.Height));
+        if (scroll.X == 0f && scroll.Y == 0f)
+        {
+            return;
+        }
+
+        foreach (var entity in below)
+        {
+            ref var rect = ref world.Get<GuiRect>(entity);
+            if (rect.Width <= 0f && rect.Height <= 0f)
+            {
+                continue;
+            }
+
+            rect.X -= scroll.X;
+            rect.Y -= scroll.Y;
+        }
+    }
+
+    private static void Collect(GuiTreeIndex index, Entity node, List<Entity> into)
+    {
+        foreach (var child in index.ChildrenOf(node))
+        {
+            into.Add(child);
+            Collect(index, child, into);
+        }
+    }
+
+    private static void Build(LayoutTree tree, Entity entity, GuiTreeIndex index, Dictionary<Entity, int> handles, HashSet<Entity> hidden, List<Entity> order, bool parentHidden, float width, float height)
+    {
+        var info = index.Nodes[entity];
         var handle = tree.CreateNode();
         handles[entity] = handle;
         order.Add(entity);
-        info.Hidden = hidden || (info.Node.Flags & GuiNodeFlags.Hidden) != 0;
-        nodes[entity] = info;
-        var style = info.Box.Style;
-        if (isRoot)
+        var isHidden = parentHidden || (info.Node.Flags & GuiNodeFlags.Hidden) != 0;
+        if (isHidden)
         {
+            hidden.Add(entity);
+        }
+
+        var style = info.Box.Style;
+        if (info.Node.Parent.IsNull)
+        {
+            // A root is as large as the tree says, whatever its own style asks for.
             style.Width = Length.Px(width);
             style.Height = Length.Px(height);
         }
 
-        if (info.Hidden)
+        if (isHidden)
         {
             style.Display = LayoutDisplay.None;
         }
 
         tree.SetStyle(handle, style);
-        if (!children.TryGetValue(entity, out var list))
+        foreach (var child in index.ChildrenOf(entity))
         {
-            return;
-        }
-
-        foreach (var child in list)
-        {
-            Build(tree, child, nodes, children, handles, order, info.Hidden, isRoot: false, width, height);
+            Build(tree, child, index, handles, hidden, order, isHidden, width, height);
             tree.AppendChild(handle, handles[child]);
         }
-    }
-
-    private static void Gather(World world, Dictionary<Entity, Info> nodes, List<Entity> roots)
-    {
-        for (var a = 0; a < world.ArchetypeCount; a++)
-        {
-            var archetype = world.GetArchetype(a);
-            if (!archetype.Has(GuiNode.Descriptor) || !archetype.Has(GuiBox.Descriptor) || !archetype.Has(GuiRect.Descriptor))
-            {
-                continue;
-            }
-
-            for (var c = 0; c < archetype.ChunkCount; c++)
-            {
-                var chunk = archetype.GetChunk(c);
-                var entities = chunk.Entities;
-                var columnNodes = chunk.GetColumn<GuiNode>();
-                var boxes = chunk.GetColumn<GuiBox>();
-                for (var i = 0; i < entities.Length; i++)
-                {
-                    nodes[entities[i]] = new Info { Node = columnNodes[i], Box = boxes[i] };
-                }
-            }
-        }
-    }
-
-    private struct Info
-    {
-        public GuiNode Node;
-        public GuiBox Box;
-        public bool Hidden;
     }
 }
