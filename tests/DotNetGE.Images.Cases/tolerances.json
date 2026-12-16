@@ -24,6 +24,42 @@
       "value": 0.001,
       "reason": "Every quad edge and texel boundary in the scene falls on a whole pixel, half a pixel from the nearest sample center, so rasterizers must agree on coverage and a texel may differ only through rounding. 0.001 of the 8192 texels is 8 texels, a few percent of the roughly 260 texels along the sprites' edges: it rejects a shifted edge or a lost clip but not one rasterizer's rounding of a blended texel."
     },
+    "tilemap-orthogonal-channel": {
+      "value": 2,
+      "reason": "The tiles are sampled with nearest filtering from texels that are exact 8-bit values and drawn opaque over a cleared target, so every texel should match exactly; two steps cover an implementation's rounding of the sRGB encode."
+    },
+    "tilemap-orthogonal-edge-fraction": {
+      "value": 0.002,
+      "reason": "Every tile edge and every quadrant boundary falls on a whole target pixel, half a pixel from the nearest sample center, so rasterizers must agree on coverage. 0.002 of the 4096 texels is 8 texels, a few percent of the roughly 250 texels along the tile edges: it rejects a shifted tile, a wrong flip or a lost row but not one rasterizer's rounding at a corner."
+    },
+    "tilemap-isometric-channel": {
+      "value": 2,
+      "reason": "The tiles are sampled with nearest filtering from texels that are exact 8-bit values and drawn opaque over a cleared target, so every texel should match exactly; two steps cover an implementation's rounding of the sRGB encode."
+    },
+    "tilemap-isometric-edge-fraction": {
+      "value": 0.002,
+      "reason": "Every tile edge falls on a whole target pixel, half a pixel from the nearest sample center, so rasterizers must agree on coverage. 0.002 of the 6144 texels is 12 texels, a few percent of the roughly 400 texels along the overlapping tile edges: it rejects a shifted cell or a wrong drawing order but not one rasterizer's rounding at a corner."
+    },
+    "tilemap-hexagonal-channel": {
+      "value": 2,
+      "reason": "The tiles are sampled with nearest filtering from texels that are exact 8-bit values and drawn opaque over a cleared target, so every texel should match exactly; two steps cover an implementation's rounding of the sRGB encode."
+    },
+    "tilemap-hexagonal-edge-fraction": {
+      "value": 0.002,
+      "reason": "Every tile edge falls on a whole target pixel, half a pixel from the nearest sample center, so rasterizers must agree on coverage. 0.002 of the 8192 texels is 16 texels, a few percent of the roughly 500 texels along the staggered tile edges: it rejects a shifted row or a wrong stagger but not one rasterizer's rounding at a corner."
+    },
+    "lit-channel": {
+      "value": 3,
+      "reason": "Every texel is a smooth function of the pixel's position (squared distance falloffs, a cone factor and an sRGB encode), which implementations evaluate with different fused multiply-adds, square roots and rounding of the encode: a few steps of 255 cover that without hiding a changed formula, which moves whole regions by tens of steps."
+    },
+    "lit-edge-fraction": {
+      "value": 0.01,
+      "reason": "Along the boundary of the crate's shadow the test of whether a hull edge crosses the line to the light sits on the border of one pixel's centre and the next, and the cone's edge is a steep ramp, so a few pixels may fall on the other side of a rasterizer's rounding. 0.01 of the 4096 texels is 40, against roughly 30 pixels along the shadow and the cone's edges: it rejects a lost or moved shadow, a light of the wrong size and a missing hull."
+    },
+    "lit-probe": {
+      "value": 2,
+      "reason": "The expected pixels are worked out by hand in double precision from the lighting model and the sRGB transfer function; two steps cover the Backend's single precision and its rounding of the encode (0.1 linear is 89.5 in sRGB, which rounds either way) and the hand calculation's own rounding."
+    },
     "sprites-blend-probe": {
       "value": 2,
       "reason": "The expected texel is half white over blue or green in linear light, worked out by hand and stored through the sRGB transfer function (187.5 rounds to 187 or 188); two steps cover the Backend's rounding of the blend and of the encode and the hand calculation's own."

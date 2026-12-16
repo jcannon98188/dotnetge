@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using DotNetGE.Testing.Cases;
 
 namespace DotNetGE.Images.Cases;
@@ -99,14 +101,19 @@ public static class Goldens
         }
     }
 
-    /// <summary>The <c>record-goldens</c> command: renders every scene on the chosen adapter and writes the goldens.</summary>
-    public static int Record(TextWriter output)
+    /// <summary>The <c>record-goldens</c> command: renders every scene (or only the named ones) on the chosen adapter and writes the goldens.</summary>
+    public static int Record(TextWriter output, IReadOnlyCollection<string>? only = null)
     {
         using var context = ImageContext.Open();
         output.WriteLine($"Recording goldens on {context.Adapter.Name} ({context.Adapter.Kind}).");
         Directory.CreateDirectory(Path.GetDirectoryName(PathOf(Scenes.All[0]))!);
         foreach (var scene in Scenes.All)
         {
+            if (only is { Count: > 0 } && !only.Contains(scene.Name))
+            {
+                continue;
+            }
+
             var pixels = scene.Render(context);
             File.WriteAllBytes(PathOf(scene), Png.Encode(scene.Width, scene.Height, pixels));
             output.WriteLine($"Wrote {PathOf(scene)}.");
