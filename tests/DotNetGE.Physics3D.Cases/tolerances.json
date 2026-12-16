@@ -23,6 +23,66 @@
     "shape-geometry-m": {
       "value": 0.00001,
       "reason": "Centre of mass, bounds and inner radius are binary32 sums over the same vertices; Jolt's centre of mass of a hull is the volume centroid computed in a different order."
+    },
+    "step-position-m": {
+      "value": 0.0001,
+      "reason": "A body in free flight, in a bounce, spinning or settling on one flat face is deterministic arithmetic on the same constants as Jolt's; what remains is binary32 rounding from a different operation order in the narrow phase (the recorded scenes differ by 2e-5 m at most)."
+    },
+    "step-rotation": {
+      "value": 0.00001,
+      "reason": "Quaternion components of the same scenes; the largest difference seen is 4e-6 from the order in which the support points of a hull are summed."
+    },
+    "step-velocity": {
+      "value": 0.0001,
+      "reason": "Linear and angular velocity of the same scenes; the recorded values are exact to 1e-8 where the body is in free flight and to 1e-5 where it is in resting contact."
+    },
+    "step-rest-position-m": {
+      "value": 0.0003,
+      "reason": "A box sliding or settling on a floor: friction and the normal impulse of its four contact points are solved in 10 Gauss-Seidel iterations that stop short of convergence, so the sideways drift of the order of 1e-4 m depends on the order of the points inside a contact, which Jolt takes from its clipping code and this engine from its own."
+    },
+    "step-rest-rotation": {
+      "value": 0.0001,
+      "reason": "Same cause as step-rest-position-m, in the small tilt of a box that settles on a floor."
+    },
+    "step-rest-velocity": {
+      "value": 0.002,
+      "reason": "The residual velocities of a body that is settling are the unconverged remainder of the solver (1e-4 to 1e-3 m/s) and differ in direction between two engines that order their contact points differently; after the body falls asleep both are exactly zero."
+    },
+    "step-stack-position-m": {
+      "value": 0.001,
+      "reason": "Bodies that carry or push each other: the result of 10 iterations depends on the order the contacts are solved in. Jolt orders them by a hash of the body pair that this engine does not reproduce, so the bodies sink or drift differently by up to about 6e-4 m. A reversed order was tried and was no closer."
+    },
+    "step-stack-rotation": {
+      "value": 0.0005,
+      "reason": "Same cause as step-stack-position-m, in the tilt of the bodies."
+    },
+    "step-stack-velocity": {
+      "value": 0.005,
+      "reason": "Same cause as step-stack-position-m, in the residual velocities of the stack while it settles."
+    },
+    "step-topple-position-m": {
+      "value": 0.07,
+      "reason": "A box dropped on a corner and balanced on an edge topples, and how fast it does depends on a few percent of the contact impulse at the moment of impact, which differs between two engines whose contact points are computed in a different order. The pose in the middle of the topple differs by up to 5 cm; the pose the box comes to rest in (the last three recorded steps) is within 1 cm."
+    },
+    "step-topple-rotation": {
+      "value": 0.04,
+      "reason": "Same cause as step-topple-position-m, in the orientation during the topple."
+    },
+    "step-topple-velocity": {
+      "value": 0.4,
+      "reason": "Same cause as step-topple-position-m, in the velocity during the topple; both engines have the box at rest at the end."
+    },
+    "step-topple-rest-position-m": {
+      "value": 0.01,
+      "reason": "The pose a toppled box comes to rest in: it lies flat on the same face in both engines, but the sideways slide and the small residual tilt (a few 1e-3 of the unit quaternion) stay where the topple left them and are not corrected by any constraint."
+    },
+    "step-topple-rest-rotation": {
+      "value": 0.003,
+      "reason": "Same cause as step-topple-rest-position-m, in the orientation of the resting box."
+    },
+    "step-topple-rest-velocity": {
+      "value": 0.0001,
+      "reason": "Both engines have the toppled box asleep or within 1e-5 m/s of it at the end of the scene."
     }
   }
 }
