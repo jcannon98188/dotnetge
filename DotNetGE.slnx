@@ -61,6 +61,8 @@
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
     <Project Path="tests/DotNetGE.Benchmarks/DotNetGE.Benchmarks.csproj" />
+    <Project Path="tests/DotNetGE.Animation.Cases/DotNetGE.Animation.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Animation.Cases.Host/DotNetGE.Animation.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Audio.Cases/DotNetGE.Audio.Cases.csproj" />
     <Project Path="tests/DotNetGE.Audio.Cases.Host/DotNetGE.Audio.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Content.Cases/DotNetGE.Content.Cases.csproj" />
