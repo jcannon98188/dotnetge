@@ -17,6 +17,8 @@
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
     <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
     <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
     <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />

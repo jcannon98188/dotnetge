@@ -225,6 +225,7 @@ DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
 [unstable] DotNetGE.Gui.GuiService.GuiService() -> void
 [unstable] DotNetGE.Gui.GuiService.LayoutSystemName = "DotNetGE.Gui.Layout" -> string
 [unstable] DotNetGE.Gui.GuiService.Systems() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+[unstable] DotNetGE.Gui.GuiService.Themes.get -> DotNetGE.Gui.GuiThemeSet
 [unstable] DotNetGE.Gui.GuiState
 [unstable] DotNetGE.Gui.GuiState.Flags -> DotNetGE.Gui.GuiStateFlags
 [unstable] DotNetGE.Gui.GuiState.GuiState() -> void
@@ -233,13 +234,68 @@ DotNetGE.Gui.Layout.LengthUnit.Px = 1 -> DotNetGE.Gui.Layout.LengthUnit
 [unstable] DotNetGE.Gui.GuiStateFlags.Hovered = 1 -> DotNetGE.Gui.GuiStateFlags
 [unstable] DotNetGE.Gui.GuiStateFlags.None = 0 -> DotNetGE.Gui.GuiStateFlags
 [unstable] DotNetGE.Gui.GuiStateFlags.Pressed = 2 -> DotNetGE.Gui.GuiStateFlags
+[unstable] DotNetGE.Gui.GuiStyle
+[unstable] DotNetGE.Gui.GuiStyle.Disabled.get -> DotNetGE.Gui.GuiVisual
+[unstable] DotNetGE.Gui.GuiStyle.Disabled.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.Focused.get -> DotNetGE.Gui.GuiVisual
+[unstable] DotNetGE.Gui.GuiStyle.Focused.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.Font.get -> ulong
+[unstable] DotNetGE.Gui.GuiStyle.Font.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.FontSize.get -> float
+[unstable] DotNetGE.Gui.GuiStyle.FontSize.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.GuiStyle(ulong, in DotNetGE.Gui.GuiVisual) -> void
+[unstable] DotNetGE.Gui.GuiStyle.Hovered.get -> DotNetGE.Gui.GuiVisual
+[unstable] DotNetGE.Gui.GuiStyle.Hovered.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.Id.get -> ulong
+[unstable] DotNetGE.Gui.GuiStyle.Normal.get -> DotNetGE.Gui.GuiVisual
+[unstable] DotNetGE.Gui.GuiStyle.Normal.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.Padding.get -> float
+[unstable] DotNetGE.Gui.GuiStyle.Padding.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.Pressed.get -> DotNetGE.Gui.GuiVisual
+[unstable] DotNetGE.Gui.GuiStyle.Pressed.set -> void
+[unstable] DotNetGE.Gui.GuiStyle.Resolve(DotNetGE.Gui.GuiStateFlags, bool) -> DotNetGE.Gui.GuiVisual
 [unstable] DotNetGE.Gui.GuiText
 [unstable] DotNetGE.Gui.GuiText.GuiText() -> void
 [unstable] DotNetGE.Gui.GuiText.Size -> float
 [unstable] DotNetGE.Gui.GuiText.Text -> DotNetGE.Ecs.TextHandle
+[unstable] DotNetGE.Gui.GuiTheme
+[unstable] DotNetGE.Gui.GuiTheme.Add(DotNetGE.Gui.GuiStyle) -> DotNetGE.Gui.GuiTheme
+[unstable] DotNetGE.Gui.GuiTheme.ButtonStyleId = 2 -> ulong
+[unstable] DotNetGE.Gui.GuiTheme.ControlStyleId = 3 -> ulong
+[unstable] DotNetGE.Gui.GuiTheme.CreateDark(ulong) -> DotNetGE.Gui.GuiTheme
+[unstable] DotNetGE.Gui.GuiTheme.CreateLight(ulong) -> DotNetGE.Gui.GuiTheme
+[unstable] DotNetGE.Gui.GuiTheme.Fallback.get -> DotNetGE.Gui.GuiStyle
+[unstable] DotNetGE.Gui.GuiTheme.GuiTheme(ulong, DotNetGE.Gui.GuiStyle) -> void
+[unstable] DotNetGE.Gui.GuiTheme.Id.get -> ulong
+[unstable] DotNetGE.Gui.GuiTheme.InputStyleId = 4 -> ulong
+[unstable] DotNetGE.Gui.GuiTheme.PlainStyleId = 1 -> ulong
+[unstable] DotNetGE.Gui.GuiTheme.Resolve(DotNetGE.Gui.GuiRole, ulong) -> DotNetGE.Gui.GuiStyle
+[unstable] DotNetGE.Gui.GuiTheme.ScrollStyleId = 5 -> ulong
+[unstable] DotNetGE.Gui.GuiTheme.SetDefault(DotNetGE.Gui.GuiRole, DotNetGE.Gui.GuiStyle) -> DotNetGE.Gui.GuiTheme
+[unstable] DotNetGE.Gui.GuiTheme.Styles.get -> System.Collections.Generic.IReadOnlyCollection<DotNetGE.Gui.GuiStyle>
+[unstable] DotNetGE.Gui.GuiTheme.TryGetStyle(ulong, out DotNetGE.Gui.GuiStyle) -> bool
+[unstable] DotNetGE.Gui.GuiThemeSet
+[unstable] DotNetGE.Gui.GuiThemeSet.Add(DotNetGE.Gui.GuiTheme) -> void
+[unstable] DotNetGE.Gui.GuiThemeSet.Default.get -> DotNetGE.Gui.GuiTheme
+[unstable] DotNetGE.Gui.GuiThemeSet.Default.set -> void
+[unstable] DotNetGE.Gui.GuiThemeSet.Get(ulong) -> DotNetGE.Gui.GuiTheme
+[unstable] DotNetGE.Gui.GuiThemeSet.GuiThemeSet() -> void
 [unstable] DotNetGE.Gui.GuiValue
 [unstable] DotNetGE.Gui.GuiValue.GuiValue() -> void
 [unstable] DotNetGE.Gui.GuiValue.Max -> float
 [unstable] DotNetGE.Gui.GuiValue.Min -> float
 [unstable] DotNetGE.Gui.GuiValue.Step -> float
 [unstable] DotNetGE.Gui.GuiValue.Value -> float
+[unstable] DotNetGE.Gui.GuiVisual
+[unstable] DotNetGE.Gui.GuiVisual.Accent.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Gui.GuiVisual.Accent.init -> void
+[unstable] DotNetGE.Gui.GuiVisual.Background.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Gui.GuiVisual.Background.init -> void
+[unstable] DotNetGE.Gui.GuiVisual.Border.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Gui.GuiVisual.Border.init -> void
+[unstable] DotNetGE.Gui.GuiVisual.BorderWidth.get -> float
+[unstable] DotNetGE.Gui.GuiVisual.BorderWidth.init -> void
+[unstable] DotNetGE.Gui.GuiVisual.Foreground.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Gui.GuiVisual.Foreground.init -> void
+[unstable] DotNetGE.Gui.GuiVisual.GuiVisual() -> void
+[unstable] DotNetGE.Gui.GuiVisual.GuiVisual(System.Numerics.Vector4, System.Numerics.Vector4, float, System.Numerics.Vector4, System.Numerics.Vector4) -> void

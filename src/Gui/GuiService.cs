@@ -22,6 +22,9 @@ public sealed class GuiService
     private World? _world;
     private GuiRouter? _router;
 
+    /// <summary>The Themes GUI trees take their looks from, by <see cref="GuiRoot.Theme"/>. They are Game configuration, not World state: a Snapshot holds the id, and the Game registers the Themes again when it starts.</summary>
+    public GuiThemeSet Themes { get; } = new();
+
     /// <summary>The GUI Events of the Frame being run, in the order they happened. The list is cleared when the Frame's input is routed, so read it in the Frame's Phases and copy what you keep.</summary>
     public IReadOnlyList<GuiEvent> Events => _events;
 
