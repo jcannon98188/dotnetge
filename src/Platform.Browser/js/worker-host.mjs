@@ -4,6 +4,7 @@
 // animation-frame timer, applies the Platform Commands the layer sends back and answers its Storage commands.
 import { INTERFACE_VERSION, PROTOCOL_VERSION, ReasonCode, encodeSurface, toBytes } from './protocol.mjs';
 import { createHostImports } from './host-imports.mjs';
+import { parseBootManifest, requestAdapter } from './boot-manifest.mjs';
 import { createIndexedDbStorage, createMemoryStorage } from './storage.mjs';
 
 /** Loads dotnet.js from `runtimeUrl`, starts the application with `args` and returns the layer's exports and a function that runs Main. */
@@ -29,8 +30,9 @@ export function defaultScheduler() {
  * @param {typeof loadDotnetRuntime} [o.loadRuntime]   Replaceable so the handshake can be exercised without a runtime.
  * @param {{request: Function, cancel: Function}} [o.scheduler]
  * @param {(init: object) => object} [o.createStorage]  Chooses the Storage from the init message.
+ * @param {(manifest: object) => Promise<{adapter?: object, failure?: {reasonCode: string, detail: string}}>} [o.checkGpu]  Compares a Boot Manifest with the adapter (default: `navigator.gpu`).
  */
-export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, scheduler = defaultScheduler(), createStorage = defaultStorage }) {
+export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, scheduler = defaultScheduler(), createStorage = defaultStorage, checkGpu = defaultCheckGpu }) {
   let exports = null;
   let running = false;
   let handle = 0;
@@ -61,6 +63,11 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     if (message.interfaceVersion !== INTERFACE_VERSION) {
       failed(ReasonCode.versionMismatch, `Platform Layer interface: this build speaks version ${INTERFACE_VERSION}, found version ${message.interfaceVersion}.`);
       return;
+    }
+    if (message.bootManifest !== undefined) {
+      const parsed = parseBootManifest(message.bootManifest);
+      const found = parsed.failure ? parsed : await checkGpu(parsed.manifest);
+      if (found.failure) { failed(found.failure.reasonCode, found.failure.detail); return; }
     }
     const storage = createStorage(message);
     const imports = createHostImports({
@@ -110,6 +117,11 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     stop() { running = false; if (handle) scheduler.cancel(handle); },
     get running() { return running; },
   };
+}
+
+/** ADR 0022: the Boot Manifest is checked against the adapter before the page asks for a device. */
+function defaultCheckGpu(manifest) {
+  return requestAdapter(globalThis.navigator?.gpu, manifest);
 }
 
 function defaultStorage(init) {

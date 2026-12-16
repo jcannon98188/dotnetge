@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The Mono WASM host for the RHI Conformance Suite on the browser WebGPU Backend (ADR 0006, ADR 0020, ADR 0021): the suite runs inside the Mono runtime in a Web
+    Worker while the executor and the GPUDevice live on the page's main thread, joined by a message port and a shared completion ring. It is published for
+    browser-wasm and driven by main.mjs, which serves it to chrome-headless-shell (the pinned Oracle of ADR 0027). Given the flag executor, main.mjs instead runs the
+    JavaScript half's own Cases (executor-cases.mjs) under Node with a fake device. Built by the cases lane of eng/Build, not by DotNetGE.slnx, so a plain build
+    never needs the browser-wasm runtime pack.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DotNetGEBrowserFamily>true</DotNetGEBrowserFamily>
+    <DotNetGEExemptionReason>Browser family: this test host drives the WebGPU executor through the Backend's JSImport calls (ADR 0029).</DotNetGEExemptionReason>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Conformance.Rhi\DotNetGE.Conformance.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.WebGpu\DotNetGE.Rhi.WebGpu.csproj" />
+  </ItemGroup>
+</Project>

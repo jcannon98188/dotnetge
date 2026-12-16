@@ -11,8 +11,38 @@ internal static class Gpu
 {
     public static readonly byte[] Blob = [1, 2, 3, 4, 5, 6, 7, 8];
 
-    // Not a real shader: a Backend that consumes WGSL here (the null Backend) never compiles it, and the API-semantics Cases only need a handle.
-    private static readonly byte[] s_wgslStandIn = [0x40, 0x76, 0x65, 0x72, 0x74, 0x65, 0x78];
+    // The WGSL twin of Shaders/Basic.spvasm, for a Backend that consumes WGSL (the browser's WebGPU; the null Backend takes it as an opaque blob).
+    private const string BasicWgsl = """
+        @vertex fn vs(@builtin(vertex_index) index : u32) -> @builtin(position) vec4<f32> {
+          let x = f32((index << 1u) & 2u) * 2.0 - 1.0;
+          let y = f32(index & 2u) * 2.0 - 1.0;
+          return vec4<f32>(x, y, 0.0, 1.0);
+        }
+
+        // WebGPU wants every color target to have a fragment output of its own (or a zero write mask), so the twin writes all eight Baseline attachments; a
+        // pipeline with fewer targets ignores the extra outputs. SPIR-V's Basic.spvasm writes attachment 0 only, which Vulkan allows.
+        struct Outputs {
+          @location(0) c0 : vec4<f32>, @location(1) c1 : vec4<f32>, @location(2) c2 : vec4<f32>, @location(3) c3 : vec4<f32>,
+          @location(4) c4 : vec4<f32>, @location(5) c5 : vec4<f32>, @location(6) c6 : vec4<f32>, @location(7) c7 : vec4<f32>,
+        }
+
+        @fragment fn fs() -> Outputs {
+          let magenta = vec4<f32>(1.0, 0.0, 1.0, 1.0);
+          return Outputs(magenta, magenta, magenta, magenta, magenta, magenta, magenta, magenta);
+        }
+
+        @compute @workgroup_size(1) fn main() {
+        }
+        """;
+
+    // The WGSL twin of Shaders/Compute.spvasm.
+    private const string ComputeWgsl = """
+        @group(0) @binding(0) var<storage, read_write> data : array<u32>;
+
+        @compute @workgroup_size(8) fn main(@builtin(global_invocation_id) id : vec3<u32>) {
+          data[id.x] = data[id.x] * 2u + id.x;
+        }
+        """;
 
     public static BufferHandle Buffer(Device device, ulong size = 256, BufferUsage usage = BufferUsage.CopyDst | BufferUsage.Vertex, string? label = null) =>
         device.CreateBuffer(new BufferDescriptor(size, usage, label));
@@ -23,14 +53,14 @@ internal static class Gpu
     /// <summary>
     /// A shader module with the entry points <c>vs</c> (vertex), <c>fs</c> (fragment) and <c>main</c> (compute), in the format the Device's Backend consumes. A SPIR-V
     /// Backend gets the real module assembled from <c>Shaders/Basic.spvasm</c>: <c>vs</c> draws one triangle over the whole viewport and <c>fs</c> writes
-    /// <see cref="Magenta"/>. A WGSL Backend gets a stand-in blob, which is all a Backend that does not execute work needs.
+    /// <see cref="Magenta"/>. A WGSL Backend gets the same module in WGSL.
     /// </summary>
     public static ShaderModuleHandle Shader(Device device) =>
-        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, device.ShaderFormat == ShaderFormat.SpirV ? SpirvModules.Basic.ToArray() : s_wgslStandIn));
+        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, device.ShaderFormat == ShaderFormat.SpirV ? SpirvModules.Basic.ToArray() : System.Text.Encoding.UTF8.GetBytes(BasicWgsl)));
 
     /// <summary>The compute module <c>Shaders/Compute.spvasm</c>: <c>main</c> computes <c>data[i] = data[i] * 2 + i</c> over a read-write storage buffer at group 0, binding 0, 8 invocations per workgroup.</summary>
     public static ShaderModuleHandle DoubleAndAddIndexShader(Device device) =>
-        device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, SpirvModules.Compute.ToArray()));
+        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, device.ShaderFormat == ShaderFormat.SpirV ? SpirvModules.Compute.ToArray() : System.Text.Encoding.UTF8.GetBytes(ComputeWgsl)));
 
     /// <summary>The color <c>Shader</c>'s <c>fs</c> writes, as Rgba8Unorm bytes.</summary>
     public static readonly byte[] Magenta = [255, 0, 255, 255];
@@ -95,18 +125,6 @@ internal static class Gpu
 
         DotNetGE.Testing.Cases.Assert.True(readback.IsComplete, "the readback did not complete within 600 Frames");
         return readback.Data;
-    }
-
-    /// <summary>
-    /// Skips the Case on a Backend that does not consume SPIR-V: the suite carries SPIR-V shaders only, so a Backend that consumes another format (WebGPU's WGSL)
-    /// runs the shader-free result Cases and supplies its own shader Cases.
-    /// </summary>
-    public static void RequireSpirV(Device device)
-    {
-        if (device.ShaderFormat != ShaderFormat.SpirV)
-        {
-            DotNetGE.Testing.Cases.Assert.Skip($"the suite's result shaders are SPIR-V and this Backend consumes {device.ShaderFormat}");
-        }
     }
 
     /// <summary>Asserts that <paramref name="actual"/> is <paramref name="texel"/> repeated, so every texel of a cleared texture is checked and a wrong one is named.</summary>

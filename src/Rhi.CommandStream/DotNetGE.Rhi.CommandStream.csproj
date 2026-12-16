@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The layout table, the typed encoder and the JS decoder are generated from command-stream.schema (ADR 0021). -->
+  <ItemGroup>
+    <AdditionalFiles Include="command-stream.schema" />
+    <ProjectReference Include="..\Rhi.CommandStream.Generators\DotNetGE.Rhi.CommandStream.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
 </Project>

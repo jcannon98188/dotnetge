@@ -47,6 +47,29 @@
       "expectedCount": 6
     },
     {
+      "name": "Rhi.WebGpu",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
+      "expectedCount": 72,
+      "hosts": ["wasm"]
+    },
+    {
+      "name": "Rhi.WebGpu.Triangle",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
+      "expectedCount": 72,
+      "hosts": ["wasm"],
+      "wasmArgs": ["--case", "DotNetGE.Conformance.Rhi.ResultCases.A_draw_covers_the_viewport_with_the_fragment_color"]
+    },
+    {
+      "name": "Rhi.WebGpu.Executor",
+      "host": "",
+      "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
+      "expectedCount": 39,
+      "hosts": ["wasm"],
+      "wasmArgs": ["--executor"]
+    },
+    {
       "name": "TextUnicode",
       "host": "tests/DotNetGE.Text.Unicode.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Unicode.Cases.Host.Wasm",
