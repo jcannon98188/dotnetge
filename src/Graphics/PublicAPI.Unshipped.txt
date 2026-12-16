@@ -416,3 +416,28 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.SkinnedMesh.Skeleton -> DotNetGE.Ecs.Entity
 [unstable] DotNetGE.Graphics.SkinnedMesh.Skin -> DotNetGE.Assets.AssetRef<DotNetGE.Graphics.SkinAsset>
 [unstable] DotNetGE.Graphics.SkinnedMesh.SkinnedMesh() -> void
+[unstable] DotNetGE.Graphics.GraphicsOptions
+[unstable] DotNetGE.Graphics.GraphicsOptions.ClearColor.get -> DotNetGE.Rhi.Color?
+[unstable] DotNetGE.Graphics.GraphicsOptions.ClearColor.init -> void
+[unstable] DotNetGE.Graphics.GraphicsOptions.OffscreenBackbuffer.get -> bool
+[unstable] DotNetGE.Graphics.GraphicsOptions.OffscreenBackbuffer.init -> void
+[unstable] DotNetGE.Graphics.GraphicsOptions.OffscreenFormat.get -> DotNetGE.Rhi.TextureFormat
+[unstable] DotNetGE.Graphics.GraphicsOptions.OffscreenFormat.init -> void
+[unstable] DotNetGE.Graphics.GraphicsOptions.TransientFramesBeforeEviction.get -> int
+[unstable] DotNetGE.Graphics.GraphicsOptions.TransientFramesBeforeEviction.init -> void
+[unstable] DotNetGE.Graphics.GraphicsOptions.GraphicsOptions() -> void
+[unstable] DotNetGE.Graphics.GraphicsService
+[unstable] DotNetGE.Graphics.GraphicsService.GraphicsService(DotNetGE.Rhi.Device, DotNetGE.Graphics.GraphicsOptions?) -> void
+[unstable] DotNetGE.Graphics.GraphicsService.Device.get -> DotNetGE.Rhi.Device
+[unstable] DotNetGE.Graphics.GraphicsService.TransientTextures.get -> DotNetGE.Graphics.TransientTexturePool
+[unstable] DotNetGE.Graphics.GraphicsService.CreateCommandEncoder(string?) -> DotNetGE.Rhi.CommandEncoder
+[unstable] DotNetGE.Graphics.GraphicsService.BeginRender(in DotNetGE.Hosting.FrameRequest) -> void
+[unstable] DotNetGE.Graphics.GraphicsService.EndRender() -> void
+[unstable] DotNetGE.Graphics.GraphicsService.Dispose() -> void
+[unstable] DotNetGE.Graphics.GraphicsService.Request.get -> DotNetGE.Hosting.FrameRequest
+[unstable] DotNetGE.Graphics.GraphicsService.Backbuffer.get -> DotNetGE.Rhi.TextureHandle
+[unstable] DotNetGE.Graphics.GraphicsService.HasBackbuffer.get -> bool
+[unstable] DotNetGE.Graphics.GraphicsService.BackbufferWidth.get -> uint
+[unstable] DotNetGE.Graphics.GraphicsService.BackbufferHeight.get -> uint
+[unstable] DotNetGE.Graphics.GraphicsService.BackbufferFormat.get -> DotNetGE.Rhi.TextureFormat
+[unstable] DotNetGE.Graphics.GraphicsService.SubmitFinished() -> void

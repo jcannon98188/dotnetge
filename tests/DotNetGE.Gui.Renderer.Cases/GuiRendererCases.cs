@@ -7,6 +7,7 @@ using DotNetGE.Assets;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
 using DotNetGE.Graphics.Cases;
+using DotNetGE.Hosting;
 using DotNetGE.Rhi;
 using DotNetGE.Rhi.CommandStream;
 using DotNetGE.Systems;
@@ -357,6 +358,62 @@ public static class GuiRendererCases
         Assert.Equal(new Vector4(0f, 0f, 200f, 40f), quads[1].Rect, "the button's rectangle from layout");
         Assert.Equal(Fixtures.Idle, quads[1].Color, "in the look of the Theme");
         world.Dispose();
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_System_draws_into_its_backbuffer_at_its_display_scale_and_leaves_the_submitting_to_the_Service()
+    {
+        var stage = Stage.Create(Fixtures.OnePage());
+        var themes = Fixtures.Themes();
+        var (world, root) = Fixtures.Tree(200f, 100f);
+        GuiNodes.Create(world, root, GuiRole.Button, Fixtures.Row(40f));
+        Fixtures.Layout(world);
+        var scales = new List<float>();
+        var overlay = new FakeSource((_, scale, _) => scales.Add(scale));
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = TextureFormat.Rgba8UnormSrgb, ClearColor = null });
+        var system = GuiSystems.Create(stage.Renderer, themes, stage.Rig.Assets, graphics, commandSources: [overlay]).Single();
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(200, 100, 1.5f, 1)));
+        var backbuffer = graphics.Backbuffer;
+        var submittedBefore = stage.Rig.Backend.SubmittedEncoderCount;
+        system.Run(world, null);
+
+        Assert.Equal(submittedBefore, stage.Rig.Backend.SubmittedEncoderCount, "the System only records");
+        graphics.EndRender();
+        Assert.Equal(submittedBefore + 1, stage.Rig.Backend.SubmittedEncoderCount, "the Service submits at the end of the Render Phase");
+        var frame = stage.Rig.Backend.LastFrame;
+        Assert.SequenceEqual([backbuffer.Value], frame.Of(Opcode.BeginRenderPass).Single().U64Array("colorTextures").ToArray());
+        Assert.Equal(2, Stage.Quads(frame).Count, "the root's background and the button's");
+        Assert.SequenceEqual([1.5f], scales, "the display scale is the Surface's");
+        world.Dispose();
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_System_draws_nothing_in_a_frame_with_no_backbuffer()
+    {
+        var stage = Stage.Create(Fixtures.OnePage());
+        var themes = Fixtures.Themes();
+        var (world, root) = Fixtures.Tree(200f, 100f);
+        GuiNodes.Create(world, root, GuiRole.Button, Fixtures.Row(40f));
+        Fixtures.Layout(world);
+        using var graphics = new GraphicsService(stage.Device);
+        var system = GuiSystems.Create(stage.Renderer, themes, stage.Rig.Assets, graphics).Single();
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(0, 0, 1f, 2), LifecycleState.Hidden));
+        system.Run(world, null);
+        graphics.EndRender();
+
+        Assert.Equal(0, stage.Rig.Backend.LastFrame.Of(Opcode.BeginRenderPass).Count);
+        world.Dispose();
+    }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_of_another_Device_is_refused()
+    {
+        var stage = Stage.Create(Fixtures.OnePage());
+        using var other = new GraphicsService(DeviceFactory.Create(new Rhi.Null.NullBackend()));
+
+        Assert.Throws<ArgumentException>(() => GuiSystems.Create(stage.Renderer, Fixtures.Themes(), stage.Rig.Assets, other));
     }
 
     [Case]

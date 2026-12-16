@@ -10,6 +10,7 @@ namespace DotNetGE.Hosting;
 public sealed class Services
 {
     private readonly Dictionary<Type, object> _byType = [];
+    private readonly List<IRenderBoundary> _boundaries = [];
 
     /// <summary>Registers <paramref name="service"/> under <typeparamref name="T"/>.</summary>
     /// <exception cref="InvalidOperationException">A Service of that type is already registered.</exception>
@@ -21,7 +22,15 @@ public sealed class Services
         {
             throw new InvalidOperationException($"A Service of type {typeof(T)} is already registered.");
         }
+
+        if (service is IRenderBoundary boundary && !_boundaries.Contains(boundary))
+        {
+            _boundaries.Add(boundary);
+        }
     }
+
+    /// <summary>The registered Services that act at the edges of the Render Phase, in registration order.</summary>
+    internal IReadOnlyList<IRenderBoundary> RenderBoundaries => _boundaries;
 
     /// <summary>The Service registered as <typeparamref name="T"/>.</summary>
     /// <exception cref="InvalidOperationException">No such Service is registered.</exception>

@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
 using DotNetGE.Graphics.Cases;
+using DotNetGE.Hosting;
 using DotNetGE.Rhi.CommandStream;
 using DotNetGE.Systems;
 using DotNetGE.Testing.Cases;
@@ -231,5 +232,57 @@ public static class SpriteSystemCases
         system.Run(world, null);
         rig.Device.EndFrame();
         Assert.Equal(1, rig.Backend.LastFrame.Of(Opcode.Draw).Count, "with a camera they are drawn");
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_System_draws_into_its_backbuffer_and_leaves_the_submitting_to_the_Service()
+    {
+        var rig = Fixtures.OnePage();
+        var stage = Stage.Create(rig);
+        using var graphics = new GraphicsService(rig.Device, new GraphicsOptions { OffscreenFormat = Rhi.TextureFormat.Rgba8UnormSrgb, ClearColor = null });
+        var world = new World();
+        AddCamera(world);
+        AddSprite(world, "sprites/a", Fixtures.At(0, 0, 0));
+        var system = SpriteSystems.Create(stage.Renderer, rig.Assets, () => 0, graphics).Single();
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(200, 100, 1f, 1)));
+        var backbuffer = graphics.Backbuffer;
+        var submittedBefore = rig.Backend.SubmittedEncoderCount;
+        system.Run(world, null);
+
+        Assert.Equal(submittedBefore, rig.Backend.SubmittedEncoderCount);
+        graphics.EndRender();
+        Assert.Equal(submittedBefore + 1, rig.Backend.SubmittedEncoderCount);
+        var pass = rig.Backend.LastFrame.Of(Opcode.BeginRenderPass).Single();
+        Assert.SequenceEqual([backbuffer.Value], pass.U64Array("colorTextures").ToArray());
+        Assert.Equal(1, rig.Backend.LastFrame.Of(Opcode.Draw).Count);
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_System_draws_nothing_in_a_frame_with_no_backbuffer()
+    {
+        var rig = Fixtures.OnePage();
+        var stage = Stage.Create(rig);
+        using var graphics = new GraphicsService(rig.Device);
+        var world = new World();
+        AddCamera(world);
+        AddSprite(world, "sprites/a", Fixtures.At(0, 0, 0));
+        var system = SpriteSystems.Create(stage.Renderer, rig.Assets, () => 0, graphics).Single();
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(0, 0, 1f, 2), LifecycleState.Hidden));
+        system.Run(world, null);
+        graphics.EndRender();
+
+        Assert.Equal(0, rig.Backend.LastFrame.Of(Opcode.BeginRenderPass).Count);
+    }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_of_another_Device_is_refused()
+    {
+        var rig = Fixtures.OnePage();
+        var stage = Stage.Create(rig);
+        using var other = new GraphicsService(Rhi.DeviceFactory.Create(new Rhi.Null.NullBackend()));
+
+        Assert.Throws<ArgumentException>(() => SpriteSystems.Create(stage.Renderer, rig.Assets, () => 0, other));
     }
 }

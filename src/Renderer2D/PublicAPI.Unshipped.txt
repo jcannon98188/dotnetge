@@ -228,3 +228,4 @@
 [unstable] DotNetGE.Renderer2D.SpriteRenderer.SpriteRenderer(DotNetGE.Rhi.Device, DotNetGE.Rhi.ShaderModuleDescriptor, DotNetGE.Rhi.ShaderModuleDescriptor?, DotNetGE.Rhi.TextureFormat) -> void
 [unstable] DotNetGE.Renderer2D.SpriteRenderer.CanLight.get -> bool
 [unstable] DotNetGE.Renderer2D.SpriteSystems.GatherLighting(DotNetGE.Ecs.World, float, System.Collections.Generic.IReadOnlyList<DotNetGE.Renderer2D.TilemapCandidate>, DotNetGE.Renderer2D.SpriteLighting) -> bool
+[unstable] DotNetGE.Renderer2D.SpriteSystems.Create(DotNetGE.Renderer2D.SpriteRenderer, DotNetGE.Assets.AssetService, System.Func<double>, DotNetGE.Graphics.GraphicsService) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>

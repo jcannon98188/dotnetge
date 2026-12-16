@@ -6,6 +6,7 @@ using DotNetGE.Assets;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
 using DotNetGE.Graphics.Cases;
+using DotNetGE.Hosting;
 using DotNetGE.Rhi.CommandStream;
 using DotNetGE.Systems;
 using DotNetGE.Testing.Cases;
@@ -218,5 +219,46 @@ public static class MeshSystemCases
         system.Run(world, null);
         stage.Device.EndFrame();
         Assert.Equal(1, stage.Models.Backend!.LastFrame.Of(Opcode.DrawIndexed).Count, "with a camera they are drawn");
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_System_draws_into_its_backbuffer_and_leaves_the_submitting_to_the_Service()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        var backend = stage.Models.Backend!;
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = Rhi.TextureFormat.Rgba8UnormSrgb, ClearColor = null });
+        var world = new World();
+        AddCamera(world);
+        AddMesh(world, stage.Models, "Copper", Fixtures.At(-0.5f, -0.5f, -5));
+        var system = MeshSystems.Create(stage.Renderer, stage.Models.Assets, () => 0, graphics).Single();
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(200, 100, 1f, 1)));
+        var backbuffer = graphics.Backbuffer;
+        var submittedBefore = backend.SubmittedEncoderCount;
+        system.Run(world, null);
+
+        Assert.Equal(submittedBefore, backend.SubmittedEncoderCount);
+        graphics.EndRender();
+        Assert.Equal(submittedBefore + 1, backend.SubmittedEncoderCount);
+        var pass = backend.LastFrame.Of(Opcode.BeginRenderPass).Single();
+        Assert.SequenceEqual([backbuffer.Value], pass.U64Array("colorTextures").ToArray());
+        Assert.Equal(1, backend.LastFrame.Of(Opcode.DrawIndexed).Count);
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_System_draws_nothing_in_a_frame_with_no_backbuffer()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        using var graphics = new GraphicsService(stage.Device);
+        var world = new World();
+        AddCamera(world);
+        AddMesh(world, stage.Models, "Copper", Fixtures.At(-0.5f, -0.5f, -5));
+        var system = MeshSystems.Create(stage.Renderer, stage.Models.Assets, () => 0, graphics).Single();
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(0, 0, 1f, 2), LifecycleState.Hidden));
+        system.Run(world, null);
+        graphics.EndRender();
+
+        Assert.Equal(0, stage.Models.Backend!.LastFrame.Of(Opcode.BeginRenderPass).Count);
     }
 }

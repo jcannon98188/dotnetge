@@ -1321,3 +1321,23 @@ DotNetGE.Localisation.StringKey.operator ==(DotNetGE.Localisation.StringKey, Dot
 [unstable] DotNetGE.Assets.AssetDecodeContext.Content.get -> DotNetGE.Assets.AssetContentRange
 [unstable] DotNetGE.Assets.AssetDecodeContext.ContentArea.get -> DotNetGE.Assets.IContentArea
 [unstable] DotNetGE.Assets.AssetLoader<T>.ReadLimit.get -> int
+[unstable] DotNetGE.Hosting.SurfaceDescription.Window.get -> DotNetGE.Hosting.SurfaceWindow
+[unstable] DotNetGE.Hosting.SurfaceDescription.WithWindow(DotNetGE.Hosting.SurfaceWindow) -> DotNetGE.Hosting.SurfaceDescription
+[unstable] DotNetGE.Hosting.SurfaceWindowKind
+[unstable] DotNetGE.Hosting.SurfaceWindowKind.None = 0 -> DotNetGE.Hosting.SurfaceWindowKind
+[unstable] DotNetGE.Hosting.SurfaceWindowKind.Win32 = 1 -> DotNetGE.Hosting.SurfaceWindowKind
+[unstable] DotNetGE.Hosting.SurfaceWindowKind.Xlib = 2 -> DotNetGE.Hosting.SurfaceWindowKind
+[unstable] DotNetGE.Hosting.SurfaceWindowKind.Wayland = 3 -> DotNetGE.Hosting.SurfaceWindowKind
+[unstable] DotNetGE.Hosting.SurfaceWindow
+[unstable] DotNetGE.Hosting.SurfaceWindow.SurfaceWindow(DotNetGE.Hosting.SurfaceWindowKind, nint, nint) -> void
+[unstable] DotNetGE.Hosting.SurfaceWindow.Kind.get -> DotNetGE.Hosting.SurfaceWindowKind
+[unstable] DotNetGE.Hosting.SurfaceWindow.Kind.init -> void
+[unstable] DotNetGE.Hosting.SurfaceWindow.Display.get -> nint
+[unstable] DotNetGE.Hosting.SurfaceWindow.Display.init -> void
+[unstable] DotNetGE.Hosting.SurfaceWindow.Handle.get -> nint
+[unstable] DotNetGE.Hosting.SurfaceWindow.Handle.init -> void
+[unstable] DotNetGE.Hosting.SurfaceWindow.IsNone.get -> bool
+[unstable] DotNetGE.Hosting.SurfaceWindow.SurfaceWindow() -> void
+[unstable] DotNetGE.Hosting.IRenderBoundary
+[unstable] DotNetGE.Hosting.IRenderBoundary.BeginRender(in DotNetGE.Hosting.FrameRequest) -> void
+[unstable] DotNetGE.Hosting.IRenderBoundary.EndRender() -> void
