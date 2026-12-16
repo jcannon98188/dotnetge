@@ -1,6 +1,4 @@
 [unstable] DotNetGE.Renderer2D.SpriteBatch
-[unstable] DotNetGE.Renderer2D.SpriteBatch.Atlas.get -> DotNetGE.Graphics.SpriteAtlas
-[unstable] DotNetGE.Renderer2D.SpriteBatch.Atlas.init -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatch.FirstInstance.get -> int
 [unstable] DotNetGE.Renderer2D.SpriteBatch.FirstInstance.init -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatch.InstanceCount.get -> int
@@ -8,7 +6,6 @@
 [unstable] DotNetGE.Renderer2D.SpriteBatch.Page.get -> int
 [unstable] DotNetGE.Renderer2D.SpriteBatch.Page.init -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatch.SpriteBatch() -> void
-[unstable] DotNetGE.Renderer2D.SpriteBatch.SpriteBatch(DotNetGE.Graphics.SpriteAtlas, int, int, int) -> void
 [unstable] DotNetGE.Renderer2D.SpriteBatcher
 [unstable] DotNetGE.Renderer2D.SpriteBatcher.Batches.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Renderer2D.SpriteBatch>
 [unstable] DotNetGE.Renderer2D.SpriteBatcher.Build(in DotNetGE.Renderer2D.SpriteCameraView, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCandidate>) -> int
@@ -155,3 +152,26 @@
 [unstable] DotNetGE.Renderer2D.TileReach.Top.get -> float
 [unstable] DotNetGE.Renderer2D.TileReach.Top.init -> void
 [unstable] DotNetGE.Renderer2D.TileReach.Union(DotNetGE.Renderer2D.TileReach) -> DotNetGE.Renderer2D.TileReach
+[unstable] DotNetGE.Renderer2D.SpriteBatch.Pages.get -> DotNetGE.Graphics.ISampledPages
+[unstable] DotNetGE.Renderer2D.SpriteBatch.Pages.init -> void
+[unstable] DotNetGE.Renderer2D.SpriteBatch.SpriteBatch(DotNetGE.Graphics.ISampledPages, int, int, int) -> void
+[unstable] DotNetGE.Renderer2D.SpriteBatcher.Build(in DotNetGE.Renderer2D.SpriteCameraView, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCandidate>, System.ReadOnlySpan<DotNetGE.Renderer2D.TilemapCandidate>) -> int
+[unstable] DotNetGE.Renderer2D.SpriteBatcher.TilesConsidered.get -> int
+[unstable] DotNetGE.Renderer2D.SpriteRenderer.Record(DotNetGE.Rhi.CommandEncoder, in DotNetGE.Renderer2D.SpriteRenderTarget, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCameraInput>, System.ReadOnlySpan<DotNetGE.Renderer2D.SpriteCandidate>, System.ReadOnlySpan<DotNetGE.Renderer2D.TilemapCandidate>) -> DotNetGE.Renderer2D.SpriteRenderStats
+[unstable] DotNetGE.Renderer2D.TilemapCandidate
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Entity.get -> ulong
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Entity.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Map.get -> DotNetGE.Graphics.TilemapAsset
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Map.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.PixelsPerUnit.get -> float
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.PixelsPerUnit.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.RenderLayer.get -> byte
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.RenderLayer.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.SortLayer.get -> int
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.SortLayer.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.TilemapCandidate() -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.TilemapCandidate(ulong, System.Numerics.Matrix4x4, DotNetGE.Graphics.TilemapAsset, System.Numerics.Vector4, int, byte, float) -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Tint.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.Tint.init -> void
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.World.get -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Renderer2D.TilemapCandidate.World.init -> void

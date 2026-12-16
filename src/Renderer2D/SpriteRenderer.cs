@@ -48,7 +48,7 @@ public sealed class SpriteRenderer : IDisposable
     private readonly PipelineLayoutHandle _pipelineLayout;
     private readonly ShaderModuleHandle _shader;
     private readonly RenderPipelineHandle _pipeline;
-    private readonly Dictionary<SpriteAtlas, PageGroups> _pageGroups = new();
+    private readonly Dictionary<ISampledPages, PageGroups> _pageGroups = new();
     private readonly List<SpriteCameraInput> _sortedCameras = [];
     private readonly List<Pass> _passes = [];
     private readonly List<SpriteBatch> _batches = [];
@@ -103,7 +103,11 @@ public sealed class SpriteRenderer : IDisposable
     /// encoder. A camera with an empty viewport is skipped; a camera with a part of the target as its viewport draws only there, but does not clear (the RHI has no scissor, so a partial
     /// clear cannot be made).
     /// </summary>
-    public SpriteRenderStats Record(CommandEncoder encoder, in SpriteRenderTarget target, ReadOnlySpan<SpriteCameraInput> cameras, ReadOnlySpan<SpriteCandidate> sprites)
+    public SpriteRenderStats Record(CommandEncoder encoder, in SpriteRenderTarget target, ReadOnlySpan<SpriteCameraInput> cameras, ReadOnlySpan<SpriteCandidate> sprites) =>
+        Record(encoder, target, cameras, sprites, default);
+
+    /// <summary>The same with the tile layers of <paramref name="maps"/> drawn among the sprites (see <see cref="SpriteBatcher"/>).</summary>
+    public SpriteRenderStats Record(CommandEncoder encoder, in SpriteRenderTarget target, ReadOnlySpan<SpriteCameraInput> cameras, ReadOnlySpan<SpriteCandidate> sprites, ReadOnlySpan<TilemapCandidate> maps)
     {
         ArgumentNullException.ThrowIfNull(encoder);
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -139,7 +143,7 @@ public sealed class SpriteRenderer : IDisposable
         {
             var input = _sortedCameras[c];
             var view = SpriteCameraView.Create(input.Camera, input.World, target.Width, target.Height);
-            var count = _batcher.Build(view, sprites);
+            var count = _batcher.Build(view, sprites, maps);
             EnsureInstanceStorage(total + count);
             _batcher.Instances.CopyTo(_instances.AsSpan(total));
             var firstBatch = _batches.Count;
@@ -187,7 +191,7 @@ public sealed class SpriteRenderer : IDisposable
                 for (var b = 0; b < pass.BatchCount; b++)
                 {
                     var batch = _batches[pass.FirstBatch + b];
-                    encoderPass.SetBindGroup(1, PageGroup(batch.Atlas, batch.Page));
+                    encoderPass.SetBindGroup(1, PageGroup(batch.Pages, batch.Page));
                     encoderPass.Draw(6, (uint)batch.InstanceCount, 0, (uint)batch.FirstInstance);
                     drawn += batch.InstanceCount;
                     batchesDrawn++;
@@ -238,7 +242,7 @@ public sealed class SpriteRenderer : IDisposable
         Device.Queue.WriteBuffer(_cameraBuffer, (ulong)(slot * CameraStride), _cameraBytes);
     }
 
-    private BindGroupHandle PageGroup(SpriteAtlas atlas, int page)
+    private BindGroupHandle PageGroup(ISampledPages atlas, int page)
     {
         if (!_pageGroups.TryGetValue(atlas, out var groups))
         {
@@ -253,7 +257,7 @@ public sealed class SpriteRenderer : IDisposable
             group = Device.CreateBindGroup(new BindGroupDescriptor(
                 _pageLayout,
                 [BindGroupEntry.ForTexture(0, atlas.PageTexture(page)), BindGroupEntry.ForSampler(1, atlas.Sampler)],
-                "sprite atlas page"));
+                "sampled page"));
             groups.Groups[page] = group;
         }
 
@@ -262,7 +266,7 @@ public sealed class SpriteRenderer : IDisposable
 
     private void EvictUnusedPageGroups()
     {
-        List<SpriteAtlas>? stale = null;
+        List<ISampledPages>? stale = null;
         foreach (var (atlas, groups) in _pageGroups)
         {
             if (_frame - groups.LastUsed > UnusedFramesBeforeEviction)

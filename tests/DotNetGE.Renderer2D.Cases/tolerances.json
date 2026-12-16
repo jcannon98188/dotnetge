@@ -12,6 +12,14 @@
       "value": 0.000001,
       "reason": "A hull normal is an edge direction of whole numbers up to 80 divided by its length, in single precision: the division and the square root are each good to half an ulp, so a unit vector is off by about 1e-7 and the dot product with its edge by that times the edge's length; a millionth is the smallest margin that does not flake."
     },
+    "tile-tint": {
+      "value": 0.000001,
+      "reason": "A tile's colour is the product of the map's tint and the layer's tint (whose alpha is a whole number over 255) and opacity, in single precision: three multiplications each good to half an ulp near 1, so the result is within about 2e-7 of the exact product; a millionth is the smallest margin that does not flake."
+    },
+    "view-edge": {
+      "value": 0.001,
+      "reason": "The camera's clip matrix is single precision, with a scale of one tenth of a unit for a camera 5 units tall, so a tile whose edge is exactly on the edge of the view may be counted either side of it by about 1e-6 of the 10 units it sits from the centre. The Case does not ask about tiles within a thousandth of a unit of the edge: those it sees may be drawn or not."
+    },
     "interpolated-position": {
       "value": 0.0001,
       "reason": "The engine blends two single-precision positions of up to 100 units, where one ulp is about 8e-6, and the reference blends the same two numbers in double precision; the difference is the rounding of a few single-precision operations, so a ten-thousandth of a unit (far below a pixel at any sensible scale) is the smallest margin that does not flake."
