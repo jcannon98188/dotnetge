@@ -1,0 +1,135 @@
+# The nightly run (ADRs 0020 and 0027). Never a merge gate: a failure here opens a tracked failure, it does not block anyone's pull request.
+# Thin wrappers over `eng/Build` lanes, so each job reproduces locally:
+#   Windows: build.cmd nightly      Linux: ./build.sh nightly      benchmarks: build.cmd benchmarks [--history <directory>]
+#
+# nightly     Every Case suite on CoreCLR with fresh random seeds (DOTNETGE_SEED_SALT, printed first so a night can be replayed), then the Oracle drift
+#             check: each live native Oracle is rerun over its recorded input and a drifted Recorded Oracle Output fails the run. Hosted runners.
+# benchmarks  The wall-clock scenes (ECS iteration, mixer, physics, GUI layout) on the one self-hosted Windows GPU runner, compared with the stored
+#             history on the orphan `benchmarks` branch; a scene more than eng/benchmarks.json's percentage over its recent median fails the job.
+# The Hardware Lane (hardware-lane.yml) is its own workflow because the release gate waits for it by name.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  cases:
+    name: nightly ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            build: ./build.sh
+            sdl-build-dependencies: "1"
+            vulkan-software: "1"
+          - name: win-x64
+            os: windows-latest
+            build: build.cmd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install the packages the SDL3 build needs
+        if: matrix.sdl-build-dependencies == '1'
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake build-essential pkg-config
+          libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev
+          libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libegl1-mesa-dev
+          libwayland-dev wayland-protocols libdecor-0-dev
+      - name: Install a software Vulkan adapter (Mesa lavapipe)
+        if: matrix.vulkan-software == '1'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
+      - name: Install the Mono AOT toolchain
+        run: dotnet workload install wasm-tools
+      - name: Fresh-seed Cases and the Oracle drift check (${{ matrix.build }} nightly)
+        run: ${{ matrix.build }} nightly
+      - name: Attach the Case reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-cases-${{ matrix.name }}
+          path: artifacts/nightly
+          if-no-files-found: warn
+          retention-days: 30
+
+  benchmarks:
+    name: benchmarks
+    runs-on: [self-hosted, windows, gpu]
+    timeout-minutes: 60
+    permissions:
+      # The one write: appending the night's medians to the orphan `benchmarks` branch.
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Check out the benchmark history
+        shell: pwsh
+        run: |
+          git fetch origin benchmarks
+          if ($LASTEXITCODE -eq 0) {
+            git worktree add benchmark-history origin/benchmarks --detach
+          } else {
+            # The first night: the history branch starts empty and orphaned, so it shares no history with the code.
+            git worktree add --orphan -b benchmarks benchmark-history
+          }
+      - name: Run the benchmarks and compare with the history
+        run: build.cmd benchmarks --history benchmark-history
+      - name: Store the night's medians
+        if: always()
+        shell: pwsh
+        working-directory: benchmark-history
+        run: |
+          if (Test-Path history.ndjson) {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add history.ndjson
+            git commit -m "Benchmarks of ${{ github.sha }}"
+            git push origin HEAD:refs/heads/benchmarks
+          }
+      - name: Attach the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: artifacts/benchmarks
+          if-no-files-found: warn
+          retention-days: 90
+
+  report:
+    name: open a tracked failure
+    needs: [cases, benchmarks]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue linking the failed run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create nightly-failure --repo "$GITHUB_REPOSITORY" --color B60205 --description "A nightly run failed" --force
+          gh issue create --repo "$GITHUB_REPOSITORY" --label nightly-failure \
+            --title "Nightly failed on $(date -u +%Y-%m-%d)" \
+            --body "The nightly run failed on ${GITHUB_SHA}: ${RUN_URL}. The run's log prints the seed salt; rerun a failing Case with the one-line command it prints, or the whole suite with DOTNETGE_SEED_SALT set to the same value."

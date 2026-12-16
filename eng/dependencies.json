@@ -4,6 +4,7 @@
     "DotNetGE.Audio": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators"], "packages": [] },
     "DotNetGE.Audio.Browser": { "projects": ["DotNetGE.Audio"], "packages": [] },
     "DotNetGE.Audio.Cases": { "projects": ["DotNetGE.Audio", "DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
+    "DotNetGE.Benchmarks": { "projects": ["DotNetGE.Audio", "DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Gui", "DotNetGE.Physics2D"], "packages": [] },
     "DotNetGE.Audio.Cases.Host": { "projects": ["DotNetGE.Audio.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Audio.Cases.Host.Wasm": { "projects": ["DotNetGE.Audio.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Bindings.D3D12": { "projects": [], "packages": [] },
