@@ -67,13 +67,18 @@ public sealed class TextureImporter : IAssetImporter
         }
 
         var settings = _settings?.Invoke(context) ?? new TextureImportSettings();
-        var image = PngDecoder.Decode(context.Source);
+        return Bake(PngDecoder.Decode(context.Source), settings, context.TextureCompression);
+    }
+
+    /// <summary>Bakes <paramref name="image"/> into the bytes of a <see cref="BakedTexture"/>. The atlas importer bakes its pages through this too, so a page is a texture like any other.</summary>
+    internal static byte[] Bake(RgbaImage image, TextureImportSettings settings, TextureCompression compression)
+    {
         var levels = settings.GenerateMips ? MipChain.Generate(image) : new[] { image };
         var srgb = settings.Srgb ?? (settings.Usage == TextureUsage.Color);
 
         BakedTextureFormat format;
         var mips = new List<byte[]>();
-        if (context.TextureCompression.Equals(TextureCompression.None))
+        if (compression.Equals(TextureCompression.None))
         {
             format = BakedTextureFormat.Rgba8;
             foreach (var level in levels)
@@ -81,7 +86,7 @@ public sealed class TextureImporter : IAssetImporter
                 mips.Add(level.Pixels);
             }
         }
-        else if (context.TextureCompression.Equals(TextureCompression.BC))
+        else if (compression.Equals(TextureCompression.BC))
         {
             format = FormatOf(settings.Usage);
             foreach (var level in levels)
@@ -91,7 +96,7 @@ public sealed class TextureImporter : IAssetImporter
         }
         else
         {
-            throw new InvalidOperationException("TextureCompression " + context.TextureCompression.Name + " has no texture encoder.");
+            throw new InvalidOperationException("TextureCompression " + compression.Name + " has no texture encoder.");
         }
 
         return new BakedTexture(format, srgb, image.Width, image.Height, mips).ToBytes();
