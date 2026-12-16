@@ -32,6 +32,10 @@ public enum Opcode : ushort
     ReadBuffer = 21,
     ReadTexture = 22,
 
+    // A large write whose bytes sit in the Frame's upload arena, and the record that ends a Frame stream.
+    WriteBufferArena = 23,
+    EndFrame = 24,
+
     // Command Encoder calls: one segment per encoder.
     BeginRenderPass = 32,
     EndRenderPass = 33,

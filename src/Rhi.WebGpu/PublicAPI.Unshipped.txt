@@ -1,0 +1,76 @@
+[unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor
+[unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.BrowserExecutor() -> void
+[unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.Drain(System.Span<byte>) -> int
+[unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.Execute(System.ReadOnlySpan<byte>, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.TryWaitIdle() -> bool
+[unstable] DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionKind.DeviceLost = 6 -> DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionKind.Error = 5 -> DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionKind.FrameDone = 4 -> DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionKind.PipelineFailed = 2 -> DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionKind.PipelineReady = 1 -> DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionKind.Readback = 3 -> DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Data.get -> byte[]?
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Detail.get -> string?
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Frame.get -> ulong
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Kind.get -> DotNetGE.Rhi.WebGpu.CompletionKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Message.get -> string?
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Pipeline.get -> DotNetGE.Rhi.WebGpu.PipelineKind
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Slot.get -> uint
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.Ticket.get -> uint
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecord.ToString() -> string
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecords
+[unstable] DotNetGE.Rhi.WebGpu.CompletionRecords.Decode(System.ReadOnlySpan<byte>) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.WebGpu.CompletionRecord>
+[unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor
+[unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor.Drain(System.Span<byte>) -> int
+[unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor.Execute(System.ReadOnlySpan<byte>, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor.TryWaitIdle() -> bool
+[unstable] DotNetGE.Rhi.WebGpu.PipelineKind
+[unstable] DotNetGE.Rhi.WebGpu.PipelineKind.Compute = 2 -> DotNetGE.Rhi.WebGpu.PipelineKind
+[unstable] DotNetGE.Rhi.WebGpu.PipelineKind.Render = 1 -> DotNetGE.Rhi.WebGpu.PipelineKind
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.Capabilities.get -> DotNetGE.Rhi.BackendCapabilities
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CompletedFrameCount.get -> ulong
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateBindGroup(DotNetGE.Rhi.BindGroupHandle, DotNetGE.Rhi.BindGroupDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle, DotNetGE.Rhi.BindGroupLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateBuffer(DotNetGE.Rhi.BufferHandle, DotNetGE.Rhi.BufferDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateComputePipeline(DotNetGE.Rhi.ComputePipelineHandle, DotNetGE.Rhi.ComputePipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateEncoder(string?) -> DotNetGE.Rhi.IBackendEncoder
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreatePipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle, DotNetGE.Rhi.PipelineLayoutDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle, DotNetGE.Rhi.RenderPipelineDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateSampler(DotNetGE.Rhi.SamplerHandle, DotNetGE.Rhi.SamplerDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateShaderModule(DotNetGE.Rhi.ShaderModuleHandle, DotNetGE.Rhi.ShaderModuleDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.CreateTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureDescriptor) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyBindGroup(DotNetGE.Rhi.BindGroupHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyBindGroupLayout(DotNetGE.Rhi.BindGroupLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyBuffer(DotNetGE.Rhi.BufferHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyComputePipeline(DotNetGE.Rhi.ComputePipelineHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyPipelineLayout(DotNetGE.Rhi.PipelineLayoutHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyRenderPipeline(DotNetGE.Rhi.RenderPipelineHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroySampler(DotNetGE.Rhi.SamplerHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyShaderModule(DotNetGE.Rhi.ShaderModuleHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DestroyTexture(DotNetGE.Rhi.TextureHandle) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.DeviceLostReason.get -> string?
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.EndFrame(ulong) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.Errors.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.Name.get -> string
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.ReadTexture(DotNetGE.Rhi.TextureHandle, uint, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WaitIdle() -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WebGpuBackend(DotNetGE.Rhi.WebGpu.IGpuExecutor, DotNetGE.Rhi.WebGpu.WebGpuBackendOptions?) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.ArenaThresholdBytes.get -> int
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.ArenaThresholdBytes.init -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.Features.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.Features.init -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.Limits.get -> DotNetGE.Rhi.Limits
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.Limits.init -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.Synchronous.get -> bool
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.Synchronous.init -> void
+[unstable] DotNetGE.Rhi.WebGpu.WebGpuBackendOptions.WebGpuBackendOptions() -> void

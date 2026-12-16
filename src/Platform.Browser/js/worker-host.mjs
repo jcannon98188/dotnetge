@@ -4,6 +4,7 @@
 // animation-frame timer, applies the Platform Commands the layer sends back and answers its Storage commands.
 import { INTERFACE_VERSION, PROTOCOL_VERSION, ReasonCode, encodeSurface, toBytes } from './protocol.mjs';
 import { createHostImports } from './host-imports.mjs';
+import { parseBootManifest, requestAdapter } from './boot-manifest.mjs';
 import { createIndexedDbStorage, createMemoryStorage } from './storage.mjs';
 
 /** Loads dotnet.js from `runtimeUrl`, starts the application with `args` and returns the layer's exports and a function that runs Main. */
@@ -12,7 +13,9 @@ export async function loadDotnetRuntime({ runtimeUrl, args = [], imports, log })
   const api = await dotnet.withApplicationArguments(...args).withModuleConfig({ out: (l) => log('info', l), err: (l) => log('error', l) }).create();
   api.setModuleImports('dotnetge-host', imports);
   const exports = (await api.getAssemblyExports('DotNetGE.Platform.Browser.dll')).DotNetGE.Platform.Browser.BrowserHost;
-  return { exports, run: () => api.runMain() };
+  // The size of the WebAssembly linear memory (ADR 0006's budget): the runtime's heap view is as long as the memory is.
+  const memoryBytes = () => api.Module?.HEAPU8?.byteLength ?? 0;
+  return { exports, run: () => api.runMain(), memoryBytes };
 }
 
 /** The animation-frame timer: `requestAnimationFrame` where the global scope has one, a 16 ms timer where it does not (a worker in some browsers). */
@@ -29,13 +32,25 @@ export function defaultScheduler() {
  * @param {typeof loadDotnetRuntime} [o.loadRuntime]   Replaceable so the handshake can be exercised without a runtime.
  * @param {{request: Function, cancel: Function}} [o.scheduler]
  * @param {(init: object) => object} [o.createStorage]  Chooses the Storage from the init message.
+ * @param {(manifest: object) => Promise<{adapter?: object, failure?: {reasonCode: string, detail: string}}>} [o.checkGpu]  Compares a Boot Manifest with the adapter (default: `navigator.gpu`).
  */
-export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, scheduler = defaultScheduler(), createStorage = defaultStorage }) {
+export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, scheduler = defaultScheduler(), createStorage = defaultStorage, checkGpu = defaultCheckGpu }) {
   let exports = null;
   let running = false;
   let handle = 0;
   let started = false;
   let readyInfo = null;
+  let memoryBytes = () => 0;
+  let announcedMemory = -1;
+
+  /** Tells the Shim the size of the runtime's linear memory when it has changed since the last announcement (it only ever grows). */
+  const announceMemory = () => {
+    const bytes = memoryBytes();
+    if (bytes > 0 && bytes !== announcedMemory) {
+      announcedMemory = bytes;
+      post({ type: 'memory', bytes });
+    }
+  };
 
   const failed = (reasonCode, detail) => { running = false; post({ type: 'failed', reasonCode, detail }); };
   const log = (level, text) => post({ type: 'log', level, text });
@@ -48,6 +63,7 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
       failed(ReasonCode.bootFailed, `The Game stopped: ${error?.message ?? error}`);
       return;
     }
+    announceMemory();
     if (running) handle = scheduler.request(loop);
   }
 
@@ -62,6 +78,11 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
       failed(ReasonCode.versionMismatch, `Platform Layer interface: this build speaks version ${INTERFACE_VERSION}, found version ${message.interfaceVersion}.`);
       return;
     }
+    if (message.bootManifest !== undefined) {
+      const parsed = parseBootManifest(message.bootManifest);
+      const found = parsed.failure ? parsed : await checkGpu(parsed.manifest);
+      if (found.failure) { failed(found.failure.reasonCode, found.failure.detail); return; }
+    }
     const storage = createStorage(message);
     const imports = createHostImports({
       exports: () => exports,
@@ -73,6 +94,7 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     try {
       const runtime = await loadRuntime({ runtimeUrl: message.runtimeUrl, args: message.appArgs ?? [], imports, log });
       exports = runtime.exports;
+      memoryBytes = runtime.memoryBytes ?? memoryBytes;
       await runtime.run();
     } catch (error) {
       failed(ReasonCode.bootFailed, `The runtime did not start: ${error?.message ?? error}`);
@@ -91,6 +113,7 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     exports.Post(new Uint8Array(encodeSurface(surface.width, surface.height, surface.scale)));
     running = true;
     post({ type: 'ready', protocol: PROTOCOL_VERSION, interfaceVersion: INTERFACE_VERSION });
+    announceMemory();
     handle = scheduler.request(loop);
   }
 
@@ -110,6 +133,11 @@ export function createWorkerHost({ post, loadRuntime = loadDotnetRuntime, schedu
     stop() { running = false; if (handle) scheduler.cancel(handle); },
     get running() { return running; },
   };
+}
+
+/** ADR 0022: the Boot Manifest is checked against the adapter before the page asks for a device. */
+function defaultCheckGpu(manifest) {
+  return requestAdapter(globalThis.navigator?.gpu, manifest);
 }
 
 function defaultStorage(init) {

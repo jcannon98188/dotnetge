@@ -16,7 +16,7 @@ namespace DotNetGE.Assets;
 /// The service belongs to the Game thread.
 /// </summary>
 [UnstableApi]
-public sealed class AssetService
+public sealed partial class AssetService
 {
     /// <summary>The name of the manifest in the Content Area.</summary>
     public const string ManifestName = ContentPackFormat.DefaultManifestName;
@@ -42,6 +42,9 @@ public sealed class AssetService
     private List<IContentRead> _headReads = [];
     private AssetStatus _mountStatus = new(AssetState.NotLoaded, AssetFailure.None, string.Empty);
     private int _loadingCount;
+    private long _pumpDecodedBytes;
+    private int _pumpDecodedCount;
+    private int _pumpUploads;
 
     /// <summary>Creates a service over <paramref name="area"/>. Call <see cref="Mount"/> to start reading its manifest.</summary>
     /// <param name="area">Where the Content Packs live.</param>
@@ -254,10 +257,14 @@ public sealed class AssetService
     public void Pump()
     {
         _events.Clear();
+        _pumpDecodedBytes = 0;
+        _pumpDecodedCount = 0;
+        _pumpUploads = 0;
         ApplyRequests();
         PumpMount();
         PollReads();
         DecodeAndUpload();
+        PumpReload();
         IssueReads();
         _active.RemoveAll(static node =>
         {
@@ -283,6 +290,11 @@ public sealed class AssetService
         if (!found)
         {
             throw new InvalidOperationException($"Asset {dependency} is not a dependency of Asset {requester}.");
+        }
+
+        if (_job is not null && _job.TryGetReloaded(dependency.Value, out var reloaded) && reloaded is TDependency replacement)
+        {
+            return replacement;
         }
 
         if (_nodes.TryGetValue(dependency.Value, out var node) && node.State == AssetState.Ready && node.Instance is TDependency instance)
@@ -418,6 +430,12 @@ public sealed class AssetService
         var id = new AssetId(node.Id);
         if (!_index.TryGetValue(node.Id, out var entry))
         {
+            if (_indexStale)
+            {
+                // The index is about to be replaced; the Asset may be one the new content adds.
+                return;
+            }
+
             Fail(node, AssetFailure.Missing, $"Asset {id} is not in any mounted Content Pack.");
             return;
         }
@@ -592,6 +610,47 @@ public sealed class AssetService
         _mountStage = MountStage.Heads;
     }
 
+    /// <summary>Reads the pack indexes of a manifest, whose head reads have all completed, into one index of every Asset.</summary>
+    private static bool TryBuildIndex(ContentPackFormat.Manifest manifest, IReadOnlyList<IContentRead> heads, out Dictionary<ulong, IndexEntry> index, out AssetFailure failure, out string message)
+    {
+        index = new Dictionary<ulong, IndexEntry>();
+        failure = AssetFailure.None;
+        message = string.Empty;
+        for (var i = 0; i < manifest.Packs.Count; i++)
+        {
+            var name = manifest.Packs[i].Name;
+            try
+            {
+                var head = heads[i].Data;
+                var header = ContentPackFormat.ParseHeader(head);
+                if (header.BuildId != manifest.BuildId)
+                {
+                    failure = AssetFailure.BuildMismatch;
+                    message = $"The Content Pack '{name}' is from build 0x{header.BuildId:x16} and the manifest is from build 0x{manifest.BuildId:x16}.";
+                    return false;
+                }
+
+                foreach (var entry in ContentPackFormat.ParseIndex(head, header))
+                {
+                    if (!index.TryAdd(entry.Id, new IndexEntry(name, entry)))
+                    {
+                        failure = AssetFailure.MountFailed;
+                        message = $"Asset {new AssetId(entry.Id)} is in more than one Content Pack, including '{name}'.";
+                        return false;
+                    }
+                }
+            }
+            catch (ContentPackFormat.FormatException exception)
+            {
+                failure = AssetFailure.MountFailed;
+                message = $"The Content Pack '{name}' cannot be read: {exception.Message}.";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private void PumpHeads()
     {
         var manifest = _manifest!;
@@ -613,34 +672,10 @@ public sealed class AssetService
             return;
         }
 
-        var index = new Dictionary<ulong, IndexEntry>();
-        for (var i = 0; i < manifest.Packs.Count; i++)
+        if (!TryBuildIndex(manifest, _headReads, out var index, out var failure, out var message))
         {
-            var name = manifest.Packs[i].Name;
-            try
-            {
-                var head = _headReads[i].Data;
-                var header = ContentPackFormat.ParseHeader(head);
-                if (header.BuildId != manifest.BuildId)
-                {
-                    FailMount(AssetFailure.BuildMismatch, $"The Content Pack '{name}' is from build 0x{header.BuildId:x16} and the manifest is from build 0x{manifest.BuildId:x16}.");
-                    return;
-                }
-
-                foreach (var entry in ContentPackFormat.ParseIndex(head, header))
-                {
-                    if (!index.TryAdd(entry.Id, new IndexEntry(name, entry)))
-                    {
-                        FailMount(AssetFailure.MountFailed, $"Asset {new AssetId(entry.Id)} is in more than one Content Pack, including '{name}'.");
-                        return;
-                    }
-                }
-            }
-            catch (ContentPackFormat.FormatException exception)
-            {
-                FailMount(AssetFailure.MountFailed, $"The Content Pack '{name}' cannot be read: {exception.Message}.");
-                return;
-            }
+            FailMount(failure, message);
+            return;
         }
 
         foreach (var pair in index)
@@ -716,9 +751,6 @@ public sealed class AssetService
 
     private void DecodeAndUpload()
     {
-        long decodedBytes = 0;
-        var decodedCount = 0;
-        var uploads = 0;
         var count = _active.Count;
         for (var i = 0; i < count; i++)
         {
@@ -738,7 +770,7 @@ public sealed class AssetService
                 }
 
                 var length = node.Bytes!.Length;
-                if (decodedCount > 0 && decodedBytes + length > _budget.MaxDecodeBytesPerPump)
+                if (_pumpDecodedCount > 0 && _pumpDecodedBytes + length > _budget.MaxDecodeBytesPerPump)
                 {
                     continue;
                 }
@@ -748,18 +780,18 @@ public sealed class AssetService
                     continue;
                 }
 
-                decodedBytes += length;
-                decodedCount++;
+                _pumpDecodedBytes += length;
+                _pumpDecodedCount++;
             }
 
             if (node.Stage == Stage.Decoded)
             {
-                if (uploads >= _budget.MaxUploadsPerPump)
+                if (_pumpUploads >= _budget.MaxUploadsPerPump)
                 {
                     continue;
                 }
 
-                uploads++;
+                _pumpUploads++;
                 Upload(node);
             }
         }
@@ -831,6 +863,12 @@ public sealed class AssetService
 
     private void IssueReads()
     {
+        // Between the launcher putting new files in the Content Area and the new index being read, the offsets this service holds point into the wrong files (ADR 0017).
+        if (_indexStale)
+        {
+            return;
+        }
+
         var count = _active.Count;
         for (var i = 0; i < count; i++)
         {

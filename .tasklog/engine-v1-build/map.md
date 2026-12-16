@@ -44,6 +44,11 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Dev launcher and HMR](tickets/51-dev-launcher-and-hmr.md): Dev launcher with state-preserving HMR and component migration; real-window and multi-World reload unverified.
 - [Vulkan bindings and Backend](tickets/19-vulkan-bindings-and-backend.md): Vulkan bindings and Backend; 72/72 conformance on a real GPU; software-adapter CI and Linux presentation unverified.
 - [Prediction and lag compensation](tickets/50-prediction-and-lag-compensation.md): Prediction, reconciliation and lag compensation; 8 new Net Cases; interpolation not included.
+- [Managed DXIL backend](tickets/25-managed-dxil-backend.md): Managed DXIL backend validated by dxv and dxc-parts; WARP runs compute only; several WGSL constructs declined.
+- [First pixels](tickets/20-first-pixels.md): First pixels: triangle goldens and Tint differential on lavapipe and RTX; hosted Linux lanes unverified.
+- [Browser Backend](tickets/28-browser-backend.md): Browser WebGPU Backend; 72/72 conformance in headless Chromium; canvas presentation and hardware GPU untested.
+- [Asset and shader reload](tickets/52-asset-and-shader-reload.md): Asset and shader reload keeping AssetRef valid; launcher --content run only under tests.
+- [UDP and WebSocket Transports](tickets/49-udp-and-websocket-transports.md): UDP and WebSocket Transports; conformance 15/15 and 14/15; browser connection and non-Windows untested.
 
 ## Not yet specified
 

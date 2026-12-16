@@ -49,11 +49,13 @@ export function presentFailure(root, { reasonCode, detail }) {
  * @param {string} [o.storageName]       The IndexedDB database name.
  * @param {HTMLElement} [o.failureRoot]  Where a Start-up Failure is shown (default: the canvas's parent).
  * @param {number} [o.protocolVersion]   The protocol version to announce; only a test changes it.
- * @returns {{ready: Promise<void>, placement: () => string, stop: () => void}}
+ * @param {string} [o.bootManifest]      The Launcher's Boot Manifest JSON (ADR 0022); the Worker Host checks it against the GPU adapter before the Game starts.
+ * @param {(bytes: number) => void} [o.onMemory]  Called each time the Worker Host announces the size of the runtime's linear memory.
+ * @returns {{ready: Promise<void>, placement: () => string, stop: () => void, linearMemoryBytes: () => number}}
  */
 export function createShim({
   canvas, runtimeUrl, appArgs = [], placement = 'auto', workerUrl = new URL('./worker.mjs', import.meta.url), hostUrl = new URL('./worker-host.mjs', import.meta.url),
-  storage = 'indexeddb', storageName, failureRoot = canvas.parentElement, protocolVersion = PROTOCOL_VERSION,
+  storage = 'indexeddb', storageName, failureRoot = canvas.parentElement, protocolVersion = PROTOCOL_VERSION, bootManifest, onMemory,
 }) {
   const win = canvas.ownerDocument.defaultView;
   const doc = canvas.ownerDocument;
@@ -64,6 +66,7 @@ export function createShim({
   let stopped = false;
   let suspended = false;
   let lastSize = '';
+  let highWater = 0;
   let settle;
   const ready = new Promise((resolve, reject) => { settle = { resolve, reject }; });
   ready.catch(() => {});
@@ -150,6 +153,11 @@ export function createShim({
         break;
       case 'failed': fail(message); break;
       case 'title': doc.title = message.text; break;
+      case 'memory':
+        // Linear memory never shrinks (ADR 0006), so the largest size announced is the number the budget is checked against.
+        highWater = Math.max(highWater, message.bytes);
+        onMemory?.(message.bytes);
+        break;
       case 'quit': canvas.dispatchEvent(new win.CustomEvent('dotnetge-quit')); stop(); break;
       case 'log': (win.console[message.level] ?? win.console.log)(message.text); break;
     }
@@ -173,6 +181,7 @@ export function createShim({
 
   const initMessage = () => ({
     type: 'init', protocol: protocolVersion, interfaceVersion: INTERFACE_VERSION, surface: surface(), runtimeUrl, appArgs, storage, storageName,
+    ...(bootManifest === undefined ? {} : { bootManifest }),
   });
 
   async function startSameThread() {
@@ -220,5 +229,5 @@ export function createShim({
     canvas.height = s.height;
   }
 
-  return { ready, placement: () => actual, stop };
+  return { ready, placement: () => actual, stop, linearMemoryBytes: () => highWater };
 }

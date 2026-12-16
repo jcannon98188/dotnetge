@@ -92,7 +92,6 @@ public static class LimitCases
     public static void A_pipeline_can_use_the_Baseline_bind_group_limits_at_once()
     {
         var device = RhiConformance.NewDevice();
-        Gpu.RequireSpirV(device);
         var baseline = Limits.Baseline;
         const ShaderStage Stage = ShaderStage.Compute;
 
@@ -236,7 +235,6 @@ public static class LimitCases
     public static void A_draw_can_bind_the_Baseline_number_of_vertex_buffers_and_color_attachments()
     {
         var device = RhiConformance.NewDevice();
-        Gpu.RequireSpirV(device);
         var count = (int)Limits.Baseline.MaxVertexBuffers;
         var formats = new TextureFormat[count];
         var attachments = new RenderPassColorAttachment[count];
@@ -285,7 +283,6 @@ public static class LimitCases
     public static void A_dispatch_can_use_the_Baseline_maximum_workgroup_count_in_each_dimension()
     {
         var device = RhiConformance.NewDevice();
-        Gpu.RequireSpirV(device);
         var max = Limits.Baseline.MaxComputeWorkgroupsPerDimension;
 
         // X: 65535 workgroups of 8 invocations each index a 2 MiB buffer (zero-initialised by a write), and element i must end up as i.

@@ -164,7 +164,6 @@ public static class ResultCases
     public static void Compute_doubles_and_indexes_a_storage_buffer_and_reads_it_back()
     {
         var device = RhiConformance.NewDevice();
-        Gpu.RequireSpirV(device);
         var buffer = Gpu.Buffer(device, 128, BufferUsage.Storage | BufferUsage.CopyDst | BufferUsage.CopySrc);
         var layout = Gpu.Layout(device, new BindGroupLayoutEntry(0, ShaderStage.Compute, BindingKind.StorageBuffer));
         var pipeline = ComputePipeline(device, layout);
@@ -199,7 +198,6 @@ public static class ResultCases
     public static void A_dynamic_offset_selects_which_part_of_a_buffer_a_compute_pass_writes()
     {
         var device = RhiConformance.NewDevice();
-        Gpu.RequireSpirV(device);
         // Baseline storage offset alignment is 256, so the second window starts at 256.
         var buffer = Gpu.Buffer(device, 512, BufferUsage.Storage | BufferUsage.CopyDst | BufferUsage.CopySrc);
         var layout = Gpu.Layout(device, new BindGroupLayoutEntry(0, ShaderStage.Compute, BindingKind.StorageBuffer, HasDynamicOffset: true));
@@ -240,7 +238,6 @@ public static class ResultCases
     public static void A_draw_covers_the_viewport_with_the_fragment_color()
     {
         var device = RhiConformance.NewDevice();
-        Gpu.RequireSpirV(device);
         var target = Gpu.Texture(device, TextureUsage.RenderAttachment | TextureUsage.CopySrc, TextureFormat.Rgba8Unorm, 4);
         var pipeline = Gpu.RenderPipeline(device, Gpu.PipelineLayout(device), vertexBuffers: 0);
 
@@ -260,7 +257,6 @@ public static class ResultCases
     public static void A_pass_that_draws_nothing_leaves_the_clear_color()
     {
         var device = RhiConformance.NewDevice();
-        Gpu.RequireSpirV(device);
         var target = Gpu.Texture(device, TextureUsage.RenderAttachment | TextureUsage.CopySrc, TextureFormat.Rgba8Unorm, 4);
         var pipeline = Gpu.RenderPipeline(device, Gpu.PipelineLayout(device), vertexBuffers: 0);
 

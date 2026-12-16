@@ -12,6 +12,7 @@
     <Project Path="src/Text.Generators/DotNetGE.Text.Generators.csproj" />
     <Project Path="src/Rhi/DotNetGE.Rhi.csproj" />
     <Project Path="src/Rhi.CommandStream/DotNetGE.Rhi.CommandStream.csproj" />
+    <Project Path="src/Rhi.CommandStream.Generators/DotNetGE.Rhi.CommandStream.Generators.csproj" />
     <Project Path="src/Bindings.Sdl3/DotNetGE.Bindings.Sdl3.csproj" />
     <Project Path="src/Bindings.Vulkan/DotNetGE.Bindings.Vulkan.csproj" />
     <Project Path="src/Bindings.D3D12/DotNetGE.Bindings.D3D12.csproj" />
@@ -72,11 +73,15 @@
     <Project Path="tests/DotNetGE.Launcher.Generators.Tests/DotNetGE.Launcher.Generators.Tests.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases/DotNetGE.Gui.Cases.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Images.Cases/DotNetGE.Images.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Images.Cases.Host/DotNetGE.Images.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases/DotNetGE.Input.Cases.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases.Host/DotNetGE.Input.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Net.Cases/DotNetGE.Net.Cases.csproj" />
     <Project Path="tests/DotNetGE.Net.Cases.Host/DotNetGE.Net.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Net.Loopback.Conformance.Host/DotNetGE.Net.Loopback.Conformance.Host.csproj" />
+    <Project Path="tests/DotNetGE.Net.Udp.Conformance.Host/DotNetGE.Net.Udp.Conformance.Host.csproj" />
+    <Project Path="tests/DotNetGE.Net.WebSocket.Conformance.Host/DotNetGE.Net.WebSocket.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases/DotNetGE.Physics2D.Cases.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases.Host/DotNetGE.Physics2D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Physics3D.Cases/DotNetGE.Physics3D.Cases.csproj" />
@@ -101,8 +106,10 @@
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Tests/DotNetGE.Testing.Cases.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.CommandStream.Tests/DotNetGE.Rhi.CommandStream.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Rhi.CommandStream.Generators.Tests/DotNetGE.Rhi.CommandStream.Generators.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Tests/DotNetGE.Rhi.Null.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Host/DotNetGE.Rhi.Null.Host.csproj" />
+    <Project Path="tests/DotNetGE.Rhi.WebGpu.Tests/DotNetGE.Rhi.WebGpu.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Vulkan.Host/DotNetGE.Rhi.Vulkan.Host.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Vulkan.Tests/DotNetGE.Rhi.Vulkan.Tests.csproj" />
     <Project Path="tests/DotNetGE.Scenes.Cases/DotNetGE.Scenes.Cases.csproj" />

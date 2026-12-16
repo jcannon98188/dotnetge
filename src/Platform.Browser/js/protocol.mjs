@@ -28,8 +28,11 @@ const pad4 = (n) => (n + 3) & ~3;
 const utf8 = new TextEncoder();
 const utf8Strict = new TextDecoder('utf-8', { fatal: true });
 
-/** The Reason Code names of ADR 0022 that the browser layer produces. */
-export const ReasonCode = Object.freeze({ versionMismatch: 'version-mismatch', bootFailed: 'boot-failed' });
+/** The Reason Code names of ADR 0022 that the browser layer produces (the Boot Manifest check in boot-manifest.mjs produces the first five). */
+export const ReasonCode = Object.freeze({
+  noGpuApi: 'no-gpu-api', noSuitableAdapter: 'no-suitable-adapter', featureMissing: 'feature-missing', limitTooLow: 'limit-too-low',
+  deviceLost: 'device-lost', versionMismatch: 'version-mismatch', bootFailed: 'boot-failed',
+});
 
 /**
  * Encodes an Input Batch message. Each event is `{ kind, ticks?, a?, b?, c?, d?, text? }`; ticks are 100 ns units (a Number or a BigInt), and an

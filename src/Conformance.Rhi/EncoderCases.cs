@@ -422,7 +422,8 @@ public static class EncoderCases
         var rig = Rig.Create(RhiConformance.NewDevice(new DeviceOptions { Validation = false }));
         var encoder = rig.Device.CreateCommandEncoder();
         var pass = encoder.BeginRenderPass(Gpu.PassTo(rig.Target));
-        pass.Draw(3);
+        // With validation off the Device checks nothing and forwards each command, so these are valid ones: a Backend that executes them (a GPU) rejects an
+        // invalid command by itself, and it needs a pipeline to be ready before it is used, which only the validating Device waits for. Neither is what this Case is about.
         pass.End();
         encoder.Finish();
 

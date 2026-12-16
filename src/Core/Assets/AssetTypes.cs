@@ -96,11 +96,12 @@ public readonly struct AssetStatus : IEquatable<AssetStatus>
 [UnstableApi]
 public readonly struct AssetEvent
 {
-    internal AssetEvent(AssetId id, AssetState state, AssetFailure failure)
+    internal AssetEvent(AssetId id, AssetState state, AssetFailure failure, AssetReloadOutcome reload = AssetReloadOutcome.None)
     {
         Id = id;
         State = state;
         Failure = failure;
+        Reload = reload;
     }
 
     /// <summary>The Asset.</summary>
@@ -111,6 +112,26 @@ public readonly struct AssetEvent
 
     /// <summary>The failure, when <see cref="State"/> is <see cref="AssetState.Failed"/>.</summary>
     public AssetFailure Failure { get; }
+
+    /// <summary>
+    /// Whether this event reports the dev launcher reloading the Asset (ADR 0004, ADR 0017) instead of a change of <see cref="State"/>: the Asset is Ready before and after, so the event names a
+    /// new instance behind the same <see cref="AssetRef{T}"/>, or a reload that failed and left the previous one in place.
+    /// </summary>
+    public AssetReloadOutcome Reload { get; }
+}
+
+/// <summary>What a reload of an Asset came to, published once by the pump that finished it.</summary>
+[UnstableApi]
+public enum AssetReloadOutcome
+{
+    /// <summary>The event is not about a reload.</summary>
+    None,
+
+    /// <summary>The new data is in: the Asset is the same reference with a new instance behind it.</summary>
+    Reloaded,
+
+    /// <summary>The new data could not be read, decoded or uploaded; the previous instance is still in place and <see cref="AssetService.GetReloadFailure"/> says why.</summary>
+    Failed,
 }
 
 /// <summary>

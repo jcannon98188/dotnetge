@@ -23,7 +23,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
+    <ProjectReference Include="..\Content.Build\DotNetGE.Content.Build.csproj" />
+    <ProjectReference Include="..\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Tools.DevLauncher.Tests" />

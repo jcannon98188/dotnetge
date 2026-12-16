@@ -1,0 +1,5 @@
+{
+  "maxBundleBytes": 12000000,
+  "maxLinearMemoryBytes": 536870912,
+  "reason": "ADR 0006: the Game gets about 512 MB of WebAssembly linear memory, which never shrinks. The bundle ceiling is the Mono AOT publish of the smoke launcher (9.4 MB measured, uncompressed, the .br and .gz copies not counted) plus about 25% headroom, not a target; lower it as the engine slims."
+}
