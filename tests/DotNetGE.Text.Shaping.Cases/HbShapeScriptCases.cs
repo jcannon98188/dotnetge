@@ -30,6 +30,11 @@ public static class HbShapeScriptCases
         new("mplus1p-regular", "cjk", "cjk", "Hani", "ja", false, "default"),
         new("noto-sans-armenian", "armenian", "armenian", "Armn", "hy", false, "default"),
         new("noto-sans-georgian", "georgian", "georgian", "Geor", "ka", false, "default"),
+        new("amiri-regular", "arabic", "arabic", "Arab", "ar", true, "arabic"),
+        new("amiri-regular", "arabic-ltr", "arabic", "Arab", "ar", false, "arabic"),
+        new("scheherazade-new-regular", "arabic", "arabic", "Arab", "ar", true, "arabic"),
+        new("noto-naskh-arabic", "arabic", "arabic", "Arab", "ar", true, "arabic"),
+        new("noto-sans-syriac", "syriac", "syriac", "Syrc", "syr", true, "arabic"),
     ];
 
     [Case(Name = "hb-shape-david-libre-regular-hebrew")]
@@ -76,6 +81,21 @@ public static class HbShapeScriptCases
 
     [Case(Name = "hb-shape-noto-sans-georgian-georgian")]
     public static void Noto_sans_georgian_georgian() => Verify("noto-sans-georgian", "georgian");
+
+    [Case(Name = "hb-shape-amiri-regular-arabic")]
+    public static void Amiri_regular_arabic() => Verify("amiri-regular", "arabic");
+
+    [Case(Name = "hb-shape-amiri-regular-arabic-ltr")]
+    public static void Amiri_regular_arabic_ltr() => Verify("amiri-regular", "arabic-ltr");
+
+    [Case(Name = "hb-shape-scheherazade-new-regular-arabic")]
+    public static void Scheherazade_new_regular_arabic() => Verify("scheherazade-new-regular", "arabic");
+
+    [Case(Name = "hb-shape-noto-naskh-arabic-arabic")]
+    public static void Noto_naskh_arabic_arabic() => Verify("noto-naskh-arabic", "arabic");
+
+    [Case(Name = "hb-shape-noto-sans-syriac-syriac")]
+    public static void Noto_sans_syriac_syriac() => Verify("noto-sans-syriac", "syriac");
 
     /// <summary>Every registered engine is gated by at least one recording (the Latin recordings gate the default engine), and each recording gates the engine its script uses.</summary>
     [Case(Name = "script-engines-are-gated")]

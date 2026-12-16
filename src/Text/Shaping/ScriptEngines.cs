@@ -41,6 +41,7 @@ internal static class ScriptEngines
     [
         DefaultShaper.Instance,
         HebrewShaper.Instance,
+        ArabicShaper.Instance,
     ];
 
     /// <summary>The scripts each engine serves, for the gate that every registered engine has recordings.</summary>
@@ -72,14 +73,21 @@ internal static class ScriptEngines
         return script switch
         {
             "Hebr" => HebrewShaper.Instance,
+
+            // Arabic always uses its own shaper; the other joining scripts do unless the font was designed for the default script.
+            "Arab" => ArabicShaper.Instance,
+            "Syrc" when gsubScript != DefaultScriptTag => ArabicShaper.Instance,
             _ => DefaultShaper.Instance,
         };
     }
 
-    /// <summary>The name of the engine that shapes a script.</summary>
+    private static readonly uint DefaultScriptTag = Be.Tag("DFLT");
+
+    /// <summary>The name of the engine that shapes a script (for Syriac, the engine used unless the font was designed for the default script).</summary>
     public static string EngineOf(string script) => script switch
     {
         "Hebr" => "hebrew",
+        "Arab" or "Syrc" => "arabic",
         _ => "default",
     };
 
@@ -102,6 +110,9 @@ internal static class ScriptEngines
             "bg" => "BGR ",
             "sr" => "SRB ",
             "ar" => "ARA ",
+            "fa" => "FAR ",
+            "ur" => "URD ",
+            "syr" => "SYR ",
             "th" => "THA ",
             "lo" => "LAO ",
             "ko" => "KOR ",
@@ -139,6 +150,8 @@ internal static class ScriptEngines
 
         // Dedicated engines.
         Add("Hebr", true, "hebr");
+        Add("Arab", true, "arab");
+        Add("Syrc", true, "syrc");
         return d;
     }
 }

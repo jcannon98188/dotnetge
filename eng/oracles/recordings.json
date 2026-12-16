@@ -1245,6 +1245,106 @@
         "outputSha256": "e1ec7c88da577a0cfa8249cdb350de062432f026dd7ea22bdf54096cae450322",
         "exitCode": 0
       }
+    },
+    {
+      "name": "hb-shape-amiri-regular-arabic",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-amiri-regular/Amiri-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Arab",
+        "--language=ar",
+        "--direction=rtl"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-arabic.txt",
+      "output": "tests/recordings/hb-shape/amiri-regular.arabic.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "b93713362c5717642687ca3dc6b163622d3211e8700ea9ede3516519a4c98334",
+        "outputSha256": "2a680c7c327a469a9c8cffcf3e1a51e6a1d734c0a433009a6c5b6b08ffcc8eaa",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-amiri-regular-arabic-ltr",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-amiri-regular/Amiri-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Arab",
+        "--language=ar",
+        "--direction=ltr"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-arabic.txt",
+      "output": "tests/recordings/hb-shape/amiri-regular.arabic-ltr.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "b93713362c5717642687ca3dc6b163622d3211e8700ea9ede3516519a4c98334",
+        "outputSha256": "1577607d0a4f116eec74d3e6c4f998a9351c7d2cd42f6c6c15e5dc86e25e2c44",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-scheherazade-new-regular-arabic",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-scheherazade-new-regular/ScheherazadeNew-Regular.ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Arab",
+        "--language=ar",
+        "--direction=rtl"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-arabic.txt",
+      "output": "tests/recordings/hb-shape/scheherazade-new-regular.arabic.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "b93713362c5717642687ca3dc6b163622d3211e8700ea9ede3516519a4c98334",
+        "outputSha256": "c72cf2b9913451aa44f2e5d6d6aa01982a2493ddaf9bc6e32b33f16a1d7887d7",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-noto-naskh-arabic-arabic",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-noto-naskh-arabic/NotoNaskhArabic[wght].ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Arab",
+        "--language=ar",
+        "--direction=rtl"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-arabic.txt",
+      "output": "tests/recordings/hb-shape/noto-naskh-arabic.arabic.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "b93713362c5717642687ca3dc6b163622d3211e8700ea9ede3516519a4c98334",
+        "outputSha256": "a31ced7cb60f9797b74437c10c1dda43689b5121eff935c3f356e02a63eabe29",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "hb-shape-noto-sans-syriac-syriac",
+      "oracle": "harfbuzz",
+      "args": [
+        "../../../eng/oracles/.cache/font-noto-sans-syriac/NotoSansSyriac[wght].ttf",
+        "--text-file={input}",
+        "--no-glyph-names",
+        "--script=Syrc",
+        "--language=syr",
+        "--direction=rtl"
+      ],
+      "input": "tests/recordings/hb-shape/corpus-syriac.txt",
+      "output": "tests/recordings/hb-shape/noto-sans-syriac.syriac.txt",
+      "recorded": {
+        "oracleVersion": "15.2.0",
+        "inputSha256": "99c04418f5ebb4b1de4306a90ecebc677f50301f212cb9ae3bfe93bedde7c4ee",
+        "outputSha256": "380097b7d48d42359559ee577f01f515de2aee9c23bf15126451f6acbdd2acdf",
+        "exitCode": 0
+      }
     }
   ]
 }

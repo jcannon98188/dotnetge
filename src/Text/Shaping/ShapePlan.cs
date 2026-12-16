@@ -151,6 +151,34 @@ internal sealed class ShapePlan
     /// <summary>Whether the feature exists in the map for the given table (0 GSUB, 1 GPOS) in the font.</summary>
     public bool HasFeature(int table, uint tag) => _featureMaps.TryGetValue(tag, out var m) && m.Index[table] != LayoutTable.NoFeature;
 
+    /// <summary>
+    /// Whether the font lists the feature for the run's script and language in GSUB or GPOS, usable while the plan is being collected
+    /// (<c>hb_ot_map_builder_t::has_feature</c>).
+    /// </summary>
+    public bool FontHasFeature(string tag)
+    {
+        var wanted = Be.Tag(tag);
+        for (var t = 0; t < 2; t++)
+        {
+            var table = Table(t);
+            var langSys = _languageIndex[t];
+            if (table is null || _scriptIndex[t] < 0 || langSys < 0)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < table.LangSysFeatureCount(langSys); i++)
+            {
+                if (table.FeatureTag(table.LangSysFeature(langSys, i)) == wanted)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     // The builder, used by the shaper hooks while the plan is being collected.
 
     /// <summary>Adds a feature to the map at the current stage (<c>add_feature</c>).</summary>

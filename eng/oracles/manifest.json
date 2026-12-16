@@ -417,6 +417,62 @@
       ]
     },
     {
+      "name": "font-amiri-regular",
+      "tool": "Amiri Regular (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/amiri/Amiri-Regular.ttf",
+          "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7",
+          "file": "Amiri-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-scheherazade-new-regular",
+      "tool": "Scheherazade New Regular (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf",
+          "sha256": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
+          "file": "ScheherazadeNew-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-naskh-arabic",
+      "tool": "Noto Naskh Arabic (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notonaskharabic/NotoNaskhArabic[wght].ttf",
+          "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+          "file": "NotoNaskhArabic[wght].ttf"
+        }
+      ]
+    },
+    {
+      "name": "font-noto-sans-syriac",
+      "tool": "Noto Sans Syriac (OFL)",
+      "kind": "corpus",
+      "version": "google-fonts-99c71a0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/notosanssyriac/NotoSansSyriac[wght].ttf",
+          "sha256": "775585cc3c12877115d588f70af3aa140c78cb440f9d42c98273bf05bed3f6b1",
+          "file": "NotoSansSyriac[wght].ttf"
+        }
+      ]
+    },
+    {
       "name": "unicode-data",
       "tool": "UnicodeData.txt (Unicode Character Database)",
       "kind": "corpus",
@@ -623,6 +679,20 @@
           "source": "https://www.unicode.org/Public/18.0.0/ucd/BidiMirroring.txt",
           "sha256": "cd54810ebf52f0e61a730c8b9cb25975de6c85f6d788a559b416afd548923fd6",
           "file": "BidiMirroring.txt"
+        }
+      ]
+    },
+    {
+      "name": "unicode-arabic-shaping",
+      "tool": "ArabicShaping.txt (Unicode Character Database)",
+      "kind": "corpus",
+      "version": "18.0.0",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://www.unicode.org/Public/18.0.0/ucd/ArabicShaping.txt",
+          "sha256": "8ccde4ebd070500a68e8bcb9d5514522fb0bebe57b9ebad3ff925b8e1e669f83",
+          "file": "ArabicShaping.txt"
         }
       ]
     }
