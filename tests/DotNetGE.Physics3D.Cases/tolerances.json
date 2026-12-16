@@ -1,0 +1,12 @@
+{
+  "tolerances": {
+    "mass-relative": {
+      "value": 0.00001,
+      "reason": "Mass and inertia of a primitive are closed-form products and sums in binary32, and Jolt's are computed in binary32 in another order; a hull is integrated over its triangles in both engines. The comparison is relative to the recorded value (off-diagonal terms to the trace of the recorded inertia)."
+    },
+    "shape-geometry-m": {
+      "value": 0.00001,
+      "reason": "Centre of mass, bounds and inner radius are binary32 sums over the same vertices; Jolt's centre of mass of a hull is the volume centroid computed in a different order."
+    }
+  }
+}

@@ -2,5 +2,15 @@
   <ItemGroup>
     <ProjectReference Include="..\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\Physics.Common\DotNetGE.Physics.Common.csproj" />
+    <!-- The Body, Collider and Joint Components are generated (ADR 0002), like any Game Module's. -->
+    <ProjectReference Include="..\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <!-- The solver and contact handling follow the design of Jolt Physics v5.3.0 (MIT); its licence travels with the package. -->
+  <ItemGroup>
+    <None Include="Jolt-LICENSE.txt" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+  <!-- The collision and solver code is internal: the portable suite tests the exact functions against Jolt's recorded outputs (ADR 0020). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Physics3D.Cases" />
   </ItemGroup>
 </Project>
