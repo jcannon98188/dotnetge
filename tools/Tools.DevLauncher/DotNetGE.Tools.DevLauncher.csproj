@@ -31,6 +31,7 @@
     <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
     <ProjectReference Include="..\..\src\Renderer3D\DotNetGE.Renderer3D.csproj" />
     <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
     <ProjectReference Include="..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
     <ProjectReference Include="..\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
