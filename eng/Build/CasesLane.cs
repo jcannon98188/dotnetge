@@ -24,9 +24,9 @@ public static class CasesLane
     /// <summary>
     /// One Case suite of <c>eng/case-counts.json</c>. A CoreCLR-only suite (the Shader Compiler, ADR 0020: build and dev tooling) has no <c>wasmHost</c> and runs on CoreCLR alone.
     /// <paramref name="Hosts"/> restricts the hosts it runs on (null means all of them) and <paramref name="WasmArgs"/> are extra
-    /// arguments for the WASM host's launcher; a suite that only runs on Mono WASM (in a browser) has an empty <paramref name="Host"/>.
+    /// arguments for the WASM host's launcher; <paramref name="RequiredExecuted"/> says how many Cases must be executed (passed or failed, not skipped) in each scope ("windows", "linux", "hardware", and "wasm" for the Mono WASM host, where a Case may be skipped because a browser has no sockets), and a scope it does not name requires every Case; a suite that only runs on Mono WASM (in a browser) has an empty <paramref name="Host"/>.
     /// </summary>
-    public sealed record Suite(string Name, string Host, string? WasmHost, int ExpectedCount, IReadOnlyList<string>? Hosts = null, IReadOnlyList<string>? WasmArgs = null, bool Hardware = false)
+    public sealed record Suite(string Name, string Host, string? WasmHost, int ExpectedCount, IReadOnlyList<string>? Hosts = null, IReadOnlyList<string>? WasmArgs = null, bool Hardware = false, IReadOnlyDictionary<string, int>? RequiredExecuted = null)
     {
         public bool CoreClrOnly => WasmHost is null;
     }
@@ -43,9 +43,51 @@ public static class CasesLane
                 s.GetProperty("expectedCount").GetInt32(),
                 StringList(s, "hosts"),
                 StringList(s, "wasmArgs"),
-                s.TryGetProperty("hardware", out var hardware) && hardware.GetBoolean()))
+                s.TryGetProperty("hardware", out var hardware) && hardware.GetBoolean(),
+                s.TryGetProperty("requiredExecuted", out var required) ? required.EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetInt32()) : null))
             .ToArray();
     }
+
+    /// <summary>
+    /// The number of Cases the browser Launcher at <paramref name="project"/> (a path relative to the repo root) must execute, from the <c>browserSuites</c> of <c>eng/case-counts.json</c>
+    /// (ADR 0027). These Launchers run in headless Chromium under the browser lane, not under the Case hosts, so their counts sit beside the suites rather than among them.
+    /// </summary>
+    public static int BrowserExpectedCount(string repo, string project)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, CountsPath)));
+        if (doc.RootElement.TryGetProperty("browserSuites", out var list))
+        {
+            foreach (var suite in list.EnumerateArray())
+            {
+                if (suite.GetProperty("project").GetString() == project)
+                {
+                    return suite.GetProperty("expectedCount").GetInt32();
+                }
+            }
+        }
+
+        throw new FormatException($"{CountsPath} declares no expected Case count for the browser Launcher {project}: add it to \"browserSuites\".");
+    }
+
+    /// <summary>The scope a run counts its executed Cases in: the Hardware Lane's own, otherwise the operating system (the Merge Gate's runners differ in which GPU drivers they have).</summary>
+    public static string ScopeName(bool hardware, string host = "coreclr") => host == "wasm" ? "wasm" : hardware ? "hardware" : OperatingSystem.IsWindows() ? "windows" : "linux";
+
+    /// <summary>
+    /// ADR 0020: a skipped Case did not run, so it is not a pass. Returns why a run of <paramref name="suite"/> executed too few Cases in <paramref name="scope"/>, or null. Failed Cases count as executed (they fail the run on their own);
+    /// the minimum is the suite's <c>requiredExecuted</c> for the scope, or every Case when it declares none.
+    /// </summary>
+    public static string? ExecutedProblem(Suite suite, string scope, int passed, int failed, int skipped)
+    {
+        var required = suite.RequiredExecuted is { } declared && declared.TryGetValue(scope, out var minimum) ? minimum : suite.ExpectedCount;
+        var executed = passed + failed;
+        return executed >= required
+            ? null
+            : $"only {executed} Case(s) were executed in the {scope} scope, at least {required} must be: {skipped} skipped (NOT executed). A skip is not a pass; install what the skipped Cases need, or declare a lower requiredExecuted.{scope} for {suite.Name} in {CountsPath}.";
+    }
+
+    /// <summary>The per-run summary line. Skipped Cases are named as not executed so they are never read as passes.</summary>
+    public static void WriteSummary(TextWriter output, int passed, int failed, int skipped, string reports) =>
+        output.WriteLine($"   {passed} passed, {failed} failed, {skipped} skipped" + (skipped > 0 ? " (NOT executed)" : string.Empty) + $"; reports in {reports}");
 
     private static IReadOnlyList<string>? StringList(JsonElement suite, string property) =>
         suite.TryGetProperty(property, out var list) ? list.EnumerateArray().Select(e => e.GetString()!).ToArray() : null;
@@ -87,7 +129,7 @@ public static class CasesLane
     /// Runs the suites on the chosen hosts and returns the number of failed runs. With <paramref name="caseName"/> only the suite that lists that Case runs,
     /// and only that Case; <paramref name="seed"/> forces the seed of a random Case (ADR 0020).
     /// </summary>
-    public static int Run(string repo, string configuration, IReadOnlyCollection<string> hosts, TextWriter output, string? caseName = null, ulong? seed = null, Func<Suite, bool>? suiteFilter = null, string artifactsName = "cases")
+    public static int Run(string repo, string configuration, IReadOnlyCollection<string> hosts, TextWriter output, string? caseName = null, ulong? seed = null, Func<Suite, bool>? suiteFilter = null, string artifactsName = "cases", string? scope = null)
     {
         var suites = LoadSuites(repo);
         if (suiteFilter is not null)
@@ -105,6 +147,7 @@ public static class CasesLane
             }
         }
 
+        scope ??= ScopeName(hardware: false);
         var artifacts = Path.Combine(repo, "artifacts", artifactsName);
         Directory.CreateDirectory(artifacts);
         var failures = 0;
@@ -118,7 +161,7 @@ public static class CasesLane
                 bool ok;
                 try
                 {
-                    ok = RunHost(repo, configuration, suite, host, artifacts, output, caseName, seed);
+                    ok = RunHost(repo, configuration, suite, host, artifacts, output, caseName, seed, scope);
                 }
                 catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException or InvalidOperationException or FormatException)
                 {
@@ -144,11 +187,11 @@ public static class CasesLane
 
         var hostDir = Path.Combine(repo, suite.Host.Replace('/', Path.DirectorySeparatorChar));
         var dll = Path.Combine(hostDir, "bin", configuration, "net11.0", Path.GetFileName(hostDir) + ".dll");
-        var (_, stdout) = Capture(repo, "dotnet", [dll, "--list"], output);
+        var (_, stdout) = Proc.Capture(repo, "dotnet", [dll, "--list"], output);
         return ListedNames(stdout).Contains(caseName);
     }
 
-    private static bool RunHost(string repo, string configuration, Suite suite, string host, string artifacts, TextWriter output, string? caseName, ulong? seed)
+    private static bool RunHost(string repo, string configuration, Suite suite, string host, string artifacts, TextWriter output, string? caseName, ulong? seed, string scope)
     {
         var work = Path.Combine(artifacts, suite.Name);
         Directory.CreateDirectory(work);
@@ -174,20 +217,20 @@ public static class CasesLane
             case "coreclr":
             {
                 var dll = Path.Combine(hostDir, "bin", configuration, "net11.0", hostName + ".dll");
-                (exit, stdout) = Capture(repo, "dotnet", [dll, .. expect], output);
+                (exit, stdout) = Proc.Capture(repo, "dotnet", [dll, .. expect], output);
                 break;
             }
 
             case "aot":
             {
                 var publish = Path.Combine(work, "aot");
-                if (Dotnet(repo, output, "publish", hostDir, "-c", "Release", "-r", RuntimeId(), "-p:PublishNativeAot=true", "-o", publish, "-nologo") != 0)
+                if (Proc.Dotnet(repo, output, "publish", hostDir, "-c", "Release", "-r", RuntimeId(), "-p:PublishNativeAot=true", "-o", publish, "-nologo") != 0)
                 {
                     return false;
                 }
 
                 var exe = Path.Combine(publish, hostName + (OperatingSystem.IsWindows() ? ".exe" : string.Empty));
-                (exit, stdout) = Capture(repo, exe, expect, output);
+                (exit, stdout) = Proc.Capture(repo, exe, expect, output);
                 break;
             }
 
@@ -195,12 +238,12 @@ public static class CasesLane
             {
                 var wasmDir = Path.Combine(repo, suite.WasmHost!.Replace('/', Path.DirectorySeparatorChar));
                 var publish = Path.Combine(work, "wasm");
-                if (Dotnet(repo, output, "publish", wasmDir, "-c", "Release", "-o", publish, "-nologo") != 0)
+                if (Proc.Dotnet(repo, output, "publish", wasmDir, "-c", "Release", "-o", publish, "-nologo") != 0)
                 {
                     return false;
                 }
 
-                (exit, stdout) = Capture(repo, "node", [Path.Combine(wasmDir, "main.mjs"), Path.Combine(publish, "wwwroot"), .. wasmArgs, .. expect], output);
+                (exit, stdout) = Proc.Capture(repo, "node", [Path.Combine(wasmDir, "main.mjs"), Path.Combine(publish, "wwwroot"), .. wasmArgs, .. expect], output);
                 break;
             }
 
@@ -232,6 +275,13 @@ public static class CasesLane
             problems.Add($"expected {suite.ExpectedCount} Cases but the host registered {report.Registered?.ToString() ?? "none"}");
         }
 
+        // A single-Case rerun executes one Case on purpose, so the minimum only applies to a whole-suite run.
+        var skippedCases = report.Cases.Count(c => c.Outcome == "skipped");
+        if (caseName is null && ExecutedProblem(suite, host == "wasm" ? "wasm" : scope, report.Cases.Count(c => c.Outcome == "passed"), report.Cases.Count(c => c.Outcome == "failed"), skippedCases) is { } notExecuted)
+        {
+            problems.Add(notExecuted);
+        }
+
         foreach (var error in report.Errors)
         {
             problems.Add("run error: " + error);
@@ -247,40 +297,9 @@ public static class CasesLane
             output.WriteLine("   " + problem);
         }
 
-        output.WriteLine($"   {report.Cases.Count(c => c.Outcome == "passed")} passed, {report.Cases.Count(c => c.Outcome == "failed")} failed, {report.Cases.Count(c => c.Outcome == "skipped")} skipped; reports in {Path.GetRelativePath(repo, work)}");
+        WriteSummary(output, report.Cases.Count(c => c.Outcome == "passed"), report.Cases.Count(c => c.Outcome == "failed"), skippedCases, Path.GetRelativePath(repo, work));
         return problems.Count == 0;
     }
 
     private static void Save(XDocument document, string path) => document.Save(path);
-
-    private static (int Exit, string Stdout) Capture(string workingDirectory, string file, IEnumerable<string> arguments, TextWriter output)
-    {
-        output.WriteLine("> " + file + " " + string.Join(' ', arguments));
-        output.Flush();
-        var psi = new ProcessStartInfo(file) { WorkingDirectory = workingDirectory, UseShellExecute = false, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
-        foreach (var a in arguments)
-        {
-            psi.ArgumentList.Add(a);
-        }
-
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start " + file);
-        var stdout = process.StandardOutput.ReadToEnd();
-        process.WaitForExit();
-        return (process.ExitCode, stdout);
-    }
-
-    private static int Dotnet(string workingDirectory, TextWriter output, params string[] arguments)
-    {
-        output.WriteLine("> dotnet " + string.Join(' ', arguments));
-        output.Flush();
-        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = workingDirectory, UseShellExecute = false };
-        foreach (var a in arguments)
-        {
-            psi.ArgumentList.Add(a);
-        }
-
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start dotnet.");
-        process.WaitForExit();
-        return process.ExitCode;
-    }
 }

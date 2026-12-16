@@ -58,13 +58,15 @@ public sealed record BrowserBudget(long MaxBundleBytes, long MaxLinearMemoryByte
             findings.Add(new Diagnostic("DNGE0410", $"The published browser bundle is {bundleBytes} bytes, over its budget of {MaxBundleBytes} bytes ({RelativePath}, ADR 0027)."));
         }
 
-        if (linearMemoryBytes > MaxLinearMemoryBytes)
-        {
-            findings.Add(new Diagnostic("DNGE0411", $"The Game's WebAssembly linear memory reached {linearMemoryBytes} bytes, over its budget of {MaxLinearMemoryBytes} bytes ({RelativePath}, ADR 0006)."));
-        }
-
+        findings.AddRange(CheckMemory(linearMemoryBytes));
         return findings;
     }
+
+    /// <summary>The finding for the linear-memory high-water mark of one Game placement (ADR 0006 budgets both the worker and the same-thread placement): empty when it is within budget.</summary>
+    public IReadOnlyList<Diagnostic> CheckMemory(long linearMemoryBytes) =>
+        linearMemoryBytes > MaxLinearMemoryBytes
+            ? [new Diagnostic("DNGE0411", $"The Game's WebAssembly linear memory reached {linearMemoryBytes} bytes, over its budget of {MaxLinearMemoryBytes} bytes ({RelativePath}, ADR 0006).")]
+            : [];
 
     private static long Positive(JsonElement root, string name)
     {

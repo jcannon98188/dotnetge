@@ -4,7 +4,8 @@
       "name": "Smoke",
       "host": "tests/DotNetGE.Testing.Cases.Host",
       "wasmHost": "tests/DotNetGE.Testing.Cases.Host.Wasm",
-      "expectedCount": 5
+      "expectedCount": 5,
+      "requiredExecuted": { "windows": 4, "linux": 4, "wasm": 4 }
     },
     {
       "name": "Core",
@@ -34,24 +35,28 @@
       "name": "Rhi.Null",
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
-      "expectedCount": 72
+      "expectedCount": 72,
+      "requiredExecuted": { "windows": 47, "linux": 47, "wasm": 47 }
     },
     {
       "name": "Rhi.Vulkan",
       "host": "tests/DotNetGE.Rhi.Vulkan.Host",
       "expectedCount": 72,
-      "hardware": true
+      "hardware": true,
+      "requiredExecuted": { "windows": 0, "linux": 72, "hardware": 72 }
     },
     {
       "name": "Rhi.D3D12",
       "host": "tests/DotNetGE.Rhi.D3D12.Host",
-      "expectedCount": 72
+      "expectedCount": 72,
+      "requiredExecuted": { "windows": 72, "linux": 0, "hardware": 72 }
     },
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
       "expectedCount": 93,
-      "hardware": true
+      "hardware": true,
+      "requiredExecuted": { "windows": 29, "linux": 67, "hardware": 93 }
     },
     {
       "name": "Rhi.WebGpu",
@@ -65,6 +70,7 @@
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
       "expectedCount": 72,
+      "requiredExecuted": { "wasm": 1 },
       "hosts": ["wasm"],
       "wasmArgs": ["--case", "DotNetGE.Conformance.Rhi.ResultCases.A_draw_covers_the_viewport_with_the_fragment_color"]
     },
@@ -101,7 +107,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 73
+      "expectedCount": 78
     },
     {
       "name": "Renderer2D",
@@ -225,7 +231,8 @@
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
       "expectedCount": 221,
-      "hardware": true
+      "hardware": true,
+      "requiredExecuted": { "linux": 217 }
     },
     {
       "name": "Physics2D",
@@ -243,7 +250,8 @@
       "name": "Net",
       "host": "tests/DotNetGE.Net.Cases.Host",
       "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
-      "expectedCount": 41
+      "expectedCount": 41,
+      "requiredExecuted": { "wasm": 38 }
     },
     {
       "name": "Net.Conformance.Loopback",
@@ -259,7 +267,8 @@
     {
       "name": "Net.Conformance.WebSocket",
       "host": "tests/DotNetGE.Net.WebSocket.Conformance.Host",
-      "expectedCount": 15
+      "expectedCount": 15,
+      "requiredExecuted": { "windows": 14, "linux": 14 }
     },
     {
       "name": "CrateDash",
@@ -267,5 +276,10 @@
       "wasmHost": "tests/DotNetGE.CrateDash.Cases.Host.Wasm",
       "expectedCount": 24
     }
+  ],
+  "browserSuites": [
+    { "name": "Launcher.Browser.Smoke", "project": "tests/DotNetGE.Launcher.Browser.Smoke", "expectedCount": 4 },
+    { "name": "Launcher.Browser.Canvas", "project": "tests/DotNetGE.Launcher.Browser.Canvas", "expectedCount": 9 },
+    { "name": "CrateDash.Launcher.Browser", "project": "samples/CrateDash/CrateDash.Launcher.Browser", "expectedCount": 10 }
   ]
 }

@@ -101,7 +101,7 @@ public static partial class HardwareLane
         }
 
         var names = suites.Select(s => s.Name).ToHashSet(StringComparer.Ordinal);
-        var failures = CasesLane.Run(repo, configuration, ["coreclr"], output, suiteFilter: s => names.Contains(s.Name), artifactsName: ArtifactsName);
+        var failures = CasesLane.Run(repo, configuration, ["coreclr"], output, suiteFilter: s => names.Contains(s.Name), artifactsName: ArtifactsName, scope: "hardware");
 
         var outputs = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var suite in suites)
@@ -116,28 +116,12 @@ public static partial class HardwareLane
             output.WriteLine(finding);
         }
 
-        var commit = getEnvironmentVariable("GITHUB_SHA") ?? Head(repo);
+        var commit = getEnvironmentVariable("GITHUB_SHA") ?? Proc.Head(repo);
         var summary = Path.Combine(repo, "artifacts", ArtifactsName, "summary.json");
         Directory.CreateDirectory(Path.GetDirectoryName(summary)!);
         File.WriteAllText(summary, Summary(commit, outputs));
         output.WriteLine($"Hardware Lane summary for {commit}: {Path.GetRelativePath(repo, summary)}");
         output.WriteLine(failures + findings.Count == 0 ? "Hardware Lane passed." : $"Hardware Lane failed: {failures} run(s), {findings.Count} adapter finding(s).");
         return failures + findings.Count;
-    }
-
-    private static string Head(string repo)
-    {
-        try
-        {
-            var psi = new ProcessStartInfo("git", "rev-parse HEAD") { WorkingDirectory = repo, UseShellExecute = false, RedirectStandardOutput = true };
-            using var process = Process.Start(psi)!;
-            var text = process.StandardOutput.ReadToEnd().Trim();
-            process.WaitForExit();
-            return process.ExitCode == 0 && text.Length > 0 ? text : "unknown";
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            return "unknown";
-        }
     }
 }

@@ -36,7 +36,7 @@ public readonly record struct MeshDeformation(SkinAsset Skin, Matrix4x4[]? Joint
 /// <param name="World">The world Transform of its Entity.</param>
 /// <param name="Entity">The Entity's value.</param>
 [UnstableApi]
-public readonly record struct MeshCameraInput(Camera Camera, WorldTransform World, ulong Entity);
+public readonly record struct MeshCameraInput(Camera Camera, WorldTransform World, ulong Entity) : ICameraInput;
 
 /// <summary>What the batcher needs to know about a camera.</summary>
 /// <param name="View">The view matrix, whose Z gives the depth blended draws are sorted by.</param>

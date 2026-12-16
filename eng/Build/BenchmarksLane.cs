@@ -23,14 +23,14 @@ public static class BenchmarksLane
             File.Delete(results);
         }
 
-        if (BuildProgram.Dotnet(repo, output, "run", "--project", Project, "--configuration", "Release", "--", "--out", results) != 0 || !File.Exists(results))
+        if (Proc.Dotnet(repo, output, "run", "--project", Project, "--configuration", "Release", "--", "--out", results) != 0 || !File.Exists(results))
         {
             output.WriteLine("The benchmark runner failed.");
             return 1;
         }
 
         var config = BenchmarkConfig.Load(repo);
-        var run = BenchmarkRun.FromRunnerOutput(File.ReadAllText(results), environment("GITHUB_SHA") ?? Head(repo), DateTimeOffset.UtcNow);
+        var run = BenchmarkRun.FromRunnerOutput(File.ReadAllText(results), environment("GITHUB_SHA") ?? Proc.Head(repo), DateTimeOffset.UtcNow);
         foreach (var scene in run.MedianNanoseconds.OrderBy(m => m.Key, StringComparer.Ordinal))
         {
             output.WriteLine($"  {scene.Key}: {scene.Value:0} ns");
@@ -58,21 +58,5 @@ public static class BenchmarksLane
 
         output.WriteLine(findings.Count == 0 ? "Benchmarks passed." : $"Benchmarks alert: {findings.Count} finding(s).");
         return findings.Count;
-    }
-
-    private static string Head(string repo)
-    {
-        try
-        {
-            var psi = new ProcessStartInfo("git", "rev-parse HEAD") { WorkingDirectory = repo, UseShellExecute = false, RedirectStandardOutput = true };
-            using var process = Process.Start(psi)!;
-            var text = process.StandardOutput.ReadToEnd().Trim();
-            process.WaitForExit();
-            return process.ExitCode == 0 && text.Length > 0 ? text : "unknown";
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            return "unknown";
-        }
     }
 }

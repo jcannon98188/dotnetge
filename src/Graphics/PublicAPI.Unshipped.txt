@@ -53,6 +53,8 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.CameraFlags
 [unstable] DotNetGE.Graphics.CameraFlags.ClearsColor = 1 -> DotNetGE.Graphics.CameraFlags
 [unstable] DotNetGE.Graphics.CameraFlags.None = 0 -> DotNetGE.Graphics.CameraFlags
+[unstable] DotNetGE.Graphics.CameraOrder
+[unstable] DotNetGE.Graphics.CameraOrder.Collect<T>(System.ReadOnlySpan<T>, System.Collections.Generic.List<T>) -> void
 [unstable] DotNetGE.Graphics.CameraMath
 [unstable] DotNetGE.Graphics.CameraMath.Aspect(in DotNetGE.Graphics.Camera, uint, uint) -> float
 [unstable] DotNetGE.Graphics.CameraMath.Projection(in DotNetGE.Graphics.Camera, float) -> System.Numerics.Matrix4x4
@@ -153,6 +155,9 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.TilemapStaggerIndex
 [unstable] DotNetGE.Graphics.TilemapStaggerIndex.Even = 1 -> DotNetGE.Graphics.TilemapStaggerIndex
 [unstable] DotNetGE.Graphics.TilemapStaggerIndex.Odd = 0 -> DotNetGE.Graphics.TilemapStaggerIndex
+[unstable] DotNetGE.Graphics.ICameraInput
+[unstable] DotNetGE.Graphics.ICameraInput.Camera.get -> DotNetGE.Graphics.Camera
+[unstable] DotNetGE.Graphics.ICameraInput.Entity.get -> ulong
 [unstable] DotNetGE.Graphics.ISampledPages
 [unstable] DotNetGE.Graphics.ISampledPages.PageCount.get -> int
 [unstable] DotNetGE.Graphics.ISampledPages.PageTexture(int) -> DotNetGE.Rhi.TextureHandle

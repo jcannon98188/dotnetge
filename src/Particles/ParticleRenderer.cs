@@ -42,7 +42,7 @@ public readonly record struct ParticleRenderTarget(TextureHandle Texture, uint W
 /// <param name="World">The world Transform of its Entity.</param>
 /// <param name="Entity">The Entity's value.</param>
 [UnstableApi]
-public readonly record struct ParticleCameraInput(Camera Camera, WorldTransform World, ulong Entity);
+public readonly record struct ParticleCameraInput(Camera Camera, WorldTransform World, ulong Entity) : ICameraInput;
 
 /// <summary>What a <see cref="ParticleRenderer"/> recorded for a frame.</summary>
 /// <param name="Passes">The render passes: one per camera, when anything was drawn.</param>
@@ -264,28 +264,7 @@ public sealed partial class ParticleRenderer : IDisposable
             return default;
         }
 
-        _sortedCameras.Clear();
-        foreach (var camera in cameras)
-        {
-            if (camera.Camera.ViewportWidth > 0 && camera.Camera.ViewportHeight > 0)
-            {
-                _sortedCameras.Add(camera);
-            }
-        }
-
-        // Insertion sort keeps equal orders in the order given and allocates nothing; cameras are few.
-        for (var i = 1; i < _sortedCameras.Count; i++)
-        {
-            var item = _sortedCameras[i];
-            var j = i - 1;
-            while (j >= 0 && Compare(_sortedCameras[j], item) > 0)
-            {
-                _sortedCameras[j + 1] = _sortedCameras[j];
-                j--;
-            }
-
-            _sortedCameras[j + 1] = item;
-        }
+        CameraOrder.Collect(cameras, _sortedCameras);
 
         if (_sortedCameras.Count == 0)
         {
@@ -365,12 +344,6 @@ public sealed partial class ParticleRenderer : IDisposable
         Device.Destroy(_pool);
         Device.Destroy(_whiteSampler);
         Device.Destroy(_whiteTexture);
-    }
-
-    private static int Compare(in ParticleCameraInput a, in ParticleCameraInput b)
-    {
-        var order = a.Camera.Order.CompareTo(b.Camera.Order);
-        return order != 0 ? order : a.Entity.CompareTo(b.Entity);
     }
 
     private static void WriteEmitter(Span<byte> bytes, in ParticleEmitterFrame frame)

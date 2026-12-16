@@ -12,7 +12,7 @@ namespace DotNetGE.Build;
 /// Tolerance files and their one rule (ADR 0020): every approximate comparison has an explicit, named tolerance recorded beside the test;
 /// tightening needs no review, loosening needs a recorded reason. A file is
 /// <c>{ "tolerances": { "name": { "value": 0.001, "reason": "...", "loosened": [ { "from": 0.0005, "to": 0.001, "reason": "..." } ] } } }</c>.
-/// <c>DNGE0024</c> reports a violation. The comparison against a base is made by <c>oracles check-tolerances --base &lt;git ref&gt;</c>.
+/// <c>DNGE0024</c> reports a violation and <c>DNGE0026</c> a gate that had nothing to compare with. The comparison against a base is made by <c>oracles check-tolerances --base &lt;git ref&gt;</c>.
 /// </summary>
 public static class ToleranceRules
 {
@@ -74,6 +74,35 @@ public static class ToleranceRules
         output.WriteLine(diagnostics.Count == 0 ? $"Tolerance check against {baseRef} passed." : $"Tolerance check against {baseRef} failed: {diagnostics.Count} violation(s).");
         return diagnostics.Count;
     }
+
+    /// <summary>
+    /// The Merge Gate's tolerance check (ADR 0020): compares every tolerance file with its version at the merge base of <paramref name="baseRef"/> and HEAD. Without a <paramref name="baseRef"/> it tries
+    /// <c>origin/main</c>, then <c>main</c>. A base that was asked for and cannot be found fails (DNGE0026); with none given and none found it is a loud skip on a developer machine and a failure in CI,
+    /// so the gate never silently stops comparing. On <c>main</c> itself the merge base is HEAD, so there is nothing to compare: loosening is stopped when it is proposed, in the pull request.
+    /// </summary>
+    public static int Gate(string repo, string? baseRef, bool inCi, TextWriter output)
+    {
+        var asked = !string.IsNullOrWhiteSpace(baseRef);
+        foreach (var candidate in asked ? [baseRef!] : DefaultBases)
+        {
+            if (GitChangeSet.MergeBase(repo, candidate) is { Length: > 0 } mergeBase)
+            {
+                output.WriteLine($"Tolerance gate: comparing with {candidate} (merge base {mergeBase[..Math.Min(8, mergeBase.Length)]}).");
+                return CheckAgainst(repo, mergeBase, output) == 0 ? 0 : 1;
+            }
+        }
+
+        if (asked || inCi)
+        {
+            output.WriteLine($"error DNGE0026: The tolerance gate found no base to compare with ({(asked ? "'" + baseRef + "'" : "origin/main or main")} has no merge base with HEAD): fetch it (fetch-depth: 0), or pass --base <git ref>. Without a base a loosened tolerance would go unnoticed.");
+            return 1;
+        }
+
+        output.WriteLine("   SKIPPED (loudly): the tolerance gate did NOT run: no origin/main or main to compare with. CI fails instead of skipping.");
+        return 0;
+    }
+
+    private static readonly string[] DefaultBases = ["origin/main", "main"];
 
     private static List<string> FindFiles(string repo)
     {
