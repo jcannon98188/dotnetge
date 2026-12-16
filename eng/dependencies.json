@@ -120,8 +120,8 @@
     "DotNetGE.Text.Shaping.Cases.Host": { "projects": ["DotNetGE.Testing.Cases", "DotNetGE.Text.Shaping.Cases"], "packages": [] },
     "DotNetGE.Text.Shaping.Cases.Host.Wasm": { "projects": ["DotNetGE.Testing.Cases", "DotNetGE.Text.Shaping.Cases"], "packages": [] },
     "DotNetGE.Tools.Bindgen": { "projects": [], "packages": [] },
-    "DotNetGE.Tools.DevLauncher": { "projects": ["DotNetGE.Core", "DotNetGE.Platform.Desktop"], "packages": ["Microsoft.CodeAnalysis.BannedApiAnalyzers"] },
-    "DotNetGE.Tools.DevLauncher.Tests": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Platform.Desktop", "DotNetGE.Tools.DevLauncher"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
+    "DotNetGE.Tools.DevLauncher": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Platform.Desktop", "DotNetGE.Shaders.Compiler"], "packages": ["Microsoft.CodeAnalysis.BannedApiAnalyzers"] },
+    "DotNetGE.Tools.DevLauncher.Tests": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Graphics", "DotNetGE.Platform.Desktop", "DotNetGE.Tools.DevLauncher"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
     "DotNetGE.Tools.JsonSchema": { "projects": [], "packages": [] }
   }
 }

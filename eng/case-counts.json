@@ -16,7 +16,7 @@
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 62
+      "expectedCount": 75
     },
     {
       "name": "Platform.Headless",
@@ -28,7 +28,7 @@
       "name": "Platform.Conformance.Headless",
       "host": "tests/DotNetGE.Platform.Headless.Conformance.Host",
       "wasmHost": "tests/DotNetGE.Platform.Headless.Conformance.Host.Wasm",
-      "expectedCount": 16
+      "expectedCount": 21
     },
     {
       "name": "Rhi.Null",
