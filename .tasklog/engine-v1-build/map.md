@@ -54,6 +54,10 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Render foundation and 2D Renderer](tickets/21-render-foundation-and-2d-renderer.md): 2D Renderer foundation: batched sprite rendering, cameras, Transform interpolation; goldens on lavapipe; no BC atlases, viewport/scissor or Y-sort yet.
 - [Hardware Lane and nightly](tickets/54-hardware-lane-and-nightly.md): Hardware Lane and nightly: real-GPU suites, fresh-seed nightly with drift and benchmark checks, release gated on Hardware Lane for the exact commit; workflows not yet run on GitHub.
 - [Physics3D](tickets/40-physics3d.md): Physics3D (Jolt-parity rigid bodies, SIMD, character controller); arm64 and Jolt drift pinning unverified, joint springs and some motors missing.
+- [Animation sampling and Sprite Clips](tickets/42-animation-sampling-and-sprite-clips.md): Animation sampling and Sprite Clips, 54 Cases on CoreCLR/AOT/WASM (merge bd93e3a)
+- [D3D12 Backend](tickets/26-d3d12-backend.md): D3D12 Backend, 72/72 Conformance on WARP and NVIDIA; hand-written bindings, no presentation (merge 474b37a)
+- [Retained GUI](tickets/36-retained-gui.md): Retained GUI: Style and Theme, GUI Renderer and scene image Cases (merge 4bbe72c)
+- [3D Renderer](tickets/24-3d-renderer.md): 3D Renderer: glTF import, PBR shader, shadow map, 34 Renderer3D Cases (merge b32ba1f)
 
 ## Not yet specified
 

@@ -224,9 +224,9 @@ internal sealed class MiniJson
         _fail = fail;
     }
 
-    public static object? Parse(string text) => Parse(text, "The atlas", message => new AtlasException(message));
+    public static object? Parse(string text) => Parse(text, "atlas", message => new AtlasException(message));
 
-    /// <summary>Parses <paramref name="text"/>; a syntax error is reported as "<paramref name="what"/> is not valid JSON at line n: ..." through <paramref name="fail"/>.</summary>
+    /// <summary>Parses <paramref name="text"/>, the file of <paramref name="what"/> (such as "glTF"); a problem is raised as the exception <paramref name="fail"/> makes from its message.</summary>
     public static object? Parse(string text, string what, Func<string, Exception> fail)
     {
         var reader = new MiniJson(text.Length > 0 && text[0] == '﻿' ? text.Substring(1) : text, what, fail);
@@ -252,7 +252,7 @@ internal sealed class MiniJson
             }
         }
 
-        return _fail(_what + " is not valid JSON at line " + line + ": " + problem + ".");
+        return _fail("The " + _what + " is not valid JSON at line " + line + ": " + problem + ".");
     }
 
     private void SkipTrivia()

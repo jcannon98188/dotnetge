@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the hand-written Direct3D 12 and DXGI bindings (ADR 0007, MSTest per ADR 0020): every struct against the size and field offsets the Windows SDK
+    headers give it on x64, and the interfaces through a WARP device (vtable slots, and the calls the Backend makes), so a wrong slot or layout fails here and not as a
+    crash in the Backend. Without d3d12.dll (not Windows) the WARP tests are inconclusive.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\Bindings.D3D12\DotNetGE.Bindings.D3D12.csproj" />
+  </ItemGroup>
+</Project>

@@ -167,6 +167,9 @@ public enum InputEventKind
 
     /// <summary>The platform answered a <see cref="PlatformCommandKind.PointerLock"/> command. <c>A</c> is 1 when the pointer is now locked and 0 when it is not.</summary>
     PointerLockChanged = 24,
+
+    /// <summary>The platform's preferred languages changed while the Game was running (ADR 0024). The Game reads the new list from the Platform Layer's info or ignores the event; a change of the Game's locale is always an explicit request.</summary>
+    LocaleChanged = 25,
 }
 
 /// <summary>The modifier keys held when a key event happened: the mask in <c>C</c> of <see cref="InputEventKind.KeyDown"/> and <see cref="InputEventKind.KeyUp"/>.</summary>

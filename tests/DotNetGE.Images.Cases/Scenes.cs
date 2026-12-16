@@ -40,17 +40,17 @@ internal class Scene
     public Rgba Background { get; }
 
     /// <summary>Renders the scene with the shader compiled from <see cref="Shader"/> by our Shader Compiler.</summary>
-    public virtual byte[] Render(ImageContext context) => Render(context, Shaders.Spirv(Shader));
+    public virtual byte[] Render(ImageContext context) => Render(context, Shaders.Module(Shader, context.Format));
 
-    /// <summary>Renders the scene with the given SPIR-V module (which must carry <c>vs</c> and <c>fs</c>) and returns tightly packed Rgba8 rows, the first row at the top.</summary>
+    /// <summary>Renders the scene with the given module, in the format of the context's Backend (which must carry <c>vs</c> and <c>fs</c>) and returns tightly packed Rgba8 rows, the first row at the top.</summary>
     public byte[] Render(ImageContext context, ReadOnlyMemory<byte> spirv) => Render(context, spirv, spirv);
 
     /// <summary>Renders the scene with a vertex module carrying <c>vs</c> and a fragment module carrying <c>fs</c>, as Tint emits them (one entry point per module).</summary>
     public byte[] Render(ImageContext context, ReadOnlyMemory<byte> vertexSpirv, ReadOnlyMemory<byte> fragmentSpirv)
     {
         var device = context.Device;
-        var vertexModule = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, vertexSpirv));
-        var fragmentModule = vertexSpirv.Equals(fragmentSpirv) ? vertexModule : device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.SpirV, fragmentSpirv));
+        var vertexModule = device.CreateShaderModule(new ShaderModuleDescriptor(context.Format, vertexSpirv));
+        var fragmentModule = vertexSpirv.Equals(fragmentSpirv) ? vertexModule : device.CreateShaderModule(new ShaderModuleDescriptor(context.Format, fragmentSpirv));
         var layout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([]));
         var pipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(vertexModule, "vs"))
         {
@@ -113,6 +113,12 @@ internal static class Scenes
     /// <summary>The 2D Renderer's sprite scene on a 128 by 64 target: see <see cref="SpriteScene"/>.</summary>
     public static readonly SpriteScene Sprites = new();
 
+    /// <summary>The 3D Renderer's PBR scene with a sun that casts no shadow, on a 160 by 120 target: see <see cref="PbrScene"/>.</summary>
+    public static readonly PbrScene Pbr = new("pbr", shadows: false);
+
+    /// <summary>The same scene with the sun's shadow.</summary>
+    public static readonly PbrScene PbrShadow = new("pbr-shadow", shadows: true);
+
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
     /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>
@@ -130,8 +136,11 @@ internal static class Scenes
     /// <summary>The 2D Renderer's lit scene on a 64 by 64 target: see <see cref="LitScene"/>.</summary>
     public static readonly LitScene Lit = new();
 
+    /// <summary>The retained GUI on a 160 by 96 target: see <see cref="GuiScene"/>.</summary>
+    public static readonly GuiScene Gui = new();
+
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, Pbr, PbrShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

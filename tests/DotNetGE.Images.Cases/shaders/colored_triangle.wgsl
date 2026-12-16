@@ -6,7 +6,10 @@ struct VertexOutput {
     @location(0) color : vec3<f32>,
 }
 
+// The fragment input names the position although it only reads the color: Direct3D 12 links a vertex output to a fragment input by register, the vertex stage puts the position in
+// the first register, and the DXIL backend (like dxc) packs a fragment input signature without the position from register 0, which no vertex output matches.
 struct FragmentInput {
+    @builtin(position) position : vec4<f32>,
     @location(0) color : vec3<f32>,
 }
 

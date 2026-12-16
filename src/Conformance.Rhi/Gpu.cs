@@ -56,11 +56,19 @@ internal static class Gpu
     /// <see cref="Magenta"/>. A WGSL Backend gets the same module in WGSL.
     /// </summary>
     public static ShaderModuleHandle Shader(Device device) =>
-        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, device.ShaderFormat == ShaderFormat.SpirV ? SpirvModules.Basic.ToArray() : System.Text.Encoding.UTF8.GetBytes(BasicWgsl)));
+        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, Code(device.ShaderFormat, SpirvModules.Basic, DxilModules.Basic, BasicWgsl)));
+
+    /// <summary>The module in the format a Backend consumes: SPIR-V and DXIL are precompiled, anything else gets the WGSL.</summary>
+    private static byte[] Code(ShaderFormat format, ReadOnlySpan<byte> spirv, ReadOnlySpan<byte> dxil, string wgsl) => format switch
+    {
+        ShaderFormat.SpirV => spirv.ToArray(),
+        ShaderFormat.Dxil => dxil.ToArray(),
+        _ => System.Text.Encoding.UTF8.GetBytes(wgsl),
+    };
 
     /// <summary>The compute module <c>Shaders/Compute.spvasm</c>: <c>main</c> computes <c>data[i] = data[i] * 2 + i</c> over a read-write storage buffer at group 0, binding 0, 8 invocations per workgroup.</summary>
     public static ShaderModuleHandle DoubleAndAddIndexShader(Device device) =>
-        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, device.ShaderFormat == ShaderFormat.SpirV ? SpirvModules.Compute.ToArray() : System.Text.Encoding.UTF8.GetBytes(ComputeWgsl)));
+        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, Code(device.ShaderFormat, SpirvModules.Compute, DxilModules.Compute, ComputeWgsl)));
 
     /// <summary>The color <c>Shader</c>'s <c>fs</c> writes, as Rgba8Unorm bytes.</summary>
     public static readonly byte[] Magenta = [255, 0, 255, 255];

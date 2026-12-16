@@ -10,13 +10,13 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 131
+      "expectedCount": 132
     },
     {
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 92
+      "expectedCount": 124
     },
     {
       "name": "Platform.Headless",
@@ -43,9 +43,14 @@
       "hardware": true
     },
     {
+      "name": "Rhi.D3D12",
+      "host": "tests/DotNetGE.Rhi.D3D12.Host",
+      "expectedCount": 72
+    },
+    {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 15,
+      "expectedCount": 47,
       "hardware": true
     },
     {
@@ -81,19 +86,31 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 34
+      "expectedCount": 60
     },
     {
       "name": "Renderer2D",
       "host": "tests/DotNetGE.Renderer2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer2D.Cases.Host.Wasm",
-      "expectedCount": 33
+      "expectedCount": 83
+    },
+    {
+      "name": "Renderer3D",
+      "host": "tests/DotNetGE.Renderer3D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
+      "expectedCount": 34
     },
     {
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
-      "expectedCount": 40
+      "expectedCount": 66
+    },
+    {
+      "name": "GuiRenderer",
+      "host": "tests/DotNetGE.Gui.Renderer.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Gui.Renderer.Cases.Host.Wasm",
+      "expectedCount": 24
     },
     {
       "name": "TextShaping",
@@ -105,7 +122,13 @@
       "name": "TextRendering",
       "host": "tests/DotNetGE.Text.Rendering.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Rendering.Cases.Host.Wasm",
-      "expectedCount": 36
+      "expectedCount": 46
+    },
+    {
+      "name": "TextLocalisation",
+      "host": "tests/DotNetGE.Text.Localisation.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Localisation.Cases.Host.Wasm",
+      "expectedCount": 50
     },
     {
       "name": "Audio",
@@ -157,7 +180,7 @@
       "name": "Input",
       "host": "tests/DotNetGE.Input.Cases.Host",
       "wasmHost": "tests/DotNetGE.Input.Cases.Host.Wasm",
-      "expectedCount": 73
+      "expectedCount": 74
     },
     {
       "name": "Scenes",

@@ -1,10 +1,14 @@
 # DotNetGE.Renderer3D
 
-The 3D Renderer.
+The 3D Renderer (ADR 0010, ADR 0011, ADR 0023): a forward PBR renderer for glTF models, written as an ordinary Render System on the Graphics foundation.
 
 - Layer: `src/` (runtime).
-- ADRs: 0010 (see `docs/adr/`).
-- Target: net11.0.
-- Skeleton only: the implementation arrives with its engine-v1-build ticket. Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
+- ADRs: 0010, 0011 (see `docs/adr/`), 0023 (glTF).
+- Target: net11.0. API tier: unstable (`[UnstableApi]`).
+- `MeshBatcher` (frustum and render-layer culling, opaque draws grouped by material, blended draws far to near), `MeshRenderer` (a depth pass for the first directional light's shadow, then one pass per camera in camera order, into a target the caller gives), `MeshSystems.Create` (the Render System that gathers `MeshInstance`s, cameras and lights from a World; Interpolated meshes are drawn between their last two Fixed Update positions).
+- `PbrShader` and `ShadowShader` are WGSL source: glTF's metallic-roughness model (Cook-Torrance, GGX), the four material textures, alpha mask and blend, double-sided; the ambient light, one directional light with a 3 by 3 filtered shadow map and up to eight point lights. Engine shaders ship precompiled (ADR 0009): a Game takes the SPIR-V or DXIL from its build, and the browser Backend takes the source (`Module()`).
+- Limits, from what the RHI does not have yet: no cull mode, depth bias or depth-write control, so the shader discards back faces and biases the shadow itself, and blended draws write depth; an alpha-masked mesh casts an opaque shadow; one shadow map per Frame, fitted to the bounding sphere of the casters; the occlusion texture and sampler wrap modes are ignored; no tone mapping, no instancing, no mirrored (negative-determinant) transforms.
+- Tests: `tests/DotNetGE.Renderer3D.Cases` (the batcher by value, the renderer by its recorded Command Stream on the null Backend) and, for pixels, the PBR scenes of `tests/DotNetGE.Images.Cases` (unshadowed and shadowed goldens on a software adapter).
+- Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
 
 Allowed references: `DotNetGE.Graphics`

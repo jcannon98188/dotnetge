@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable localisation suite of the text package (ADRs 0020, 0024): the CLDR 49 plural rule samples, decimal format test data and
+    MessageFormat 2 conformance suite are the Oracle, and the Cases run exactly on CoreCLR, NativeAOT and Mono WASM. The corpora are embedded from the
+    Oracle cache (eng/oracles/.cache, filled by `oracles fetch`) because AOT and WASM hosts have no file system to read them from. A corpus that is not
+    in the cache is skipped loudly on a developer machine and fails the Case in CI (see Corpus.cs).
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <OracleCache>$(RepoRoot)eng/oracles/.cache/</OracleCache>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
+    <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(OracleCache)cldr-plurals/plurals.xml" LogicalName="corpus/plurals.xml" Condition="Exists('$(OracleCache)cldr-plurals/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-ordinals/ordinals.xml" LogicalName="corpus/ordinals.xml" Condition="Exists('$(OracleCache)cldr-ordinals/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-decimal-tests/decimals.tsv" LogicalName="corpus/decimals.tsv" Condition="Exists('$(OracleCache)cldr-decimal-tests/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-decimal-tests-modern/decimals_modern_locales.tsv" LogicalName="corpus/decimals_modern_locales.tsv" Condition="Exists('$(OracleCache)cldr-decimal-tests-modern/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-syntax/syntax.json" LogicalName="corpus/syntax.json" Condition="Exists('$(OracleCache)cldr-mf2-syntax/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-syntax-errors/syntax-errors.json" LogicalName="corpus/syntax-errors.json" Condition="Exists('$(OracleCache)cldr-mf2-syntax-errors/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-data-model-errors/data-model-errors.json" LogicalName="corpus/data-model-errors.json" Condition="Exists('$(OracleCache)cldr-mf2-data-model-errors/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-fallback/fallback.json" LogicalName="corpus/fallback.json" Condition="Exists('$(OracleCache)cldr-mf2-fallback/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-pattern-selection/pattern-selection.json" LogicalName="corpus/pattern-selection.json" Condition="Exists('$(OracleCache)cldr-mf2-pattern-selection/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-number/number.json" LogicalName="corpus/number.json" Condition="Exists('$(OracleCache)cldr-mf2-number/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-integer/integer.json" LogicalName="corpus/integer.json" Condition="Exists('$(OracleCache)cldr-mf2-integer/.oracle.json')" />
+    <EmbeddedResource Include="$(OracleCache)cldr-mf2-string/string.json" LogicalName="corpus/string.json" Condition="Exists('$(OracleCache)cldr-mf2-string/.oracle.json')" />
+  </ItemGroup>
+</Project>

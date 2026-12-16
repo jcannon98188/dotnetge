@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using DotNetGE.Testing.Cases;
 
 namespace DotNetGE.Images.Cases;
@@ -75,7 +73,7 @@ public static class Goldens
     internal static string PathOf(Scene scene) => Path.Combine(ImageRepo.Project, "goldens", scene.Name + ".png");
 
     /// <summary>Asserts that <paramref name="pixels"/> matches the scene's golden within the scene's named tolerances; leaves the actual picture and a difference mask in <c>artifacts/images</c> when it does not.</summary>
-    internal static void AssertMatches(Scene scene, byte[] pixels, ImageContext context, ToleranceFile tolerances)
+    internal static void AssertMatches(Scene scene, byte[] pixels, ImageContext context, ToleranceFile tolerances, string tolerancePrefix = "")
     {
         var path = PathOf(scene);
         if (!File.Exists(path))
@@ -86,8 +84,8 @@ public static class Goldens
         var (width, height, golden) = Png.Decode(File.ReadAllBytes(path));
         Assert.True(width == scene.Width && height == scene.Height, $"{scene.Name}: the golden is {width} by {height} but the scene is {scene.Width} by {scene.Height}");
 
-        var channelTolerance = (int)tolerances[scene.Name + "-channel"];
-        var fractionTolerance = tolerances[scene.Name + "-edge-fraction"];
+        var channelTolerance = (int)tolerances[tolerancePrefix + scene.Name + "-channel"];
+        var fractionTolerance = tolerances[tolerancePrefix + scene.Name + "-edge-fraction"];
         var diff = ImageDiff.Compare(width, height, golden, pixels, channelTolerance);
         if (diff.Fraction > fractionTolerance)
         {
@@ -96,20 +94,20 @@ public static class Goldens
             File.WriteAllBytes(Path.Combine(ImageRepo.Artifacts, scene.Name + ".diff.png"), Png.Encode(width, height, ImageDiff.Mask(golden, pixels, channelTolerance)));
             Assert.Fail(
                 $"{scene.Name}: {diff.Differing} of {width * height} texels ({diff.Fraction:P2}) differ from the golden by more than {channelTolerance} per channel, " +
-                $"above the tolerance '{scene.Name}-edge-fraction' of {fractionTolerance:P2}; largest difference {diff.MaxDelta}, first at ({diff.FirstX}, {diff.FirstY}); adapter {context.Adapter.Name}. " +
+                $"above the tolerance '{tolerancePrefix}{scene.Name}-edge-fraction' of {fractionTolerance:P2}; largest difference {diff.MaxDelta}, first at ({diff.FirstX}, {diff.FirstY}); adapter {context.Adapter.Name}. " +
                 $"The actual picture and the difference are in {ImageRepo.Artifacts}.");
         }
     }
 
-    /// <summary>The <c>record-goldens</c> command: renders every scene (or only the named ones) on the chosen adapter and writes the goldens.</summary>
-    public static int Record(TextWriter output, IReadOnlyCollection<string>? only = null)
+    /// <summary>The <c>record-goldens</c> command: renders every scene on the chosen adapter, or only the scenes named, and writes the goldens.</summary>
+    public static int Record(TextWriter output, params string[] only)
     {
         using var context = ImageContext.Open();
         output.WriteLine($"Recording goldens on {context.Adapter.Name} ({context.Adapter.Kind}).");
         Directory.CreateDirectory(Path.GetDirectoryName(PathOf(Scenes.All[0]))!);
         foreach (var scene in Scenes.All)
         {
-            if (only is { Count: > 0 } && !only.Contains(scene.Name))
+            if (only.Length > 0 && Array.IndexOf(only, scene.Name) < 0)
             {
                 continue;
             }

@@ -1258,3 +1258,45 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Transforms.WorldTransform.Matrix -> System.Numerics.Matrix4x4
 [unstable] DotNetGE.Transforms.WorldTransform.Position.get -> System.Numerics.Vector3
 [unstable] DotNetGE.Transforms.WorldTransform.WorldTransform() -> void
+DotNetGE.Ecs.TextSpan.Image.get -> ulong
+DotNetGE.Ecs.TextSpan.Language.get -> ulong
+DotNetGE.Ecs.TextSpan.Link.get -> ulong
+DotNetGE.Ecs.TextSpan.SizeMultiplier.get -> float
+DotNetGE.Ecs.TextSpan.Style.get -> DotNetGE.Ecs.TextSpanStyle
+DotNetGE.Ecs.TextSpan.TagId(string) -> ulong
+DotNetGE.Ecs.TextSpan.TextSpan(int, int, uint, float, ushort, ulong, DotNetGE.Ecs.TextSpanStyle, float, ulong, ulong, ulong) -> void
+DotNetGE.Ecs.TextSpanStyle
+DotNetGE.Ecs.TextSpanStyle.Italic = 1 -> DotNetGE.Ecs.TextSpanStyle
+DotNetGE.Ecs.TextSpanStyle.None = 0 -> DotNetGE.Ecs.TextSpanStyle
+DotNetGE.Ecs.TextSpanStyle.Strikethrough = 4 -> DotNetGE.Ecs.TextSpanStyle
+DotNetGE.Ecs.TextSpanStyle.Underline = 2 -> DotNetGE.Ecs.TextSpanStyle
+DotNetGE.Localisation.GameLocalesAttribute
+DotNetGE.Localisation.GameLocalesAttribute.Default.get -> string?
+DotNetGE.Localisation.GameLocalesAttribute.Default.set -> void
+DotNetGE.Localisation.GameLocalesAttribute.GameLocalesAttribute(params string[]) -> void
+DotNetGE.Localisation.GameLocalesAttribute.Locales.get -> string[]
+DotNetGE.Localisation.StringKey
+DotNetGE.Localisation.StringKey.Equals(DotNetGE.Localisation.StringKey) -> bool
+DotNetGE.Localisation.StringKey.Equals(object?) -> bool
+DotNetGE.Localisation.StringKey.GetHashCode() -> int
+DotNetGE.Localisation.StringKey.Id.get -> ulong
+DotNetGE.Localisation.StringKey.IsNone.get -> bool
+DotNetGE.Localisation.StringKey.Key.get -> string
+DotNetGE.Localisation.StringKey.StringKey() -> void
+DotNetGE.Localisation.StringKey.StringKey(string, string) -> void
+DotNetGE.Localisation.StringKey.Table.get -> string
+DotNetGE.Localisation.StringKey.ToString() -> string
+DotNetGE.Localisation.StringKey.operator !=(DotNetGE.Localisation.StringKey, DotNetGE.Localisation.StringKey) -> bool
+DotNetGE.Localisation.StringKey.operator ==(DotNetGE.Localisation.StringKey, DotNetGE.Localisation.StringKey) -> bool
+[unstable] DotNetGE.Hosting.InputEventKind.LocaleChanged = 25 -> DotNetGE.Hosting.InputEventKind
+[unstable] DotNetGE.Hosting.PlatformInfo.PreferredLocales.get -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Hosting.PlatformInfo.PreferredLocales.init -> void
+[unstable] DotNetGE.Input.InputConsumption
+[unstable] DotNetGE.Input.InputConsumption.Consume(int) -> void
+[unstable] DotNetGE.Input.InputConsumption.Count.get -> int
+[unstable] DotNetGE.Input.InputConsumption.InputConsumption() -> void
+[unstable] DotNetGE.Input.InputConsumption.IsConsumed(int) -> bool
+[unstable] DotNetGE.Input.InputRouter
+[unstable] DotNetGE.Input.InputRouter.Invoke(in DotNetGE.Hosting.InputBatch, DotNetGE.Input.InputConsumption) -> void
+[unstable] DotNetGE.Input.InputService.GuiRouter.get -> DotNetGE.Input.InputRouter?
+[unstable] DotNetGE.Input.InputService.GuiRouter.set -> void

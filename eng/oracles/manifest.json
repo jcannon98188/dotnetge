@@ -359,6 +359,174 @@
           "file": "DerivedNormalizationProps.txt"
         }
       ]
+    },
+    {
+      "name": "cldr-plurals",
+      "tool": "CLDR plurals.xml (cardinal plural rules and their @integer and @decimal samples)",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/supplemental/plurals.xml",
+          "sha256": "69a30c57a621de9c52ec6ca95fe7bf9f06df6f8c13ca71a72e447b532c92cff7",
+          "file": "plurals.xml"
+        }
+      ]
+    },
+    {
+      "name": "cldr-ordinals",
+      "tool": "CLDR ordinals.xml (ordinal plural rules and their samples)",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/supplemental/ordinals.xml",
+          "sha256": "6c62fa2250f4f0150a3c7e24fc93c20ae6722f65bd26b49aaad799b40f8014b3",
+          "file": "ordinals.xml"
+        }
+      ]
+    },
+    {
+      "name": "cldr-decimal-tests",
+      "tool": "CLDR decimals.tsv (decimal format test data for selected locales)",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/decimal/decimals.tsv",
+          "sha256": "e19820ae98ea505e11b9fb385edd22cbe69275bdb837da92c03950a2f453e816",
+          "file": "decimals.tsv"
+        }
+      ]
+    },
+    {
+      "name": "cldr-decimal-tests-modern",
+      "tool": "CLDR decimals_modern_locales.tsv (decimal format test data for the other modern-coverage locales)",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/decimal/decimals_modern_locales.tsv",
+          "sha256": "1366950f5456a7057581d48ae2c55f5adf88e0e0b8cb63f30658a92132377402",
+          "file": "decimals_modern_locales.tsv"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-syntax",
+      "tool": "CLDR MessageFormat 2 test data: syntax.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/syntax.json",
+          "sha256": "4311db5ee6cfc307fa0505a7484ce7cf9e326dd770cc1c85772a35b3fdbdb810",
+          "file": "syntax.json"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-syntax-errors",
+      "tool": "CLDR MessageFormat 2 test data: syntax-errors.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/syntax-errors.json",
+          "sha256": "26a090b1eb1fdda98d578362c7a49184350a5f80fd919ad54a1735e00786909b",
+          "file": "syntax-errors.json"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-data-model-errors",
+      "tool": "CLDR MessageFormat 2 test data: data-model-errors.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/data-model-errors.json",
+          "sha256": "6b8d8527b5248af76bca3f61d7c58c3339c91b05555f2fc11727efc81b94e615",
+          "file": "data-model-errors.json"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-fallback",
+      "tool": "CLDR MessageFormat 2 test data: fallback.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/fallback.json",
+          "sha256": "9654322cdaed27660b53d91e7142795aa62ce2da87a99e7ce6a471549139c010",
+          "file": "fallback.json"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-pattern-selection",
+      "tool": "CLDR MessageFormat 2 test data: pattern-selection.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/pattern-selection.json",
+          "sha256": "510a7e054f7d86eee645877bbfe8739bcd7ccabfa4290c8fbd93d64e3a89dadc",
+          "file": "pattern-selection.json"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-number",
+      "tool": "CLDR MessageFormat 2 test data: functions/number.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/functions/number.json",
+          "sha256": "13fe17281e72a65d0cee73f923077db3d9d2c513cf7b0f2258f657d09b57cc9e",
+          "file": "number.json"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-integer",
+      "tool": "CLDR MessageFormat 2 test data: functions/integer.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/functions/integer.json",
+          "sha256": "bc6f05c8df8252e656cff58f70bdc976fd813f306ab063aac87c474c6f8b58c1",
+          "file": "integer.json"
+        }
+      ]
+    },
+    {
+      "name": "cldr-mf2-string",
+      "tool": "CLDR MessageFormat 2 test data: functions/string.json",
+      "kind": "corpus",
+      "version": "CLDR 49 (release-49)",
+      "artifacts": [
+        {
+          "platform": "any",
+          "source": "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/testData/messageFormat/tests/functions/string.json",
+          "sha256": "a5d9bedd56a0a5b5de1a90487a21c82f0b8dfe11f18455f9e745b24b0fed800f",
+          "file": "string.json"
+        }
+      ]
     }
   ]
 }

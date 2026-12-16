@@ -113,7 +113,8 @@ internal static class TiledNodeReader
     /// <summary>Reads a <c>.tmj</c> or <c>.tsj</c> text. <paramref name="what"/> starts the message of a syntax error, such as <c>The tiled map</c>.</summary>
     public static TiledNode ReadJson(string text, string what, string rootKind)
     {
-        var value = MiniJson.Parse(text, what, message => new TiledMapException(message));
+        // The JSON reader writes "The <what> is not valid JSON ...", so it is given the words after "The".
+        var value = MiniJson.Parse(text, what.StartsWith("The ", StringComparison.Ordinal) ? what.Substring(4) : what, message => new TiledMapException(message));
         if (value is not Dictionary<string, object?> root)
         {
             throw new TiledMapException(what + " is not a JSON object.");

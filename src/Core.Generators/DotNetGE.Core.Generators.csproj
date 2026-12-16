@@ -16,5 +16,8 @@
   <!-- The Asset catalog generator computes Asset Ids with the runtime's own rules: the file is linked as an internal type and avoids APIs newer than netstandard2.0. -->
   <ItemGroup>
     <Compile Include="..\Core\Assets\AssetIdentity.cs" Link="Shared\AssetIdentity.cs" />
+    <!-- The String catalog generator reads String Tables and computes key ids with the runtime's own rules, the same way. -->
+    <Compile Include="..\Core\Localisation\StringIdentity.cs" Link="Shared\StringIdentity.cs" />
+    <Compile Include="..\Core\Localisation\StringsFile.cs" Link="Shared\StringsFile.cs" />
   </ItemGroup>
 </Project>
