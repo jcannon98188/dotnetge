@@ -36,6 +36,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\samples\CrateDash\CrateDash.Game\CrateDash.Game.csproj" />
+    <ProjectReference Include="..\..\samples\CrateDash\CrateDash.Presentation\CrateDash.Presentation.csproj" />
     <ProjectReference Include="..\DotNetGE.CrateDash.Cases\DotNetGE.CrateDash.Cases.csproj" />
     <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
     <ProjectReference Include="..\DotNetGE.Particles.Cases\DotNetGE.Particles.Cases.csproj" />

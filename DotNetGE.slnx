@@ -62,6 +62,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/CrateDash/CrateDash.Game/CrateDash.Game.csproj" />
+    <Project Path="samples/CrateDash/CrateDash.Presentation/CrateDash.Presentation.csproj" />
     <Project Path="samples/CrateDash/CrateDash.Launcher.Windows/CrateDash.Launcher.Windows.csproj" />
     <Project Path="samples/CrateDash/CrateDash.Launcher.Linux/CrateDash.Launcher.Linux.csproj" />
     <Project Path="samples/CrateDash/CrateDash.Server/CrateDash.Server.csproj" />

@@ -169,6 +169,7 @@
     "DotNetGE.Text.Shaping.Cases.Host": { "projects": ["DotNetGE.Testing.Cases", "DotNetGE.Text.Shaping.Cases"], "packages": [] },
     "DotNetGE.Text.Shaping.Cases.Host.Wasm": { "projects": ["DotNetGE.Testing.Cases", "DotNetGE.Text.Shaping.Cases"], "packages": [] },
     "CrateDash.Game": { "projects": ["DotNetGE.Audio", "DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Gui", "DotNetGE.Net", "DotNetGE.Physics2D"], "packages": [] },
+    "CrateDash.Presentation": { "projects": ["CrateDash.Game", "DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.EngineShaders", "DotNetGE.Graphics", "DotNetGE.Gui", "DotNetGE.Gui.Renderer", "DotNetGE.Particles", "DotNetGE.Platform.Headless", "DotNetGE.Renderer2D", "DotNetGE.Rhi"], "packages": [] },
     "CrateDash.Launcher.Browser": { "projects": ["CrateDash.Game", "DotNetGE.Platform.Browser"], "packages": [] },
     "CrateDash.Launcher.Linux": { "projects": ["CrateDash.Game", "DotNetGE.Platform.Desktop"], "packages": [] },
     "CrateDash.Launcher.Windows": { "projects": ["CrateDash.Game", "DotNetGE.Platform.Desktop"], "packages": [] },

@@ -25,6 +25,12 @@ public sealed class CrateDashOptions
     /// <summary>Where sound goes. Null means the Game makes no sound (the cues are still counted).</summary>
     public IAudioBackend? AudioBackend { get; set; }
 
+    /// <summary>
+    /// Systems that run beside the host's own, which is how a Launcher that has a screen adds what draws the Game (engine-v1-build/59): a Render System over the Graphics Service. The Game has no picture
+    /// of its own and nothing in the rules reads these, so a Game without them (a Server, a Recording replay) is the same Game.
+    /// </summary>
+    public IReadOnlyList<SystemDescriptor>? ExtraSystems { get; set; }
+
     /// <summary>The Server whose Clients drive the Hero and are told the world; the host brings its Systems and attaches it. Null for a Game that is not a Server.</summary>
     public NetworkServer? Server { get; set; }
 }
@@ -87,6 +93,11 @@ public sealed class CrateDashHost : IDisposable
             new("CrateDash.Host.Cues", Phase.Update, (world, _) => PlayCues(world), isExclusive: true),
         };
         systems.AddRange(Gui.Systems());
+        if (_options.ExtraSystems is { } extra)
+        {
+            systems.AddRange(extra);
+        }
+
         if (_options.Server is { } server)
         {
             systems.AddRange(server.Systems);

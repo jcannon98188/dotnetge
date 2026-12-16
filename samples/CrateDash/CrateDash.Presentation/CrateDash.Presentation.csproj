@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    What puts Crate Dash on a screen (engine-v1-build/59), shared by every Launcher that draws it: the Game's three images baked into a pixel-art atlas by the Content Build at start (so there is no content
+    folder to ship), the burst of Particles a collected crate makes, and the Presenter that draws the Game's World, the Particles and the HUD into a Graphics Service's backbuffer with the engine's own 2D, Particle
+    and GUI Renderers. It links no Platform Layer and no Backend: the Launcher makes the Device and the Graphics Service, so the same code runs over Vulkan, Direct3D 12 and WebGPU. The Game module stays
+    free of all of it.
+  -->
+  <PropertyGroup>
+    <AssemblyName>CrateDash.Presentation</AssemblyName>
+    <RootNamespace>CrateDash.Presentation</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CrateDash.Game\CrateDash.Game.csproj" />
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\EngineShaders\DotNetGE.EngineShaders.csproj" />
+    <ProjectReference Include="..\..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\..\src\Particles\DotNetGE.Particles.csproj" />
+    <ProjectReference Include="..\..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
+  </ItemGroup>
+</Project>

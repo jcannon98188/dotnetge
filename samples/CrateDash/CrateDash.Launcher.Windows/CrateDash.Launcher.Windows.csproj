@@ -15,8 +15,14 @@
     <Sdl3Mode>Copy</Sdl3Mode>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
     <ProjectReference Include="..\CrateDash.Game\CrateDash.Game.csproj" />
+    <ProjectReference Include="..\CrateDash.Presentation\CrateDash.Presentation.csproj" />
   </ItemGroup>
   <Import Project="$(RepoRoot)eng/Sdl3Native.targets" />
 </Project>

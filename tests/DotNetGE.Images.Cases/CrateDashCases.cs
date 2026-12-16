@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CrateDash;
+using DotNetGE.Rhi;
 using DotNetGE.Testing.Cases;
 
 namespace DotNetGE.Images.Cases;
@@ -242,6 +243,81 @@ public static class CrateDashCases
         Assert.True(inked >= 40, "crate-dash: the word 'Restart' lights at least 40 texels of its button but lights " + inked);
         Assert.True(brightest >= 240 && brightest <= 253, "crate-dash: the brightest texel of the label is " + brightest + ", but the ink is 246 and a stem of a glyph is covered through");
         Assert.True(Math.Abs(((leftmost + rightmost) / 2) - 50) <= 3, "crate-dash: the label is centred in the 100 wide button: it spans " + leftmost + " to " + rightmost);
+    }
+
+    /// <summary>
+    /// The sparks (engine-v1-build/59): the Hero collected a crate eleven Frames before the moment, so a burst of gold sparks is in the air round where the Hero was, over the world and under the HUD; sixty Frames
+    /// on there are none left. A spark is a gold the art does not use (a red channel of 240 or more with a green of 225 or more; the face is
+    /// 250, 214, 170 and the brightest plank 214, 150, 64), so the count of them is the sparks that are on the screen, wherever the rasterizer put their edges.
+    /// </summary>
+    [Case(ImageCapabilities.Vulkan)]
+    public static void A_collected_crate_throws_gold_sparks_that_are_gone_when_they_have_died()
+    {
+        using var context = ImageContext.Open();
+        var scene = Scenes.CrateDash;
+        using var moment = scene.Play();
+        var pixels = scene.Render(context, moment);
+        Assert.True(moment.Effects.ActiveBursts == 1, "crate-dash: a burst is in the air at Frame " + CrateDashScene.Tick + ": " + moment.Effects.ActiveBursts);
+
+        var hero = moment.HeroVisual;
+        var near = CountSparks(pixels, scene, ColumnOf(hero.X) - 80, RowOf(hero.Y) - 100, 160, 140);
+        Assert.True(near >= 12, "crate-dash: a burst's sparks light at least a dozen texels round the Hero but light " + near);
+
+        // The bot collects nothing between Frames 247 and 352 (and clicks restart at 300), so a moment 60 Frames on has no burst alive and nothing gold in the arena.
+        using var later = scene.Play(CrateDashScene.Tick + 60);
+        Assert.True(later.Effects.ActiveBursts == 0, "crate-dash: the burst is over 60 Frames later: " + later.Effects.ActiveBursts);
+        var afterwards = CountSparks(scene.Render(context, later), scene, 0, Hud, scene.Width, scene.Height - Hud);
+        Assert.True(afterwards == 0, "crate-dash: no sparks are left 60 Frames after the burst, but " + afterwards + " texels are gold");
+    }
+
+    /// <summary>
+    /// The surface a window presents to is a UNORM format that stores what the shaders write as it is (every Backend's <c>Bgra8Unorm</c>), not the sRGB target of the golden. The picture drawn for it has the colours the
+    /// golden has: the art's exact colours, the sky, the HUD's Theme and the sparks are the same texels (within the probe tolerance), where drawn for an sRGB target as it was they would come out dark (the first
+    /// version of the window showed a sky of 13, 51, 127).
+    /// </summary>
+    [Case(ImageCapabilities.Vulkan)]
+    public static void A_target_that_does_not_encode_gets_the_same_colours_as_the_sRGB_one()
+    {
+        using var context = ImageContext.Open();
+        var scene = Scenes.CrateDash;
+        using var moment = scene.Play(CrateDashScene.Tick, encodedColors: true);
+        var pixels = scene.Render(context, moment, TextureFormat.Rgba8Unorm);
+        var tolerance = ImageTolerances.Load()["crate-dash-probe"];
+        var hero = moment.HeroVisual;
+        var left = ColumnOf(hero.X) - 8;
+        var top = RowOf(hero.Y) - 10;
+
+        Probe.Near(pixels, scene, 430, 20, Sky, tolerance, "the sky");
+        Probe.Near(pixels, scene, 105, 265, Brick, tolerance, "a ground tile's brick");
+        Probe.Near(pixels, scene, 100, 262, Mortar, tolerance, "the mortar");
+        Probe.Near(pixels, scene, left + 8, top + 2, Cap, tolerance, "the Hero's cap");
+        Probe.Near(pixels, scene, left + 8, top + 8, Face, tolerance, "the Hero's face");
+        Probe.Near(pixels, scene, left + 4, top + 7, Eye, tolerance, "the Hero's eye");
+        Probe.Near(pixels, scene, left + 2, top + 13, Body, tolerance, "the Hero's body");
+        Probe.Near(pixels, scene, left + 7, top + 17, Gap, tolerance, "the gap between the Hero's legs");
+        Probe.Near(pixels, scene, 5, 5, Raised, tolerance, "the restart button's background");
+        Probe.Near(pixels, scene, 0, 20, Edge, tolerance, "the restart button's edge");
+        var scoreEnd = 101 + (158.0 * moment.Hero.Collected / CrateDashHost.ScoreBarMaximum);
+        Probe.Near(pixels, scene, (int)Math.Floor(scoreEnd) - 3, 20, Accent, tolerance, "the score's fill");
+        Assert.True(CountSparks(pixels, scene, ColumnOf(hero.X) - 80, RowOf(hero.Y) - 100, 160, 140) >= 12, "crate-dash: the sparks are the same gold");
+    }
+
+    private static int CountSparks(byte[] pixels, Scene scene, int left, int top, int width, int height)
+    {
+        var count = 0;
+        for (var y = Math.Max(top, Hud); y < Math.Min(top + height, scene.Height); y++)
+        {
+            for (var x = Math.Max(left, 0); x < Math.Min(left + width, scene.Width); x++)
+            {
+                var texel = Probe.At(pixels, scene, x, y);
+                if (texel.R >= 240 && texel.G >= 225 && texel.B <= 230)
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
     }
 
     private static int ColumnOf(float x) => CrateDashScene.ColumnOf(x);
