@@ -40,6 +40,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Physics2D](tickets/39-physics2d.md): Physics2D landed as a Box2D port; 109 Cases on CoreCLR; recordings not drift-checked, AOT/WASM unverified.
 - [Input Service](tickets/14-input-service.md): Input Service landed; 73 Cases, deterministic Actions from Recordings; real gamepad/touch emission from platform layers not yet wired.
 - [SPIR-V backend, variants and generated layouts](tickets/18-spir-v-backend-variants-and-generated-layouts.md): SPIR-V backend, Variant selection and generated layouts landed; spirv-val validated; MSBuild embedding task and CI spirv-val install outstanding.
+- [Transport, loopback and replication](tickets/48-transport-loopback-and-replication.md): Loopback Transport and replication; Net 27/27 and loopback conformance 15/15 on all three lanes; prediction and later layers deferred.
 
 ## Not yet specified
 
