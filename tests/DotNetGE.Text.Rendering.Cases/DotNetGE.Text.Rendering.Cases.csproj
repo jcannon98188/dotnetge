@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable text rendering suite (ADRs 0015, 0020): the glyph rasteriser and the MTSDF generator against the Recorded Oracle Output of
+    FreeType, the Glyph Atlas and the cached layout Service against reference models. It runs exactly on CoreCLR, NativeAOT and Mono WASM, so the
+    fonts (hash-pinned OFL corpora fetched into eng/oracles/.cache by `oracles fetch`), the FreeType recording and the tolerance file are embedded:
+    a NativeAOT or WASM host has no repo to read from. The `record-freetype` command of the Host (RecordCommand.cs) is the only code that loads the
+    live FreeType; the Cases never do.
+  -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OracleCache>$(RepoRoot)eng/oracles/.cache/</OracleCache>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\recordings\freetype\*.txt" LogicalName="freetype/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="tolerances.json" LogicalName="tolerances.json" />
+  </ItemGroup>
+  <!-- The fonts. Each is embedded as fonts/<name> when it has been fetched; a missing font skips its Cases, and CI refuses to build without them. -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(OracleCache)font-gentium-plus-regular/GentiumPlus-Regular.ttf" LogicalName="fonts/gentium-plus-regular" Condition="Exists('$(OracleCache)font-gentium-plus-regular/GentiumPlus-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-lato-regular/Lato-Regular.ttf" LogicalName="fonts/lato-regular" Condition="Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')" />
+    <EmbeddedResource Include="$(OracleCache)font-source-sans-3-regular/SourceSans3-Regular.otf" LogicalName="fonts/source-sans-3-regular" Condition="Exists('$(OracleCache)font-source-sans-3-regular/SourceSans3-Regular.otf')" />
+    <EmbeddedResource Include="$(OracleCache)font-spectral-regular/Spectral-Regular.ttf" LogicalName="fonts/spectral-regular" Condition="Exists('$(OracleCache)font-spectral-regular/Spectral-Regular.ttf')" />
+  </ItemGroup>
+  <Target Name="RequireRenderingFonts" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true' and !Exists('$(OracleCache)font-lato-regular/Lato-Regular.ttf')">
+    <Error Text="The rendering fonts are not in the Oracle cache. Fetch them first: dotnet run --project eng/Build -- oracles fetch (CI runs it before the build)." />
+  </Target>
+</Project>
