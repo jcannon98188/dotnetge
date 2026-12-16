@@ -28,7 +28,7 @@ Every lane runs the repo checks first (the `check` lane), so a dependency or REA
 | `hardware` | The Hardware Lane: runs the suites marked `hardware` in `eng/case-counts.json` on a real GPU and fails if a host used a software adapter. |
 | `nightly` | Fresh random seeds on every Case suite on CoreCLR, then the Oracle drift check. Never a merge gate. |
 | `benchmarks` | Wall-clock benchmarks in Release; with `--history` it compares each scene with the median of stored history and fails on a regression. |
-| `ci` | The Merge Gate lane: fetch the pinned Oracles, test, cases, the browser lane, the sample game, a dry-run release, then the Platform Layer sample. |
+| `ci` | The Merge Gate lane: the tolerance gate (`oracles check-tolerances` against the base), fetch the pinned Oracles, test, cases, the browser lane, the sample game, a dry-run release, then the Platform Layer sample. |
 
 Other commands: `build convert-cases <ndjson>` turns a Case run's NDJSON into TRX or JUnit, and `build oracles fetch|record|drift|check-tolerances` manages Oracles. `--case <name>` reruns one Case, and `--seed <n>` forces a random Case's seed (a failing random Case prints the one-line rerun).
 
@@ -43,7 +43,7 @@ All of these are enforced by `eng/Build` (`RepoChecks.cs` and its neighbours). T
 | DNGE0001 to DNGE0004 | Every project is in the allow-list, references only what it lists (projects and packages), and the graph has no cycles. |
 | DNGE0005, DNGE0006 | Every project has a README with an `Allowed references:` line that matches the allow-list. |
 | DNGE0007, DNGE0008 | No iOS or Android; `AssemblyLoadContext` only in the dev launcher. |
-| DNGE0020 to DNGE0025 | Oracle manifest and Recorded Oracle Output hashes, Recording hygiene, a size budget, Git LFS rules, tolerance changes, and a 256 KiB limit on the game Recording corpus. |
+| DNGE0020 to DNGE0026 | Oracle manifest and Recorded Oracle Output hashes, Recording hygiene, a size budget, Git LFS rules, tolerance changes, a 256 KiB limit on the game Recording corpus, and a tolerance gate that finds no base to compare with (the build fails in CI rather than skip). |
 | DNGE0101 | A banned-API exemption needs a recorded reason. |
 | DNGE0201 to DNGE0204 | The Change Fragment gate. |
 | DNGE0301 to DNGE0303 | The public-API tier analyzer. |

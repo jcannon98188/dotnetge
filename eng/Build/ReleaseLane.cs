@@ -124,7 +124,7 @@ public static class ReleaseLane
             packArguments.Add("-p:DotNetGERequireNatives=true");
         }
 
-        if (Dotnet(repo, output, packArguments.ToArray()) != 0)
+        if (Proc.Dotnet(repo, output, packArguments.ToArray()) != 0)
         {
             return 1;
         }
@@ -180,7 +180,7 @@ public static class ReleaseLane
                 arguments.AddRange(["--api-key", getenv("NUGET_API_KEY")!]);
             }
 
-            if (Dotnet(repo, output, arguments.ToArray()) != 0)
+            if (Proc.Dotnet(repo, output, arguments.ToArray()) != 0)
             {
                 return 1;
             }
@@ -235,22 +235,5 @@ public static class ReleaseLane
         }
 
         return fragments;
-    }
-
-    private static int Dotnet(string workingDirectory, TextWriter output, params string[] arguments)
-    {
-        // Never echo the API key.
-        var shown = arguments.Select((a, i) => i > 0 && arguments[i - 1] == "--api-key" ? "***" : a);
-        output.WriteLine("> dotnet " + string.Join(' ', shown));
-        output.Flush();
-        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = workingDirectory, UseShellExecute = false };
-        foreach (var a in arguments)
-        {
-            psi.ArgumentList.Add(a);
-        }
-
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start dotnet.");
-        process.WaitForExit();
-        return process.ExitCode;
     }
 }

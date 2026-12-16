@@ -99,6 +99,92 @@ public sealed class ToleranceRuleTests
         StringAssert.Contains(output.ToString(), "DNGE0024");
     }
 
+    private static FakeRepo CommittedRepo(string branch = "main")
+    {
+        var repo = new FakeRepo();
+        Git(repo, "init", "-q", "-b", branch);
+        repo.Write(File1, Doc(0.001));
+        repo.WriteAllowList("""{ "projects": {} }""");
+        repo.Write("Directory.Build.props", "<Project><PropertyGroup><EngineVersion>0.1.0</EngineVersion></PropertyGroup></Project>");
+        Git(repo, "add", "-A");
+        Git(repo, "-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-q", "-m", "base");
+        return repo;
+    }
+
+    [TestMethod]
+    public void The_gate_fails_a_loosened_tolerance_against_an_explicit_base()
+    {
+        using var repo = CommittedRepo();
+        repo.Write(File1, Doc(0.05));
+        var output = new StringWriter();
+
+        var exit = ToleranceRules.Gate(repo.Root, "main", inCi: false, output);
+
+        Assert.AreEqual(1, exit, output.ToString());
+        StringAssert.Contains(output.ToString(), "DNGE0024");
+    }
+
+    [TestMethod]
+    public void The_gate_without_a_base_compares_with_main_when_it_exists()
+    {
+        using var repo = CommittedRepo();
+        repo.Write(File1, Doc(0.05));
+        var output = new StringWriter();
+
+        var exit = ToleranceRules.Gate(repo.Root, null, inCi: false, output);
+
+        Assert.AreEqual(1, exit, output.ToString());
+        StringAssert.Contains(output.ToString(), "DNGE0024");
+    }
+
+    [TestMethod]
+    public void The_gate_passes_a_tightened_tolerance()
+    {
+        using var repo = CommittedRepo();
+        repo.Write(File1, Doc(0.0005));
+        var output = new StringWriter();
+
+        Assert.AreEqual(0, ToleranceRules.Gate(repo.Root, null, inCi: true, output), output.ToString());
+    }
+
+    [TestMethod]
+    public void The_gate_with_no_base_to_compare_is_a_loud_skip_outside_CI_and_a_failure_in_CI()
+    {
+        using var repo = new FakeRepo();
+        repo.Write(File1, Doc(0.05));
+
+        var local = new StringWriter();
+        Assert.AreEqual(0, ToleranceRules.Gate(repo.Root, null, inCi: false, local), local.ToString());
+        StringAssert.Contains(local.ToString(), "SKIPPED");
+
+        var ci = new StringWriter();
+        Assert.AreEqual(1, ToleranceRules.Gate(repo.Root, null, inCi: true, ci), ci.ToString());
+        StringAssert.Contains(ci.ToString(), "DNGE0026");
+    }
+
+    [TestMethod]
+    public void A_base_that_was_asked_for_and_cannot_be_found_fails_the_gate_even_outside_CI()
+    {
+        using var repo = CommittedRepo();
+        var output = new StringWriter();
+
+        Assert.AreEqual(1, ToleranceRules.Gate(repo.Root, "origin/nonexistent", inCi: false, output), output.ToString());
+        StringAssert.Contains(output.ToString(), "DNGE0026");
+    }
+
+    [TestMethod]
+    public void The_ci_lane_runs_the_tolerance_gate_before_it_builds_anything()
+    {
+        using var repo = CommittedRepo();
+        repo.Write(File1, Doc(0.05));
+        var output = new StringWriter();
+
+        var exit = BuildProgram.Run(["ci", "--repo", repo.Root, "--base", "main"], output);
+
+        Assert.AreEqual(1, exit, output.ToString());
+        StringAssert.Contains(output.ToString(), "DNGE0024");
+    }
+
     private static void Git(FakeRepo repo, params string[] args)
     {
         var psi = new ProcessStartInfo("git") { WorkingDirectory = repo.Root, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };

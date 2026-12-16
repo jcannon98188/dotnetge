@@ -11,7 +11,7 @@ namespace DotNetGE.Build;
 /// </summary>
 public sealed record BrowserRun(string? Placement, long LinearMemoryBytes, List<string> Problems)
 {
-    public static BrowserRun Parse(string ndjson)
+    public static BrowserRun Parse(string ndjson, int expectedCases)
     {
         var problems = new List<string>();
         string? placement = null;
@@ -19,6 +19,8 @@ public sealed record BrowserRun(string? Placement, long LinearMemoryBytes, List<
         var finished = false;
         var ok = false;
         var passed = 0;
+        var failedCases = 0;
+        var skipped = 0;
         foreach (var line in ndjson.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             JsonDocument doc;
@@ -43,10 +45,12 @@ public sealed record BrowserRun(string? Placement, long LinearMemoryBytes, List<
                 {
                     case "case" when root.TryGetProperty("outcome", out var outcome) && outcome.GetString() == "failed":
                         var message = root.TryGetProperty("message", out var m) ? m.GetString() : "no message";
+                        failedCases++;
                         problems.Add($"Case failed: {root.GetProperty("name").GetString()}: {message}");
                         break;
                     case "case" when root.TryGetProperty("outcome", out var skippedOutcome) && skippedOutcome.GetString() == "skipped":
                         // A Case that skips proves nothing: in this lane the browser is there to be run against, so a skip is a failure (ADR 0020).
+                        skipped++;
                         problems.Add($"Case skipped: {root.GetProperty("name").GetString()}");
                         break;
                     case "case" when root.TryGetProperty("outcome", out var passedOutcome) && passedOutcome.GetString() == "passed":
@@ -74,6 +78,12 @@ public sealed record BrowserRun(string? Placement, long LinearMemoryBytes, List<
         else if (!ok && problems.Count == 0)
         {
             problems.Add("the run is not ok");
+        }
+
+        // The run must have executed exactly the Cases eng/case-counts.json declares for this Launcher: a driver that registers fewer (or none) and reports ok proves nothing (ADR 0027).
+        if (passed + failedCases != expectedCases)
+        {
+            problems.Add($"expected {expectedCases} Cases but the run executed {passed + failedCases} ({skipped} skipped)");
         }
 
         if (memory <= 0)

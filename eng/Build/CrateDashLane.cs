@@ -29,7 +29,7 @@ public static partial class CrateDashLane
     /// <summary>The Hero's round clock the Launcher must have reached after <see cref="LauncherFrames"/> Frames: the rules and the physics ran, not just the loop.</summary>
     public const int MinimumRoundTick = 30;
 
-    private static string BrowserProject => SampleDirectory + "/CrateDash.Launcher.Browser";
+    public static string BrowserProject => SampleDirectory + "/CrateDash.Launcher.Browser";
 
     [GeneratedRegex(@"^crate-dash: ran (\d+) Frames, round tick (\d+), (\d+) Entities\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
     private static partial Regex LauncherLine();
@@ -179,13 +179,13 @@ public static partial class CrateDashLane
         var serverDirectory = Path.Combine(work, rid, "server");
 
         output.WriteLine($"-- {rid}: NativeAOT publish of the desktop Launcher and the Server");
-        if (BuildProgram.Dotnet(repo, output, PublishArguments(DesktopProject(rid), rid, launcherDirectory)) != 0)
+        if (Proc.Dotnet(repo, output, PublishArguments(DesktopProject(rid), rid, launcherDirectory)) != 0)
         {
             failures.Add($"error DNGE0430: The NativeAOT publish of the {rid} desktop Launcher failed.");
             return;
         }
 
-        if (BuildProgram.Dotnet(repo, output, PublishArguments(ServerProject, rid, serverDirectory)) != 0)
+        if (Proc.Dotnet(repo, output, PublishArguments(ServerProject, rid, serverDirectory)) != 0)
         {
             failures.Add($"error DNGE0430: The NativeAOT publish of the {rid} Server failed.");
             return;
@@ -202,7 +202,7 @@ public static partial class CrateDashLane
         }
         else
         {
-            var (exit, stdout) = BrowserLane.Capture(repo, executable, ["--driver", "dummy", "--frames", LauncherFrames.ToString(CultureInfo.InvariantCulture)], output);
+            var (exit, stdout) = Proc.Capture(repo, executable, ["--driver", "dummy", "--frames", LauncherFrames.ToString(CultureInfo.InvariantCulture)], output);
             output.Write(stdout);
             if (exit != 0)
             {
@@ -218,7 +218,7 @@ public static partial class CrateDashLane
         {
             var port = FreePort(udp).ToString(CultureInfo.InvariantCulture);
             var transport = udp ? "udp" : "websocket";
-            var (exit, stdout) = BrowserLane.Capture(repo, server, ["--self-test", "--transport", transport, "--address", $"{scheme}://127.0.0.1:{port}{suffix}"], output);
+            var (exit, stdout) = Proc.Capture(repo, server, ["--self-test", "--transport", transport, "--address", $"{scheme}://127.0.0.1:{port}{suffix}"], output);
             output.Write(stdout);
             if (exit != 0)
             {
@@ -236,12 +236,14 @@ public static partial class CrateDashLane
     private static void Browser(string repo, string work, string archives, string version, bool inCi, TextWriter output, List<string> failures)
     {
         BrowserBudget budget;
+        int expectedCases;
         try
         {
             // The Crate Dash browser Launcher carries the same Renderers, shaders, Content Build and audio engine as the Canvas Launcher, so it takes the Canvas bundle ceiling.
             budget = BrowserBudget.Load(repo).ForCanvas();
+            expectedCases = CasesLane.BrowserExpectedCount(repo, BrowserProject);
         }
-        catch (Exception e) when (e is FormatException or IOException)
+        catch (Exception e) when (e is FormatException or IOException or System.Text.Json.JsonException)
         {
             output.WriteLine("error DNGE0412: " + e.Message);
             failures.Add("error DNGE0412: " + e.Message);
@@ -250,7 +252,7 @@ public static partial class CrateDashLane
 
         var publish = Path.Combine(work, "browser", "publish");
         output.WriteLine("-- browser: Mono AOT publish of the browser Launcher, run in headless Chromium");
-        var (publishExit, publishOutput) = BrowserLane.Capture(repo, "dotnet", ["publish", BrowserProject, "-c", "Release", "-o", publish, "-nologo"], output);
+        var (publishExit, publishOutput) = Proc.Capture(repo, "dotnet", ["publish", BrowserProject, "-c", "Release", "-o", publish, "-nologo"], output, echoStdout: true);
         if (publishExit != 0)
         {
             if (BrowserLane.IsMissingWorkload(publishOutput))
@@ -268,7 +270,7 @@ public static partial class CrateDashLane
         output.WriteLine($"   published bundle: {bundle} bytes (budget {budget.MaxBundleBytes})");
         foreach (var placement in new[] { "worker", "same-thread" })
         {
-            var (exit, stdout) = BrowserLane.Capture(repo, "node", [Path.Combine(repo, BrowserProject.Replace('/', Path.DirectorySeparatorChar), "main.mjs"), wwwroot, "--placement", placement], output);
+            var (exit, stdout) = Proc.Capture(repo, "node", [Path.Combine(repo, BrowserProject.Replace('/', Path.DirectorySeparatorChar), "main.mjs"), wwwroot, "--placement", placement], output);
             File.WriteAllText(Path.Combine(work, $"CrateDash.Launcher.Browser.{placement}.ndjson"), stdout);
             if (exit == 2)
             {
@@ -276,16 +278,11 @@ public static partial class CrateDashLane
                 return;
             }
 
-            var run = BrowserRun.Parse(stdout);
-            failures.AddRange(run.Problems.Select(p => $"{placement} placement: {p}"));
+            var run = BrowserRun.Parse(stdout, expectedCases);
+            failures.AddRange(BrowserLane.PlacementFailures($"{placement} placement", run, budget, placement == "worker" ? bundle : null));
             if (exit != 0)
             {
                 failures.Add($"error DNGE0434: The browser run in the {placement} placement exited with code {exit}.");
-            }
-
-            if (placement == "worker")
-            {
-                failures.AddRange(budget.Check(bundle, run.LinearMemoryBytes).Select(d => d.ToString()));
             }
 
             output.WriteLine($"   {placement} placement: linear memory {run.LinearMemoryBytes} bytes (budget {budget.MaxLinearMemoryBytes})");

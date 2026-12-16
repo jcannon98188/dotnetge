@@ -83,6 +83,16 @@ public sealed class BrowserBudgetTests
     }
 
     [TestMethod]
+    public void The_memory_alone_can_be_checked_for_a_placement_whose_bundle_is_the_same_files()
+    {
+        var budget = BrowserBudget.Parse(Json);
+
+        Assert.AreEqual(0, budget.CheckMemory(budget.MaxLinearMemoryBytes).Count);
+        Assert.AreEqual("DNGE0411", budget.CheckMemory(budget.MaxLinearMemoryBytes + 1).Single().Id);
+        Assert.AreEqual("DNGE0411", budget.Check(bundleBytes: 1, budget.MaxLinearMemoryBytes + 1).Single().Id);
+    }
+
+    [TestMethod]
     public void The_size_of_a_bundle_counts_each_file_once_and_skips_the_precompressed_copies()
     {
         using var repo = new FakeRepo();

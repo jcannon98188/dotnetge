@@ -42,19 +42,19 @@ public static class SampleLane
         }
 
         var versionProperty = "-p:DotNetGEVersion=" + version;
-        if (BuildProgram.Dotnet(repo, output, "restore", Project, "--source", feed, versionProperty, "-nologo") != 0)
+        if (Proc.Dotnet(repo, output, "restore", Project, "--source", feed, versionProperty, "-nologo") != 0)
         {
             return 1;
         }
 
         string[] run = ["run", "--project", Project, "--no-restore", "--configuration", "Release", versionProperty, "--"];
-        if (BuildProgram.Dotnet(repo, output, [.. run]) != 0)
+        if (Proc.Dotnet(repo, output, [.. run]) != 0)
         {
             output.WriteLine("   The Platform Layer Conformance Suite failed on the stub layer.");
             return 1;
         }
 
-        if (BuildProgram.Dotnet(repo, output, [.. run, "--verify-defects"]) != 0)
+        if (Proc.Dotnet(repo, output, [.. run, "--verify-defects"]) != 0)
         {
             output.WriteLine("   The suite did not catch every deliberate defect of the stub layer.");
             return 1;

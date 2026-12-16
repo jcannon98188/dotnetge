@@ -229,28 +229,7 @@ public sealed class MeshRenderer : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         _frame++;
 
-        _sortedCameras.Clear();
-        foreach (var camera in cameras)
-        {
-            if (camera.Camera.ViewportWidth > 0 && camera.Camera.ViewportHeight > 0)
-            {
-                _sortedCameras.Add(camera);
-            }
-        }
-
-        // Insertion sort keeps equal orders in the order given and allocates nothing; cameras are few.
-        for (var i = 1; i < _sortedCameras.Count; i++)
-        {
-            var item = _sortedCameras[i];
-            var j = i - 1;
-            while (j >= 0 && Compare(_sortedCameras[j], item) > 0)
-            {
-                _sortedCameras[j + 1] = _sortedCameras[j];
-                j--;
-            }
-
-            _sortedCameras[j + 1] = item;
-        }
+        CameraOrder.Collect(cameras, _sortedCameras);
 
         // What every camera and the shadow pass share: the objects, the lights and the light's view of the casters.
         WriteObjects(meshes);
@@ -491,12 +470,6 @@ public sealed class MeshRenderer : IDisposable
         Device.Destroy(_sampler);
         Device.Destroy(_whiteTexture);
         Device.Destroy(_noShadowTexture);
-    }
-
-    private static int Compare(in MeshCameraInput a, in MeshCameraInput b)
-    {
-        var order = a.Camera.Order.CompareTo(b.Camera.Order);
-        return order != 0 ? order : a.Entity.CompareTo(b.Entity);
     }
 
     private void WriteObjects(ReadOnlySpan<MeshCandidate> meshes)

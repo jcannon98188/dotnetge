@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
@@ -12,52 +11,94 @@ namespace DotNetGE.Build;
 /// </summary>
 public static class BuildProgram
 {
-    private const string Usage = """
-        Usage: build [lane] [--repo <path>] [--configuration Debug|Release] [--hosts coreclr,aot,wasm] [--case <name>] [--seed <n>] [--base <git ref>]
-               build convert-cases <ndjson> [--trx <file>] [--junit <file>] [--name <text>]
+    /// <summary>One lane of the build program: its name and the lines of its description in <c>build --help</c>. This list is the one source of the lane names the program accepts, its usage text and (checked by a test) the README.</summary>
+    public sealed record LaneInfo(string Name, IReadOnlyList<string> Description);
 
-        Lanes:
-          check   Repo checks only: dependency allow-list, cycles, READMEs, no iOS or Android (DNGE0001-DNGE0007).
-          build   check, then restore and build DotNetGE.slnx with analyzers and warnings as errors. This is the default.
-          test    build, then run every test project.
-          cases   build, then run every Case suite in eng/case-counts.json on CoreCLR, as a NativeAOT executable and on
-                  Mono WASM under Node (--hosts picks a subset), checking the expected Case count, and write NDJSON, TRX
-                  and JUnit reports to artifacts/cases.
-          fragments  The Change Fragment gate (ADR 0030): fails when the public-API files differ from the merge base with --base and
-                  no matching Change Fragment was added. Every lane that runs the repo checks also runs it when --base or
-                  DOTNETGE_BASE_REF is given.
-          release  Pack every package at one lockstep Engine Version in Release, verify the packages, generate release notes from
-                  the Change Fragments and push. Without --publish it is a dry run into artifacts/release/feed. Options:
-                  --version X.Y.Z, --tag vX.Y.Z, --source <feed>, --out <dir>, --publish (tag builds in GitHub Actions only).
-          release-gates  Fail unless every workflow in eng/release-gates.json has a successful run on --sha, read from the
-                  GitHub runs JSON in --runs <file>.
-          sample  Build samples/PlatformLayer.Stub (an out-of-tree Platform Layer) from the packed packages in the release feed only, then
-                  run the Platform Layer Conformance Suite on it and the check that the suite fails each of its deliberate defects.
-                  Needs the feed a release dry run fills (--version, --source and --out as for release).
-          crate-dash  The sample game (samples/CrateDash, ADR 0029): NativeAOT-publish its desktop Launcher and dedicated Server for this OS and run them (the Launcher
-                  for a fixed number of Frames on SDL's dummy driver, the Server's self-test over UDP and WebSocket), Mono-AOT-publish its browser Launcher and run it in headless
-                  Chromium in both placements within eng/browser-budget.json, and archive every build under artifacts/crate-dash/archives (--out picks another directory)
-                  for the release candidate. A missing wasm-tools workload or Chromium is a loud skip on a developer machine and a failure in CI.
-          browser Publish the browser Launcher (tests/DotNetGE.Launcher.Browser.Smoke) with Mono AOT, run it in headless Chromium in both Game
-                  placements and check the bundle size and the linear-memory high-water mark against eng/browser-budget.json, then check that
-                  an over-budget build fails. Then publish the Canvas Launcher (tests/DotNetGE.Launcher.Browser.Canvas) the same way and check that its
-                  canvas frame matches the golden, that resize and pixel-ratio changes are followed, that its tone is heard and that surface loss and
-                  restore are recovered. Needs the wasm-tools workload and the pinned chrome-headless-shell (build oracles fetch): a loud
-                  skip on a developer machine, a failure in CI.
-          hardware  The Hardware Lane (ADR 0027), for the self-hosted GPU runner: fetch the Oracles, build, then run the suites eng/case-counts.json marks
-                  "hardware" (the Vulkan Backend's result tests, the image tests, the Shader Compiler suite with its D3D12 differential) on a real GPU.
-                  Fails when a host used a software adapter or none. Reports and summary.json (naming the commit) go to artifacts/hardware.
-          nightly Fresh random seeds (DOTNETGE_SEED_SALT, printed) on every Case suite on CoreCLR, then the Oracle drift check; fails on a failing
-                  Case or a drifted Recorded Oracle Output. Never a merge gate.
-          benchmarks  The wall-clock benchmarks (tests/DotNetGE.Benchmarks) in Release; with --history <dir> compares each scene with the median of
-                  the stored history in <dir>/history.ndjson, appends the run, and fails on a regression over eng/benchmarks.json's percentage.
-          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then the browser lane, then the sample game, then a dry-run release, then the platform-layer sample.
+    public static readonly IReadOnlyList<LaneInfo> Lanes =
+    [
+        new("check", [
+            "Repo checks only: dependency allow-list, cycles, READMEs, no iOS or Android (DNGE0001-DNGE0007).",
+        ]),
+        new("build", [
+            "check, then restore and build DotNetGE.slnx with analyzers and warnings as errors. This is the default.",
+        ]),
+        new("test", [
+            "build, then run every test project.",
+        ]),
+        new("cases", [
+            "build, then run every Case suite in eng/case-counts.json on CoreCLR, as a NativeAOT executable and on",
+            "Mono WASM under Node (--hosts picks a subset), checking the expected Case count, and write NDJSON, TRX",
+            "and JUnit reports to artifacts/cases.",
+        ]),
+        new("fragments", [
+            "The Change Fragment gate (ADR 0030): fails when the public-API files differ from the merge base with --base and",
+            "no matching Change Fragment was added. Every lane that runs the repo checks also runs it when --base or",
+            "DOTNETGE_BASE_REF is given.",
+        ]),
+        new("release", [
+            "Pack every package at one lockstep Engine Version in Release, verify the packages, generate release notes from",
+            "the Change Fragments and push. Without --publish it is a dry run into artifacts/release/feed. Options:",
+            "--version X.Y.Z, --tag vX.Y.Z, --source <feed>, --out <dir>, --publish (tag builds in GitHub Actions only).",
+        ]),
+        new("release-gates", [
+            "Fail unless every workflow in eng/release-gates.json has a successful run on --sha, read from the",
+            "GitHub runs JSON in --runs <file>.",
+        ]),
+        new("sample", [
+            "Build samples/PlatformLayer.Stub (an out-of-tree Platform Layer) from the packed packages in the release feed only, then",
+            "run the Platform Layer Conformance Suite on it and the check that the suite fails each of its deliberate defects.",
+            "Needs the feed a release dry run fills (--version, --source and --out as for release).",
+        ]),
+        new("crate-dash", [
+            "The sample game (samples/CrateDash, ADR 0029): NativeAOT-publish its desktop Launcher and dedicated Server for this OS and run them (the Launcher",
+            "for a fixed number of Frames on SDL's dummy driver, the Server's self-test over UDP and WebSocket), Mono-AOT-publish its browser Launcher and run it in headless",
+            "Chromium in both placements within eng/browser-budget.json, and archive every build under artifacts/crate-dash/archives (--out picks another directory)",
+            "for the release candidate. A missing wasm-tools workload or Chromium is a loud skip on a developer machine and a failure in CI.",
+        ]),
+        new("browser", [
+            "Publish the browser Launcher (tests/DotNetGE.Launcher.Browser.Smoke) with Mono AOT, run it in headless Chromium in both Game",
+            "placements and check the bundle size and the linear-memory high-water mark against eng/browser-budget.json, then check that",
+            "an over-budget build fails. Then publish the Canvas Launcher (tests/DotNetGE.Launcher.Browser.Canvas) the same way and check that its",
+            "canvas frame matches the golden, that resize and pixel-ratio changes are followed, that its tone is heard and that surface loss and",
+            "restore are recovered. Needs the wasm-tools workload and the pinned chrome-headless-shell (build oracles fetch): a loud",
+            "skip on a developer machine, a failure in CI.",
+        ]),
+        new("hardware", [
+            "The Hardware Lane (ADR 0027), for the self-hosted GPU runner: fetch the Oracles, build, then run the suites eng/case-counts.json marks",
+            "\"hardware\" (the Vulkan Backend's result tests, the image tests, the Shader Compiler suite with its D3D12 differential) on a real GPU.",
+            "Fails when a host used a software adapter or none. Reports and summary.json (naming the commit) go to artifacts/hardware.",
+        ]),
+        new("nightly", [
+            "Fresh random seeds (DOTNETGE_SEED_SALT, printed) on every Case suite on CoreCLR, then the Oracle drift check; fails on a failing",
+            "Case or a drifted Recorded Oracle Output. Never a merge gate.",
+        ]),
+        new("benchmarks", [
+            "The wall-clock benchmarks (tests/DotNetGE.Benchmarks) in Release; with --history <dir> compares each scene with the median of",
+            "the stored history in <dir>/history.ndjson, appends the run, and fails on a regression over eng/benchmarks.json's percentage.",
+        ]),
+        new("ci", [
+            "The Merge Gate lane: the tolerance gate (oracles check-tolerances against the base), fetch the pinned Oracles, test, then cases, then the browser lane, then the sample game (crate-dash), then a dry-run release, then the platform-layer sample.",
+        ]),
+    ];
 
-        --case runs one Case (in whichever suite lists it) and --seed forces the seed of a random Case: this is the one-line rerun a failed random Case prints.
+    /// <summary>True when <paramref name="lane"/> is one of <see cref="Lanes"/>.</summary>
+    public static bool IsLane(string lane) => Lanes.Any(l => l.Name == lane);
 
-        convert-cases turns the NDJSON of a Case run into TRX and/or JUnit XML.
-        oracles fetch downloads the pinned native Oracles into eng/oracles/.cache; see 'build oracles' for the other Oracle commands.
-        """;
+    /// <summary>The text of <c>build --help</c>, with the lanes written out from <see cref="Lanes"/>.</summary>
+    public static string Usage { get; } = string.Join(
+        "\n",
+        [
+            "Usage: build [lane] [--repo <path>] [--configuration Debug|Release] [--hosts coreclr,aot,wasm] [--case <name>] [--seed <n>] [--base <git ref>]",
+            "       build convert-cases <ndjson> [--trx <file>] [--junit <file>] [--name <text>]",
+            string.Empty,
+            "Lanes:",
+            .. Lanes.SelectMany(l => l.Description.Select((line, n) => n == 0 ? "  " + l.Name.PadRight(14) + line : new string(' ', 16) + line)),
+            string.Empty,
+            "--case runs one Case (in whichever suite lists it) and --seed forces the seed of a random Case: this is the one-line rerun a failed random Case prints.",
+            string.Empty,
+            "convert-cases turns the NDJSON of a Case run into TRX and/or JUnit XML.",
+            "oracles fetch downloads the pinned native Oracles into eng/oracles/.cache; see 'build oracles' for the other Oracle commands.",
+        ]);
 
     public static int Run(string[] args, TextWriter output)
     {
@@ -153,7 +194,7 @@ public static class BuildProgram
             }
         }
 
-        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "browser" or "hardware" or "nightly" or "benchmarks" or "ci" or "release" or "release-gates" or "sample" or "crate-dash"))
+        if (!IsLane(lane))
         {
             output.WriteLine("Unknown lane: " + lane);
             output.WriteLine(Usage);
@@ -224,13 +265,19 @@ public static class BuildProgram
             return failures != 0 ? 1 : 0;
         }
 
-        // The Merge Gate fetches the Oracles before it builds: suites that embed a fetched corpus (the shaping fonts) read it at build time.
-        if (lane is "ci" or "hardware" or "nightly" && OracleFetcher.Fetch(repo, OracleFetcher.CurrentPlatform(), null, new HttpOracleDownloader(), output) != 0)
+        // The Merge Gate compares the tolerance files with the base before it builds anything: a loosened tolerance without a recorded reason must fail fast (ADR 0020).
+        if (lane == "ci" && ToleranceRules.Gate(repo, baseRef, BrowserLane.InCi(Environment.GetEnvironmentVariable), output) != 0)
         {
             return 1;
         }
 
-        if (Dotnet(repo, output, "build", "DotNetGE.slnx", "--configuration", configuration, "-nologo") != 0)
+        // The Merge Gate fetches the Oracles before it builds: suites that embed a fetched corpus (the shaping fonts) read it at build time.
+        if ((lane is "ci" or "hardware" or "nightly") && OracleFetcher.Fetch(repo, OracleFetcher.CurrentPlatform(), null, new HttpOracleDownloader(), output) != 0)
+        {
+            return 1;
+        }
+
+        if (Proc.Dotnet(repo, output, "build", "DotNetGE.slnx", "--configuration", configuration, "-nologo") != 0)
         {
             return 1;
         }
@@ -250,7 +297,7 @@ public static class BuildProgram
             return NightlyLane.Run(repo, configuration, output, Environment.GetEnvironmentVariable) == 0 ? 0 : 1;
         }
 
-        if (lane != "cases" && Dotnet(repo, output, "test", "--solution", "DotNetGE.slnx", "--configuration", configuration, "--no-build") != 0)
+        if (lane != "cases" && Proc.Dotnet(repo, output, "test", "--solution", "DotNetGE.slnx", "--configuration", configuration, "--no-build") != 0)
         {
             return 1;
         }
@@ -344,20 +391,5 @@ public static class BuildProgram
         }
 
         throw new InvalidOperationException("DotNetGE.slnx not found; run from inside the repo or pass --repo.");
-    }
-
-    internal static int Dotnet(string workingDirectory, TextWriter output, params string[] arguments)
-    {
-        output.WriteLine("> dotnet " + string.Join(' ', arguments));
-        output.Flush();
-        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = workingDirectory, UseShellExecute = false };
-        foreach (var a in arguments)
-        {
-            psi.ArgumentList.Add(a);
-        }
-
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start dotnet.");
-        process.WaitForExit();
-        return process.ExitCode;
     }
 }

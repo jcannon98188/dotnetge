@@ -70,6 +70,8 @@ jobs:
         run: dotnet --info
       - name: Build, check and test (${{ matrix.command }})
         env:
+          # The ci lane compares every tolerance file with its version at the merge base with this ref (the tolerance gate, ADR 0020: loosening needs a recorded reason),
+          # as well as running the Change Fragment gate. On a push it falls back to origin/main, and fails (DNGE0026) when no base can be found: this job fetches full history.
           DOTNETGE_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
           DOTNETGE_REAL_WINDOW: ${{ matrix.real-window }}
           # The Vulkan Backend's conformance run and the image tests (tests/DotNetGE.Images.Cases) must find an adapter where one was installed, not skip.

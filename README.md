@@ -68,20 +68,20 @@ Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](doc
 
 `build.cmd` and `build.sh` both run `dotnet run --project eng/Build`. Every CI workflow is a thin wrapper over one lane, so any lane reproduces locally with the same command. This list follows the usage text of `eng/Build/BuildProgram.cs`; run `.\build.cmd --help` for the current one.
 
-| Lane | What it does |
-| --- | --- |
-| `check` | Repo checks only: the dependency allow-list, cycles, project READMEs, no iOS or Android (`DNGE0001` to `DNGE0008`), and the Oracle checks. |
-| `build` | `check`, then build `DotNetGE.slnx` with analyzers. Warnings are errors. The default. |
-| `test` | `build`, then every test project. |
-| `cases` | `build`, then every Case suite on CoreCLR, NativeAOT and Mono WASM (`--hosts` picks a subset). |
-| `fragments --base <ref>` | The Change Fragment gate. |
-| `release`, `release-gates` | Pack every package at one Engine Version and check the release gates. |
-| `sample` | Build the out-of-tree Platform Layer in `samples/PlatformLayer.Stub` from the packed packages and run the Platform Layer Conformance Suite on it. |
-| `crate-dash` | Publish and run Crate Dash (desktop Launcher, Server, browser Launcher) and archive it. |
-| `browser` | Publish the browser Launchers with Mono AOT, run them in headless Chromium and check the size budget. |
-| `hardware` | The Hardware Lane, for the self-hosted GPU runner. |
-| `nightly`, `benchmarks` | Fresh-seed Cases with the Oracle drift check, and the wall-clock benchmarks. |
-| `ci` | The Merge Gate lane: fetch Oracles, test, cases, browser, crate-dash, a dry-run release, then the platform-layer sample. |
+- `check`: repo checks only. The dependency allow-list, cycles, project READMEs and the no iOS or Android guard (`DNGE0001` to `DNGE0008`), and the Oracle and size-budget checks.
+- `build` (the default): `check`, then restore and build `DotNetGE.slnx` with analyzers. Warnings are errors.
+- `test`: `build`, then every test project.
+- `cases`: `build`, then every Case suite in `eng/case-counts.json` on CoreCLR, as a NativeAOT executable and on Mono WASM under Node (`--hosts` picks a subset), checking the expected Case count.
+- `fragments --base <ref>`: the Change Fragment gate.
+- `release`: pack every package at one lockstep Engine Version and verify them. Without `--publish` it is a dry run into `artifacts/release/feed`.
+- `release-gates`: fail unless every workflow in `eng/release-gates.json` has a successful run on `--sha`.
+- `sample`: build `samples/PlatformLayer.Stub`, an out-of-tree Platform Layer, from the packed packages only and run the Platform Layer Conformance Suite on it.
+- `crate-dash`: publish and run Crate Dash (desktop Launcher and Server with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
+- `browser`: publish the browser test Launchers with Mono AOT, run them in headless Chromium and check the bundle size and linear memory against `eng/browser-budget.json`.
+- `hardware`: the Hardware Lane, for the self-hosted GPU runner.
+- `nightly`: fresh-seed Cases on every suite, then the Oracle drift check. Never a merge gate.
+- `benchmarks`: the wall-clock benchmarks in Release, compared with stored history when `--history` is given.
+- `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, a dry-run `release`, then the `sample`.
 
 `build oracles fetch|record|drift|check-tolerances` is the Oracle tooling (see `eng/oracles/README.md`). [Build and test](docs/engine/build-and-test.md) explains how the lanes, Cases, goldens and the release pipeline fit together.
 
