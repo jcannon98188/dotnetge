@@ -143,6 +143,26 @@
     "pbr-shadow-agreement": {
       "value": 2,
       "reason": "A surface the shadow does not reach is lit by the same shader with the same inputs in both scenes, so it should be the same texel; the shadow's visibility factor of exactly 1 may still pass through a multiplication by 9 ninths that an adapter rounds differently by a step or two."
+    },
+    "skinned-channel": {
+      "value": 3,
+      "reason": "The ribbons are lit by ambient light alone, so a texel is the surface's colour through the sRGB encode, but the vertex positions are blended in single precision over the joints' matrices and the rasterizer interpolates the normal; adapters round a texel by a step or two. Three steps cover that and reject a changed blend, a lost morph or a wrong colour."
+    },
+    "skinned-edge-fraction": {
+      "value": 0.01,
+      "reason": "Rasterizers may disagree on which texels the edges of the two ribbons cover: 0.01 of the 19200 texels is 192 texels, about a third of the roughly 600 texels along the ribbons' edges, so a rasterizer may disagree on a few edge texels but not on the shape; a joint blended wrongly moves whole quads, thousands of texels."
+    },
+    "skinned-shadow-channel": {
+      "value": 3,
+      "reason": "As skinned-channel and pbr-shadow-channel: the lit ribbon and ground are single-precision PBR and the shadow map is a float depth the shader compares with a bias."
+    },
+    "skinned-shadow-edge-fraction": {
+      "value": 0.015,
+      "reason": "The edges of the ribbon and of its shadow on the ground, whose texels depend on how the adapter rasterizes the deformed triangles into the shadow map and rounds the depth it stores; 0.015 of the 19200 texels is 288 texels, a few hundred more than the edges alone, while a shadow of the bind pose instead of the bent ribbon would move about a thousand."
+    },
+    "skinned-probe": {
+      "value": 2,
+      "reason": "The expected texels are worked out from the CPU's deformed positions and the ambient light times the surface's colour in linear light, stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both."
     }
   }
 }

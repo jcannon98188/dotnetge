@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -25,6 +25,9 @@ public static class SkinnedMeshCases
     private const int Vec4 = 16;
 
     private static readonly Vector3 Middle = new(-0.5f, -0.5f, -5);
+
+    /// <summary>Far enough down the view that the fixture's palette, which carries the quad up to nine metres off along every axis, leaves it in view (a mesh is culled by where its joints carry it).</summary>
+    private const float FarZ = -40;
 
     private static SkinAsset LoadedSkin(BakedModels models) =>
         models.Assets.TryGet(BakedModels.Skin, out var skin) && skin is not null ? skin : throw new InvalidOperationException("the skin did not load");
@@ -140,7 +143,7 @@ public static class SkinnedMeshCases
         var cameras = new[] { Fixtures.Input(Fixtures.Looking()) };
 
         var (plain, _) = stage.Draw(cameras, [Fixtures.Candidate(stage.Models, "Copper", 1, Middle.X, Middle.Y, Middle.Z)]);
-        var (frame, stats) = stage.Draw(cameras, [Skinned(stage.Models, "Copper", 1, Middle.Z, Fixtures.Palette())]);
+        var (frame, stats) = stage.Draw(cameras, [Skinned(stage.Models, "Copper", 1, FarZ, Fixtures.Palette())]);
 
         Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0), stats);
         var pipeline = frame.Of(Opcode.SetPipeline).Single();
@@ -226,7 +229,7 @@ public static class SkinnedMeshCases
         var stage = Stage.Create(Fixtures.SkinnedScene());
         var plain = stage.Draw([Fixtures.Input(Fixtures.Looking())], [Fixtures.Candidate(stage.Models, "Copper", 1, Middle.X, Middle.Y, Middle.Z)]).Frame;
 
-        var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], [Skinned(stage.Models, "Copper", 1, Middle.Z, Fixtures.Palette())]);
+        var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], [Skinned(stage.Models, "Copper", 1, FarZ, Fixtures.Palette())]);
 
         Assert.Equal(1, stats.Draws);
         Assert.Equal(plain.Of(Opcode.SetPipeline).Single().U64("pipeline"), frame.Of(Opcode.SetPipeline).Single().U64("pipeline"));
@@ -302,4 +305,107 @@ public static class SkinnedMeshCases
         var again = stage.Draw(cameras, [Skinned(stage.Models, "Copper", 1, Middle.Z, Fixtures.Palette())]).Frame;
         Assert.True(Writes(again, ((4 * 2) + (2 * 4 * 2)) * Vec4).Count() == 1, "and a skin that comes back is uploaded again");
     }
+
+    /// <summary>A skin of the unit quad's four vertices that hang on joint 0 alone, with one morph target that moves every vertex by (2, 0, 0).</summary>
+    private static SkinAsset OnJoint0()
+    {
+        ushort[] joints = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        float[] weights = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
+        float[] deltas = [2, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0];
+        return new SkinAsset(4, joints, weights, 1, deltas);
+    }
+
+    private static MeshCandidate Deformed(BakedModels models, float x, Matrix4x4[]? joints, MorphWeights morph = default) =>
+        Fixtures.Candidate(models, "Copper", 1, x, 0, -5) with { Deformation = new MeshDeformation(OnJoint0(), joints, morph) };
+
+    private static void AssertBounds(Vector3 min, Vector3 max, in MeshCandidate candidate, string what)
+    {
+        MeshBatcher.LocalBounds(candidate, out var lo, out var hi);
+        Assert.True(Vector3.Distance(min, lo) < 1e-5f && Vector3.Distance(max, hi) < 1e-5f, $"{what}: bounds {lo}..{hi}, not {min}..{max}");
+    }
+
+    [Case]
+    public static void The_bounds_of_a_mesh_drawn_as_it_is_are_the_meshs_own()
+    {
+        var models = Fixtures.SkinnedScene();
+
+        AssertBounds(Vector3.Zero, new Vector3(1, 1, 0), Fixtures.Candidate(models, "Copper", 1, 0, 0, 0), "a mesh with no deformation");
+    }
+
+    [Case]
+    public static void The_bounds_of_a_deformed_mesh_hold_the_mesh_after_its_morph_weights_and_joints()
+    {
+        var models = Fixtures.SkinnedScene();
+        var move = new[] { Matrix4x4.CreateTranslation(10, 0, 0) };
+
+        // The unit quad is 0 to 1 on x and y. Half of a target that moves every vertex two metres along x widens the box by one metre each way; the joint then carries the box ten metres along x.
+        AssertBounds(new Vector3(-1, 0, 0), new Vector3(2, 1, 0), Deformed(models, 0, null, new MorphWeights { W0 = 0.5f }), "morph only: the weight reaches both ways");
+        AssertBounds(new Vector3(-1, 0, 0), new Vector3(2, 1, 0), Deformed(models, 0, null, new MorphWeights { W0 = -0.5f }), "a negative weight reaches as far");
+        AssertBounds(new Vector3(10, 0, 0), new Vector3(11, 1, 0), Deformed(models, 0, move), "joint only");
+        AssertBounds(new Vector3(9, 0, 0), new Vector3(12, 1, 0), Deformed(models, 0, move, new MorphWeights { W0 = 0.5f }), "joint and morph: the morph acts first, so the joint carries the widened box");
+        AssertBounds(new Vector3(0, 0, 0), new Vector3(1, 1, 0), Deformed(models, 0, move, default) with { Deformation = new MeshDeformation(OnJoint0(), [], default) }, "a palette without the skin's joint leaves the bind pose");
+    }
+
+    [Case]
+    public static void The_bounds_of_a_mesh_on_two_joints_hold_the_mesh_at_each_of_them()
+    {
+        var models = Fixtures.SkinnedScene();
+        Matrix4x4[] apart = [Matrix4x4.CreateTranslation(-10, 0, 0), Matrix4x4.CreateTranslation(0, 0, 0), Matrix4x4.CreateTranslation(0, 5, 0)];
+        var candidate = Skinned(models, "Copper", 1, Middle.Z, apart);
+
+        MeshBatcher.LocalBounds(candidate, out var lo, out var hi);
+
+        // The quad's vertices hang on joints 0, 1 and 2 in the fixture's skin, so wherever a blend of them puts a vertex it is inside the box of the three: -10 to 1 on x and 0 to 6 on y.
+        Assert.True(lo.X <= -10 && hi.X >= 1 && lo.Y <= 0 && hi.Y >= 6, $"the box {lo}..{hi} covers the quad at each of the three joints");
+    }
+
+    [Case]
+    public static void A_mesh_deformed_into_view_is_drawn_and_one_deformed_out_of_view_is_not()
+    {
+        var models = Fixtures.SkinnedScene();
+        var batcher = new MeshBatcher();
+        var meshes = new[]
+        {
+            Deformed(models, -100.5f, [Matrix4x4.CreateTranslation(100, 0, 0)]),
+            Deformed(models, -0.5f, [Matrix4x4.CreateTranslation(1000, 0, 0)]),
+            Deformed(models, -0.5f, null),
+        };
+
+        batcher.Build(Fixtures.View(Fixtures.Looking()), meshes);
+
+        Assert.SequenceEqual(new[] { 0, 2 }, batcher.Draws.ToArray().Select(d => d.Candidate), "the first is brought to the middle of the view by its joint, the second is carried far out of it");
+    }
+
+    [Case]
+    public static void The_world_corners_of_a_deformed_mesh_are_those_of_its_deformed_bounds()
+    {
+        var models = Fixtures.SkinnedScene();
+        var candidate = Deformed(models, 3, [Matrix4x4.CreateTranslation(10, 0, 0)]);
+        Span<Vector3> corners = stackalloc Vector3[8];
+
+        MeshBatcher.WorldCorners(candidate, corners);
+
+        // The candidate is placed at (3, 0, -5) and the joint carries the quad ten metres along x first, so x runs 13 to 14.
+        Assert.True(corners.ToArray().All(c => Math.Abs(c.X - 13) < 1e-5f || Math.Abs(c.X - 14) < 1e-5f), "the corners are over 13 to 14, where the deformed quad is");
+        Assert.True(corners.ToArray().All(c => Math.Abs(c.Z + 5) < 1e-5f), "and in the plane of the quad");
+    }
+
+    [Case]
+    public static void The_shadow_map_of_a_deformed_caster_fits_where_the_caster_is_drawn_and_not_where_its_bind_pose_is()
+    {
+        var stage = Stage.Create(Fixtures.SkinnedScene(), skinned: true);
+        var cameras = new[] { Fixtures.Input(Fixtures.Looking()) };
+        var sun = new[] { Fixtures.Sun(new Vector3(0, -1, 0)) };
+        var carried = Deformed(stage.Models, -0.5f, [Matrix4x4.CreateTranslation(0, 0, 50)]);
+        var moved = Fixtures.Candidate(stage.Models, "Copper", 1, -0.5f, 0, 45);
+
+        var (viaJoint, _) = stage.Draw(cameras, [carried], sun);
+        var (placed, _) = stage.Draw(cameras, [moved], sun);
+
+        Assert.SequenceEqual(LightMatrix(placed), LightMatrix(viaJoint), "a caster the joint carried fifty metres is fitted as one placed fifty metres away");
+    }
+
+    /// <summary>The light's matrix of a frame with one camera: the first sixteen floats of the constants the shadow pass reads, in the slot after the camera's (256 bytes on).</summary>
+    private static float[] LightMatrix(RecordedFrame frame) =>
+        frame.Of(Opcode.WriteBuffer).Where(w => w.Bytes("data").Length == 240 && w.U64("offset") == 256).Select(Floats).Single().Take(16).ToArray();
 }

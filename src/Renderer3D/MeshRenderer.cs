@@ -641,7 +641,10 @@ public sealed class MeshRenderer : IDisposable
         var vectors = (skin.HasJoints ? vertices * 2 : 0) + (skin.MorphTargetCount * vertices * 2);
         var data = new float[Math.Max(vectors, 1) * 4];
         var at = 0;
-        var maxJoint = -1;
+
+        // An influence of weight 0 is skipped by the shader, so only the joints the skin really uses have to be in the palette.
+        var used = skin.UsedJoints;
+        var maxJoint = used.Length == 0 ? -1 : used[^1];
         if (skin.HasJoints)
         {
             var joints = skin.Joints;
@@ -652,12 +655,6 @@ public sealed class MeshRenderer : IDisposable
                 {
                     data[at + k] = joints[(v * SkinAsset.Influences) + k];
                     data[at + 4 + k] = weights[(v * SkinAsset.Influences) + k];
-
-                    // An influence of weight 0 is skipped by the shader, so only the others have to name a joint the palette has.
-                    if (weights[(v * SkinAsset.Influences) + k] > 0)
-                    {
-                        maxJoint = Math.Max(maxJoint, joints[(v * SkinAsset.Influences) + k]);
-                    }
                 }
 
                 at += 8;

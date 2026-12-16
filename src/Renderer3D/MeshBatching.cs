@@ -169,7 +169,8 @@ public sealed class MeshBatcher
                     if (!depthKnown)
                     {
                         // View space looks down -Z, so the farther a point, the smaller its Z; sorting by Z ascending draws the farthest first.
-                        var center = Vector3.Transform((candidate.Mesh.BoundsMin + candidate.Mesh.BoundsMax) * 0.5f, candidate.World);
+                        LocalBounds(candidate, out var boundsMin, out var boundsMax);
+                        var center = Vector3.Transform((boundsMin + boundsMax) * 0.5f, candidate.World);
                         depth = Vector3.Transform(center, view.View).Z;
                         depthKnown = true;
                     }
@@ -214,11 +215,58 @@ public sealed class MeshBatcher
         return _count;
     }
 
-    /// <summary>The eight corners of the mesh's bounds in world space.</summary>
+    /// <summary>
+    /// The box, in the mesh's own space, that holds the mesh as it is drawn: its bounds for a mesh drawn as it is, and for a deformed one a box that is sure to hold it whatever the weights blend. The morph targets
+    /// act first, so the mesh's bounds widen by each target's reach (see <see cref="SkinAsset.MorphReach"/>) times the size of its weight along each axis, and the skin then puts every vertex somewhere on or between the places
+    /// the joints it hangs on would put it, so the box is that of the widened bounds carried by each of the joints (<see cref="SkinAsset.UsedJoints"/>) taken together. A palette that does not reach a joint the skin
+    /// uses is not drawn with (the mesh keeps its bind pose), so it does not move the box. It is conservative: it may hold more than the mesh covers, never less.
+    /// </summary>
+    public static void LocalBounds(in MeshCandidate candidate, out Vector3 min, out Vector3 max)
+    {
+        min = candidate.Mesh.BoundsMin;
+        max = candidate.Mesh.BoundsMax;
+        if (candidate.Deformation is not { } deformation)
+        {
+            return;
+        }
+
+        var skin = deformation.Skin;
+        var targets = Math.Min(skin.MorphTargetCount, MorphWeights.Capacity);
+        var reach = Vector3.Zero;
+        for (var t = 0; t < targets; t++)
+        {
+            reach += skin.MorphReach(t) * Math.Abs(deformation.Morph[t]);
+        }
+
+        min -= reach;
+        max += reach;
+        var used = skin.UsedJoints;
+        if (!skin.HasJoints || used.Length == 0 || deformation.Joints is not { } palette || palette.Length <= used[^1])
+        {
+            return;
+        }
+
+        var lo = new Vector3(float.MaxValue);
+        var hi = new Vector3(float.MinValue);
+        foreach (var joint in used)
+        {
+            for (var i = 0; i < 8; i++)
+            {
+                var corner = new Vector3((i & 1) == 0 ? min.X : max.X, (i & 2) == 0 ? min.Y : max.Y, (i & 4) == 0 ? min.Z : max.Z);
+                var carried = Vector3.Transform(corner, palette[joint]);
+                lo = Vector3.Min(lo, carried);
+                hi = Vector3.Max(hi, carried);
+            }
+        }
+
+        min = lo;
+        max = hi;
+    }
+
+    /// <summary>The eight corners of the mesh's bounds in world space, those of <see cref="LocalBounds"/> for a deformed mesh.</summary>
     public static void WorldCorners(in MeshCandidate candidate, Span<Vector3> corners)
     {
-        var min = candidate.Mesh.BoundsMin;
-        var max = candidate.Mesh.BoundsMax;
+        LocalBounds(candidate, out var min, out var max);
         for (var i = 0; i < 8; i++)
         {
             var local = new Vector3((i & 1) == 0 ? min.X : max.X, (i & 2) == 0 ? min.Y : max.Y, (i & 4) == 0 ? min.Z : max.Z);

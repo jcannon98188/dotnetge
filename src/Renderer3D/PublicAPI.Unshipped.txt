@@ -1,6 +1,7 @@
 [unstable] DotNetGE.Renderer3D.MeshBatcher
 [unstable] DotNetGE.Renderer3D.MeshBatcher.Build(in DotNetGE.Renderer3D.MeshCameraView, System.ReadOnlySpan<DotNetGE.Renderer3D.MeshCandidate>) -> int
 [unstable] DotNetGE.Renderer3D.MeshBatcher.Draws.get -> System.ReadOnlySpan<DotNetGE.Renderer3D.MeshDraw>
+[unstable] DotNetGE.Renderer3D.MeshBatcher.LocalBounds(in DotNetGE.Renderer3D.MeshCandidate, out System.Numerics.Vector3, out System.Numerics.Vector3) -> void
 [unstable] DotNetGE.Renderer3D.MeshBatcher.MeshBatcher() -> void
 [unstable] DotNetGE.Renderer3D.MeshBatcher.OpaqueCount.get -> int
 [unstable] DotNetGE.Renderer3D.MeshBatcher.WorldCorners(in DotNetGE.Renderer3D.MeshCandidate, System.Span<System.Numerics.Vector3>) -> void

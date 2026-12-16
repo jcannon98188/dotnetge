@@ -119,6 +119,12 @@ internal static class Scenes
     /// <summary>The same scene with the sun's shadow.</summary>
     public static readonly PbrScene PbrShadow = new("pbr-shadow", shadows: true);
 
+    /// <summary>The 3D Renderer's skinned and morphed ribbons seen from the front, on a 160 by 120 target: see <see cref="SkinnedScene"/>.</summary>
+    public static readonly SkinnedScene Skinned = new("skinned", shadows: false);
+
+    /// <summary>The bent ribbon laid flat in the sun, with its shadow.</summary>
+    public static readonly SkinnedScene SkinnedShadow = new("skinned-shadow", shadows: true);
+
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
     /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>
@@ -137,7 +143,7 @@ internal static class Scenes
     public static readonly GuiScene Gui = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, Pbr, PbrShadow];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, Pbr, PbrShadow, Skinned, SkinnedShadow];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

@@ -272,10 +272,12 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.SkinAsset.Influences = 4 -> int
 [unstable] DotNetGE.Graphics.SkinAsset.Joints.get -> System.ReadOnlySpan<ushort>
 [unstable] DotNetGE.Graphics.SkinAsset.MaxMorphTargets = 8 -> int
+[unstable] DotNetGE.Graphics.SkinAsset.MorphReach(int) -> System.Numerics.Vector3
 [unstable] DotNetGE.Graphics.SkinAsset.MorphTargetCount.get -> int
 [unstable] DotNetGE.Graphics.SkinAsset.NormalDeltas.get -> System.ReadOnlySpan<float>
 [unstable] DotNetGE.Graphics.SkinAsset.PositionDeltas.get -> System.ReadOnlySpan<float>
 [unstable] DotNetGE.Graphics.SkinAsset.SkinAsset(int, System.ReadOnlySpan<ushort>, System.ReadOnlySpan<float>, int, System.ReadOnlySpan<float>, System.ReadOnlySpan<float>) -> void
+[unstable] DotNetGE.Graphics.SkinAsset.UsedJoints.get -> System.ReadOnlySpan<ushort>
 [unstable] DotNetGE.Graphics.SkinAsset.VertexCount.get -> int
 [unstable] DotNetGE.Graphics.SkinAsset.Weights.get -> System.ReadOnlySpan<float>
 [unstable] DotNetGE.Graphics.SkinDataException

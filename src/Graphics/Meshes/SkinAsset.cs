@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Numerics;
 using System.Text;
 using DotNetGE.Assets;
 
@@ -33,6 +35,8 @@ public sealed class SkinAsset
     private readonly float[] _weights;
     private readonly float[] _positionDeltas;
     private readonly float[] _normalDeltas;
+    private readonly ushort[] _usedJoints;
+    private readonly Vector3[] _morphReach;
 
     /// <summary>Creates a skin.</summary>
     /// <param name="vertexCount">The number of vertices of the mesh.</param>
@@ -92,6 +96,43 @@ public sealed class SkinAsset
         _weights = weights.ToArray();
         _positionDeltas = positionDeltas.ToArray();
         _normalDeltas = normalDeltas.ToArray();
+        _usedJoints = FindUsedJoints(_joints, _weights);
+        _morphReach = FindMorphReach(_positionDeltas, morphTargetCount, vertexCount);
+    }
+
+    private static ushort[] FindUsedJoints(ushort[] joints, float[] weights)
+    {
+        var used = new SortedSet<ushort>();
+        for (var i = 0; i < joints.Length; i++)
+        {
+            if (weights[i] > 0)
+            {
+                used.Add(joints[i]);
+            }
+        }
+
+        var result = new ushort[used.Count];
+        used.CopyTo(result);
+        return result;
+    }
+
+    private static Vector3[] FindMorphReach(float[] deltas, int targets, int vertexCount)
+    {
+        var reach = new Vector3[targets];
+        for (var t = 0; t < targets; t++)
+        {
+            var max = Vector3.Zero;
+            var start = t * vertexCount * 3;
+            for (var v = 0; v < vertexCount; v++)
+            {
+                var at = start + (v * 3);
+                max = Vector3.Max(max, new Vector3(Math.Abs(deltas[at]), Math.Abs(deltas[at + 1]), Math.Abs(deltas[at + 2])));
+            }
+
+            reach[t] = max;
+        }
+
+        return reach;
     }
 
     /// <summary>The number of vertices.</summary>
@@ -117,6 +158,21 @@ public sealed class SkinAsset
 
     /// <summary>The normal deltas, laid out as <see cref="PositionDeltas"/>, or empty.</summary>
     public ReadOnlySpan<float> NormalDeltas => _normalDeltas;
+
+    /// <summary>The joints some vertex pulls on (a weight above zero), each once and in ascending order. A joint a vertex names with weight 0 is not one of them.</summary>
+    public ReadOnlySpan<ushort> UsedJoints => _usedJoints;
+
+    /// <summary>The farthest morph target <paramref name="target"/> moves any vertex along each axis, as a magnitude (never negative), so a mesh drawn with weight w stays within |w| times this of its bounds.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The index is not a target of the skin.</exception>
+    public Vector3 MorphReach(int target)
+    {
+        if ((uint)target >= (uint)MorphTargetCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(target), target, $"The skin has {MorphTargetCount} morph targets.");
+        }
+
+        return _morphReach[target];
+    }
 }
 
 /// <summary>
