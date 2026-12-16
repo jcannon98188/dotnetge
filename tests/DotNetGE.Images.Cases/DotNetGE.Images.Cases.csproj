@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
     <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
     <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />

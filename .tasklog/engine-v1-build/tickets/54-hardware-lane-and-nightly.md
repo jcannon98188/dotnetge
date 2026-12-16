@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Hardware Lane and nightly
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [3, 20]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T06:35:57Z
 ---
 
 ## Question

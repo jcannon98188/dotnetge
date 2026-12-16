@@ -209,6 +209,32 @@
       ]
     },
     {
+      "name": "freetype",
+      "tool": "FreeType 2.13.x shared library, as bundled by the freetype-py 2.5.1 wheels (FreeType licence): the reference glyph rasteriser; the Cases of DotNetGE.Text.Rendering.Cases compare with its recorded output and the Cases Host's record-freetype command drives it through its C API",
+      "kind": "corpus",
+      "version": "freetype-py-2.5.1",
+      "artifacts": [
+        {
+          "platform": "win-x64",
+          "source": "https://files.pythonhosted.org/packages/93/6e/bd7fbfacca077bc6f34f1a1109800a2c41ab50f4704d3a0507ba41009915/freetype_py-2.5.1-py3-none-win_amd64.whl",
+          "sha256": "0b7f8e0342779f65ca13ef8bc103938366fecade23e6bb37cb671c2b8ad7f124",
+          "archive": "zip"
+        },
+        {
+          "platform": "linux-x64",
+          "source": "https://files.pythonhosted.org/packages/b6/36/853cad240ec63e21a37a512ee19c896b655ce1772d803a3dd80fccfe63fe/freetype_py-2.5.1-py3-none-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_12_x86_64.manylinux2010_x86_64.whl",
+          "sha256": "289b443547e03a4f85302e3ac91376838e0d11636050166662a4f75e3087ed0b",
+          "archive": "zip"
+        },
+        {
+          "platform": "linux-arm64",
+          "source": "https://files.pythonhosted.org/packages/a2/93/280ad06dc944e40789b0a641492321a2792db82edda485369cbc59d14366/freetype_py-2.5.1-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "sha256": "5d2f6b3d68496797da23204b3b9c4e77e67559c80390fc0dc8b3f454ae1cd819",
+          "archive": "zip"
+        }
+      ]
+    },
+    {
       "name": "font-lato-regular",
       "tool": "Lato Regular (SIL OFL 1.1)",
       "kind": "corpus",
