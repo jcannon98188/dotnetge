@@ -1,5 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The reflection source generator is a Roslyn component and targets netstandard2.0 (ADR 0029). Consumers reference this project as an analyzer. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <!-- RS2008 asks for per-release rule tracking files; V1 diagnostics are tracked by their DNGESG ids in the README instead (ADR 0030 covers versioning). -->
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+    <!-- Keep the Roslyn reference out of consumers: it is supplied by the compiler that loads the generator. -->
+    <DevelopmentDependency>true</DevelopmentDependency>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

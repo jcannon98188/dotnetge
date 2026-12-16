@@ -62,6 +62,10 @@ public sealed class GameOptions
     [UnstableApi]
     public ulong? ExpectedContentBuildId { get; set; }
 
+    /// <summary>How the Game's Input Service routes input: how many Local Players there are, whether a device joins by a press, where Binding Overrides are stored. Null means the defaults.</summary>
+    [UnstableApi]
+    public DotNetGE.Input.InputOptions? Input { get; set; }
+
     /// <summary>
     /// The Components of the game (for generated Components, <c>GeneratedComponents.All</c>). With <see cref="ContentArea"/> also set, the Game creates a <see cref="DotNetGE.Scenes.SceneService"/> that loads Scene Assets
     /// against them (ADR 0023); without both there is no Scene Service. Spawning a Scene that is already loaded needs neither.

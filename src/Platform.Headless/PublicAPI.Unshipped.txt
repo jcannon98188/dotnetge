@@ -25,6 +25,7 @@
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.ScriptInput(System.TimeSpan, DotNetGE.Hosting.InputEvent) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.ScriptText(System.TimeSpan, string) -> void
+[unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.SetPhysicalDpi(float) -> void
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Step(System.TimeSpan) -> bool
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Surface.get -> DotNetGE.Hosting.SurfaceDescription
 [unstable] DotNetGE.Platform.Headless.HeadlessPlatformLayer.Suspend() -> void
