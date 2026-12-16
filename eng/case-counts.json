@@ -146,6 +146,12 @@
       "expectedCount": 46
     },
     {
+      "name": "TextEditing",
+      "host": "tests/DotNetGE.Text.Editing.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Editing.Cases.Host.Wasm",
+      "expectedCount": 26
+    },
+    {
       "name": "TextLocalisation",
       "host": "tests/DotNetGE.Text.Localisation.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Localisation.Cases.Host.Wasm",
