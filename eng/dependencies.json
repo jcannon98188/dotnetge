@@ -50,6 +50,8 @@
     "DotNetGE.Net.Cases.Host.Wasm": { "projects": ["DotNetGE.Net.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Net.Loopback.Conformance.Host": { "projects": ["DotNetGE.Conformance.Net", "DotNetGE.Net"], "packages": [] },
     "DotNetGE.Net.Loopback.Conformance.Host.Wasm": { "projects": ["DotNetGE.Conformance.Net", "DotNetGE.Net"], "packages": [] },
+    "DotNetGE.Net.Udp.Conformance.Host": { "projects": ["DotNetGE.Conformance.Net", "DotNetGE.Net"], "packages": [] },
+    "DotNetGE.Net.WebSocket.Conformance.Host": { "projects": ["DotNetGE.Conformance.Net", "DotNetGE.Net"], "packages": [] },
     "DotNetGE.Particles": { "projects": ["DotNetGE.Graphics"], "packages": [] },
     "DotNetGE.Physics.Common": { "projects": ["DotNetGE.Core"], "packages": [] },
     "DotNetGE.Physics2D": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Physics.Common"], "packages": [] },

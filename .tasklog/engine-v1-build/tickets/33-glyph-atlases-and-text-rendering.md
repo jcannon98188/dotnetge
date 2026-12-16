@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Glyph Atlases and text rendering
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [7, 20, 30, 32]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T05:37:12Z
 ---
 
 ## Question

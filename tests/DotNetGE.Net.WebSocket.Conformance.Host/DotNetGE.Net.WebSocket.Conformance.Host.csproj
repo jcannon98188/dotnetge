@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A thin executable host for the Transport Conformance Suite on the WebSocket Transport over real loopback TCP sockets: `dotnet run` runs every Case on
+    CoreCLR; the cases lane of eng/Build also publishes it with NativeAOT (-p:PublishNativeAot=true -r <rid>) and runs the result. There is no Mono WASM
+    twin: a browser cannot listen for a client, which the suite needs (ADR 0005, ADR 0006).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(PublishNativeAot)' == 'true'">true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Conformance.Net\DotNetGE.Conformance.Net.csproj" />
+    <ProjectReference Include="..\..\src\Net\DotNetGE.Net.csproj" />
+  </ItemGroup>
+</Project>

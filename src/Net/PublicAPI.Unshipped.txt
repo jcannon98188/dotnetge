@@ -71,6 +71,10 @@
 [unstable] DotNetGE.Net.NetMessageDescriptor.Size.get -> int
 [unstable] DotNetGE.Net.NetMessageDescriptor.StableId.get -> ulong
 [unstable] DotNetGE.Net.NetMessageDescriptor.ToString() -> string
+[unstable] DotNetGE.Net.NetTransports
+[unstable] DotNetGE.Net.NetTransports.Create(DotNetGE.Net.TransportKind) -> DotNetGE.Net.ITransport
+[unstable] DotNetGE.Net.NetTransports.IsSupported(DotNetGE.Net.TransportKind) -> bool
+[unstable] DotNetGE.Net.NetTransports.Supported.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Net.TransportKind>
 [unstable] DotNetGE.Net.NetworkClient
 [unstable] DotNetGE.Net.NetworkClient.Attach(DotNetGE.Hosting.Game, DotNetGE.Ecs.World?) -> void
 [unstable] DotNetGE.Net.NetworkClient.Capabilities.get -> DotNetGE.Net.TransportCapabilities
@@ -221,3 +225,54 @@
 [unstable] DotNetGE.Net.TransportEventKind.Connected = 0 -> DotNetGE.Net.TransportEventKind
 [unstable] DotNetGE.Net.TransportEventKind.Data = 2 -> DotNetGE.Net.TransportEventKind
 [unstable] DotNetGE.Net.TransportEventKind.Disconnected = 1 -> DotNetGE.Net.TransportEventKind
+[unstable] DotNetGE.Net.TransportKind
+[unstable] DotNetGE.Net.TransportKind.Udp = 0 -> DotNetGE.Net.TransportKind
+[unstable] DotNetGE.Net.TransportKind.WebSocket = 1 -> DotNetGE.Net.TransportKind
+[unstable] DotNetGE.Net.UdpTransport
+[unstable] DotNetGE.Net.UdpTransport.Capabilities.get -> DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.UdpTransport.Connect(string) -> DotNetGE.Net.ConnectionId
+[unstable] DotNetGE.Net.UdpTransport.Disconnect(DotNetGE.Net.ConnectionId) -> void
+[unstable] DotNetGE.Net.UdpTransport.Dispose() -> void
+[unstable] DotNetGE.Net.UdpTransport.Listen(string) -> void
+[unstable] DotNetGE.Net.UdpTransport.Poll() -> bool
+[unstable] DotNetGE.Net.UdpTransport.Send(DotNetGE.Net.ConnectionId, DotNetGE.Net.Channel, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Net.UdpTransport.TryReceive(out DotNetGE.Net.TransportEvent) -> bool
+[unstable] DotNetGE.Net.UdpTransport.UdpTransport(DotNetGE.Net.UdpTransportOptions?) -> void
+[unstable] DotNetGE.Net.UdpTransportOptions
+[unstable] DotNetGE.Net.UdpTransportOptions.ConnectRetryInterval.get -> System.TimeSpan
+[unstable] DotNetGE.Net.UdpTransportOptions.ConnectRetryInterval.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.ConnectTimeout.get -> System.TimeSpan
+[unstable] DotNetGE.Net.UdpTransportOptions.ConnectTimeout.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.IdleTimeout.get -> System.TimeSpan
+[unstable] DotNetGE.Net.UdpTransportOptions.IdleTimeout.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.MaxPacketSize.get -> int
+[unstable] DotNetGE.Net.UdpTransportOptions.MaxPacketSize.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.RetransmitInterval.get -> System.TimeSpan
+[unstable] DotNetGE.Net.UdpTransportOptions.RetransmitInterval.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.SendWindow.get -> int
+[unstable] DotNetGE.Net.UdpTransportOptions.SendWindow.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.SimulatedLossRate.get -> double
+[unstable] DotNetGE.Net.UdpTransportOptions.SimulatedLossRate.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.SimulatedSeed.get -> int
+[unstable] DotNetGE.Net.UdpTransportOptions.SimulatedSeed.set -> void
+[unstable] DotNetGE.Net.UdpTransportOptions.UdpTransportOptions() -> void
+[unstable] DotNetGE.Net.WebSocketTransport
+[unstable] DotNetGE.Net.WebSocketTransport.Capabilities.get -> DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.WebSocketTransport.Connect(string) -> DotNetGE.Net.ConnectionId
+[unstable] DotNetGE.Net.WebSocketTransport.Disconnect(DotNetGE.Net.ConnectionId) -> void
+[unstable] DotNetGE.Net.WebSocketTransport.Dispose() -> void
+[unstable] DotNetGE.Net.WebSocketTransport.Listen(string) -> void
+[unstable] DotNetGE.Net.WebSocketTransport.Poll() -> bool
+[unstable] DotNetGE.Net.WebSocketTransport.Send(DotNetGE.Net.ConnectionId, DotNetGE.Net.Channel, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Net.WebSocketTransport.TryReceive(out DotNetGE.Net.TransportEvent) -> bool
+[unstable] DotNetGE.Net.WebSocketTransport.WebSocketTransport(DotNetGE.Net.WebSocketTransportOptions?) -> void
+[unstable] DotNetGE.Net.WebSocketTransportOptions
+[unstable] DotNetGE.Net.WebSocketTransportOptions.ConnectTimeout.get -> System.TimeSpan
+[unstable] DotNetGE.Net.WebSocketTransportOptions.ConnectTimeout.set -> void
+[unstable] DotNetGE.Net.WebSocketTransportOptions.KeepAliveInterval.get -> System.TimeSpan
+[unstable] DotNetGE.Net.WebSocketTransportOptions.KeepAliveInterval.set -> void
+[unstable] DotNetGE.Net.WebSocketTransportOptions.MaxMessageSize.get -> int
+[unstable] DotNetGE.Net.WebSocketTransportOptions.MaxMessageSize.set -> void
+[unstable] DotNetGE.Net.WebSocketTransportOptions.MaxPacketSize.get -> int
+[unstable] DotNetGE.Net.WebSocketTransportOptions.MaxPacketSize.set -> void
+[unstable] DotNetGE.Net.WebSocketTransportOptions.WebSocketTransportOptions() -> void
