@@ -1,10 +1,15 @@
 # DotNetGE.Tools.DevLauncher
 
-The dev launcher: HMR host, recorder and reload.
+The dev launcher: hosts a Game Module for development and reloads it when it is rebuilt (ADR 0004).
 
-- Layer: `tools/` (build-time only).
-- ADRs: 0004, 0020 (see `docs/adr/`).
-- Target: net11.0.
-- Skeleton only: the implementation arrives with its engine-v1-build ticket. Changing what this project may reference means editing `eng/dependencies.json` and the line below in the same change.
+- Layer: `tools/` (development only; it never ships in a game and nothing in a shipping build refers to it).
+- ADRs: 0004, 0020, 0033 (see `docs/adr/`).
+- Target: net11.0, an executable: `DotNetGE.Tools.DevLauncher <module.dll> [--driver <sdl video driver>] [--frames <count>] [--title <text>]`.
+- What it does: loads the built Game Module into a **collectible AssemblyLoadContext** (the engine assemblies stay in the default context, so the module and the launcher share every engine type) and runs it in the desktop Platform Layer. When the module file changes it waits for the build to settle, then reloads **between two Frames**: the World is captured as a Snapshot, the Snapshot is rewritten for the new build's Component layouts, a new World and Schedule are built from it, and the Game continues from the same Frame (its clock, Frame count and Services are kept). Editing a System, adding or removing a System or a Component, or changing a Component's fields all reload this way.
+- Changed Component layouts (`SnapshotMigrator`): fields that kept their name and kind are copied, a field that was only renamed is followed when it is the one field of its kind and size that changed, new fields start zeroed, a Component the module no longer has is dropped from every Entity. A Component the diff cannot convert is handled by an authored converter: a static method marked `[ComponentConverter("Game.Health")]` (add `From = "Game.OldName"` for a renamed type) taking one `in ComponentConversion`, which reads old fields and writes new ones by name. A converter runs only when the layout changed.
+- A Reload is transactional: the new module, the migrated Snapshot, the new World and the new Schedule are all built before anything of the running Game is replaced, so a build that does not load, a Snapshot that does not fit or Systems that cannot be ordered leave the old build running. The failure is reported and the next change tries again.
+- Banned APIs: this is the only project allowed to use `AssemblyLoadContext` (`DotNetGEAllowAssemblyLoadContext`, ADR 0033), and, to find a module's generated registries and converters, reflection (`DotNetGEAllowReflection`, ADR 0027), each with a recorded reason. The repo check (DNGE0008) fails the build if any other project opts out of the `AssemblyLoadContext` rule.
+- Not covered yet: a Game with more than one World reloads only when it has exactly one; Input Action catalogs are not registered again; a Scene Asset that was loaded before a Reload keeps the Component catalog it was decoded with; Resources and any managed state a System keeps outside the World are lost; Systems with a `[Changed<T>]` filter see every chunk as changed on the first Frame after a Reload (a Snapshot holds no Change Versions).
+- Adding a project edge means editing `eng/dependencies.json` and the line below in the same change.
 
-Allowed references: none
+Allowed references: `DotNetGE.Core`, `DotNetGE.Platform.Desktop`, `Microsoft.CodeAnalysis.BannedApiAnalyzers`

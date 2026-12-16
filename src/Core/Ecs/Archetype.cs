@@ -85,21 +85,35 @@ public sealed class Archetype
 
     internal int ColumnOffsetAt(int typeIndex) => _columnOffsets[typeIndex];
 
+    /// <summary>The rows a chunk holds for an archetype whose Components have the given <paramref name="sizes"/> in bytes (0 for a Tag), in stable-id order. Reload uses it to read a Snapshot written with another layout.</summary>
+    internal static int CapacityOf(ReadOnlySpan<int> sizes) => Layout(sizes, new int[sizes.Length]);
+
     private static int Layout(ComponentDescriptor[] types, int[] offsets)
     {
-        var rowBytes = sizeof(ulong);
-        foreach (var type in types)
+        var sizes = new int[types.Length];
+        for (var i = 0; i < sizes.Length; i++)
         {
-            rowBytes += type.Size;
+            sizes[i] = types[i].Size;
+        }
+
+        return Layout(sizes, offsets);
+    }
+
+    private static int Layout(ReadOnlySpan<int> sizes, int[] offsets)
+    {
+        var rowBytes = sizeof(ulong);
+        foreach (var size in sizes)
+        {
+            rowBytes += size;
         }
 
         var capacity = Chunk.Size / rowBytes;
         while (capacity > 0)
         {
             var end = capacity * sizeof(ulong);
-            for (var i = 0; i < types.Length; i++)
+            for (var i = 0; i < sizes.Length; i++)
             {
-                if (types[i].IsTag)
+                if (sizes[i] == 0)
                 {
                     offsets[i] = -1;
                     continue;
@@ -107,7 +121,7 @@ public sealed class Archetype
 
                 end = (end + ColumnAlignment - 1) & ~(ColumnAlignment - 1);
                 offsets[i] = end;
-                end += capacity * types[i].Size;
+                end += capacity * sizes[i];
             }
 
             if (end <= Chunk.Size)
@@ -118,6 +132,6 @@ public sealed class Archetype
             capacity--;
         }
 
-        throw new ArgumentException($"The Components {string.Join(", ", (IEnumerable<ComponentDescriptor>)types)} together are too large for one {Chunk.Size}-byte chunk row.");
+        throw new ArgumentException($"The Components with sizes {string.Join(", ", sizes.ToArray())} together are too large for one {Chunk.Size}-byte chunk row.");
     }
 }

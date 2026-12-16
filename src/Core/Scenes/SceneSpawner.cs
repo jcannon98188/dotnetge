@@ -178,7 +178,14 @@ public sealed class SceneService
     public AssetService Assets { get; }
 
     /// <summary>The Components of the game.</summary>
-    public ComponentCatalog Catalog { get; }
+    public ComponentCatalog Catalog { get; private set; }
+
+    /// <summary>Replaces the catalog and the Scene loader after a Reload swapped the Game Module (ADR 0004). Scenes already loaded keep the catalog they were decoded with.</summary>
+    internal void ReplaceCatalog(ComponentCatalog catalog)
+    {
+        Catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        Assets.ReplaceLoader(new SceneLoader(catalog));
+    }
 
     /// <summary>The loaded Scene of <paramref name="reference"/>, when it is Ready.</summary>
     public bool TryGet(AssetRef<Scene> reference, out Scene scene)

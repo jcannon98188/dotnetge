@@ -67,6 +67,20 @@ public sealed class BannedApiTests
     }
 
     [TestMethod]
+    public void A_reasoned_exemption_lets_the_dev_launcher_use_AssemblyLoadContext_and_nothing_else_it_did_not_ask_for()
+    {
+        using var fixture = new FixtureBuild("<DotNetGEAllowAssemblyLoadContext>true</DotNetGEAllowAssemblyLoadContext><DotNetGEExemptionReason>Dev launcher hosts the Game Module in a collectible context.</DotNetGEExemptionReason>");
+        fixture.AddSource("Load.cs", "namespace Fixture; public class Hosted : System.Runtime.Loader.AssemblyLoadContext { public Hosted() : base(\"module\", isCollectible: true) { } }");
+        fixture.AddSource("Activator.cs", "namespace Fixture; public class StillBanned { public object? M() => System.Activator.CreateInstance(typeof(StillBanned)); }");
+
+        var result = fixture.Build();
+
+        Assert.AreNotEqual(0, result.ExitCode, result.ToString());
+        Assert.IsFalse(result.ErrorsIn("Load.cs").Any(), "AssemblyLoadContext is allowed: " + result);
+        Assert.IsTrue(result.ErrorsIn("Activator.cs").Any(e => e.Contains("error RS0030", System.StringComparison.Ordinal)), "the other banned APIs stay banned: " + result);
+    }
+
+    [TestMethod]
     public void An_exemption_without_a_reason_is_rejected_as_DNGE0101()
     {
         using var fixture = new FixtureBuild("<DotNetGEAllowReflection>true</DotNetGEAllowReflection>");
