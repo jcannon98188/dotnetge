@@ -945,6 +945,25 @@
         "outputSha256": "8bef1aadab8645b034e0d45806e6ba0937f37e90f09f7256e0de411612057a4f",
         "exitCode": 0
       }
+    },
+    {
+      "name": "text-edit",
+      "oracle": "chrome-headless-shell",
+      "args": [
+        "--force-device-scale-factor=1",
+        "--window-size=800,600",
+        "--hide-scrollbars",
+        "--dump-dom",
+        "{input}"
+      ],
+      "input": "tests/recordings/text-edit/text-edit.html",
+      "output": "tests/recordings/text-edit/text-edit.out.html",
+      "recorded": {
+        "oracleVersion": "159.0.8154.59",
+        "inputSha256": "5a0715e20c1158b95f0e8767756afa063db9e4f3bd31bd3d979651bf6b760516",
+        "outputSha256": "17fd44f5f37ab4714c6a3da79985010f871c5207ff7aff53004a710460a26879",
+        "exitCode": 0
+      }
     }
   ]
 }

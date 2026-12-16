@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A thin executable host for the text editing Cases, the same shape as DotNetGE.Testing.Cases.Host: `dotnet run` runs them on CoreCLR and the
+    cases lane of eng/Build publishes it with NativeAOT (-p:PublishNativeAot=true -r <rid>). See that project for why PublishAot sits behind a private property.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(PublishNativeAot)' == 'true'">true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\DotNetGE.Text.Editing.Cases\DotNetGE.Text.Editing.Cases.csproj" />
+  </ItemGroup>
+</Project>
