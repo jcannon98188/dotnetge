@@ -1,0 +1,12 @@
+{
+  "tolerances": {
+    "canvas-channel": {
+      "value": 4,
+      "reason": "The frame is the browser's own composition of a WebGPU canvas the Game drew to, read back as a screenshot, so a pixel passes through the PBR lighting and blending in floating point, the swapchain's 8-bit format and the compositor. Implementations round those a step or two apart; four 8-bit steps of a channel are well under what a different colour, a lost light or a wrong blend costs, and the golden was recorded on the same software adapter (SwiftShader) the lane runs on, where the frames are byte-identical from run to run."
+    },
+    "canvas-pixel-fraction": {
+      "value": 0.005,
+      "reason": "Rasterizers may disagree on which pixels a triangle's edge covers: the box's silhouette, the sprite quads and the GUI's rectangles cross about two thousand of the 230400 pixels of the frame. 0.005 is 1152 pixels, about half of them, so an adapter may disagree on a few edge pixels but a shifted or missing Renderer (each covers many thousands of pixels) fails the comparison."
+    }
+  }
+}

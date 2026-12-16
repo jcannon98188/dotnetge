@@ -55,6 +55,7 @@
     "DotNetGE.Gui.Renderer.Cases": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Gui", "DotNetGE.Gui.Renderer", "DotNetGE.Platform.Headless", "DotNetGE.Rhi", "DotNetGE.Rhi.Null", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
     "DotNetGE.Gui.Renderer.Cases.Host": { "projects": ["DotNetGE.Gui.Renderer.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Gui.Renderer.Cases.Host.Wasm": { "projects": ["DotNetGE.Gui.Renderer.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
+    "DotNetGE.Launcher.Browser.Canvas": { "projects": ["DotNetGE.Audio", "DotNetGE.Audio.Browser", "DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.EngineShaders", "DotNetGE.Graphics", "DotNetGE.Gui", "DotNetGE.Gui.Renderer", "DotNetGE.Launcher.Generators", "DotNetGE.Platform.Browser", "DotNetGE.Platform.Headless", "DotNetGE.Renderer2D", "DotNetGE.Renderer3D", "DotNetGE.Rhi", "DotNetGE.Rhi.WebGpu"], "packages": [] },
     "DotNetGE.Launcher.Browser.Smoke": { "projects": ["DotNetGE.Core", "DotNetGE.Launcher.Generators", "DotNetGE.Platform.Browser", "DotNetGE.Rhi", "DotNetGE.Rhi.WebGpu"], "packages": [] },
     "DotNetGE.Launcher.Generators": { "projects": [], "packages": ["Microsoft.CodeAnalysis.CSharp"] },
     "DotNetGE.Launcher.Generators.Tests": { "projects": ["DotNetGE.Launcher.Generators", "DotNetGE.Rhi", "DotNetGE.Rhi.Null"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
