@@ -27,6 +27,8 @@
     <Compile Include="..\DotNetGE.Graphics.Cases\BakedModels.cs" Link="Shared\BakedModels.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\samples\CrateDash\CrateDash.Game\CrateDash.Game.csproj" />
+    <ProjectReference Include="..\DotNetGE.CrateDash.Cases\DotNetGE.CrateDash.Cases.csproj" />
     <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
     <ProjectReference Include="..\DotNetGE.Particles.Cases\DotNetGE.Particles.Cases.csproj" />
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />

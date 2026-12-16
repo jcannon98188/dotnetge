@@ -22,12 +22,12 @@ public static class Session
     private const int JumpHeld = 3;
     private const int RestartAt = 300;
 
-    /// <summary>Plays the session. <paramref name="frame"/> runs the operation that makes each Frame (the Rig notes the Frame around it; the recorder needs nothing).</summary>
-    public static void Run(CrateDashHost host, HeadlessPlatformLayer layer, Action<Action> frame)
+    /// <summary>Plays the session, or its first <paramref name="frames"/> Frames. <paramref name="frame"/> runs the operation that makes each Frame (the Rig notes the Frame around it; the recorder needs nothing).</summary>
+    public static void Run(CrateDashHost host, HeadlessPlatformLayer layer, Action<Action> frame, int frames = Frames)
     {
         var step = Rig.Ms(Rig.FrameMs);
         var held = 0;
-        for (var i = 0; i < Frames; i++)
+        for (var i = 0; i < frames; i++)
         {
             var at = layer.Clock + step;
             var want = Steer(host);

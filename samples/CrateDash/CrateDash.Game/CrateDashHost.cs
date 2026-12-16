@@ -210,6 +210,32 @@ public sealed class CrateDashHost : IDisposable
         return crates;
     }
 
+    /// <summary>Everything there is to draw now: the <see cref="Visual"/> of every Entity that has one, in archetype order. What a renderer draws a sprite for, and what a Case checks the picture against.</summary>
+    public List<Visual> Visuals()
+    {
+        var world = Game.World;
+        var visuals = new List<Visual>();
+        for (var a = 0; a < world.ArchetypeCount; a++)
+        {
+            var archetype = world.GetArchetype(a);
+            if (!archetype.Has(Visual.Descriptor))
+            {
+                continue;
+            }
+
+            for (var c = 0; c < archetype.ChunkCount; c++)
+            {
+                var chunk = archetype.GetChunk(c);
+                for (var i = 0; i < chunk.Count; i++)
+                {
+                    visuals.Add(world.Get<Visual>(chunk.Entities[i]));
+                }
+            }
+        }
+
+        return visuals;
+    }
+
     /// <summary>Releases the Game, the Audio Service and (when this session owns one) nothing else: the Server and the Backend stay with whoever made them.</summary>
     public void Dispose()
     {
