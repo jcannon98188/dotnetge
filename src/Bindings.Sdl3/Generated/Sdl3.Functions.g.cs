@@ -11,9 +11,13 @@ namespace DotNetGE.Bindings.Sdl3;
 
 public static unsafe partial class Sdl3
 {
+    private static delegate* unmanaged[Cdecl]<uint, byte> s_SDL_AudioDevicePaused;
     private static delegate* unmanaged[Cdecl]<byte*, int, int, ulong, SDL_Window*> s_SDL_CreateWindow;
     private static delegate* unmanaged[Cdecl]<ulong, void> s_SDL_DelayNS;
+    private static delegate* unmanaged[Cdecl]<SDL_AudioStream*, void> s_SDL_DestroyAudioStream;
     private static delegate* unmanaged[Cdecl]<SDL_Window*, void> s_SDL_DestroyWindow;
+    private static delegate* unmanaged[Cdecl]<uint, SDL_AudioSpec*, int*, byte> s_SDL_GetAudioDeviceFormat;
+    private static delegate* unmanaged[Cdecl]<byte*> s_SDL_GetCurrentAudioDriver;
     private static delegate* unmanaged[Cdecl]<uint, SDL_DisplayOrientation> s_SDL_GetCurrentDisplayOrientation;
     private static delegate* unmanaged[Cdecl]<byte*> s_SDL_GetCurrentVideoDriver;
     private static delegate* unmanaged[Cdecl]<uint, float> s_SDL_GetDisplayContentScale;
@@ -32,12 +36,18 @@ public static unsafe partial class Sdl3
     private static delegate* unmanaged[Cdecl]<SDL_Window*, int*, int*, byte> s_SDL_GetWindowSize;
     private static delegate* unmanaged[Cdecl]<SDL_Window*, int*, int*, byte> s_SDL_GetWindowSizeInPixels;
     private static delegate* unmanaged[Cdecl]<uint, byte> s_SDL_Init;
+    private static delegate* unmanaged[Cdecl]<uint, byte> s_SDL_InitSubSystem;
     private static delegate* unmanaged[Cdecl]<SDL_Window*, byte> s_SDL_MinimizeWindow;
+    private static delegate* unmanaged[Cdecl]<uint, SDL_AudioSpec*, nint, void*, SDL_AudioStream*> s_SDL_OpenAudioDeviceStream;
+    private static delegate* unmanaged[Cdecl]<SDL_AudioStream*, byte> s_SDL_PauseAudioStreamDevice;
     private static delegate* unmanaged[Cdecl]<SDL_Event*, byte> s_SDL_PollEvent;
     private static delegate* unmanaged[Cdecl]<SDL_Event*, byte> s_SDL_PushEvent;
+    private static delegate* unmanaged[Cdecl]<SDL_AudioStream*, void*, int, byte> s_SDL_PutAudioStreamData;
     private static delegate* unmanaged[Cdecl]<void> s_SDL_Quit;
+    private static delegate* unmanaged[Cdecl]<uint, void> s_SDL_QuitSubSystem;
     private static delegate* unmanaged[Cdecl]<SDL_Window*, byte> s_SDL_RaiseWindow;
     private static delegate* unmanaged[Cdecl]<SDL_Window*, byte> s_SDL_RestoreWindow;
+    private static delegate* unmanaged[Cdecl]<SDL_AudioStream*, byte> s_SDL_ResumeAudioStreamDevice;
     private static delegate* unmanaged[Cdecl]<byte*, byte*, byte*, byte> s_SDL_SetAppMetadata;
     private static delegate* unmanaged[Cdecl]<byte*, byte*, byte> s_SDL_SetHint;
     private static delegate* unmanaged[Cdecl]<SDL_Window*, int, int, byte> s_SDL_SetWindowSize;
@@ -60,9 +70,13 @@ public static unsafe partial class Sdl3
     public static void Load(Func<string, nint> getExport)
     {
         ArgumentNullException.ThrowIfNull(getExport);
+        s_SDL_AudioDevicePaused = (delegate* unmanaged[Cdecl]<uint, byte>)Resolve(getExport, "SDL_AudioDevicePaused");
         s_SDL_CreateWindow = (delegate* unmanaged[Cdecl]<byte*, int, int, ulong, SDL_Window*>)Resolve(getExport, "SDL_CreateWindow");
         s_SDL_DelayNS = (delegate* unmanaged[Cdecl]<ulong, void>)Resolve(getExport, "SDL_DelayNS");
+        s_SDL_DestroyAudioStream = (delegate* unmanaged[Cdecl]<SDL_AudioStream*, void>)Resolve(getExport, "SDL_DestroyAudioStream");
         s_SDL_DestroyWindow = (delegate* unmanaged[Cdecl]<SDL_Window*, void>)Resolve(getExport, "SDL_DestroyWindow");
+        s_SDL_GetAudioDeviceFormat = (delegate* unmanaged[Cdecl]<uint, SDL_AudioSpec*, int*, byte>)Resolve(getExport, "SDL_GetAudioDeviceFormat");
+        s_SDL_GetCurrentAudioDriver = (delegate* unmanaged[Cdecl]<byte*>)Resolve(getExport, "SDL_GetCurrentAudioDriver");
         s_SDL_GetCurrentDisplayOrientation = (delegate* unmanaged[Cdecl]<uint, SDL_DisplayOrientation>)Resolve(getExport, "SDL_GetCurrentDisplayOrientation");
         s_SDL_GetCurrentVideoDriver = (delegate* unmanaged[Cdecl]<byte*>)Resolve(getExport, "SDL_GetCurrentVideoDriver");
         s_SDL_GetDisplayContentScale = (delegate* unmanaged[Cdecl]<uint, float>)Resolve(getExport, "SDL_GetDisplayContentScale");
@@ -81,12 +95,18 @@ public static unsafe partial class Sdl3
         s_SDL_GetWindowSize = (delegate* unmanaged[Cdecl]<SDL_Window*, int*, int*, byte>)Resolve(getExport, "SDL_GetWindowSize");
         s_SDL_GetWindowSizeInPixels = (delegate* unmanaged[Cdecl]<SDL_Window*, int*, int*, byte>)Resolve(getExport, "SDL_GetWindowSizeInPixels");
         s_SDL_Init = (delegate* unmanaged[Cdecl]<uint, byte>)Resolve(getExport, "SDL_Init");
+        s_SDL_InitSubSystem = (delegate* unmanaged[Cdecl]<uint, byte>)Resolve(getExport, "SDL_InitSubSystem");
         s_SDL_MinimizeWindow = (delegate* unmanaged[Cdecl]<SDL_Window*, byte>)Resolve(getExport, "SDL_MinimizeWindow");
+        s_SDL_OpenAudioDeviceStream = (delegate* unmanaged[Cdecl]<uint, SDL_AudioSpec*, nint, void*, SDL_AudioStream*>)Resolve(getExport, "SDL_OpenAudioDeviceStream");
+        s_SDL_PauseAudioStreamDevice = (delegate* unmanaged[Cdecl]<SDL_AudioStream*, byte>)Resolve(getExport, "SDL_PauseAudioStreamDevice");
         s_SDL_PollEvent = (delegate* unmanaged[Cdecl]<SDL_Event*, byte>)Resolve(getExport, "SDL_PollEvent");
         s_SDL_PushEvent = (delegate* unmanaged[Cdecl]<SDL_Event*, byte>)Resolve(getExport, "SDL_PushEvent");
+        s_SDL_PutAudioStreamData = (delegate* unmanaged[Cdecl]<SDL_AudioStream*, void*, int, byte>)Resolve(getExport, "SDL_PutAudioStreamData");
         s_SDL_Quit = (delegate* unmanaged[Cdecl]<void>)Resolve(getExport, "SDL_Quit");
+        s_SDL_QuitSubSystem = (delegate* unmanaged[Cdecl]<uint, void>)Resolve(getExport, "SDL_QuitSubSystem");
         s_SDL_RaiseWindow = (delegate* unmanaged[Cdecl]<SDL_Window*, byte>)Resolve(getExport, "SDL_RaiseWindow");
         s_SDL_RestoreWindow = (delegate* unmanaged[Cdecl]<SDL_Window*, byte>)Resolve(getExport, "SDL_RestoreWindow");
+        s_SDL_ResumeAudioStreamDevice = (delegate* unmanaged[Cdecl]<SDL_AudioStream*, byte>)Resolve(getExport, "SDL_ResumeAudioStreamDevice");
         s_SDL_SetAppMetadata = (delegate* unmanaged[Cdecl]<byte*, byte*, byte*, byte>)Resolve(getExport, "SDL_SetAppMetadata");
         s_SDL_SetHint = (delegate* unmanaged[Cdecl]<byte*, byte*, byte>)Resolve(getExport, "SDL_SetHint");
         s_SDL_SetWindowSize = (delegate* unmanaged[Cdecl]<SDL_Window*, int, int, byte>)Resolve(getExport, "SDL_SetWindowSize");
@@ -110,6 +130,17 @@ public static unsafe partial class Sdl3
     [DoesNotReturn]
     private static void ThrowNotLoaded(string name) => throw new InvalidOperationException(name + " was called before Load resolved the native library.");
 
+    /// <summary>Calls the native <c>SDL_AudioDevicePaused</c>.</summary>
+    public static byte SDL_AudioDevicePaused(uint devid)
+    {
+        var function = s_SDL_AudioDevicePaused;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_AudioDevicePaused");
+        }
+        return function(devid);
+    }
+
     /// <summary>Calls the native <c>SDL_CreateWindow</c>.</summary>
     public static SDL_Window* SDL_CreateWindow(byte* title, int w, int h, ulong flags)
     {
@@ -132,6 +163,17 @@ public static unsafe partial class Sdl3
         function(ns);
     }
 
+    /// <summary>Calls the native <c>SDL_DestroyAudioStream</c>.</summary>
+    public static void SDL_DestroyAudioStream(SDL_AudioStream* stream)
+    {
+        var function = s_SDL_DestroyAudioStream;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_DestroyAudioStream");
+        }
+        function(stream);
+    }
+
     /// <summary>Calls the native <c>SDL_DestroyWindow</c>.</summary>
     public static void SDL_DestroyWindow(SDL_Window* window)
     {
@@ -141,6 +183,28 @@ public static unsafe partial class Sdl3
             ThrowNotLoaded("SDL_DestroyWindow");
         }
         function(window);
+    }
+
+    /// <summary>Calls the native <c>SDL_GetAudioDeviceFormat</c>.</summary>
+    public static byte SDL_GetAudioDeviceFormat(uint devid, SDL_AudioSpec* spec, int* sample_frames)
+    {
+        var function = s_SDL_GetAudioDeviceFormat;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_GetAudioDeviceFormat");
+        }
+        return function(devid, spec, sample_frames);
+    }
+
+    /// <summary>Calls the native <c>SDL_GetCurrentAudioDriver</c>.</summary>
+    public static byte* SDL_GetCurrentAudioDriver()
+    {
+        var function = s_SDL_GetCurrentAudioDriver;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_GetCurrentAudioDriver");
+        }
+        return function();
     }
 
     /// <summary>Calls the native <c>SDL_GetCurrentDisplayOrientation</c>.</summary>
@@ -341,6 +405,17 @@ public static unsafe partial class Sdl3
         return function(flags);
     }
 
+    /// <summary>Calls the native <c>SDL_InitSubSystem</c>.</summary>
+    public static byte SDL_InitSubSystem(uint flags)
+    {
+        var function = s_SDL_InitSubSystem;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_InitSubSystem");
+        }
+        return function(flags);
+    }
+
     /// <summary>Calls the native <c>SDL_MinimizeWindow</c>.</summary>
     public static byte SDL_MinimizeWindow(SDL_Window* window)
     {
@@ -350,6 +425,28 @@ public static unsafe partial class Sdl3
             ThrowNotLoaded("SDL_MinimizeWindow");
         }
         return function(window);
+    }
+
+    /// <summary>Calls the native <c>SDL_OpenAudioDeviceStream</c>.</summary>
+    public static SDL_AudioStream* SDL_OpenAudioDeviceStream(uint devid, SDL_AudioSpec* spec, nint callback, void* userdata)
+    {
+        var function = s_SDL_OpenAudioDeviceStream;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_OpenAudioDeviceStream");
+        }
+        return function(devid, spec, callback, userdata);
+    }
+
+    /// <summary>Calls the native <c>SDL_PauseAudioStreamDevice</c>.</summary>
+    public static byte SDL_PauseAudioStreamDevice(SDL_AudioStream* stream)
+    {
+        var function = s_SDL_PauseAudioStreamDevice;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_PauseAudioStreamDevice");
+        }
+        return function(stream);
     }
 
     /// <summary>Calls the native <c>SDL_PollEvent</c>.</summary>
@@ -374,6 +471,17 @@ public static unsafe partial class Sdl3
         return function(@event);
     }
 
+    /// <summary>Calls the native <c>SDL_PutAudioStreamData</c>.</summary>
+    public static byte SDL_PutAudioStreamData(SDL_AudioStream* stream, void* buf, int len)
+    {
+        var function = s_SDL_PutAudioStreamData;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_PutAudioStreamData");
+        }
+        return function(stream, buf, len);
+    }
+
     /// <summary>Calls the native <c>SDL_Quit</c>.</summary>
     public static void SDL_Quit()
     {
@@ -383,6 +491,17 @@ public static unsafe partial class Sdl3
             ThrowNotLoaded("SDL_Quit");
         }
         function();
+    }
+
+    /// <summary>Calls the native <c>SDL_QuitSubSystem</c>.</summary>
+    public static void SDL_QuitSubSystem(uint flags)
+    {
+        var function = s_SDL_QuitSubSystem;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_QuitSubSystem");
+        }
+        function(flags);
     }
 
     /// <summary>Calls the native <c>SDL_RaiseWindow</c>.</summary>
@@ -405,6 +524,17 @@ public static unsafe partial class Sdl3
             ThrowNotLoaded("SDL_RestoreWindow");
         }
         return function(window);
+    }
+
+    /// <summary>Calls the native <c>SDL_ResumeAudioStreamDevice</c>.</summary>
+    public static byte SDL_ResumeAudioStreamDevice(SDL_AudioStream* stream)
+    {
+        var function = s_SDL_ResumeAudioStreamDevice;
+        if (function == null)
+        {
+            ThrowNotLoaded("SDL_ResumeAudioStreamDevice");
+        }
+        return function(stream);
     }
 
     /// <summary>Calls the native <c>SDL_SetAppMetadata</c>.</summary>

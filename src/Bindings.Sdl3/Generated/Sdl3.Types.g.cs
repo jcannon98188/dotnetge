@@ -8,6 +8,37 @@ using System.Runtime.InteropServices;
 
 namespace DotNetGE.Bindings.Sdl3;
 
+/// <summary>The native <c>SDL_AudioFormat</c>.</summary>
+public enum SDL_AudioFormat : uint
+{
+    SDL_AUDIO_UNKNOWN = 0,
+    SDL_AUDIO_U8 = 8,
+    SDL_AUDIO_S8 = 32776,
+    SDL_AUDIO_S16LE = 32784,
+    SDL_AUDIO_S16BE = 36880,
+    SDL_AUDIO_S32LE = 32800,
+    SDL_AUDIO_S32BE = 36896,
+    SDL_AUDIO_F32LE = 33056,
+    SDL_AUDIO_F32BE = 37152,
+    SDL_AUDIO_S16 = 32784,
+    SDL_AUDIO_S32 = 32800,
+    SDL_AUDIO_F32 = 33056,
+}
+
+/// <summary>The native <c>SDL_AudioSpec</c>, a struct laid out as C lays it out (12 bytes).</summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe struct SDL_AudioSpec
+{
+    public SDL_AudioFormat format;
+    public int channels;
+    public int freq;
+}
+
+/// <summary>The native <c>SDL_AudioStream</c>, an opaque handle: only ever used through pointers.</summary>
+public struct SDL_AudioStream
+{
+}
+
 /// <summary>The native <c>SDL_CommonEvent</c>, a struct laid out as C lays it out (16 bytes).</summary>
 [StructLayout(LayoutKind.Sequential)]
 public unsafe struct SDL_CommonEvent

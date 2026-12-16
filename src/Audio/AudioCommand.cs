@@ -145,9 +145,23 @@ public sealed class AudioCompletionQueue
         return true;
     }
 
+    /// <summary>
+    /// A queue the mix thread produces into, which this queue's consumer drains into this queue before each read: it lets a Backend add completions of its own on
+    /// the consumer's thread (the one thread allowed to produce here) while the mix thread keeps a single-producer ring of its own.
+    /// </summary>
+    internal AudioCompletionQueue? Upstream { get; set; }
+
     /// <summary>Takes the oldest completion. Called by the single consumer thread. Returns false when the queue is empty.</summary>
     public bool TryDequeue(out AudioCompletion completion)
     {
+        if (Upstream is { } upstream)
+        {
+            while (upstream.TryDequeue(out var forwarded))
+            {
+                TryEnqueue(in forwarded);
+            }
+        }
+
         var head = Volatile.Read(ref _head);
         if (head == Volatile.Read(ref _tail))
         {

@@ -31,3 +31,7 @@
 [unstable] DotNetGE.Platform.Desktop.DesktopPlatformLayer.QuitRequested.get -> bool
 [unstable] DotNetGE.Platform.Desktop.DesktopPlatformLayer.Run(DotNetGE.Hosting.Game) -> void
 [unstable] DotNetGE.Platform.Desktop.DesktopPlatformLayer.Step() -> bool
+[unstable] DotNetGE.Platform.Desktop.DesktopOptions.AudioDriver.get -> string?
+[unstable] DotNetGE.Platform.Desktop.DesktopOptions.AudioDriver.init -> void
+[unstable] DotNetGE.Platform.Desktop.DesktopPlatformLayer.AudioError.get -> string?
+[unstable] DotNetGE.Platform.Desktop.DesktopPlatformLayer.OpenAudioSink(int, int) -> DotNetGE.Hosting.IAudioSink?

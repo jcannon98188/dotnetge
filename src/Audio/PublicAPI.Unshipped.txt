@@ -1,3 +1,5 @@
+[unstable] DotNetGE.Audio.AudioBackends
+[unstable] DotNetGE.Audio.AudioBackends.ForPlatform(DotNetGE.Hosting.IPlatformLayer, DotNetGE.Audio.AudioLayout) -> DotNetGE.Audio.IAudioBackend
 [unstable] DotNetGE.Audio.AudioClip
 [unstable] DotNetGE.Audio.AudioClip.AudioClip(short[], int, int) -> void
 [unstable] DotNetGE.Audio.AudioClip.Channels.get -> int
@@ -208,6 +210,16 @@
 [unstable] DotNetGE.Audio.PlayParameters.Priority -> int
 [unstable] DotNetGE.Audio.PlayParameters.Rolloff -> float
 [unstable] DotNetGE.Audio.PlayParameters.Spatial -> bool
+[unstable] DotNetGE.Audio.SoftwareAudioBackend
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.AddClip(int, DotNetGE.Audio.AudioClip) -> void
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.Completions.get -> DotNetGE.Audio.AudioCompletionQueue
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.Dispose() -> void
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.DroppedCommands.get -> int
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.Layout.get -> DotNetGE.Audio.AudioLayout
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.Pull(System.Span<float>, int) -> void
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.RemoveClip(int) -> void
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.SoftwareAudioBackend(DotNetGE.Hosting.IAudioSink, DotNetGE.Audio.AudioLayout, int, int) -> void
+[unstable] DotNetGE.Audio.SoftwareAudioBackend.Submit(System.ReadOnlySpan<DotNetGE.Audio.AudioCommand>, long) -> void
 [unstable] DotNetGE.Audio.Voice
 [unstable] DotNetGE.Audio.Voice.Equals(DotNetGE.Audio.Voice) -> bool
 [unstable] DotNetGE.Audio.Voice.Equals(object?) -> bool
