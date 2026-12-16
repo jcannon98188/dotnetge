@@ -68,6 +68,10 @@ internal static class Fixtures
     public static GuiDrawCommand Words(TextHandle text, GuiPixelRect bounds, Vector4 color, float size, GuiPixelRect? clip = null, GuiTextPlacement placement = GuiTextPlacement.TopLeft) =>
         new(GuiDrawKind.Text, default, bounds, clip ?? Unclipped, color, Text: text, TextSize: size, Placement: placement);
 
+    /// <summary>Text that is carried by the command itself rather than stored in the World: what a Service with no World of its own (the Debug UI) draws.</summary>
+    public static GuiDrawCommand Literal(string text, GuiPixelRect bounds, Vector4 color, float size, GuiPixelRect? clip = null, GuiTextPlacement placement = GuiTextPlacement.TopLeft) =>
+        new(GuiDrawKind.Text, default, bounds, clip ?? Unclipped, color, TextSize: size, Placement: placement, Literal: new TextValue(text));
+
     public static LayoutStyle Row(float height)
     {
         var style = LayoutStyle.Default;

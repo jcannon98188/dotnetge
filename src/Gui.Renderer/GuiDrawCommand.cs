@@ -75,6 +75,7 @@ public enum GuiTextPlacement : byte
 /// <param name="TextSize">The font size of a text command in physical pixels.</param>
 /// <param name="Placement">Where a text command puts its text.</param>
 /// <param name="Wrap">True when a text command wraps its text at the width of <paramref name="Bounds"/>.</param>
+/// <param name="Literal">The text of a text command that is carried by the command itself instead of stored in a World, for a Service that has no World of its own (the Debug UI). Used when <paramref name="Text"/> is none.</param>
 [UnstableApi]
 public readonly record struct GuiDrawCommand(
     GuiDrawKind Kind,
@@ -87,4 +88,5 @@ public readonly record struct GuiDrawCommand(
     ulong Font = 0,
     float TextSize = 0f,
     GuiTextPlacement Placement = GuiTextPlacement.TopLeft,
-    bool Wrap = false);
+    bool Wrap = false,
+    TextValue? Literal = null);

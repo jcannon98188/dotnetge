@@ -10,7 +10,7 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 132
+      "expectedCount": 133
     },
     {
       "name": "Content",
@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 67,
+      "expectedCount": 71,
       "hardware": true
     },
     {
@@ -131,7 +131,13 @@
       "name": "GuiRenderer",
       "host": "tests/DotNetGE.Gui.Renderer.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Renderer.Cases.Host.Wasm",
-      "expectedCount": 29
+      "expectedCount": 32
+    },
+    {
+      "name": "DebugUi",
+      "host": "tests/DotNetGE.DebugUi.Cases.Host",
+      "wasmHost": "tests/DotNetGE.DebugUi.Cases.Host.Wasm",
+      "expectedCount": 39
     },
     {
       "name": "TextShaping",

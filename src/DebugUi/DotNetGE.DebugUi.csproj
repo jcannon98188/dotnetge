@@ -1,2 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Debug UI is a dev tool, compiled only where DOTNETGE_DEBUGUI is defined (every configuration but Release, see DotNetGE.Sdk.props): a Release build of this
+    assembly has no types, so the API analyzer reads the API file only where the source is compiled (ADR 0012, ADR 0029).
+  -->
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <AdditionalFiles Remove="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+  </ItemGroup>
 </Project>
