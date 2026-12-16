@@ -1,0 +1,5 @@
+---
+kind: spi
+packages: DotNetGE.Shaders.Compiler
+---
+`DotNetGE.Shaders.Compiler` (build tooling) adds the managed DXIL backend (ADR 0009). `DxilBackend.Emit` lowers the typed IR of an accepted WGSL module to one DXIL container per entry point (shader model 6.0): LLVM 3.7 bitcode written by a managed writer, `dx.op` calls, raw SRV/UAV views for storage buffers, constant buffers for uniform buffers and `createHandle` resources for textures and samplers. The signature parts (ISG1, OSG1), the pipeline state validation part (PSV0, with its resource table and ViewID tables) and SFI0 are derived from the module and match what dxc derives from the equivalent HLSL byte for byte; the containers are accepted by the DXC validator. WGSL constructs the backend does not lower (workgroup memory and barriers, atomics, `f16`, subgroup operations, `textureGather`, storage texture loads, and the pack, unpack, `modf` and `frexp` builtins) are `WGSL7xxx` errors, and the hint text of those diagnostics no longer names only the SPIR-V backend. `ShaderBuilder` does not emit DXIL yet.

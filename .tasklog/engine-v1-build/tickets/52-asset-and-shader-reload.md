@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Asset and shader reload
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [11, 18, 51]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T04:55:34Z
 ---
 
 ## Question
