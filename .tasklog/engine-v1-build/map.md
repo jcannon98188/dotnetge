@@ -66,6 +66,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Skeletal animation, skinning, morph targets and IK](tickets/43-skeletal-animation-skinning-morph-targets-and-ik.md): Skeletal animation, skinning, morph targets and IK; Animation 83, Renderer3D 53 Cases on all three lanes (merge 2328210)
 - [Text input editing](tickets/38-text-input-editing.md): Text input editing: 26 TextEditing Cases match Chromium contenteditable; GUI wiring and Composition deferred (merge c8a5eed)
 - [Debug UI](tickets/37-debug-ui.md): Debug UI: frame-time, world inspector and entity browser panels, 39 Cases, Release assembly has no types (merge de41f94)
+- [Remaining script shaping](tickets/31-remaining-script-shaping.md): Hebrew, Arabic/Syriac, Thai/Lao engines gated; Indic/Khmer/Myanmar/USE/Hangul not built.
 
 ## Not yet specified
 
