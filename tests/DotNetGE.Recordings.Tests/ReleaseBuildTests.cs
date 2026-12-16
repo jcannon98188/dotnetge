@@ -35,10 +35,14 @@ public sealed class ReleaseBuildTests
             }
 
             psi.Environment["DOTNET_CLI_UI_LANGUAGE"] = "en";
+            // The Release-build tests of Core, Particles and the Debug UI (run in parallel by dotnet test) share the obj folders of the projects they build, so one at a time.
+            using var gate = new System.Threading.Mutex(initiallyOwned: false, "DotNetGE.ReleaseBuildTests");
+            gate.WaitOne();
             using var process = Process.Start(psi)!;
             var stdout = process.StandardOutput.ReadToEndAsync();
             var stderr = process.StandardError.ReadToEndAsync();
             process.WaitForExit();
+            gate.ReleaseMutex();
             Assert.AreEqual(0, process.ExitCode, "the Release build of Core must succeed, with the API analyzer satisfied by the Release API files:" + Environment.NewLine + stdout.Result + stderr.Result);
 
             var release = Types(Path.Combine(output, "DotNetGE.Core.dll"));

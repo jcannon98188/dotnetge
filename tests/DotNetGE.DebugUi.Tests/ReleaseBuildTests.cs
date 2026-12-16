@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DotNetGE.DebugUi.Tests;
@@ -32,10 +33,14 @@ public sealed class ReleaseBuildTests
             }
 
             psi.Environment["DOTNET_CLI_UI_LANGUAGE"] = "en";
+            // The Release builds of the Debug UI, Core and Particles tests (run in parallel by dotnet test) share the obj folders of the projects they build, so one at a time.
+            using var gate = new Mutex(initiallyOwned: false, "DotNetGE.ReleaseBuildTests");
+            gate.WaitOne();
             using var process = Process.Start(psi)!;
             var stdout = process.StandardOutput.ReadToEndAsync();
             var stderr = process.StandardError.ReadToEndAsync();
             process.WaitForExit();
+            gate.ReleaseMutex();
             Assert.AreEqual(0, process.ExitCode, "the Release build of the Debug UI must succeed, with the API analyzer satisfied by there being no API file:" + Environment.NewLine + stdout.Result + stderr.Result);
 
             var release = Types(Path.Combine(output, "DotNetGE.DebugUi.dll"));
