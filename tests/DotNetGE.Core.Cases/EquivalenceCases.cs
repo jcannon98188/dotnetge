@@ -9,7 +9,7 @@ namespace DotNetGE.Core.Cases;
 /// <summary>
 /// The Equivalence Harness at work (ADR 0003, ADR 0020): random Systems with declared access run on random Worlds under the serial executor and
 /// under other valid orders or threads, and the Worlds must have identical bytes. CI uses these fixed seeds on every commit; a failure prints
-/// the seed and the first difference. Fresh seeds for the nightly run are the CI ticket's concern.
+/// the seed and the first difference. The nightly run adds fresh seeds on top (see FreshSeeds).
 /// </summary>
 public static class EquivalenceCases
 {
@@ -153,6 +153,12 @@ public static class EquivalenceCases
         }
 
         foreach (var seed in RegressionSeeds)
+        {
+            yield return seed;
+        }
+
+        // The nightly run salts the seeds (ADR 0027): the same number again, drawn fresh. The failure message names the seed, and the Case's rerun command reproduces it.
+        foreach (var seed in FreshSeeds.For(SeedCount))
         {
             yield return seed;
         }
