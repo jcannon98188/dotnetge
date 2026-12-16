@@ -36,7 +36,7 @@ internal sealed class Stage
     public Device Device => Models.Device;
 
     /// <summary>A renderer over the models' Device and a target to draw into. The frame the models and the renderer were made in is ended, so the first <see cref="Draw"/> shows only its own work.</summary>
-    public static Stage Create(BakedModels models)
+    public static Stage Create(BakedModels models, bool skinned = false)
     {
         models.Device.EndFrame();
         var baseline = new Dictionary<Opcode, int>();
@@ -47,7 +47,9 @@ internal sealed class Stage
 
         // The null Backend consumes WGSL (the Command Stream carries it as given); what the shaders do is the image Cases' business.
         var pool = new TransientTexturePool(models.Device);
-        var renderer = new MeshRenderer(models.Device, PbrShader.Module(), ShadowShader.Module(), TextureFormat.Rgba8UnormSrgb, pool, ShadowMapSize);
+        var renderer = skinned
+            ? new MeshRenderer(models.Device, PbrShader.Module(), ShadowShader.Module(), TextureFormat.Rgba8UnormSrgb, pool, ShadowMapSize, PbrShader.SkinnedModule(), ShadowShader.SkinnedModule())
+            : new MeshRenderer(models.Device, PbrShader.Module(), ShadowShader.Module(), TextureFormat.Rgba8UnormSrgb, pool, ShadowMapSize);
         var texture = models.Device.CreateTexture(new TextureDescriptor(TargetWidth, TargetHeight, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "target"));
         models.Device.EndFrame();
         var stage = new Stage(models, renderer, pool, new MeshRenderTarget(texture, TargetWidth, TargetHeight));

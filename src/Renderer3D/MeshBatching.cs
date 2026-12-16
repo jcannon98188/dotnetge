@@ -16,8 +16,20 @@ namespace DotNetGE.Renderer3D;
 /// <param name="MaterialOverride">The loaded material to draw every submesh with, or <c>null</c> to use the mesh's own.</param>
 /// <param name="RenderLayer">The render layer, 0 to 31.</param>
 /// <param name="Flags">Whether it casts and receives shadows.</param>
+/// <param name="Deformation">What deforms the mesh (its skin, the joint matrices and the morph weights of the frame), or <c>null</c> for a mesh drawn as it is.</param>
 [UnstableApi]
-public readonly record struct MeshCandidate(ulong Entity, Matrix4x4 World, MeshAsset Mesh, MaterialAsset? MaterialOverride, byte RenderLayer, MeshInstanceFlags Flags);
+public readonly record struct MeshCandidate(ulong Entity, Matrix4x4 World, MeshAsset Mesh, MaterialAsset? MaterialOverride, byte RenderLayer, MeshInstanceFlags Flags, MeshDeformation? Deformation = null);
+
+/// <summary>
+/// What deforms one mesh instance this frame (ADR 0028): the skin that holds the per-vertex joint influences and the morph target deltas, the skin matrices of the skeleton's Skin Palette, and the weights of the
+/// morph targets. The renderer draws a mesh with it by the skinned pipelines when it was made with the skinned shaders, and in its bind pose otherwise.
+/// </summary>
+/// <param name="Skin">The loaded skin.</param>
+/// <param name="Joints">One skin matrix per joint of the skeleton (see <see cref="SkinPalette"/>), or <c>null</c> when the skeleton has no palette this frame, in which case the mesh keeps its bind pose and only the morph weights act. A palette with
+/// fewer joints than the skin names is treated as <c>null</c>.</param>
+/// <param name="Morph">The weights of the morph targets; those past the skin's target count are ignored.</param>
+[UnstableApi]
+public readonly record struct MeshDeformation(SkinAsset Skin, Matrix4x4[]? Joints, MorphWeights Morph);
 
 /// <summary>A camera for the 3D Renderer: its Component, its world Transform, and its Entity, which orders cameras of the same <see cref="Camera.Order"/>.</summary>
 /// <param name="Camera">The Camera Component.</param>
