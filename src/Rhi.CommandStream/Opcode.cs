@@ -28,6 +28,10 @@ public enum Opcode : ushort
     WriteBuffer = 19,
     WriteTexture = 20,
 
+    // Readback requests (ADR 0021): queue-level, recorded after the Frame's encoders so the read sees their results. The answer is a Completion Record.
+    ReadBuffer = 21,
+    ReadTexture = 22,
+
     // Command Encoder calls: one segment per encoder.
     BeginRenderPass = 32,
     EndRenderPass = 33,

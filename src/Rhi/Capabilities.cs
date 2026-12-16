@@ -58,4 +58,11 @@ public sealed partial record Limits
 /// <param name="Limits">The limits the Backend created its device with.</param>
 /// <param name="Features">The names of the optional Features it advertises, none in V1's Baseline-only Backends.</param>
 /// <param name="ExecutesGpuWork">True when submitted work really runs, so result Cases (clears, copies, readback) apply; false for the null Backend.</param>
-public sealed record BackendCapabilities(Limits Limits, IReadOnlyList<string> Features, bool ExecutesGpuWork);
+public sealed record BackendCapabilities(Limits Limits, IReadOnlyList<string> Features, bool ExecutesGpuWork)
+{
+    /// <summary>
+    /// The one shader format the Backend consumes: SPIR-V for Vulkan, WGSL for WebGPU. The Device rejects a shader module of any other format, so a
+    /// Renderer that bakes every format (ADR 0009) picks the one this names. The null Backend accepts WGSL.
+    /// </summary>
+    public ShaderFormat ShaderFormat { get; init; } = ShaderFormat.Wgsl;
+}

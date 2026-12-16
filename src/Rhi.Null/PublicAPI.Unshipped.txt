@@ -29,8 +29,11 @@
 [unstable] DotNetGE.Rhi.Null.NullBackend.LastFrame.get -> DotNetGE.Rhi.Null.RecordedFrame
 [unstable] DotNetGE.Rhi.Null.NullBackend.Name.get -> string
 [unstable] DotNetGE.Rhi.Null.NullBackend.NullBackend(DotNetGE.Rhi.Null.NullBackendOptions?) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.ReadBuffer(DotNetGE.Rhi.BufferHandle, ulong, ulong, DotNetGE.Rhi.Readback) -> void
+[unstable] DotNetGE.Rhi.Null.NullBackend.ReadTexture(DotNetGE.Rhi.TextureHandle, uint, DotNetGE.Rhi.Readback) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackend.Submit(System.ReadOnlySpan<DotNetGE.Rhi.IBackendEncoder>) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackend.SubmittedEncoderCount.get -> int
+[unstable] DotNetGE.Rhi.Null.NullBackend.WaitIdle() -> void
 [unstable] DotNetGE.Rhi.Null.NullBackend.WriteBuffer(DotNetGE.Rhi.BufferHandle, ulong, System.ReadOnlySpan<byte>) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackend.WriteTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.TextureWriteRegion, System.ReadOnlySpan<byte>) -> void
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions
@@ -45,6 +48,8 @@
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.NullBackendOptions() -> void
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.PipelineReadyDelayFrames.get -> int
 [unstable] DotNetGE.Rhi.Null.NullBackendOptions.PipelineReadyDelayFrames.init -> void
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.ShaderFormat.get -> DotNetGE.Rhi.ShaderFormat
+[unstable] DotNetGE.Rhi.Null.NullBackendOptions.ShaderFormat.init -> void
 [unstable] DotNetGE.Rhi.Null.RecordedFrame
 [unstable] DotNetGE.Rhi.Null.RecordedFrame.Commands.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.CommandStream.DecodedCommand>
 [unstable] DotNetGE.Rhi.Null.RecordedFrame.Dump() -> string

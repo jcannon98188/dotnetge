@@ -134,6 +134,13 @@ public sealed partial class Device
             return false;
         }
 
+        var accepted = _backend.Capabilities.ShaderFormat;
+        if (d.Format != accepted)
+        {
+            Report(ValidationError.InvalidShaderModule, $"createShaderModule: the {_backend.Name} Backend consumes {accepted} shaders, not {d.Format}.");
+            return false;
+        }
+
         return true;
     }
 
