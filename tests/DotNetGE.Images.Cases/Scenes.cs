@@ -127,8 +127,11 @@ internal static class Scenes
         "text-mtsdf", AtlasMode.Mtsdf, 256, 144, new Rgba(20, 24, 36, 255), MtsdfText, TextStyle.Plain(SceneFonts.Lato, 30) with { Mode = AtlasMode.Mtsdf }, 244,
         [Span(MtsdfText, "sharp", 0xFFC040FF, 44), Span(MtsdfText, "any size", 0x80E0FFFF, 18)], 6, 4);
 
+    /// <summary>The retained GUI on a 160 by 96 target: see <see cref="GuiScene"/>.</summary>
+    public static readonly GuiScene Gui = new();
+
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

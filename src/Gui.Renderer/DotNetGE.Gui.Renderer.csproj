@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Gui shows its internals to this assembly (the tree index), among them its copy of the shared UnstableApiAttribute; this project's own copy (src/Directory.Build.props) is the one used. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Gui\DotNetGE.Gui.csproj" />
     <ProjectReference Include="..\Graphics\DotNetGE.Graphics.csproj" />
+    <!-- The glyph atlas and the cached layout Service draw the text of nodes (ADR 0015); their types are internal until the text API is designed, so Text shows them to this project. -->
+    <ProjectReference Include="..\Text\DotNetGE.Text.csproj" />
   </ItemGroup>
 </Project>

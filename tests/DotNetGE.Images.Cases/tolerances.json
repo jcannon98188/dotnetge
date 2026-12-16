@@ -24,6 +24,14 @@
       "value": 0.001,
       "reason": "Every quad edge and texel boundary in the scene falls on a whole pixel, half a pixel from the nearest sample center, so rasterizers must agree on coverage and a texel may differ only through rounding. 0.001 of the 8192 texels is 8 texels, a few percent of the roughly 260 texels along the sprites' edges: it rejects a shifted edge or a lost clip but not one rasterizer's rounding of a blended texel."
     },
+    "gui-channel": {
+      "value": 2,
+      "reason": "Every colour the GUI scene draws is a flat 8-bit value written as it is to a non-sRGB target, an image texel is sampled with nearest filtering and a glyph's coverage is read from an 8-bit texel, so a texel should match exactly; the blend of a partly covered glyph edge is done in floating point and adapters may round it by a step or two. Measured: the golden recorded on lavapipe passes on an NVIDIA RTX 2060 SUPER, and one recorded on the RTX passed on lavapipe, with these tolerances."
+    },
+    "gui-edge-fraction": {
+      "value": 0.001,
+      "reason": "Every box edge in the scene falls on a whole pixel, half a pixel from the nearest sample center, so rasterizers must agree on which texels a quad covers, and glyph quads are placed from integer-sized texels; 0.001 of the 15360 texels is 15 texels, a few percent of the roughly 400 texels along box edges and a few hundred of glyph edges, and it rejects a shifted edge, a lost clip or a moved glyph but not one rasterizer's rounding of a blended texel."
+    },
     "sprites-blend-probe": {
       "value": 2,
       "reason": "The expected texel is half white over blue or green in linear light, worked out by hand and stored through the sRGB transfer function (187.5 rounds to 187 or 188); two steps cover the Backend's rounding of the blend and of the encode and the hand calculation's own."

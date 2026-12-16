@@ -1,6 +1,6 @@
 # DotNetGE.Gui.Cases
 
-The GUI layout suite: differential Cases against recorded headless-Chromium output over a corpus seeded from Yoga's fixtures, plus hand-written Cases for the tree API, the measure hook and incremental layout.
+The GUI layout suite: differential Cases against recorded headless-Chromium output over a corpus seeded from Yoga's fixtures, plus hand-written Cases for the tree API, the measure hook and incremental layout, the interaction Cases (routing, Focus, consumption, Recordings) that drive a headless Game, and the Style and Theme Cases.
 
 - Role: the proof of ADR 0012 and ADR 0020 for the layout engine: a supported property behaves as in CSS, checked against Chromium. Hosted by `DotNetGE.Gui.Cases.Host` (CoreCLR and NativeAOT) and `.Host.Wasm` (Mono WASM).
 - Ships: no, repo-only.
@@ -9,4 +9,4 @@ The GUI layout suite: differential Cases against recorded headless-Chromium outp
 - CI expects exactly the Case count in `eng/case-counts.json`; changing the suite means changing that file.
 - Adding a project edge means editing `eng/dependencies.json` in the same change.
 
-Allowed references: `DotNetGE.Gui`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`
+Allowed references: `DotNetGE.Gui`, `DotNetGE.Platform.Headless`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`

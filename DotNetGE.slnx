@@ -78,6 +78,8 @@
     <Project Path="tests/DotNetGE.Launcher.Generators.Tests/DotNetGE.Launcher.Generators.Tests.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases/DotNetGE.Gui.Cases.csproj" />
     <Project Path="tests/DotNetGE.Gui.Cases.Host/DotNetGE.Gui.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Gui.Renderer.Cases/DotNetGE.Gui.Renderer.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Gui.Renderer.Cases.Host/DotNetGE.Gui.Renderer.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Images.Cases/DotNetGE.Images.Cases.csproj" />
     <Project Path="tests/DotNetGE.Images.Cases.Host/DotNetGE.Images.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases/DotNetGE.Input.Cases.csproj" />
