@@ -61,6 +61,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Text assets and localisation](tickets/34-text-assets-and-localisation.md): Text assets and localisation: typed Strings catalogue, LocaleService, CLDR plurals, 50 Cases (merge 9125026)
 - [Particles](tickets/41-particles.md): Particles: 37 Cases on CoreCLR/AOT/WASM, Vulkan and D3D12 slot comparison (merge c576eed)
 - [GUI tweens](tickets/44-gui-tweens.md): GUI tweens on unscaled time, GuiLayout 73 and GuiRenderer 29 Cases on all three lanes (merge 360696b)
+- [2D tilemaps and lighting](tickets/22-2d-tilemaps-and-lighting.md): 2D tilemaps (ortho, iso, hex) and 2D lighting, goldens on lavapipe, Images.Vulkan 54 (merge bf43fa9)
 
 ## Not yet specified
 
