@@ -4,6 +4,10 @@
 #
 # Publishing uses NuGet trusted publishing: the job's GitHub OIDC token is exchanged by NuGet/login for a short-lived API key.
 # There is no long-lived NuGet API key in this repository's secrets, and only the publish job may request the OIDC token.
+#
+# A tag with a prerelease suffix (vX.Y.Z-rc.N) is a release candidate (ADR 0030): the same gates must be green on its exact commit, then the sample game
+# (samples/CrateDash, ADR 0029) is built for every host by the crate-dash lane, the packages are packed as a dry run, and both become a GitHub prerelease.
+# Nothing is pushed to nuget.org: a prerelease never is. Only a stable tag reaches the publish job.
 # One-time setup on nuget.org (not verifiable from the repo): a trusted-publishing policy for this repository, workflow
 # release.yml, and the repository variable NUGET_USER set to the nuget.org user that owns the packages.
 name: Release
@@ -44,8 +48,84 @@ jobs:
       - name: Release gates
         run: ./build.sh release-gates --runs runs.json --sha "${{ github.sha }}"
 
+  # The release candidate (a prerelease tag): the sample game built and run on each host, as the Merge Gate does, and archived.
+  candidate-builds:
+    name: candidate ${{ matrix.name }}
+    needs: gates
+    if: ${{ contains(github.ref_name, '-') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: win-x64
+            os: windows-latest
+            command: build.cmd
+          - name: linux-x64
+            os: ubuntu-latest
+            command: ./build.sh
+            # SDL ships no Linux binaries: the build compiles libSDL3.so.0 from the pinned source (eng/Sdl3Native.targets).
+            sdl-build-dependencies: "1"
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            command: ./build.sh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install the packages the SDL3 build needs
+        if: matrix.sdl-build-dependencies == '1'
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake build-essential pkg-config
+          libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev
+          libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libegl1-mesa-dev
+          libwayland-dev wayland-protocols libdecor-0-dev
+      - name: Install the Mono AOT toolchain (the browser Launcher is published with AOT, ADR 0006)
+        run: dotnet workload install wasm-tools
+      - name: Fetch the pinned Oracles (the SDL3 library and the headless Chromium the sample's lane needs)
+        run: ${{ matrix.command }} oracles fetch
+      - name: Build, run and archive the sample game
+        run: ${{ matrix.command }} crate-dash --tag "${{ github.ref_name }}" --out "${{ github.workspace }}/candidate"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crate-dash-${{ matrix.name }}
+          path: candidate/*
+          if-no-files-found: error
+
+  candidate:
+    needs: candidate-builds
+    if: ${{ contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: crate-dash-*
+          path: candidate
+          merge-multiple: true
+      # The dry run packs every package at the tag's version, verifies the lot and writes the release notes: exactly what the stable release does before it pushes.
+      - name: Pack, verify and write the release notes (dry run)
+        run: ./build.sh release --tag "${{ github.ref_name }}"
+      - name: GitHub prerelease with the packages, the sample game and the generated notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          gh release create "${{ github.ref_name }}" artifacts/release/packages/*.nupkg candidate/*
+          --prerelease --title "DotNetGE ${{ github.ref_name }}" --notes-file artifacts/release/RELEASE_NOTES.md --verify-tag
+
   publish:
     needs: gates
+    if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: release

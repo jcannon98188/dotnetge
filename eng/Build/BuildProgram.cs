@@ -34,6 +34,10 @@ public static class BuildProgram
           sample  Build samples/PlatformLayer.Stub (an out-of-tree Platform Layer) from the packed packages in the release feed only, then
                   run the Platform Layer Conformance Suite on it and the check that the suite fails each of its deliberate defects.
                   Needs the feed a release dry run fills (--version, --source and --out as for release).
+          crate-dash  The sample game (samples/CrateDash, ADR 0029): NativeAOT-publish its desktop Launcher and dedicated Server for this OS and run them (the Launcher
+                  for a fixed number of Frames on SDL's dummy driver, the Server's self-test over UDP and WebSocket), Mono-AOT-publish its browser Launcher and run it in headless
+                  Chromium in both placements within eng/browser-budget.json, and archive every build under artifacts/crate-dash/archives (--out picks another directory)
+                  for the release candidate. A missing wasm-tools workload or Chromium is a loud skip on a developer machine and a failure in CI.
           browser Publish the browser Launcher (tests/DotNetGE.Launcher.Browser.Smoke) with Mono AOT, run it in headless Chromium in both Game
                   placements and check the bundle size and the linear-memory high-water mark against eng/browser-budget.json, then check that
                   an over-budget build fails. Needs the wasm-tools workload and the pinned chrome-headless-shell (build oracles fetch): a loud
@@ -45,7 +49,7 @@ public static class BuildProgram
                   Case or a drifted Recorded Oracle Output. Never a merge gate.
           benchmarks  The wall-clock benchmarks (tests/DotNetGE.Benchmarks) in Release; with --history <dir> compares each scene with the median of
                   the stored history in <dir>/history.ndjson, appends the run, and fails on a regression over eng/benchmarks.json's percentage.
-          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then the browser lane, then a dry-run release, then the sample.
+          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then the browser lane, then the sample game, then a dry-run release, then the platform-layer sample.
 
         --case runs one Case (in whichever suite lists it) and --seed forces the seed of a random Case: this is the one-line rerun a failed random Case prints.
 
@@ -147,7 +151,7 @@ public static class BuildProgram
             }
         }
 
-        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "browser" or "hardware" or "nightly" or "benchmarks" or "ci" or "release" or "release-gates" or "sample"))
+        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "browser" or "hardware" or "nightly" or "benchmarks" or "ci" or "release" or "release-gates" or "sample" or "crate-dash"))
         {
             output.WriteLine("Unknown lane: " + lane);
             output.WriteLine(Usage);
@@ -186,6 +190,11 @@ public static class BuildProgram
         if (lane == "sample")
         {
             return SampleLane.Run(repo, release, output);
+        }
+
+        if (lane == "crate-dash")
+        {
+            return CrateDashLane.Run(repo, release, output, Environment.GetEnvironmentVariable);
         }
 
         if (lane == "browser")
@@ -261,6 +270,11 @@ public static class BuildProgram
         }
 
         if (BrowserLane.Run(repo, output, Environment.GetEnvironmentVariable) != 0)
+        {
+            return 1;
+        }
+
+        if (CrateDashLane.Run(repo, release, output, Environment.GetEnvironmentVariable) != 0)
         {
             return 1;
         }

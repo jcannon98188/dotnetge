@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Crate Dash Game Module (ADR 0029): the Game every Launcher shares. Its Components and Systems are plain [Component] structs and [System] methods, so the generators give it
+    GeneratedComponents and GeneratedSystems and the dev launcher can load it and reload it (HMR). The assembly is named CrateDash so the generated registries live in the
+    namespace of the game's own code. It references no Platform Layer and no Rhi Backend: each Launcher brings its own.
+  -->
+  <PropertyGroup>
+    <AssemblyName>CrateDash</AssemblyName>
+    <RootNamespace>CrateDash</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\src\Physics2D\DotNetGE.Physics2D.csproj" />
+    <ProjectReference Include="..\..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\..\src\Audio\DotNetGE.Audio.csproj" />
+    <ProjectReference Include="..\..\..\src\Net\DotNetGE.Net.csproj" />
+  </ItemGroup>
+</Project>

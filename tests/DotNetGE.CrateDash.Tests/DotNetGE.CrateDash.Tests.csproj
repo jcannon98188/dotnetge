@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the sample Game (ADR 0004, ADR 0020, ADR 0029, MSTest). The corpus generator and its drift test use the real recorder, a dev tool that is compiled only where
+    DOTNETGE_RECORDER is defined (every configuration but Release), so they are too. The hot-reload tests build the Game's own source into a Game Module with Roslyn and the Core
+    generators, host it with the dev launcher's DevHost, edit a rule and rebuild it in place, as a developer's rebuild does. The portable Cases (DotNetGE.CrateDash.Cases) cover the rules,
+    HUD, audio and network, and replay the committed corpus on every host.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_RECORDER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\tools\Tools.DevLauncher\DotNetGE.Tools.DevLauncher.csproj" />
+    <ProjectReference Include="..\DotNetGE.CrateDash.Cases\DotNetGE.CrateDash.Cases.csproj" />
+    <ProjectReference Include="..\..\samples\CrateDash\CrateDash.Game\CrateDash.Game.csproj" />
+  </ItemGroup>
+</Project>

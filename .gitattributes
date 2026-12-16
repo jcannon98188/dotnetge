@@ -3,6 +3,7 @@
 *.cmd text eol=crlf
 tests/recordings/** text eol=lf
 tests/recordings/game/** -text
+tests/recordings/crate-dash/** -text
 eng/oracles/*.json text eol=lf
 tests/corpus/** text eol=lf
 src/Renderer2D/SpriteShader.cs text eol=lf
@@ -13,3 +14,4 @@ src/Particles/ParticleDrawShader.cs text eol=lf
 src/Gui.Renderer/GuiShader.cs text eol=lf
 src/Renderer3D/PbrShader.cs text eol=lf
 src/Renderer3D/ShadowShader.cs text eol=lf
+samples/CrateDash/CrateDash.Game/CrateDashBindings.cs text eol=lf
