@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the engine's precompiled shaders (MSTest, ADR 0009, ADR 0020): the build compiles the WGSL of the renderers to SPIR-V and DXIL and DotNetGE.EngineShaders
+    carries the result, and these tests hold the carried modules to what the sources and the Shader Compiler make today.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\EngineShaders\DotNetGE.EngineShaders.csproj" />
+    <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
+    <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
+    <ProjectReference Include="..\..\src\Renderer3D\DotNetGE.Renderer3D.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.Null\DotNetGE.Rhi.Null.csproj" />
+    <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
+  </ItemGroup>
+</Project>

@@ -101,37 +101,37 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 65
+      "expectedCount": 73
     },
     {
       "name": "Renderer2D",
       "host": "tests/DotNetGE.Renderer2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer2D.Cases.Host.Wasm",
-      "expectedCount": 83
+      "expectedCount": 87
     },
     {
       "name": "Particles",
       "host": "tests/DotNetGE.Particles.Cases.Host",
       "wasmHost": "tests/DotNetGE.Particles.Cases.Host.Wasm",
-      "expectedCount": 37
+      "expectedCount": 41
     },
     {
       "name": "Renderer3D",
       "host": "tests/DotNetGE.Renderer3D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
-      "expectedCount": 53
+      "expectedCount": 56
     },
     {
       "name": "GuiLayout",
       "host": "tests/DotNetGE.Gui.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Cases.Host.Wasm",
-      "expectedCount": 73
+      "expectedCount": 74
     },
     {
       "name": "GuiRenderer",
       "host": "tests/DotNetGE.Gui.Renderer.Cases.Host",
       "wasmHost": "tests/DotNetGE.Gui.Renderer.Cases.Host.Wasm",
-      "expectedCount": 32
+      "expectedCount": 36
     },
     {
       "name": "DebugUi",

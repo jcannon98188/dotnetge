@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
+using DotNetGE.Rhi;
 using DotNetGE.Systems;
 using DotNetGE.Transforms;
 
@@ -38,10 +39,62 @@ public static class ParticleSystems
         Action<string>? warn = null)
     {
         ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(target);
+        return CreateSystems(renderer, registry, delta, frameCount, target, () => renderer.Device.CreateCommandEncoder("particles"), encoder => renderer.Device.Queue.Submit(encoder), warn);
+    }
+
+    /// <summary>
+    /// Makes the Systems over the Graphics Service (ADR 0008): the Render System draws into the Service's backbuffer, or only simulates in a Frame that has none (a minimised window), and records into a Command
+    /// Encoder the Service hands out and submits, in System order, at the end of the Render Phase. The Renderer must have been made on the Service's Device, with the Service's
+    /// <see cref="GraphicsService.BackbufferFormat"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The Renderer is on another Device than the Service, or draws into targets of another format than the Service's backbuffer.</exception>
+    public static IReadOnlyList<SystemDescriptor> Create(
+        ParticleRenderer renderer,
+        EmitterRegistry registry,
+        Func<TimeSpan> delta,
+        Func<long> frameCount,
+        GraphicsService graphics,
+        Action<string>? warn = null)
+    {
+        ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(graphics);
+        if (renderer.Device != graphics.Device)
+        {
+            throw new ArgumentException("The Renderer draws on another Device than the Graphics Service.", nameof(renderer));
+        }
+
+        if (renderer.TargetFormat != graphics.BackbufferFormat)
+        {
+            throw new ArgumentException($"The Renderer draws into {renderer.TargetFormat} targets and the Graphics Service's backbuffer is {graphics.BackbufferFormat}.", nameof(renderer));
+        }
+
+        return CreateSystems(
+            renderer,
+            registry,
+            delta,
+            frameCount,
+            () => graphics.HasBackbuffer ? new ParticleRenderTarget(graphics.Backbuffer, graphics.BackbufferWidth, graphics.BackbufferHeight) : null,
+            () => graphics.CreateCommandEncoder("particles"),
+            _ =>
+            {
+            },
+            warn);
+    }
+
+    private static IReadOnlyList<SystemDescriptor> CreateSystems(
+        ParticleRenderer renderer,
+        EmitterRegistry registry,
+        Func<TimeSpan> delta,
+        Func<long> frameCount,
+        Func<ParticleRenderTarget?> target,
+        Func<CommandEncoder> beginEncoder,
+        Action<CommandEncoder> submit,
+        Action<string>? warn)
+    {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(delta);
         ArgumentNullException.ThrowIfNull(frameCount);
-        ArgumentNullException.ThrowIfNull(target);
         var frames = new List<ParticleEmitterFrame>();
         var cameras = new List<ParticleCameraInput>();
         return
@@ -64,7 +117,7 @@ public static class ParticleSystems
                         return;
                     }
 
-                    var encoder = renderer.Device.CreateCommandEncoder("particles");
+                    var encoder = beginEncoder();
                     renderer.Simulate(encoder, CollectionsMarshal.AsSpan(frames));
                     if (target() is { } texture)
                     {
@@ -73,7 +126,7 @@ public static class ParticleSystems
                     }
 
                     encoder.Finish();
-                    renderer.Device.Queue.Submit(encoder);
+                    submit(encoder);
                 },
                 reads: [Camera.Descriptor, WorldTransform.Descriptor],
                 isExclusive: true),

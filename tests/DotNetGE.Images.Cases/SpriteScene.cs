@@ -52,7 +52,8 @@ internal sealed class SpriteScene : Scene
 
         var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("sprites", SpriteShader.Wgsl), "sprites");
         using var renderer = new SpriteRenderer(device, shader, TextureFormat.Rgba8UnormSrgb);
-        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "sprite scene"));
+        using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
+        var target = graphics.Backbuffer;
 
         var main = Camera.Orthographic(4);
         main.ClearColor = Clear;
@@ -82,12 +83,11 @@ internal sealed class SpriteScene : Scene
             Place(5, "sprites/cyan", 0, 3.5f, white, renderLayer: 1),
         ];
 
-        var encoder = device.CreateCommandEncoder("sprite scene");
+        var encoder = graphics.CreateCommandEncoder("sprite scene");
         var stats = renderer.Record(encoder, new SpriteRenderTarget(target, (uint)Width, (uint)Height), [new SpriteCameraInput(inset, identity, 2), new SpriteCameraInput(main, identity, 1)], sprites);
         encoder.Finish();
-        device.Queue.Submit(encoder);
         Assert.True(stats.Passes == 2 && stats.Sprites == 5, $"{Name}: the renderer drew {stats} but should have made 2 passes over 5 sprites");
-        return ReadBack(device, target);
+        return ReadBack(graphics);
     }
 
     /// <summary>Bakes the scene's four images into a pixel-art atlas and loads it onto the Device; the GUI scene draws the split image from it too.</summary>

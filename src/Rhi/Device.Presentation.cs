@@ -13,6 +13,21 @@ public sealed partial class Device
     public bool CanPresent => _backend is IPresentingBackend;
 
     /// <summary>
+    /// The format of the backbuffer a presenting Backend hands out, which a Renderer's pipelines must target: the Backend's preferred format until a swapchain exists, the format
+    /// of the swapchain after, and <see cref="TextureFormat.Undefined"/> when the Backend cannot present.
+    /// </summary>
+    [UnstableApi]
+    public TextureFormat SurfaceFormat => _backend is IPresentingBackend presenting ? presenting.SurfaceFormat : TextureFormat.Undefined;
+
+    /// <summary>The width in pixels of the backbuffer <see cref="AcquireBackbuffer"/> last handed out, which can differ from the Surface's while a resize is being absorbed; zero before any.</summary>
+    [UnstableApi]
+    public uint BackbufferWidth { get; private set; }
+
+    /// <summary>The height in pixels of the backbuffer <see cref="AcquireBackbuffer"/> last handed out; zero before any.</summary>
+    [UnstableApi]
+    public uint BackbufferHeight { get; private set; }
+
+    /// <summary>
     /// Waits until every Frame ended so far has finished on the GPU and every <see cref="Readback"/> they asked for has been answered. The Graphics Service
     /// calls it in the final <c>Suspending</c> Frame, so the platform's ban on GPU work after backgrounding holds (ADR 0033), before it changes the Surface, and at
     /// shutdown. Destroyed resources whose frames-in-flight window has passed are really destroyed.
@@ -63,6 +78,9 @@ public sealed partial class Device
             {
                 return default;
             }
+
+            BackbufferWidth = width;
+            BackbufferHeight = height;
 
             var handle = new TextureHandle(Textures.Allocate(new TextureDescriptor(width, height, presenting.SurfaceFormat, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "backbuffer")));
             presenting.BindBackbuffer(handle);

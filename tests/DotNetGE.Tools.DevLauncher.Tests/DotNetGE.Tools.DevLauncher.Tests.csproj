@@ -19,7 +19,11 @@
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" />
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
+    <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
     <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\..\tools\Tools.DevLauncher\DotNetGE.Tools.DevLauncher.csproj" />
   </ItemGroup>

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using DotNetGE.Assets;
+using DotNetGE.Graphics;
+using DotNetGE.Rhi;
 using DotNetGE.Systems;
 
 namespace DotNetGE.Gui.Renderer;
@@ -35,9 +37,61 @@ public static class GuiSystems
         IReadOnlyList<IGuiCommandSource>? commandSources = null)
     {
         ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(target);
+        return CreateSystems(renderer, themes, assets, target, () => renderer.Device.CreateCommandEncoder("gui"), encoder => renderer.Device.Queue.Submit(encoder), after, commandSources);
+    }
+
+    /// <summary>
+    /// Makes the Render System over the Graphics Service (ADR 0008): it draws into the Service's backbuffer at the Surface's display scale, or draws nothing in a Frame that has none (a minimised window), and records
+    /// into a Command Encoder the Service hands out and submits, in System order, at the end of the Render Phase. The Renderer must have been made on the Service's Device, with the Service's
+    /// <see cref="GraphicsService.BackbufferFormat"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The Renderer is on another Device than the Service, or draws into targets of another format than the Service's backbuffer.</exception>
+    public static IReadOnlyList<SystemDescriptor> Create(
+        GuiRenderer renderer,
+        GuiThemeSet themes,
+        AssetService assets,
+        GraphicsService graphics,
+        IReadOnlyList<string>? after = null,
+        IReadOnlyList<IGuiCommandSource>? commandSources = null)
+    {
+        ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(graphics);
+        if (renderer.Device != graphics.Device)
+        {
+            throw new ArgumentException("The Renderer draws on another Device than the Graphics Service.", nameof(renderer));
+        }
+
+        if (renderer.TargetFormat != graphics.BackbufferFormat)
+        {
+            throw new ArgumentException($"The Renderer draws into {renderer.TargetFormat} targets and the Graphics Service's backbuffer is {graphics.BackbufferFormat}.", nameof(renderer));
+        }
+
+        return CreateSystems(
+            renderer,
+            themes,
+            assets,
+            () => graphics.HasBackbuffer ? (new GuiRenderTarget(graphics.Backbuffer, graphics.BackbufferWidth, graphics.BackbufferHeight), graphics.Request.Surface.DisplayScale) : null,
+            () => graphics.CreateCommandEncoder("gui"),
+            _ =>
+            {
+            },
+            after,
+            commandSources);
+    }
+
+    private static IReadOnlyList<SystemDescriptor> CreateSystems(
+        GuiRenderer renderer,
+        GuiThemeSet themes,
+        AssetService assets,
+        Func<(GuiRenderTarget Target, float DisplayScale)?> target,
+        Func<CommandEncoder> beginEncoder,
+        Action<CommandEncoder> submit,
+        IReadOnlyList<string>? after,
+        IReadOnlyList<IGuiCommandSource>? commandSources)
+    {
         ArgumentNullException.ThrowIfNull(themes);
         ArgumentNullException.ThrowIfNull(assets);
-        ArgumentNullException.ThrowIfNull(target);
         var commands = new List<GuiDrawCommand>();
         return
         [
@@ -61,10 +115,10 @@ public static class GuiSystems
                         }
                     }
 
-                    var encoder = renderer.Device.CreateCommandEncoder("gui");
+                    var encoder = beginEncoder();
                     renderer.Record(encoder, drawInto.Target, CollectionsMarshal.AsSpan(commands), world, assets);
                     encoder.Finish();
-                    renderer.Device.Queue.Submit(encoder);
+                    submit(encoder);
                 },
                 reads: [GuiNode.Descriptor, GuiBox.Descriptor, GuiRoot.Descriptor, GuiRect.Descriptor, GuiState.Descriptor, GuiLook.Descriptor, GuiTransform.Descriptor, GuiText.Descriptor, GuiImage.Descriptor, GuiValue.Descriptor, GuiScroll.Descriptor],
                 isExclusive: true,

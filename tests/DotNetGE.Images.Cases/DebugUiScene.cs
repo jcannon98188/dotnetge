@@ -75,13 +75,13 @@ internal sealed class DebugUiScene : Scene
 
         var shader = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("gui", GuiShader.Wgsl), "gui");
         using var renderer = new GuiRenderer(device, shader, TextureFormat.Rgba8Unorm, fonts, 1 << 22);
-        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "debug ui scene"));
+        using var graphics = BeginFrame(device, TextureFormat.Rgba8Unorm);
+        var target = graphics.Backbuffer;
 
-        var encoder = device.CreateCommandEncoder("debug ui scene");
+        var encoder = graphics.CreateCommandEncoder("debug ui scene");
         var stats = renderer.Record(encoder, new GuiRenderTarget(target, (uint)Width, (uint)Height), commands.ToArray(), world, assets, new Color(0, 0, 0, 1));
         encoder.Finish();
-        device.Queue.Submit(encoder);
         Assert.True(stats.MissingGlyphs == 0, $"{Name}: the renderer drew {stats} but should have every glyph in its first frame");
-        return ReadBack(device, target);
+        return ReadBack(graphics);
     }
 }

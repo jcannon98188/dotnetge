@@ -37,13 +37,13 @@ public static class VulkanBackendSetup
     }
 
     /// <summary>A Vulkan Backend, or an inconclusive test when the machine has no Vulkan adapter.</summary>
-    public static VulkanBackend CreateBackend()
+    public static VulkanBackend CreateBackend(VulkanBackendOptions? options = null)
     {
         if (!s_available)
         {
             Assert.Inconclusive("No Vulkan 1.3 adapter on this machine.");
         }
 
-        return new VulkanBackend();
+        return new VulkanBackend(options);
     }
 }

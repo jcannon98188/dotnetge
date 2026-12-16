@@ -1,0 +1,13 @@
+[unstable] DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.Gui = 6 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.LitSprite = 1 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.ParticleDraw = 8 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.ParticleKernel = 7 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.Pbr = 2 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.PbrSkinned = 3 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.Shadow = 4 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.ShadowSkinned = 5 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.Sprite = 0 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShaderModules
+[unstable] DotNetGE.EngineShaders.EngineShaderModules.Get(DotNetGE.EngineShaders.EngineShader, DotNetGE.Rhi.Device) -> DotNetGE.Rhi.ShaderModuleDescriptor
+[unstable] DotNetGE.EngineShaders.EngineShaderModules.Get(DotNetGE.EngineShaders.EngineShader, DotNetGE.Rhi.ShaderFormat) -> DotNetGE.Rhi.ShaderModuleDescriptor

@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using DotNetGE.Assets;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
+using DotNetGE.Rhi;
 using DotNetGE.Systems;
 using DotNetGE.Transforms;
 
@@ -28,9 +29,51 @@ public static class MeshSystems
     public static IReadOnlyList<SystemDescriptor> Create(MeshRenderer renderer, AssetService assets, Func<double> interpolationAlpha, Func<MeshRenderTarget?> target)
     {
         ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(target);
+        return CreateSystems(renderer, assets, interpolationAlpha, target, () => renderer.Device.CreateCommandEncoder("meshes"), encoder => renderer.Device.Queue.Submit(encoder));
+    }
+
+    /// <summary>
+    /// Makes the Render System over the Graphics Service (ADR 0008): it draws into the Service's backbuffer, or draws nothing in a Frame that has none (a minimised window), and records into a Command Encoder
+    /// the Service hands out and submits, in System order, at the end of the Render Phase. The Renderer must have been made on the Service's Device, with the Service's <see cref="GraphicsService.BackbufferFormat"/>
+    /// and, so the Renderers share their render targets, its <see cref="GraphicsService.TransientTextures"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The Renderer is on another Device than the Service, or draws into targets of another format than the Service's backbuffer.</exception>
+    public static IReadOnlyList<SystemDescriptor> Create(MeshRenderer renderer, AssetService assets, Func<double> interpolationAlpha, GraphicsService graphics)
+    {
+        ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(graphics);
+        if (renderer.Device != graphics.Device)
+        {
+            throw new ArgumentException("The Renderer draws on another Device than the Graphics Service.", nameof(renderer));
+        }
+
+        if (renderer.TargetFormat != graphics.BackbufferFormat)
+        {
+            throw new ArgumentException($"The Renderer draws into {renderer.TargetFormat} targets and the Graphics Service's backbuffer is {graphics.BackbufferFormat}.", nameof(renderer));
+        }
+
+        return CreateSystems(
+            renderer,
+            assets,
+            interpolationAlpha,
+            () => graphics.HasBackbuffer ? new MeshRenderTarget(graphics.Backbuffer, graphics.BackbufferWidth, graphics.BackbufferHeight) : null,
+            () => graphics.CreateCommandEncoder("meshes"),
+            _ =>
+            {
+            });
+    }
+
+    private static IReadOnlyList<SystemDescriptor> CreateSystems(
+        MeshRenderer renderer,
+        AssetService assets,
+        Func<double> interpolationAlpha,
+        Func<MeshRenderTarget?> target,
+        Func<CommandEncoder> beginEncoder,
+        Action<CommandEncoder> submit)
+    {
         ArgumentNullException.ThrowIfNull(assets);
         ArgumentNullException.ThrowIfNull(interpolationAlpha);
-        ArgumentNullException.ThrowIfNull(target);
         var cameras = new List<MeshCameraInput>();
         var meshes = new List<MeshCandidate>();
         var lights = new List<MeshLight>();
@@ -53,10 +96,10 @@ public static class MeshSystems
                         return;
                     }
 
-                    var encoder = renderer.Device.CreateCommandEncoder("meshes");
+                    var encoder = beginEncoder();
                     renderer.Record(encoder, texture, CollectionsMarshal.AsSpan(cameras), CollectionsMarshal.AsSpan(meshes), CollectionsMarshal.AsSpan(lights));
                     encoder.Finish();
-                    renderer.Device.Queue.Submit(encoder);
+                    submit(encoder);
                 },
                 reads: [Camera.Descriptor, MeshInstance.Descriptor, SkinnedMesh.Descriptor, MorphWeights.Descriptor, DirectionalLight.Descriptor, PointLight.Descriptor, AmbientLight.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
                 isExclusive: true),

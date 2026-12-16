@@ -40,6 +40,8 @@
     "DotNetGE.DebugUi.Cases.Host": { "projects": ["DotNetGE.DebugUi.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.DebugUi.Cases.Host.Wasm": { "projects": ["DotNetGE.DebugUi.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.DebugUi.Tests": { "projects": ["DotNetGE.DebugUi"], "packages": ["MSTest"] },
+    "DotNetGE.EngineShaders": { "projects": ["DotNetGE.Rhi", "DotNetGE.Tools.EngineShaders"], "packages": [] },
+    "DotNetGE.EngineShaders.Tests": { "projects": ["DotNetGE.EngineShaders", "DotNetGE.Gui.Renderer", "DotNetGE.Particles", "DotNetGE.Renderer2D", "DotNetGE.Renderer3D", "DotNetGE.Rhi", "DotNetGE.Rhi.D3D12", "DotNetGE.Rhi.Null", "DotNetGE.Shaders.Compiler"], "packages": ["MSTest"] },
     "DotNetGE.Graphics": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Rhi"], "packages": [] },
 
     "DotNetGE.Graphics.Cases": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Platform.Headless", "DotNetGE.Rhi", "DotNetGE.Rhi.Null", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
@@ -128,7 +130,7 @@
     "DotNetGE.Rhi.Null.Tests": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi", "DotNetGE.Rhi.CommandStream", "DotNetGE.Rhi.Null", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
     "DotNetGE.Rhi.Vulkan": { "projects": ["DotNetGE.Rhi", "DotNetGE.Bindings.Vulkan"], "packages": [] },
     "DotNetGE.Rhi.Vulkan.Host": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi.Vulkan"], "packages": [] },
-    "DotNetGE.Rhi.Vulkan.Tests": { "projects": ["DotNetGE.Bindings.Vulkan", "DotNetGE.Conformance.Rhi", "DotNetGE.Rhi", "DotNetGE.Rhi.Vulkan", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
+    "DotNetGE.Rhi.Vulkan.Tests": { "projects": ["DotNetGE.Bindings.Vulkan", "DotNetGE.Conformance.Rhi", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Rhi", "DotNetGE.Rhi.Vulkan", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": ["MSTest"] },
     "DotNetGE.Rhi.WebGpu": { "projects": ["DotNetGE.Rhi", "DotNetGE.Rhi.CommandStream"], "packages": [] },
     "DotNetGE.Rhi.WebGpu.Host.Wasm": { "projects": ["DotNetGE.Conformance.Rhi", "DotNetGE.Rhi.WebGpu"], "packages": [] },
     "DotNetGE.Rhi.WebGpu.Tests": { "projects": ["DotNetGE.Rhi", "DotNetGE.Rhi.CommandStream", "DotNetGE.Rhi.WebGpu"], "packages": ["MSTest"] },
@@ -175,8 +177,9 @@
     "DotNetGE.CrateDash.Cases.Host.Wasm": { "projects": ["DotNetGE.CrateDash.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.CrateDash.Tests": { "projects": ["CrateDash.Game", "DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.CrateDash.Cases", "DotNetGE.Platform.Headless", "DotNetGE.Tools.DevLauncher"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
     "DotNetGE.Tools.Bindgen": { "projects": [], "packages": [] },
-    "DotNetGE.Tools.DevLauncher": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Graphics", "DotNetGE.Platform.Desktop", "DotNetGE.Shaders.Compiler"], "packages": ["Microsoft.CodeAnalysis.BannedApiAnalyzers"] },
-    "DotNetGE.Tools.DevLauncher.Tests": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Graphics", "DotNetGE.Platform.Desktop", "DotNetGE.Tools.DevLauncher"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
+    "DotNetGE.Tools.DevLauncher": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.EngineShaders", "DotNetGE.Graphics", "DotNetGE.Gui", "DotNetGE.Gui.Renderer", "DotNetGE.Platform.Desktop", "DotNetGE.Renderer2D", "DotNetGE.Renderer3D", "DotNetGE.Rhi", "DotNetGE.Rhi.Vulkan", "DotNetGE.Shaders.Compiler"], "packages": ["Microsoft.CodeAnalysis.BannedApiAnalyzers"] },
+    "DotNetGE.Tools.EngineShaders": { "projects": ["DotNetGE.Gui.Renderer", "DotNetGE.Particles", "DotNetGE.Renderer2D", "DotNetGE.Renderer3D", "DotNetGE.Rhi.D3D12", "DotNetGE.Shaders.Compiler"], "packages": [] },
+    "DotNetGE.Tools.DevLauncher.Tests": { "projects": ["DotNetGE.Content.Build", "DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Graphics", "DotNetGE.Gui", "DotNetGE.Gui.Renderer", "DotNetGE.Platform.Desktop", "DotNetGE.Rhi", "DotNetGE.Rhi.Vulkan", "DotNetGE.Tools.DevLauncher"], "packages": ["Microsoft.CodeAnalysis.CSharp", "MSTest"] },
     "DotNetGE.Tools.JsonSchema": { "projects": [], "packages": [] }
   }
 }

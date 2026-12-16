@@ -94,6 +94,43 @@ public readonly struct SurfaceDescription
 
     /// <summary>Changes whenever the Surface must be recreated.</summary>
     public uint Generation { get; }
+
+    /// <summary>The OS window the Surface is, which the Graphics Service makes a swapchain from. <see cref="SurfaceWindow.IsNone"/> for a layer with no window (the headless layer, a layer that has not made its window yet).</summary>
+    public SurfaceWindow Window { get; private init; }
+
+    /// <summary>The same Surface description with <paramref name="window"/> as its OS window. A desktop layer fills it in; the Game never reads it, only the Graphics Service does.</summary>
+    public SurfaceDescription WithWindow(SurfaceWindow window) => this with { Window = window };
+}
+
+/// <summary>The window system a <see cref="SurfaceWindow"/> belongs to. Append-only.</summary>
+[UnstableApi]
+public enum SurfaceWindowKind
+{
+    /// <summary>No window.</summary>
+    None = 0,
+
+    /// <summary>A Win32 window: <see cref="SurfaceWindow.Display"/> is the <c>HINSTANCE</c> and <see cref="SurfaceWindow.Handle"/> the <c>HWND</c>.</summary>
+    Win32 = 1,
+
+    /// <summary>An X11 window: <see cref="SurfaceWindow.Display"/> is the <c>Display*</c> and <see cref="SurfaceWindow.Handle"/> the <c>Window</c> id.</summary>
+    Xlib = 2,
+
+    /// <summary>A Wayland surface: <see cref="SurfaceWindow.Display"/> is the <c>wl_display*</c> and <see cref="SurfaceWindow.Handle"/> the <c>wl_surface*</c>.</summary>
+    Wayland = 3,
+}
+
+/// <summary>
+/// The OS handles of the window a Platform Layer shows, as plain values so the Core needs no graphics types (ADR 0016). The Platform Layer owns the window; this is a
+/// borrowed description of it, valid until the layer reports a new Surface generation.
+/// </summary>
+/// <param name="Kind">The window system.</param>
+/// <param name="Display">The display or instance handle of the window system.</param>
+/// <param name="Handle">The window handle.</param>
+[UnstableApi]
+public readonly record struct SurfaceWindow(SurfaceWindowKind Kind, nint Display, nint Handle)
+{
+    /// <summary>True when there is no window.</summary>
+    public bool IsNone => Kind == SurfaceWindowKind.None || Handle == 0;
 }
 
 /// <summary>The rotation of the display a Surface is on (ADR 0033). The values match SDL3's <c>SDL_DisplayOrientation</c>.</summary>

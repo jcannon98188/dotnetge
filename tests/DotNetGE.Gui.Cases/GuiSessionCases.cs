@@ -86,6 +86,24 @@ public static class GuiSessionCases
     }
 
     [Case]
+    public static void A_GUI_Service_attached_before_the_Game_replaced_its_World_routes_input_to_the_new_one_once_told()
+    {
+        // A host that makes the Game's Services before the World they serve (the dev launcher swaps the World in a Reload) tells the Service where the trees are now.
+        using var rig = new GuiRig(prepare: host =>
+        {
+            host.Game.RestoreWorld(host.Game.World.TakeSnapshot(), GeneratedComponents.All);
+            host.Gui.UseWorld(host.Game.World);
+        });
+        rig.Step(0);
+        rig.Step(20);
+
+        rig.Click(31, 70, 200, 20);
+        rig.Step(20, 5);
+
+        Assert.Equal("Clicked:1", rig.EventLog());
+    }
+
+    [Case]
     public static void GUI_nodes_survive_a_Snapshot_restore_with_their_Focus_values_and_scroll_and_the_layout_runs_again()
     {
         using var first = new GuiRig();

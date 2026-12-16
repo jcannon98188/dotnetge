@@ -35,3 +35,5 @@
 [unstable] DotNetGE.Platform.Desktop.DesktopOptions.AudioDriver.init -> void
 [unstable] DotNetGE.Platform.Desktop.DesktopPlatformLayer.AudioError.get -> string?
 [unstable] DotNetGE.Platform.Desktop.DesktopPlatformLayer.OpenAudioSink(int, int) -> DotNetGE.Hosting.IAudioSink?
+[unstable] DotNetGE.Platform.Desktop.DesktopOptions.Hidden.get -> bool
+[unstable] DotNetGE.Platform.Desktop.DesktopOptions.Hidden.init -> void

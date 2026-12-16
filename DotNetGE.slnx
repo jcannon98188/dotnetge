@@ -26,6 +26,7 @@
     <Project Path="src/Rhi.WebGpu/DotNetGE.Rhi.WebGpu.csproj" />
     <Project Path="src/Rhi.Null/DotNetGE.Rhi.Null.csproj" />
     <Project Path="src/Graphics/DotNetGE.Graphics.csproj" />
+    <Project Path="src/EngineShaders/DotNetGE.EngineShaders.csproj" />
     <Project Path="src/Renderer2D/DotNetGE.Renderer2D.csproj" />
     <Project Path="src/Renderer3D/DotNetGE.Renderer3D.csproj" />
     <Project Path="src/Gui/DotNetGE.Gui.csproj" />
@@ -50,6 +51,7 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Tools.Bindgen/DotNetGE.Tools.Bindgen.csproj" />
+    <Project Path="tools/Tools.EngineShaders/DotNetGE.Tools.EngineShaders.csproj" />
     <Project Path="tools/Shaders.Compiler/DotNetGE.Shaders.Compiler.csproj" />
     <Project Path="tools/Shaders.Build/DotNetGE.Shaders.Build.csproj" />
     <Project Path="tools/Content.Build/DotNetGE.Content.Build.csproj" />
@@ -97,6 +99,7 @@
     <Project Path="tests/DotNetGE.DebugUi.Cases/DotNetGE.DebugUi.Cases.csproj" />
     <Project Path="tests/DotNetGE.DebugUi.Cases.Host/DotNetGE.DebugUi.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.DebugUi.Tests/DotNetGE.DebugUi.Tests.csproj" />
+    <Project Path="tests/DotNetGE.EngineShaders.Tests/DotNetGE.EngineShaders.Tests.csproj" />
     <Project Path="tests/DotNetGE.Images.Cases/DotNetGE.Images.Cases.csproj" />
     <Project Path="tests/DotNetGE.Images.Cases.Host/DotNetGE.Images.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases/DotNetGE.Input.Cases.csproj" />

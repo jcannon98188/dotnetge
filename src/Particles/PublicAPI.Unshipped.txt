@@ -241,6 +241,7 @@
 [unstable] DotNetGE.Particles.ParticleSpace.Local = 1 -> DotNetGE.Particles.ParticleSpace
 [unstable] DotNetGE.Particles.ParticleSpace.World = 0 -> DotNetGE.Particles.ParticleSpace
 [unstable] DotNetGE.Particles.ParticleSystems
+[unstable] DotNetGE.Particles.ParticleSystems.Create(DotNetGE.Particles.ParticleRenderer, DotNetGE.Particles.EmitterRegistry, System.Func<System.TimeSpan>, System.Func<long>, DotNetGE.Graphics.GraphicsService, System.Action<string>?) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Particles.ParticleSystems.Create(DotNetGE.Particles.ParticleRenderer, DotNetGE.Particles.EmitterRegistry, System.Func<System.TimeSpan>, System.Func<long>, System.Func<DotNetGE.Particles.ParticleRenderTarget?>, System.Action<string>?) -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Particles.ParticleSystems.RenderSystemName = "DotNetGE.Particles.Render" -> string
 [unstable] DotNetGE.Particles.ParticleSystems.Update(DotNetGE.Ecs.World, DotNetGE.Ecs.CommandBuffer?, DotNetGE.Particles.ParticlePool, DotNetGE.Particles.EmitterRegistry, double, long, System.Collections.Generic.List<DotNetGE.Particles.ParticleEmitterFrame>, System.Action<string>?) -> void

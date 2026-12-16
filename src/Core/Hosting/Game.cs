@@ -172,7 +172,18 @@ public sealed partial class Game : IDisposable
 
             Input.BeginFrameView();
             RunPhase(Phase.Update);
+            var boundaries = Services.RenderBoundaries;
+            for (var i = 0; i < boundaries.Count; i++)
+            {
+                boundaries[i].BeginRender(in request);
+            }
+
             RunPhase(Phase.Render);
+            for (var i = 0; i < boundaries.Count; i++)
+            {
+                boundaries[i].EndRender();
+            }
+
             SweepText();
             OnFrameFinished();
         }

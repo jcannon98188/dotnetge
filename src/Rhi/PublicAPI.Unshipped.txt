@@ -663,7 +663,10 @@ DotNetGE.Rhi.VertexFormat.Float32x3 = 3 -> DotNetGE.Rhi.VertexFormat
 DotNetGE.Rhi.VertexFormat.Float32x4 = 4 -> DotNetGE.Rhi.VertexFormat
 DotNetGE.Rhi.VertexFormat.Uint32 = 5 -> DotNetGE.Rhi.VertexFormat
 DotNetGE.Rhi.VertexFormat.Unorm8x4 = 6 -> DotNetGE.Rhi.VertexFormat
+[unstable] DotNetGE.Rhi.Device.BackbufferHeight.get -> uint
+[unstable] DotNetGE.Rhi.Device.BackbufferWidth.get -> uint
 [unstable] DotNetGE.Rhi.Device.ConfigureSurface(DotNetGE.Rhi.SurfaceTarget?) -> DotNetGE.Rhi.SurfaceStatus
+[unstable] DotNetGE.Rhi.Device.SurfaceFormat.get -> DotNetGE.Rhi.TextureFormat
 [unstable] DotNetGE.Rhi.DeviceFactory
 [unstable] DotNetGE.Rhi.DeviceFactory.Create(DotNetGE.Rhi.IBackend, DotNetGE.Rhi.DeviceOptions?) -> DotNetGE.Rhi.Device
 [unstable] DotNetGE.Rhi.IAdapterSource

@@ -4,6 +4,7 @@ using System.Numerics;
 using DotNetGE.Assets;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
+using DotNetGE.Rhi;
 using DotNetGE.Systems;
 using DotNetGE.Transforms;
 
@@ -26,9 +27,50 @@ public static class SpriteSystems
     public static IReadOnlyList<SystemDescriptor> Create(SpriteRenderer renderer, AssetService assets, Func<double> interpolationAlpha, Func<SpriteRenderTarget?> target)
     {
         ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(target);
+        return CreateSystems(renderer, assets, interpolationAlpha, target, () => renderer.Device.CreateCommandEncoder("sprites"), encoder => renderer.Device.Queue.Submit(encoder));
+    }
+
+    /// <summary>
+    /// Makes the Render System over the Graphics Service (ADR 0008): it draws into the Service's backbuffer, or draws nothing in a Frame that has none (a minimised window), and records into a Command Encoder
+    /// the Service hands out and submits, in System order, at the end of the Render Phase. The Renderer must have been made on the Service's Device, with the Service's <see cref="GraphicsService.BackbufferFormat"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The Renderer is on another Device than the Service, or draws into targets of another format than the Service's backbuffer.</exception>
+    public static IReadOnlyList<SystemDescriptor> Create(SpriteRenderer renderer, AssetService assets, Func<double> interpolationAlpha, GraphicsService graphics)
+    {
+        ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(graphics);
+        if (renderer.Device != graphics.Device)
+        {
+            throw new ArgumentException("The Renderer draws on another Device than the Graphics Service.", nameof(renderer));
+        }
+
+        if (renderer.TargetFormat != graphics.BackbufferFormat)
+        {
+            throw new ArgumentException($"The Renderer draws into {renderer.TargetFormat} targets and the Graphics Service's backbuffer is {graphics.BackbufferFormat}.", nameof(renderer));
+        }
+
+        return CreateSystems(
+            renderer,
+            assets,
+            interpolationAlpha,
+            () => graphics.HasBackbuffer ? new SpriteRenderTarget(graphics.Backbuffer, graphics.BackbufferWidth, graphics.BackbufferHeight) : null,
+            () => graphics.CreateCommandEncoder("sprites"),
+            _ =>
+            {
+            });
+    }
+
+    private static IReadOnlyList<SystemDescriptor> CreateSystems(
+        SpriteRenderer renderer,
+        AssetService assets,
+        Func<double> interpolationAlpha,
+        Func<SpriteRenderTarget?> target,
+        Func<CommandEncoder> beginEncoder,
+        Action<CommandEncoder> submit)
+    {
         ArgumentNullException.ThrowIfNull(assets);
         ArgumentNullException.ThrowIfNull(interpolationAlpha);
-        ArgumentNullException.ThrowIfNull(target);
         var cameras = new List<SpriteCameraInput>();
         var sprites = new List<SpriteCandidate>();
         var maps = new List<TilemapCandidate>();
@@ -55,7 +97,7 @@ public static class SpriteSystems
 
                     var lit = renderer.CanLight && GatherLighting(world, alpha, maps, lighting);
 
-                    var encoder = renderer.Device.CreateCommandEncoder("sprites");
+                    var encoder = beginEncoder();
                     renderer.Record(
                         encoder,
                         texture,
@@ -64,7 +106,7 @@ public static class SpriteSystems
                         System.Runtime.InteropServices.CollectionsMarshal.AsSpan(maps),
                         lit ? lighting : null);
                     encoder.Finish();
-                    renderer.Device.Queue.Submit(encoder);
+                    submit(encoder);
                 },
                 reads: [Camera.Descriptor, Sprite.Descriptor, Tilemap.Descriptor, Light2D.Descriptor, ShadowCaster2D.Descriptor, AmbientLight2D.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor],
                 isExclusive: true),

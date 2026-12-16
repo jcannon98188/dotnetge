@@ -89,9 +89,9 @@ internal sealed class PbrScene : Scene
         var models = BakedModels.Load(device, null, ModelPath, Model(), new MemoryFiles(), TextureCompression.None);
         var pbr = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr", PbrShader.Wgsl), "pbr");
         var shadow = new ShaderModuleDescriptor(ShaderFormat.SpirV, Shaders.SpirvOf("pbr-shadow", ShadowShader.Wgsl), "pbr shadow");
-        using var pool = new TransientTexturePool(device);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, pool, 1024);
-        var target = device.CreateTexture(new TextureDescriptor((uint)Width, (uint)Height, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "pbr scene"));
+        using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
+        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024);
+        var target = graphics.Backbuffer;
 
         MeshCandidate Place(ulong entity, string mesh, Matrix4x4 world, MeshInstanceFlags flags = MeshInstanceFlags.None) =>
             new(entity, world, models.GetMesh(mesh), null, 0, flags);
@@ -114,12 +114,11 @@ internal sealed class PbrScene : Scene
             new(MeshLightKind.Directional, Vector3.Zero, SunDirection, Vector3.One, 0, Shadows),
         ];
 
-        var encoder = device.CreateCommandEncoder("pbr scene");
+        var encoder = graphics.CreateCommandEncoder("pbr scene");
         var stats = renderer.Record(encoder, new MeshRenderTarget(target, (uint)Width, (uint)Height), [new MeshCameraInput(Camera(), CameraTransform(), 1)], meshes, lights);
         encoder.Finish();
-        device.Queue.Submit(encoder);
         Assert.True(stats.Passes == (Shadows ? 2 : 1), $"{Name}: the renderer made {stats.Passes} passes but should have made {(Shadows ? 2 : 1)}");
-        return ReadBack(device, target);
+        return ReadBack(graphics);
     }
 
     /// <summary>The model: see the class remarks.</summary>

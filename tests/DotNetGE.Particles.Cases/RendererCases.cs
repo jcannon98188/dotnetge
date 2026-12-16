@@ -1,9 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using DotNetGE.Ecs;
 using DotNetGE.Graphics;
+using DotNetGE.Hosting;
 using DotNetGE.Rhi;
+using DotNetGE.Systems;
 using DotNetGE.Rhi.CommandStream;
 using DotNetGE.Rhi.Null;
 using DotNetGE.Testing.Cases;
@@ -237,5 +241,86 @@ public static class RendererCases
         var encoder = stage.Device.CreateCommandEncoder("test");
         Assert.Throws<ObjectDisposedException>(() => stage.Renderer.Simulate(encoder, [Frame(Define("one", 64), 0)]));
         encoder.Finish();
+    }
+
+    private static (World World, EmitterRegistry Registry) Scene()
+    {
+        var registry = new EmitterRegistry();
+        var handle = registry.Register(new EmitterDefinition { Name = "burst", Duration = 1f, Bursts = [new ParticleBurst(0, 10)], MaxParticles = 64, Lifetime = new ParticleRange(0.25f, 0.5f) });
+        var world = new World();
+        var emitter = world.Create();
+        world.Add(emitter, Emitter.Create(handle, 1, false));
+        world.Add(emitter, new WorldTransform { Matrix = Matrix4x4.Identity });
+        var camera = world.Create();
+        world.Add(camera, DotNetGE.Graphics.Camera.Orthographic(4));
+        world.Add(camera, new WorldTransform { Matrix = Matrix4x4.Identity });
+        return (world, registry);
+    }
+
+    private static void RunSystems(IReadOnlyList<SystemDescriptor> systems, World world)
+    {
+        foreach (var system in systems)
+        {
+            system.Run(world, null);
+        }
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_Systems_draw_into_its_backbuffer_and_leave_the_submitting_to_the_Service()
+    {
+        var stage = new Stage();
+        var (world, registry) = Scene();
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { ClearColor = null });
+        var systems = ParticleSystems.Create(stage.Renderer, registry, () => TimeSpan.FromSeconds(1.0 / 64), () => 1, graphics);
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription((int)Size, (int)Size, 1f, 1)));
+        var backbuffer = graphics.Backbuffer;
+        var submittedBefore = stage.Backend.SubmittedEncoderCount;
+        RunSystems(systems, world);
+
+        Assert.Equal(submittedBefore, stage.Backend.SubmittedEncoderCount, "the System only records");
+        graphics.EndRender();
+        Assert.Equal(submittedBefore + 1, stage.Backend.SubmittedEncoderCount, "the Service submits at the end of the Render Phase");
+        var frame = stage.Backend.LastFrame;
+        Assert.Equal(1, frame.Of(Opcode.Dispatch).Count, "the Particles are simulated");
+        Assert.SequenceEqual([backbuffer.Value], frame.Of(Opcode.BeginRenderPass).Single().U64Array("colorTextures").ToArray());
+        Assert.Equal(1, frame.Of(Opcode.Draw).Count);
+        world.Dispose();
+    }
+
+    [Case]
+    public static void Made_over_the_Graphics_Service_the_Particles_still_simulate_in_a_frame_with_no_backbuffer_but_are_not_drawn()
+    {
+        var stage = new Stage();
+        var (world, registry) = Scene();
+        using var graphics = new GraphicsService(stage.Device);
+        var systems = ParticleSystems.Create(stage.Renderer, registry, () => TimeSpan.FromSeconds(1.0 / 64), () => 1, graphics);
+
+        graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(0, 0, 1f, 2), LifecycleState.Hidden));
+        RunSystems(systems, world);
+        graphics.EndRender();
+
+        var frame = stage.Backend.LastFrame;
+        Assert.Equal(1, frame.Of(Opcode.Dispatch).Count, "a minimised window still advances the simulation");
+        Assert.Equal(0, frame.Of(Opcode.BeginRenderPass).Count);
+        world.Dispose();
+    }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_of_another_Device_is_refused()
+    {
+        var stage = new Stage();
+        using var other = new GraphicsService(DeviceFactory.Create(new NullBackend()));
+
+        Assert.Throws<ArgumentException>(() => ParticleSystems.Create(stage.Renderer, new EmitterRegistry(), () => TimeSpan.Zero, () => 0, other));
+    }
+
+    [Case]
+    public static void A_System_made_over_a_Graphics_Service_whose_backbuffer_is_of_another_format_is_refused()
+    {
+        var stage = new Stage();
+        using var graphics = new GraphicsService(stage.Device, new GraphicsOptions { OffscreenFormat = TextureFormat.Rgba8UnormSrgb });
+
+        Assert.Throws<ArgumentException>(() => ParticleSystems.Create(stage.Renderer, new EmitterRegistry(), () => TimeSpan.Zero, () => 0, graphics));
     }
 }
