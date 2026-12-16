@@ -1,0 +1,29 @@
+[unstable] DotNetGE.Conformance.Net.ChannelCases
+[unstable] DotNetGE.Conformance.Net.ChannelCases.A_reliable_payload_larger_than_an_unreliable_packet_arrives_whole() -> void
+[unstable] DotNetGE.Conformance.Net.ChannelCases.An_unreliable_packet_larger_than_the_packet_size_is_refused() -> void
+[unstable] DotNetGE.Conformance.Net.ChannelCases.Packets_to_one_client_do_not_reach_another() -> void
+[unstable] DotNetGE.Conformance.Net.ChannelCases.Payloads_arrive_unchanged_in_both_directions_and_the_receiver_owns_them() -> void
+[unstable] DotNetGE.Conformance.Net.ChannelCases.ReliableOrdered_delivers_every_packet_exactly_once_in_the_order_sent() -> void
+[unstable] DotNetGE.Conformance.Net.ChannelCases.ReliableUnordered_delivers_every_packet_exactly_once_in_any_order() -> void
+[unstable] DotNetGE.Conformance.Net.ChannelCases.UnreliableSequenced_never_delivers_a_packet_older_than_one_it_already_delivered() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.A_Connection_that_one_end_disconnected_is_reported_ended_to_the_other_exactly_once() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.A_Transport_reports_its_capabilities() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.A_client_that_connects_to_a_listening_Transport_is_reported_Connected_on_both_ends() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.Connecting_to_an_address_nobody_listens_at_is_reported_Disconnected_with_a_reason() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.Disconnecting_is_reported_to_the_other_end_and_after_the_packets_sent_before_it() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.Every_client_of_a_listening_Transport_is_its_own_Connection() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.Listening_where_another_Transport_listens_is_refused() -> void
+[unstable] DotNetGE.Conformance.Net.ConnectionCases.Sending_on_an_ended_Connection_does_nothing_and_on_an_unknown_one_is_refused() -> void
+[unstable] DotNetGE.Conformance.Net.ITransportHarness
+[unstable] DotNetGE.Conformance.Net.ITransportHarness.CreateTransport() -> DotNetGE.Net.ITransport
+[unstable] DotNetGE.Conformance.Net.ITransportHarness.NewAddress() -> string
+[unstable] DotNetGE.Conformance.Net.ITransportHarness.Pump(System.TimeSpan) -> void
+[unstable] DotNetGE.Conformance.Net.ITransportHarness.UnusedAddress.get -> string
+[unstable] DotNetGE.Conformance.Net.TransportCapabilityTags
+[unstable] DotNetGE.Conformance.Net.TransportCapabilityTags.Core = "transport.core" -> string
+[unstable] DotNetGE.Conformance.Net.TransportCapabilityTags.Unreliable = "transport.unreliable" -> string
+[unstable] DotNetGE.Conformance.Net.TransportConformance
+[unstable] DotNetGE.Conformance.Net.TransportConformance.CapabilitiesFor(DotNetGE.Conformance.Net.ITransportHarness) -> System.Collections.Generic.IReadOnlyList<string>
+[unstable] DotNetGE.Conformance.Net.TransportConformance.Run(string[], System.Func<DotNetGE.Conformance.Net.ITransportHarness>, System.IO.TextWriter) -> int
+[unstable] DotNetGE.Conformance.Net.TransportConformance.Use(System.Func<DotNetGE.Conformance.Net.ITransportHarness>) -> void
