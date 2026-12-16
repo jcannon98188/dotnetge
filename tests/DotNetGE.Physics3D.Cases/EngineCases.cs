@@ -234,6 +234,51 @@ public static class EngineCases
         Assert.True(ball.Position.Y > 1f, "the ball rests on the box instead of falling through, y = " + ball.Position.Y.ToString(Invariant));
     }
 
+    [Case(Name = "engine-remove-body-keeps-the-others-in-contact")]
+    public static void RemoveBody()
+    {
+        var s = new SceneRun();
+        s.Floor(0.5f);
+        var left = s.Box("left", new Vector3(0.5f), new Vector3(-2f, 0.5f, 0f), 0.5f);
+        var right = s.Box("right", new Vector3(0.5f), new Vector3(2f, 0.5f, 0f), 0.5f);
+        var events = new List<ContactEventKind>();
+        for (var i = 0; i < 10; i++)
+        {
+            s.World.Step(SceneRun.Dt);
+            foreach (var e in s.World.Events)
+            {
+                events.Add(e.Kind);
+            }
+        }
+
+        Assert.Equal(2, events.Count, "each box began touching the floor once");
+        var before = right.Position;
+        s.World.Remove(left);
+        Assert.Equal(3, s.World.Bodies.Count, "the ground anchor, the floor and the right box are left");
+        events.Clear();
+        for (var i = 0; i < 90; i++)
+        {
+            s.World.Step(SceneRun.Dt);
+            foreach (var e in s.World.Events)
+            {
+                events.Add(e.Kind);
+            }
+        }
+
+        Assert.Equal(0, events.Count, "the remaining pair keeps touching: no end and no new begin");
+        Near.Vec("right box", "position", before, right.Position, 0.002f);
+        Assert.False(right.IsAwake, "and the right box fell asleep as it would have anyway");
+
+        // Contacts, bodies and shape ordinals stay consistent after the removal: a ball dropped on the right box is held by it.
+        var ball = s.Add("ball", BodyType.Dynamic, new SphereShape3D(0.25f), new Vector3(2f, 3f, 0f), Quaternion.Identity);
+        for (var i = 0; i < 120; i++)
+        {
+            s.World.Step(SceneRun.Dt);
+        }
+
+        Near.Value("ball", "height", 1.25f, ball.Position.Y, 0.03f);
+    }
+
     // --- shapes -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     [Case(Name = "engine-compound-mass")]

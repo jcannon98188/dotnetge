@@ -511,6 +511,32 @@ internal sealed partial class PhysicsWorld3D
         (_touching, _touchingNow) = (_touchingNow, _touching);
     }
 
+    /// <summary>Rewrites the shape ordinals in the contact cache and the touching set after shapes were removed (<paramref name="map"/> gives the new ordinal, or -1).</summary>
+    private void RenumberContacts(int[] map)
+    {
+        var cache = new Dictionary<PairKey, CachedManifold>();
+        foreach (var kv in _cache)
+        {
+            if (kv.Key.A < map.Length && kv.Key.B < map.Length && map[kv.Key.A] >= 0 && map[kv.Key.B] >= 0)
+            {
+                cache[new PairKey(map[kv.Key.A], map[kv.Key.B], kv.Key.Sub)] = kv.Value;
+            }
+        }
+
+        _cache = cache;
+        _nextCache.Clear();
+        var touching = new HashSet<(int A, int B, bool Sensor)>();
+        foreach (var key in _touching)
+        {
+            if (key.A < map.Length && key.B < map.Length && map[key.A] >= 0 && map[key.B] >= 0)
+            {
+                touching.Add((map[key.A], map[key.B], key.Sensor));
+            }
+        }
+
+        _touching = touching;
+    }
+
     private static (int, int) Norm(int a, int b) => a < b ? (a, b) : (b, a);
 
     private static int CompareKey((int A, int B, bool Sensor) x, (int A, int B, bool Sensor) y)

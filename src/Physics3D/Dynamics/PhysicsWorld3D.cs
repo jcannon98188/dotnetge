@@ -66,6 +66,44 @@ internal sealed partial class PhysicsWorld3D
 
     public void Add(JointConstraint joint) => _joints.Add(joint);
 
+    public void Remove(JointConstraint joint) => _joints.Remove(joint);
+
+    /// <summary>
+    /// Takes a body, its shapes and the joints on it out of the world. The ordinals of the bodies and shapes behind it move down by one, in the same order; the contact cache and
+    /// the touching sets are renumbered with them, so the pairs that go on touching keep their warm start and report no event.
+    /// </summary>
+    public void Remove(RigidBody body)
+    {
+        if (body.Id < 0 || body.Id >= _bodies.Count || _bodies[body.Id] != body)
+        {
+            return;
+        }
+
+        _joints.RemoveAll(j => j.BodyA == body || j.BodyB == body);
+        var shapeMap = new int[_shapes.Count];
+        var kept = 0;
+        for (var i = 0; i < _shapes.Count; i++)
+        {
+            shapeMap[i] = _shapes[i].Body == body ? -1 : kept++;
+        }
+
+        _shapes.RemoveAll(s => s.Body == body);
+        for (var i = 0; i < _shapes.Count; i++)
+        {
+            _shapes[i].Id = i;
+        }
+
+        _nextShapeId = _shapes.Count;
+        _bodies.RemoveAt(body.Id);
+        for (var i = 0; i < _bodies.Count; i++)
+        {
+            _bodies[i].Id = i;
+        }
+
+        body.Id = -1;
+        RenumberContacts(shapeMap);
+    }
+
     /// <summary>Moves a kinematic body to a target by giving it the velocity that gets it there in <paramref name="dt"/> (Jolt's MoveKinematic).</summary>
     public static void MoveKinematic(RigidBody body, Vector3 targetOrigin, Quaternion targetRotation, float dt)
     {

@@ -238,6 +238,19 @@ internal struct JointDefinition
     };
 }
 
+/// <summary>Where a joint attaches to each of its two bodies, in the bodies' own frames: anchors, the hinge or slider axis, a perpendicular for the angle reference, the rest rotation, the rest distance.</summary>
+internal struct JointFrames
+{
+    public Vector3 Anchor1;
+    public Vector3 Anchor2;
+    public Vector3 Axis1;
+    public Vector3 Axis2;
+    public Vector3 Normal1;
+    public Vector3 Normal2;
+    public Quaternion InitialRotation;
+    public float RestDistance;
+}
+
 /// <summary>A joint between two bodies (the ground is a static body): point, hinge, slider, fixed, distance and cone, with limits and velocity motors where the kind has them.</summary>
 internal sealed class Joint : JointConstraint
 {
@@ -265,11 +278,35 @@ internal sealed class Joint : JointConstraint
     private float _dt;
 
     public Joint(RigidBody a, RigidBody b, in JointDefinition d)
+        : this(a, b, d, FramesFromWorld(a, b, d))
+    {
+    }
+
+    /// <summary>A joint whose attachment frames are given in each body's own space (the centre of mass frame), not derived from the bodies' current poses.</summary>
+    public Joint(RigidBody a, RigidBody b, in JointDefinition d, in JointFrames f)
         : base(a, b)
     {
         _kind = d.Kind;
-        _localAnchor1 = Jm.RotateInverse(a.Rotation, d.Anchor - a.Position);
-        _localAnchor2 = Jm.RotateInverse(b.Rotation, (d.Kind == JointKind.Distance ? d.Anchor2 : d.Anchor) - b.Position);
+        _localAnchor1 = f.Anchor1;
+        _localAnchor2 = f.Anchor2;
+        _localAxis1 = f.Axis1;
+        _localAxis2 = f.Axis2;
+        _localNormal1 = f.Normal1;
+        _localNormal2 = f.Normal2;
+        _initialRotation = f.InitialRotation;
+        _min = d.MinLimit;
+        _max = d.MaxLimit;
+        _hasLimits = d.HasLimits;
+        _motorSpeed = d.MotorSpeed;
+        _motorMax = d.MotorMaxForce;
+        _hasMotor = d.HasMotor;
+        _minDistance = d.MinDistance < 0f ? f.RestDistance : d.MinDistance;
+        _maxDistance = d.MaxDistance < 0f ? f.RestDistance : d.MaxDistance;
+        _coneCos = MathF.Cos(d.ConeHalfAngle);
+    }
+
+    private static JointFrames FramesFromWorld(RigidBody a, RigidBody b, in JointDefinition d)
+    {
         var axis = Jm.Normalize(d.Axis);
         var normal = d.NormalAxis;
         if (Jm.LengthSq(normal) < 1e-12f || MathF.Abs(Jm.Dot(Jm.Normalize(normal), axis)) > 0.999f)
@@ -278,21 +315,18 @@ internal sealed class Joint : JointConstraint
         }
 
         normal = Jm.Normalize(normal - (axis * Jm.Dot(normal, axis)));
-        _localAxis1 = Jm.RotateInverse(a.Rotation, axis);
-        _localAxis2 = Jm.RotateInverse(b.Rotation, axis);
-        _localNormal1 = Jm.RotateInverse(a.Rotation, normal);
-        _localNormal2 = Jm.RotateInverse(b.Rotation, normal);
-        _initialRotation = Jm.Mul(Jm.Conjugate(a.Rotation), b.Rotation);
-        _min = d.MinLimit;
-        _max = d.MaxLimit;
-        _hasLimits = d.HasLimits;
-        _motorSpeed = d.MotorSpeed;
-        _motorMax = d.MotorMaxForce;
-        _hasMotor = d.HasMotor;
-        var rest = Jm.Length((d.Kind == JointKind.Distance ? d.Anchor2 : d.Anchor) - d.Anchor);
-        _minDistance = d.MinDistance < 0f ? rest : d.MinDistance;
-        _maxDistance = d.MaxDistance < 0f ? rest : d.MaxDistance;
-        _coneCos = MathF.Cos(d.ConeHalfAngle);
+        var anchor2 = d.Kind == JointKind.Distance ? d.Anchor2 : d.Anchor;
+        return new JointFrames
+        {
+            Anchor1 = Jm.RotateInverse(a.Rotation, d.Anchor - a.Position),
+            Anchor2 = Jm.RotateInverse(b.Rotation, anchor2 - b.Position),
+            Axis1 = Jm.RotateInverse(a.Rotation, axis),
+            Axis2 = Jm.RotateInverse(b.Rotation, axis),
+            Normal1 = Jm.RotateInverse(a.Rotation, normal),
+            Normal2 = Jm.RotateInverse(b.Rotation, normal),
+            InitialRotation = Jm.Mul(Jm.Conjugate(a.Rotation), b.Rotation),
+            RestDistance = Jm.Length(anchor2 - d.Anchor),
+        };
     }
 
     private Vector3 R1 => Jm.Rotate(BodyA.Rotation, _localAnchor1);
