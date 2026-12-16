@@ -264,3 +264,19 @@ public enum FilterMode : uint
     /// <summary>Linear interpolation.</summary>
     Linear = 2,
 }
+
+/// <summary>How a render pipeline blends its fragment output with what the color attachment already holds. Every color attachment of the pipeline uses the same mode.</summary>
+public enum BlendMode : uint
+{
+    /// <summary>The output replaces the attachment: no blending.</summary>
+    Opaque = 0,
+
+    /// <summary>Straight alpha: color = source * source alpha + destination * (1 - source alpha). The alpha channel accumulates as source alpha + destination alpha * (1 - source alpha).</summary>
+    Alpha = 1,
+
+    /// <summary>Premultiplied alpha: color = source + destination * (1 - source alpha), the source color already scaled by its alpha.</summary>
+    Premultiplied = 2,
+
+    /// <summary>Additive: color = source * source alpha + destination. The destination alpha is kept.</summary>
+    Additive = 3,
+}

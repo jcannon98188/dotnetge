@@ -1,0 +1,74 @@
+# The Hardware Lane (ADR 0027). A thin wrapper: the lane is one `eng/Build` lane, so the same command reproduces it on any machine with a GPU:
+#   build.cmd hardware
+# It runs on the one self-hosted Windows GPU runner (labels: self-hosted, windows, gpu) and runs the Backend result tests, the image tests and the
+# Shader Compiler's differential D3D12 execution on the real GPU and its real driver. The lane fails if a host fell back to a software adapter.
+#
+# Triggers: nightly, and a manual dispatch for a release candidate. Never a code-review event: code from an unreviewed change must not run on this machine.
+# To release a commit, dispatch this workflow with the release commit selected as the ref (a branch or a tag) and wait for it to pass; the release
+# workflow's gate looks for a successful run of this workflow named "Hardware Lane" whose head SHA is exactly the release commit. Hardware results are
+# never waived (ADR 0027), so nothing in this workflow is allowed to fail softly.
+name: Hardware Lane
+
+on:
+  schedule:
+    - cron: "47 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run at a time on the one GPU; a queued run waits for the running one instead of cancelling it, because a cancelled run is no evidence.
+  group: hardware-lane
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  hardware:
+    name: Hardware Lane (${{ github.sha }})
+    runs-on: [self-hosted, windows, gpu]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The exact commit this run is recorded against (its head SHA), which is what the release gate matches.
+          ref: ${{ github.sha }}
+          clean: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Show toolchain
+        run: dotnet --info
+      - name: Run the Hardware Lane
+        run: build.cmd hardware
+      - name: Attach the results to the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardware-lane-${{ github.sha }}
+          path: artifacts/hardware
+          if-no-files-found: error
+          retention-days: 90
+
+  report:
+    name: open a tracked failure
+    needs: hardware
+    # A release-candidate dispatch has a person watching it; the scheduled run needs the tracked failure (ADR 0027).
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue linking the failed run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create nightly-failure --repo "$GITHUB_REPOSITORY" --color B60205 --description "A nightly run failed" --force
+          gh issue create --repo "$GITHUB_REPOSITORY" --label nightly-failure \
+            --title "Hardware Lane failed on $(date -u +%Y-%m-%d)" \
+            --body "The Hardware Lane failed on ${GITHUB_SHA}: ${RUN_URL}. The run's artifact has each host's report and summary.json (the adapters the hosts used)."

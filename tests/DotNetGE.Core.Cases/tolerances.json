@@ -1,0 +1,12 @@
+{
+  "tolerances": {
+    "transform-interpolation-matrix": {
+      "value": 0.00002,
+      "reason": "The engine interpolates in single precision after decomposing a single-precision world matrix, and the reference works in double precision from the exact Transform. The difference is measured per matrix element, relative to the expected element when that is larger than 1. A single-precision value keeps about 7 digits, 1e-7 relative, and the decomposition, the spherical interpolation and the recomposition each add a few ulps; the worst error seen over thousands of random Transforms is a few times 1e-6, and 0.00002 is several times that margin."
+    },
+    "transform-propagation-matrix": {
+      "value": 0.00005,
+      "reason": "A world matrix is a product of up to seven single-precision local matrices, against a double-precision product of the exact local Transforms. Each multiplication adds a few ulps (about 1e-7 relative), so seven levels stay under 1e-5 relative to the largest element; the difference is measured per element relative to the expected element when that is larger than 1, and 0.00005 leaves a margin."
+    }
+  }
+}

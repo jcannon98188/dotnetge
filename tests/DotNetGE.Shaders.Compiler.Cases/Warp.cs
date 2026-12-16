@@ -175,7 +175,13 @@ internal sealed unsafe class Warp : IDisposable
         }
     }
 
-    /// <summary>Creates a device on the WARP adapter.</summary>
+    /// <summary>The environment variable that moves the differential execution from WARP to the machine's real GPU: <c>hardware</c> (the Hardware Lane sets it, ADR 0027).</summary>
+    public const string AdapterVariable = "DOTNETGE_D3D12_ADAPTER";
+
+    /// <summary>
+    /// Creates a device on the WARP adapter, or, with <c>DOTNETGE_D3D12_ADAPTER=hardware</c>, on the first hardware adapter DXGI lists. Asking for hardware where there is
+    /// none fails: a Hardware Lane that quietly ran on WARP would be no evidence about the GPU.
+    /// </summary>
     public static Warp Create()
     {
         var warp = new Warp();
@@ -185,8 +191,16 @@ internal sealed unsafe class Warp : IDisposable
         {
             var factoryId = s_factory4;
             Check(CreateDXGIFactory1(&factoryId, &factory), "CreateDXGIFactory1");
-            var adapterId = s_adapter;
-            Check(((delegate* unmanaged<void*, Guid*, void**, int>)Method(factory, 27))(factory, &adapterId, &adapter), "IDXGIFactory4.EnumWarpAdapter");
+            if (Environment.GetEnvironmentVariable(AdapterVariable) == "hardware")
+            {
+                adapter = FirstHardwareAdapter(factory);
+            }
+            else
+            {
+                var adapterId = s_adapter;
+                Check(((delegate* unmanaged<void*, Guid*, void**, int>)Method(factory, 27))(factory, &adapterId, &adapter), "IDXGIFactory4.EnumWarpAdapter");
+            }
+
             var deviceId = s_device;
             void* device = null;
             Check(D3D12CreateDevice(adapter, 0xB000, &deviceId, &device), "D3D12CreateDevice");
@@ -208,6 +222,43 @@ internal sealed unsafe class Warp : IDisposable
             Release(adapter);
             Release(factory);
         }
+    }
+
+    /// <summary>The first adapter of IDXGIFactory1.EnumAdapters1 that is not a software adapter (DXGI_ADAPTER_FLAG_SOFTWARE, or the Microsoft Basic Render Driver).</summary>
+    private static void* FirstHardwareAdapter(void* factory)
+    {
+        const uint dxgiErrorNotFound = 0x887A0002;
+        const uint softwareFlag = 2;
+        const uint microsoftVendor = 0x1414;
+        var names = new System.Collections.Generic.List<string>();
+        var desc = stackalloc byte[320];
+        for (uint index = 0; ; index++)
+        {
+            void* candidate = null;
+            var result = ((delegate* unmanaged<void*, uint, void**, int>)Method(factory, 12))(factory, index, &candidate);
+            if ((uint)result == dxgiErrorNotFound)
+            {
+                break;
+            }
+
+            Check(result, "IDXGIFactory1.EnumAdapters1");
+
+            // DXGI_ADAPTER_DESC1: Description[128] (UTF-16), VendorId at 256, LUID at 296, Flags at 304; 312 bytes.
+            Check(((delegate* unmanaged<void*, byte*, int>)Method(candidate, 10))(candidate, desc), "IDXGIAdapter1.GetDesc1");
+            var name = new string((char*)desc).TrimEnd('\0');
+            var vendor = *(uint*)(desc + 256);
+            var flags = *(uint*)(desc + 304);
+            if ((flags & softwareFlag) == 0 && vendor != microsoftVendor)
+            {
+                Console.Error.WriteLine($"D3D12 adapter: {name} (hardware).");
+                return candidate;
+            }
+
+            names.Add(name + " (software)");
+            Release(candidate);
+        }
+
+        throw new InvalidOperationException($"{AdapterVariable}=hardware but DXGI lists no hardware adapter. Adapters: {(names.Count == 0 ? "none" : string.Join("; ", names))}.");
     }
 
     private void* CreateBuffer(int heapType, ulong size, int flags, int state)

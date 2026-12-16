@@ -1,0 +1,6 @@
+{
+  "regressionPercent": 25,
+  "window": 7,
+  "minimumRuns": 3,
+  "reason": "ADR 0027: wall-clock time on the one self-hosted machine alerts but never gates. The alert is at 25 percent over the median of the last 7 nightly medians, with at least 3 stored runs before a scene can alert. Each night's number is itself the median of 15 timed runs of one scene; a shared desktop GPU machine moves a few percent from night to night, so 25 percent catches a real slowdown without crying wolf. Tighten it as the history shows the machine's real noise."
+}

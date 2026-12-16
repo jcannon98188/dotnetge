@@ -1224,3 +1224,37 @@ DotNetGE.Systems.WithoutAttribute<T>.WithoutAttribute() -> void
 [unstable] DotNetGE.Input.RoutedKind.PointerLock = 6 -> DotNetGE.Input.RoutedKind
 [unstable] DotNetGE.Input.RoutedKind.Press = 1 -> DotNetGE.Input.RoutedKind
 [unstable] DotNetGE.Input.RoutedKind.Release = 2 -> DotNetGE.Input.RoutedKind
+[unstable] DotNetGE.Transforms.Interpolated
+[unstable] DotNetGE.Transforms.Interpolated.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Transforms.Interpolated.Interpolated() -> void
+[unstable] DotNetGE.Transforms.LocalTransform
+[unstable] DotNetGE.Transforms.LocalTransform.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Transforms.LocalTransform.FromPosition(System.Numerics.Vector3) -> DotNetGE.Transforms.LocalTransform
+[unstable] DotNetGE.Transforms.LocalTransform.Identity.get -> DotNetGE.Transforms.LocalTransform
+[unstable] DotNetGE.Transforms.LocalTransform.LocalTransform() -> void
+[unstable] DotNetGE.Transforms.LocalTransform.Position -> System.Numerics.Vector3
+[unstable] DotNetGE.Transforms.LocalTransform.Rotation -> System.Numerics.Quaternion
+[unstable] DotNetGE.Transforms.LocalTransform.Scale -> System.Numerics.Vector3
+[unstable] DotNetGE.Transforms.LocalTransform.ToMatrix() -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Transforms.PreviousWorldTransform
+[unstable] DotNetGE.Transforms.PreviousWorldTransform.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Transforms.PreviousWorldTransform.HasValue.get -> bool
+[unstable] DotNetGE.Transforms.PreviousWorldTransform.Position -> System.Numerics.Vector3
+[unstable] DotNetGE.Transforms.PreviousWorldTransform.PreviousWorldTransform() -> void
+[unstable] DotNetGE.Transforms.PreviousWorldTransform.Rotation -> System.Numerics.Quaternion
+[unstable] DotNetGE.Transforms.PreviousWorldTransform.Scale -> System.Numerics.Vector3
+[unstable] DotNetGE.Transforms.TransformMath
+[unstable] DotNetGE.Transforms.TransformMath.Capture(in DotNetGE.Transforms.WorldTransform) -> DotNetGE.Transforms.PreviousWorldTransform
+[unstable] DotNetGE.Transforms.TransformMath.Compose(System.Numerics.Vector3, System.Numerics.Quaternion, System.Numerics.Vector3) -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Transforms.TransformMath.Decompose(in System.Numerics.Matrix4x4, out System.Numerics.Vector3, out System.Numerics.Quaternion, out System.Numerics.Vector3) -> void
+[unstable] DotNetGE.Transforms.TransformMath.Interpolate(in DotNetGE.Transforms.PreviousWorldTransform, in DotNetGE.Transforms.WorldTransform, float) -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Transforms.TransformSystems
+[unstable] DotNetGE.Transforms.TransformSystems.CaptureSet = "DotNetGE.Transforms.Capture" -> string
+[unstable] DotNetGE.Transforms.TransformSystems.Create() -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
+[unstable] DotNetGE.Transforms.TransformSystems.EnsureSet = "DotNetGE.Transforms.Ensure" -> string
+[unstable] DotNetGE.Transforms.TransformSystems.PropagateSet = "DotNetGE.Transforms.Propagate" -> string
+[unstable] DotNetGE.Transforms.WorldTransform
+[unstable] DotNetGE.Transforms.WorldTransform.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Transforms.WorldTransform.Matrix -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Transforms.WorldTransform.Position.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Transforms.WorldTransform.WorldTransform() -> void

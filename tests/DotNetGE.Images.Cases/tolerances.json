@@ -16,6 +16,18 @@
       "value": 0.01,
       "reason": "The same edge-coverage slack as triangle-edge-fraction."
     },
+    "sprites-channel": {
+      "value": 2,
+      "reason": "The scene's sprites are sampled with nearest filtering from texels that are exact 8-bit values and drawn opaque, so most texels match exactly; the translucent one is blended in floating point on an sRGB target, where implementations round the encode and the blend by a step or two."
+    },
+    "sprites-edge-fraction": {
+      "value": 0.001,
+      "reason": "Every quad edge and texel boundary in the scene falls on a whole pixel, half a pixel from the nearest sample center, so rasterizers must agree on coverage and a texel may differ only through rounding. 0.001 of the 8192 texels is 8 texels, a few percent of the roughly 260 texels along the sprites' edges: it rejects a shifted edge or a lost clip but not one rasterizer's rounding of a blended texel."
+    },
+    "sprites-blend-probe": {
+      "value": 2,
+      "reason": "The expected texel is half white over blue or green in linear light, worked out by hand and stored through the sRGB transfer function (187.5 rounds to 187 or 188); two steps cover the Backend's rounding of the blend and of the encode and the hand calculation's own."
+    },
     "colored-triangle-probe": {
       "value": 2,
       "reason": "The expected texel is the barycentric blend worked out by hand in real numbers, which the Backend rounds to 8 bits after interpolating in floating point; two steps cover the rounding and the hand calculation's own rounding."

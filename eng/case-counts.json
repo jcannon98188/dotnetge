@@ -10,13 +10,13 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 119
+      "expectedCount": 131
     },
     {
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 75
+      "expectedCount": 92
     },
     {
       "name": "Platform.Headless",
@@ -39,7 +39,8 @@
     {
       "name": "Rhi.Vulkan",
       "host": "tests/DotNetGE.Rhi.Vulkan.Host",
-      "expectedCount": 72
+      "expectedCount": 72,
+      "hardware": true
     },
     {
       "name": "Rhi.D3D12",
@@ -49,7 +50,8 @@
     {
       "name": "Images",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 17
+      "expectedCount": 21,
+      "hardware": true
     },
     {
       "name": "Rhi.WebGpu",
@@ -70,7 +72,7 @@
       "name": "Rhi.WebGpu.Executor",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 39,
+      "expectedCount": 40,
       "hosts": ["wasm"],
       "wasmArgs": ["--executor"]
     },
@@ -84,7 +86,13 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 21
+      "expectedCount": 34
+    },
+    {
+      "name": "Renderer2D",
+      "host": "tests/DotNetGE.Renderer2D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Renderer2D.Cases.Host.Wasm",
+      "expectedCount": 33
     },
     {
       "name": "GuiLayout",
@@ -159,13 +167,20 @@
     {
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
-      "expectedCount": 221
+      "expectedCount": 221,
+      "hardware": true
     },
     {
       "name": "Physics2D",
       "host": "tests/DotNetGE.Physics2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Physics2D.Cases.Host.Wasm",
       "expectedCount": 109
+    },
+    {
+      "name": "Physics3D",
+      "host": "tests/DotNetGE.Physics3D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Physics3D.Cases.Host.Wasm",
+      "expectedCount": 91
     },
     {
       "name": "Net",

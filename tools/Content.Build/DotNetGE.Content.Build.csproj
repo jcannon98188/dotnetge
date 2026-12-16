@@ -6,10 +6,14 @@
   <!--
     The Asset Id rules and the Content Pack byte format are compiled from the runtime's own source, so the ids and bytes the baker writes are the ones
     the runtime reads. DotNetGE.Core targets net11.0 and cannot be referenced from here, so the shared files are linked as internal types; they avoid
-    APIs newer than netstandard2.0.
+    APIs newer than netstandard2.0. The atlas and sprite byte formats of the 2D Renderer are shared the same way.
   -->
   <ItemGroup>
     <Compile Include="..\..\src\Core\Assets\AssetIdentity.cs" Link="Shared\AssetIdentity.cs" />
     <Compile Include="..\..\src\Core\Assets\ContentPackFormat.cs" Link="Shared\ContentPackFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Sprites\AtlasFormat.cs" Link="Shared\AtlasFormat.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Content.Cases" />
   </ItemGroup>
 </Project>
