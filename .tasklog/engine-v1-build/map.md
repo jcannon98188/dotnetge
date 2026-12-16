@@ -46,6 +46,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Prediction and lag compensation](tickets/50-prediction-and-lag-compensation.md): Prediction, reconciliation and lag compensation; 8 new Net Cases; interpolation not included.
 - [Managed DXIL backend](tickets/25-managed-dxil-backend.md): Managed DXIL backend validated by dxv and dxc-parts; WARP runs compute only; several WGSL constructs declined.
 - [First pixels](tickets/20-first-pixels.md): First pixels: triangle goldens and Tint differential on lavapipe and RTX; hosted Linux lanes unverified.
+- [Browser Backend](tickets/28-browser-backend.md): Browser WebGPU Backend; 72/72 conformance in headless Chromium; canvas presentation and hardware GPU untested.
 
 ## Not yet specified
 
