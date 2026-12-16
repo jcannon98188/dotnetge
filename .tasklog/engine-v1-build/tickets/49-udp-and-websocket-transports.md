@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: UDP and WebSocket Transports
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [48]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T05:05:42Z
 ---
 
 ## Question

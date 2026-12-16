@@ -72,6 +72,8 @@
     "DotNetGE.Platform.Headless.Cases": { "projects": ["DotNetGE.Core", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
     "DotNetGE.Platform.Headless.Cases.Host": { "projects": ["DotNetGE.Platform.Headless.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Platform.Headless.Cases.Host.Wasm": { "projects": ["DotNetGE.Platform.Headless.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
+    "DotNetGE.Images.Cases": { "projects": ["DotNetGE.Rhi", "DotNetGE.Rhi.Vulkan", "DotNetGE.Shaders.Compiler", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
+    "DotNetGE.Images.Cases.Host": { "projects": ["DotNetGE.Images.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Input.Cases": { "projects": ["DotNetGE.Core", "DotNetGE.Core.Generators", "DotNetGE.Platform.Headless", "DotNetGE.Testing.Cases", "DotNetGE.Testing.Cases.Generators"], "packages": [] },
     "DotNetGE.Input.Cases.Host": { "projects": ["DotNetGE.Input.Cases", "DotNetGE.Testing.Cases"], "packages": [] },
     "DotNetGE.Input.Cases.Host.Wasm": { "projects": ["DotNetGE.Input.Cases", "DotNetGE.Testing.Cases"], "packages": [] },

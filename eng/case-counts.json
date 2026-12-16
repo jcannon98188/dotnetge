@@ -42,6 +42,11 @@
       "expectedCount": 72
     },
     {
+      "name": "Images.Vulkan",
+      "host": "tests/DotNetGE.Images.Cases.Host",
+      "expectedCount": 6
+    },
+    {
       "name": "TextUnicode",
       "host": "tests/DotNetGE.Text.Unicode.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Unicode.Cases.Host.Wasm",
@@ -120,7 +125,7 @@
     {
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
-      "expectedCount": 199
+      "expectedCount": 221
     },
     {
       "name": "Physics2D",

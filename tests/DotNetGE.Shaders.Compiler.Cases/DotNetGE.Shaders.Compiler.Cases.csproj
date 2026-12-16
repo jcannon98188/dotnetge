@@ -5,6 +5,8 @@
   -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <!-- The Warp differential harness calls Direct3D 12 through raw COM vtables (no binding package may be added for it). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
