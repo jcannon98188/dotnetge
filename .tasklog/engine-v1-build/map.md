@@ -59,6 +59,7 @@ Build DotNetGE V1 as specified in the engine-architecture spec and ADRs 0001 to 
 - [Retained GUI](tickets/36-retained-gui.md): Retained GUI: Style and Theme, GUI Renderer and scene image Cases (merge 4bbe72c)
 - [3D Renderer](tickets/24-3d-renderer.md): 3D Renderer: glTF import, PBR shader, shadow map, 34 Renderer3D Cases (merge b32ba1f)
 - [Text assets and localisation](tickets/34-text-assets-and-localisation.md): Text assets and localisation: typed Strings catalogue, LocaleService, CLDR plurals, 50 Cases (merge 9125026)
+- [Particles](tickets/41-particles.md): Particles: 37 Cases on CoreCLR/AOT/WASM, Vulkan and D3D12 slot comparison (merge c576eed)
 
 ## Not yet specified
 
