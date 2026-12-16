@@ -138,3 +138,118 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.SpriteLoader.SpriteLoader() -> void
 [unstable] DotNetGE.Graphics.StartupCheck
 [unstable] DotNetGE.Graphics.StartupCheck.Select(DotNetGE.Rhi.RequirementSet, DotNetGE.Rhi.IAdapterSource, DotNetGE.Graphics.StartupOptions?) -> DotNetGE.Graphics.AdapterSelection
+[unstable] DotNetGE.Graphics.AmbientLight
+[unstable] DotNetGE.Graphics.AmbientLight.AmbientLight() -> void
+[unstable] DotNetGE.Graphics.AmbientLight.Color -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.AmbientLight.Create(float) -> DotNetGE.Graphics.AmbientLight
+[unstable] DotNetGE.Graphics.AmbientLight.Intensity -> float
+[unstable] DotNetGE.Graphics.DirectionalLight
+[unstable] DotNetGE.Graphics.DirectionalLight.CastsShadows -> bool
+[unstable] DotNetGE.Graphics.DirectionalLight.Color -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.DirectionalLight.Create() -> DotNetGE.Graphics.DirectionalLight
+[unstable] DotNetGE.Graphics.DirectionalLight.DirectionalLight() -> void
+[unstable] DotNetGE.Graphics.DirectionalLight.Intensity -> float
+[unstable] DotNetGE.Graphics.MaterialAlphaMode
+[unstable] DotNetGE.Graphics.MaterialAlphaMode.Blend = 2 -> DotNetGE.Graphics.MaterialAlphaMode
+[unstable] DotNetGE.Graphics.MaterialAlphaMode.Mask = 1 -> DotNetGE.Graphics.MaterialAlphaMode
+[unstable] DotNetGE.Graphics.MaterialAlphaMode.Opaque = 0 -> DotNetGE.Graphics.MaterialAlphaMode
+[unstable] DotNetGE.Graphics.MaterialAsset
+[unstable] DotNetGE.Graphics.MaterialAsset.AlphaCutoff.get -> float
+[unstable] DotNetGE.Graphics.MaterialAsset.AlphaMode.get -> DotNetGE.Graphics.MaterialAlphaMode
+[unstable] DotNetGE.Graphics.MaterialAsset.BaseColor.get -> System.Numerics.Vector4
+[unstable] DotNetGE.Graphics.MaterialAsset.BaseColorTexture.get -> DotNetGE.Graphics.TextureAsset?
+[unstable] DotNetGE.Graphics.MaterialAsset.Default -> DotNetGE.Graphics.MaterialAsset
+[unstable] DotNetGE.Graphics.MaterialAsset.DoubleSided.get -> bool
+[unstable] DotNetGE.Graphics.MaterialAsset.Emissive.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.MaterialAsset.EmissiveTexture.get -> DotNetGE.Graphics.TextureAsset?
+[unstable] DotNetGE.Graphics.MaterialAsset.Metallic.get -> float
+[unstable] DotNetGE.Graphics.MaterialAsset.MetallicRoughnessTexture.get -> DotNetGE.Graphics.TextureAsset?
+[unstable] DotNetGE.Graphics.MaterialAsset.NormalScale.get -> float
+[unstable] DotNetGE.Graphics.MaterialAsset.NormalTexture.get -> DotNetGE.Graphics.TextureAsset?
+[unstable] DotNetGE.Graphics.MaterialAsset.Roughness.get -> float
+[unstable] DotNetGE.Graphics.MaterialLoader
+[unstable] DotNetGE.Graphics.MaterialLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Graphics.MaterialAsset
+[unstable] DotNetGE.Graphics.MaterialLoader.Kind.get -> string
+[unstable] DotNetGE.Graphics.MaterialLoader.MaterialLoader() -> void
+[unstable] DotNetGE.Graphics.MeshAsset
+[unstable] DotNetGE.Graphics.MeshAsset.BoundsMax.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.MeshAsset.BoundsMin.get -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.MeshAsset.IndexBuffer.get -> DotNetGE.Rhi.BufferHandle
+[unstable] DotNetGE.Graphics.MeshAsset.IndexCount.get -> int
+[unstable] DotNetGE.Graphics.MeshAsset.IndexFormat.get -> DotNetGE.Rhi.IndexFormat
+[unstable] DotNetGE.Graphics.MeshAsset.NormalOffset = 12 -> int
+[unstable] DotNetGE.Graphics.MeshAsset.PositionOffset = 0 -> int
+[unstable] DotNetGE.Graphics.MeshAsset.Submeshes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Graphics.MeshSubmesh>
+[unstable] DotNetGE.Graphics.MeshAsset.TangentOffset = 32 -> int
+[unstable] DotNetGE.Graphics.MeshAsset.UvOffset = 24 -> int
+[unstable] DotNetGE.Graphics.MeshAsset.VertexBuffer.get -> DotNetGE.Rhi.BufferHandle
+[unstable] DotNetGE.Graphics.MeshAsset.VertexCount.get -> int
+[unstable] DotNetGE.Graphics.MeshAsset.VertexStride = 48 -> int
+[unstable] DotNetGE.Graphics.MeshInstance
+[unstable] DotNetGE.Graphics.MeshInstance.Create(DotNetGE.Assets.AssetRef<DotNetGE.Graphics.MeshAsset>) -> DotNetGE.Graphics.MeshInstance
+[unstable] DotNetGE.Graphics.MeshInstance.Flags -> DotNetGE.Graphics.MeshInstanceFlags
+[unstable] DotNetGE.Graphics.MeshInstance.MaterialOverride -> DotNetGE.Assets.AssetRef<DotNetGE.Graphics.MaterialAsset>
+[unstable] DotNetGE.Graphics.MeshInstance.Mesh -> DotNetGE.Assets.AssetRef<DotNetGE.Graphics.MeshAsset>
+[unstable] DotNetGE.Graphics.MeshInstance.MeshInstance() -> void
+[unstable] DotNetGE.Graphics.MeshInstance.RenderLayer -> byte
+[unstable] DotNetGE.Graphics.MeshInstanceFlags
+[unstable] DotNetGE.Graphics.MeshInstanceFlags.NoCastShadows = 1 -> DotNetGE.Graphics.MeshInstanceFlags
+[unstable] DotNetGE.Graphics.MeshInstanceFlags.NoReceiveShadows = 2 -> DotNetGE.Graphics.MeshInstanceFlags
+[unstable] DotNetGE.Graphics.MeshInstanceFlags.None = 0 -> DotNetGE.Graphics.MeshInstanceFlags
+[unstable] DotNetGE.Graphics.MeshLoader
+[unstable] DotNetGE.Graphics.MeshLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Graphics.MeshAsset
+[unstable] DotNetGE.Graphics.MeshLoader.Kind.get -> string
+[unstable] DotNetGE.Graphics.MeshLoader.MeshLoader(DotNetGE.Rhi.Device) -> void
+[unstable] DotNetGE.Graphics.MeshLoader.Release(DotNetGE.Graphics.MeshAsset) -> void
+[unstable] DotNetGE.Graphics.MeshLoader.Upload(DotNetGE.Graphics.MeshAsset) -> void
+[unstable] DotNetGE.Graphics.MeshSubmesh
+[unstable] DotNetGE.Graphics.MeshSubmesh.FirstIndex.get -> int
+[unstable] DotNetGE.Graphics.MeshSubmesh.FirstIndex.init -> void
+[unstable] DotNetGE.Graphics.MeshSubmesh.IndexCount.get -> int
+[unstable] DotNetGE.Graphics.MeshSubmesh.IndexCount.init -> void
+[unstable] DotNetGE.Graphics.MeshSubmesh.Material.get -> DotNetGE.Graphics.MaterialAsset
+[unstable] DotNetGE.Graphics.MeshSubmesh.Material.init -> void
+[unstable] DotNetGE.Graphics.MeshSubmesh.MeshSubmesh() -> void
+[unstable] DotNetGE.Graphics.MeshSubmesh.MeshSubmesh(int, int, DotNetGE.Graphics.MaterialAsset) -> void
+[unstable] DotNetGE.Graphics.ModelAsset
+[unstable] DotNetGE.Graphics.ModelAsset.Instances.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Graphics.ModelInstance>
+[unstable] DotNetGE.Graphics.ModelInstance
+[unstable] DotNetGE.Graphics.ModelInstance.Mesh.get -> DotNetGE.Graphics.MeshAsset
+[unstable] DotNetGE.Graphics.ModelInstance.Mesh.init -> void
+[unstable] DotNetGE.Graphics.ModelInstance.MeshRef.get -> DotNetGE.Assets.AssetRef<DotNetGE.Graphics.MeshAsset>
+[unstable] DotNetGE.Graphics.ModelInstance.MeshRef.init -> void
+[unstable] DotNetGE.Graphics.ModelInstance.ModelInstance() -> void
+[unstable] DotNetGE.Graphics.ModelInstance.ModelInstance(DotNetGE.Graphics.MeshAsset, DotNetGE.Assets.AssetRef<DotNetGE.Graphics.MeshAsset>, System.Numerics.Matrix4x4) -> void
+[unstable] DotNetGE.Graphics.ModelInstance.World.get -> System.Numerics.Matrix4x4
+[unstable] DotNetGE.Graphics.ModelInstance.World.init -> void
+[unstable] DotNetGE.Graphics.ModelLoader
+[unstable] DotNetGE.Graphics.ModelLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Graphics.ModelAsset
+[unstable] DotNetGE.Graphics.ModelLoader.Kind.get -> string
+[unstable] DotNetGE.Graphics.ModelLoader.ModelLoader() -> void
+[unstable] DotNetGE.Graphics.PointLight
+[unstable] DotNetGE.Graphics.PointLight.Color -> System.Numerics.Vector3
+[unstable] DotNetGE.Graphics.PointLight.Create(float) -> DotNetGE.Graphics.PointLight
+[unstable] DotNetGE.Graphics.PointLight.Intensity -> float
+[unstable] DotNetGE.Graphics.PointLight.PointLight() -> void
+[unstable] DotNetGE.Graphics.PointLight.Range -> float
+[unstable] DotNetGE.Graphics.TextureAsset
+[unstable] DotNetGE.Graphics.TextureAsset.Height.get -> int
+[unstable] DotNetGE.Graphics.TextureAsset.IsSrgb.get -> bool
+[unstable] DotNetGE.Graphics.TextureAsset.MipLevels.get -> int
+[unstable] DotNetGE.Graphics.TextureAsset.Sampler.get -> DotNetGE.Rhi.SamplerHandle
+[unstable] DotNetGE.Graphics.TextureAsset.Texture.get -> DotNetGE.Rhi.TextureHandle
+[unstable] DotNetGE.Graphics.TextureAsset.Width.get -> int
+[unstable] DotNetGE.Graphics.TextureLoader
+[unstable] DotNetGE.Graphics.TextureLoader.Decode(DotNetGE.Assets.AssetDecodeContext) -> DotNetGE.Graphics.TextureAsset
+[unstable] DotNetGE.Graphics.TextureLoader.Kind.get -> string
+[unstable] DotNetGE.Graphics.TextureLoader.Release(DotNetGE.Graphics.TextureAsset) -> void
+[unstable] DotNetGE.Graphics.TextureLoader.TextureLoader(DotNetGE.Rhi.Device) -> void
+[unstable] DotNetGE.Graphics.TextureLoader.Upload(DotNetGE.Graphics.TextureAsset) -> void
+[unstable] DotNetGE.Graphics.TransientTexturePool
+[unstable] DotNetGE.Graphics.TransientTexturePool.Count.get -> int
+[unstable] DotNetGE.Graphics.TransientTexturePool.Dispose() -> void
+[unstable] DotNetGE.Graphics.TransientTexturePool.EndFrame() -> void
+[unstable] DotNetGE.Graphics.TransientTexturePool.Rent(uint, uint, DotNetGE.Rhi.TextureFormat, DotNetGE.Rhi.TextureUsage, string?) -> DotNetGE.Rhi.TextureHandle
+[unstable] DotNetGE.Graphics.TransientTexturePool.RentedCount.get -> int
+[unstable] DotNetGE.Graphics.TransientTexturePool.Return(DotNetGE.Rhi.TextureHandle) -> void
+[unstable] DotNetGE.Graphics.TransientTexturePool.TransientTexturePool(DotNetGE.Rhi.Device, int) -> void

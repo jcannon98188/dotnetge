@@ -16,7 +16,7 @@
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 92
+      "expectedCount": 110
     },
     {
       "name": "Platform.Headless",
@@ -50,7 +50,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 21,
+      "expectedCount": 33,
       "hardware": true
     },
     {
@@ -86,13 +86,19 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 34
+      "expectedCount": 47
     },
     {
       "name": "Renderer2D",
       "host": "tests/DotNetGE.Renderer2D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer2D.Cases.Host.Wasm",
       "expectedCount": 33
+    },
+    {
+      "name": "Renderer3D",
+      "host": "tests/DotNetGE.Renderer3D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
+      "expectedCount": 34
     },
     {
       "name": "GuiLayout",

@@ -21,6 +21,9 @@
     <Compile Include="..\..\src\Core\Localisation\StringTableFormat.cs" Link="Shared\StringTableFormat.cs" />
     <Compile Include="..\..\src\Text\Localisation\Mf2Parser.cs" Link="Shared\Mf2Parser.cs" />
     <Compile Include="..\..\src\Text\Fonts\FontAssetFormat.cs" Link="Shared\FontAssetFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Meshes\MeshFormat.cs" Link="Shared\MeshFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Meshes\ModelFormat.cs" Link="Shared\ModelFormat.cs" />
+    <Compile Include="..\..\src\Graphics\Materials\MaterialFormat.cs" Link="Shared\MaterialFormat.cs" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Content.Cases" />

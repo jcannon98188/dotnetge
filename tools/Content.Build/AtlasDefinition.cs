@@ -213,16 +213,23 @@ public sealed class AtlasDefinition
 internal sealed class MiniJson
 {
     private readonly string _text;
+    private readonly string _what;
+    private readonly Func<string, Exception> _fail;
     private int _position;
 
-    private MiniJson(string text)
+    private MiniJson(string text, string what, Func<string, Exception> fail)
     {
         _text = text;
+        _what = what;
+        _fail = fail;
     }
 
-    public static object? Parse(string text)
+    public static object? Parse(string text) => Parse(text, "atlas", message => new AtlasException(message));
+
+    /// <summary>Parses <paramref name="text"/>, the file of <paramref name="what"/> (such as "glTF"); a problem is raised as the exception <paramref name="fail"/> makes from its message.</summary>
+    public static object? Parse(string text, string what, Func<string, Exception> fail)
     {
-        var reader = new MiniJson(text.Length > 0 && text[0] == '﻿' ? text.Substring(1) : text);
+        var reader = new MiniJson(text.Length > 0 && text[0] == '﻿' ? text.Substring(1) : text, what, fail);
         reader.SkipTrivia();
         var value = reader.ReadValue();
         reader.SkipTrivia();
@@ -234,7 +241,7 @@ internal sealed class MiniJson
         return value;
     }
 
-    private AtlasException Error(string problem)
+    private Exception Error(string problem)
     {
         var line = 1;
         for (var i = 0; i < _position && i < _text.Length; i++)
@@ -245,7 +252,7 @@ internal sealed class MiniJson
             }
         }
 
-        return new AtlasException("The atlas is not valid JSON at line " + line + ": " + problem + ".");
+        return _fail("The " + _what + " is not valid JSON at line " + line + ": " + problem + ".");
     }
 
     private void SkipTrivia()

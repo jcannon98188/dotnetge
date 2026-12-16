@@ -1,0 +1,16 @@
+{
+  "tolerances": {
+    "clip-position": {
+      "value": 0.000001,
+      "reason": "The viewport map multiplies a single-precision perspective clip coordinate by a fraction and adds a shift of that fraction of the clip W. The expected values are exact fractions, so what is left is the rounding of those few single-precision operations on numbers of order 1: a few times 1e-7, and a millionth is the smallest margin that does not flake."
+    },
+    "interpolated-position": {
+      "value": 0.0001,
+      "reason": "The engine blends two single-precision positions of up to 100 units, where one ulp is about 8e-6, and the reference blends the same two numbers in double precision; the difference is the rounding of a few single-precision operations, so a ten-thousandth of a unit (far below a pixel at any sensible scale) is the smallest margin that does not flake."
+    },
+    "direction": {
+      "value": 0.000001,
+      "reason": "A light's direction is its Entity's -Z turned by a rotation matrix of a quarter turn built from sines and cosines in single precision; the expected axis is exact, so what is left is the rounding of cos(pi/2), about 4e-8, and a millionth is the smallest margin that does not flake."
+    }
+  }
+}
