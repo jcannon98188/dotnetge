@@ -1,0 +1,7 @@
+---
+kind: spi
+packages: DotNetGE.Shaders.Compiler, DotNetGE.Shaders.Build
+---
+The Shader Compiler (`DotNetGE.Shaders.Compiler`, build tooling) now emits SPIR-V. `ShaderBuilder.Build` compiles every Variant of a Shader (`#require`, `#optional <feature> as <TOGGLE>`, `#variant`, `#import`) to its own SPIR-V module (`ShaderVariant.Spirv`, SPIR-V 1.3 by default, 1.4 and 1.5 through `ShaderBuildOptions.SpirvMinorVersion`) and produces a `ShaderReflection` of bind groups, vertex inputs, fragment outputs, entry points and host-shareable structure layouts, with `ToJson()` for the generator. Variants that disagree about a resource are a build error (`WGSL6014`), a vertex input no `VertexFormat` carries is `WGSL6015`, and WGSL constructs the SPIR-V backend does not lower are `WGSL7xxx` errors.
+
+`DotNetGE.Shaders.Build` now holds the `ShaderLayoutGenerator` source generator: from each `*.shader.json` reflection file it emits the Shader's `BindGroupLayoutDescriptor`s, its vertex `VertexBufferLayout`s, constants for the structure layouts, the pure Variant selector `Select(FeatureSet)` (the first Variant, most capable first, whose Features are all present) and an `[assembly: RequireFeature]` for every Feature the Shader declares, so the Launcher generator checks them against the linked Backends at build time. The MSBuild task that runs the compiler and embeds the SPIR-V modules is not part of this change.
