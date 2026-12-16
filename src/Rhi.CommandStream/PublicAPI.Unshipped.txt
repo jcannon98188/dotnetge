@@ -84,6 +84,8 @@
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.DrawIndexed = 41 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.EndComputePass = 35 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.EndRenderPass = 33 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.ReadBuffer = 21 -> DotNetGE.Rhi.CommandStream.Opcode
+[unstable] DotNetGE.Rhi.CommandStream.Opcode.ReadTexture = 22 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.SetBindGroup = 37 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.SetIndexBuffer = 39 -> DotNetGE.Rhi.CommandStream.Opcode
 [unstable] DotNetGE.Rhi.CommandStream.Opcode.SetPipeline = 36 -> DotNetGE.Rhi.CommandStream.Opcode

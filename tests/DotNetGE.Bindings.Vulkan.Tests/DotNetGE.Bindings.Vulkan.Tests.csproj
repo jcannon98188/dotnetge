@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the Vulkan side of the binding generator (tools/Tools.Bindgen) and of the committed Vulkan bindings (ADR 0007,
+    MSTest per ADR 0020): the generator on a tiny registry, the drift check (regenerating from the committed config and the pinned vk.xml must
+    reproduce the committed output exactly), and the generated struct layouts against the C layouts the generator computed. The tests that
+    use a real Vulkan loader are in DotNetGE.Rhi.Vulkan.Tests.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\tools\Tools.Bindgen\DotNetGE.Tools.Bindgen.csproj" />
+    <ProjectReference Include="..\..\src\Bindings.Vulkan\DotNetGE.Bindings.Vulkan.csproj" />
+  </ItemGroup>
+</Project>

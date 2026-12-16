@@ -134,6 +134,24 @@ public sealed partial class Device
             return false;
         }
 
+        var accepted = _backend.Capabilities.ShaderFormat;
+        if (d.Format != accepted)
+        {
+            Report(ValidationError.InvalidShaderModule, $"createShaderModule: the {_backend.Name} Backend consumes {accepted} shaders, not {d.Format}.");
+            return false;
+        }
+
+        // A SPIR-V module is a stream of 32-bit words that starts with the magic number; a driver given anything else may crash instead of failing.
+        if (d.Format == ShaderFormat.SpirV)
+        {
+            var code = d.Code.Span;
+            if (code.Length % 4 != 0 || System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(code) != 0x07230203u)
+            {
+                Report(ValidationError.InvalidShaderModule, "createShaderModule: the blob is not SPIR-V (it must be whole 32-bit words and start with the magic number 0x07230203).");
+                return false;
+            }
+        }
+
         return true;
     }
 

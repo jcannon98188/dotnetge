@@ -25,6 +25,9 @@ public sealed record NullBackendOptions
     /// </summary>
     public IReadOnlyList<AdapterInfo>? Adapters { get; init; }
 
+    /// <summary>The shader format the Backend pretends to consume. The default is WGSL, as the browser Backend does; set <see cref="ShaderFormat.SpirV"/> to run a Vulkan-shaped Renderer against it.</summary>
+    public ShaderFormat ShaderFormat { get; init; } = ShaderFormat.Wgsl;
+
     /// <summary>False pretends the machine has no graphics API at all (the <c>no-gpu-api</c> Reason Code). The default is true.</summary>
     public bool GraphicsApiAvailable { get; init; } = true;
 }
@@ -38,6 +41,8 @@ public sealed class NullBackend : IBackend, IAdapterSource
 {
     private readonly NullBackendOptions _options;
     private readonly CommandStreamWriter _queue = new();
+    private readonly CommandStreamWriter _reads = new();
+    private readonly List<Readback> _pendingReads = [];
     private readonly List<NullEncoder> _submitted = [];
     private readonly List<RecordedFrame> _frames = [];
     private readonly Dictionary<ulong, int> _pipelineCreatedAt = [];
@@ -47,7 +52,7 @@ public sealed class NullBackend : IBackend, IAdapterSource
     public NullBackend(NullBackendOptions? options = null)
     {
         _options = options ?? new NullBackendOptions();
-        Capabilities = new BackendCapabilities(_options.Limits, _options.Features, ExecutesGpuWork: false);
+        Capabilities = new BackendCapabilities(_options.Limits, _options.Features, ExecutesGpuWork: false) { ShaderFormat = _options.ShaderFormat };
     }
 
     /// <inheritdoc />
@@ -248,6 +253,26 @@ public sealed class NullBackend : IBackend, IAdapterSource
     }
 
     /// <inheritdoc />
+    public void ReadBuffer(BufferHandle buffer, ulong offset, ulong size, Readback readback)
+    {
+        _reads.Begin(Opcode.ReadBuffer).U64(buffer.Value).U64(offset).U64(size).U32((uint)_pendingReads.Count).End();
+        _pendingReads.Add(readback);
+    }
+
+    /// <inheritdoc />
+    public void ReadTexture(TextureHandle texture, uint mipLevel, Readback readback)
+    {
+        _reads.Begin(Opcode.ReadTexture).U64(texture.Value).U32(mipLevel).U64((ulong)readback.Size).U32((uint)_pendingReads.Count).End();
+        _pendingReads.Add(readback);
+    }
+
+    /// <inheritdoc />
+    public void WaitIdle()
+    {
+        // Work "completes" the moment its Frame ends, so there is never anything to wait for.
+    }
+
+    /// <inheritdoc />
     public IBackendEncoder CreateEncoder(string? label) => new NullEncoder(label);
 
     /// <inheritdoc />
@@ -271,8 +296,17 @@ public sealed class NullBackend : IBackend, IAdapterSource
             frame.Append(encoder.Segment);
         }
 
+        // Readbacks come last: they observe everything the Frame's encoders did. Nothing ran, so the answer is zeros.
+        frame.Append(_reads.Written);
+        foreach (var readback in _pendingReads)
+        {
+            readback.Complete(new byte[readback.Size]);
+        }
+
         _frames.Add(new RecordedFrame(frameIndex, frame.Written.ToArray()));
         _queue.Clear();
+        _reads.Clear();
+        _pendingReads.Clear();
         _submitted.Clear();
         _endedFrames++;
     }

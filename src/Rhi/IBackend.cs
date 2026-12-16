@@ -96,6 +96,25 @@ public interface IBackend
     /// <summary>Copies <paramref name="data"/> into a region of a texture.</summary>
     void WriteTexture(TextureHandle texture, TextureWriteRegion region, ReadOnlySpan<byte> data);
 
+    /// <summary>
+    /// Reads <paramref name="size"/> bytes of a buffer after everything written and submitted in the current Frame has run, and completes
+    /// <paramref name="readback"/> with them once the GPU has finished that Frame, which the Backend learns no later than a later <see cref="EndFrame"/>.
+    /// The Device has validated the range and that the buffer has <see cref="BufferUsage.CopySrc"/>.
+    /// </summary>
+    void ReadBuffer(BufferHandle buffer, ulong offset, ulong size, Readback readback);
+
+    /// <summary>
+    /// Reads one whole mip level of a texture as tightly packed rows, with the timing of <see cref="ReadBuffer"/>. The Device has validated the
+    /// mip level and that the texture has <see cref="TextureUsage.CopySrc"/>.
+    /// </summary>
+    void ReadTexture(TextureHandle texture, uint mipLevel, Readback readback);
+
+    /// <summary>
+    /// Blocks until every Frame ended so far has finished on the GPU and every readback of those Frames is complete. A Backend that cannot block (the browser)
+    /// returns at once and leaves <see cref="CompletedFrameCount"/> to catch up as completion records arrive.
+    /// </summary>
+    void WaitIdle();
+
     /// <summary>Starts recording a Command Encoder. Encoders are recorded in parallel, so recording must not touch shared state.</summary>
     IBackendEncoder CreateEncoder(string? label);
 

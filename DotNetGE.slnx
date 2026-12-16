@@ -90,6 +90,7 @@
     <Project Path="tests/DotNetGE.Platform.Headless.Conformance.Host/DotNetGE.Platform.Headless.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Conformance.Platform.Tests/DotNetGE.Conformance.Platform.Tests.csproj" />
     <Project Path="tests/DotNetGE.Bindings.Sdl3.Tests/DotNetGE.Bindings.Sdl3.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Bindings.Vulkan.Tests/DotNetGE.Bindings.Vulkan.Tests.csproj" />
     <Project Path="tests/DotNetGE.Platform.Desktop.Tests/DotNetGE.Platform.Desktop.Tests.csproj" />
     <Project Path="tests/DotNetGE.Tools.DevLauncher.Tests/DotNetGE.Tools.DevLauncher.Tests.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
@@ -100,6 +101,8 @@
     <Project Path="tests/DotNetGE.Rhi.CommandStream.Tests/DotNetGE.Rhi.CommandStream.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Tests/DotNetGE.Rhi.Null.Tests.csproj" />
     <Project Path="tests/DotNetGE.Rhi.Null.Host/DotNetGE.Rhi.Null.Host.csproj" />
+    <Project Path="tests/DotNetGE.Rhi.Vulkan.Host/DotNetGE.Rhi.Vulkan.Host.csproj" />
+    <Project Path="tests/DotNetGE.Rhi.Vulkan.Tests/DotNetGE.Rhi.Vulkan.Tests.csproj" />
     <Project Path="tests/DotNetGE.Scenes.Cases/DotNetGE.Scenes.Cases.csproj" />
     <Project Path="tests/DotNetGE.Scenes.Cases.Host/DotNetGE.Scenes.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Shaders.Compiler.Cases/DotNetGE.Shaders.Compiler.Cases.csproj" />
