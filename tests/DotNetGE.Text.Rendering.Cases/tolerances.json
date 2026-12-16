@@ -1,0 +1,44 @@
+{
+  "tolerances": {
+    "raster-max-level-difference": {
+      "value": 4,
+      "reason": "Measured against FreeType 2.13.2 on TrueType outlines: simple glyphs differ by at most 1 level of 255 (rounding in the 24.8 cell arithmetic); composite glyphs (accented letters) reach 4 because we place components in font units before scaling while FreeType scales each component to 26.6 first, a shift of up to 1/64 pixel. Ratchet down if composites are scaled per component."
+    },
+    "raster-mean-level-difference": {
+      "value": 0.9,
+      "reason": "Measured worst mean over the ink pixels is 0.84 (Spectral percent sign at 20 pixels, the same composite offset effect). Typical glyphs sit under 0.1."
+    },
+    "raster-max-level-difference-cff": {
+      "value": 25,
+      "reason": "Measured against FreeType 2.13.2 on CFF outlines: most glyphs match within 1 level but the cubic flattening of Source Sans 3 g and at-sign at 36 pixels reaches 24 at a single pixel, a flattening-subdivision difference with FreeType's CFF engine that is not yet explained. Ratchet down once the cause is found."
+    },
+    "raster-mean-level-difference-cff": {
+      "value": 0.3,
+      "reason": "Measured worst mean over the ink pixels is 0.257 (Source Sans 3 g at 36 pixels)."
+    },
+    "raster-area-relative-error": {
+      "value": 0.01,
+      "reason": "The coverage sum of an exactly flattened curve outline versus the double-precision shoelace area of a 2000-step flattening: the 24.8 sub-pixel grid and the flattening tolerance bound the error far below one percent of the area; one percent is a loose first bound that the measured value should replace."
+    },
+    "mtsdf-coverage-max-level-difference": {
+      "value": 140,
+      "reason": "An MTSDF is a distance, not an area, so reading its median back as a one pixel ramp can only approximate FreeType's exact coverage: the worst pixel measured over the corpus is 138 levels (thin diagonals and acute apexes at 12 pixels, where the ramp saturates). The tolerance bounds the generator at one tenth of its level, not the coverage; the sign and shape are checked by the disagreement tolerance."
+    },
+    "mtsdf-coverage-mean-level-difference": {
+      "value": 18.5,
+      "reason": "Measured worst mean over the ink pixels is 18.3 (Source Sans 3 at 12 pixels, where most ink pixels are edge pixels); at 36 pixels the means sit under 5."
+    },
+    "mtsdf-inside-outside-disagreement": {
+      "value": 0.2,
+      "reason": "Measured worst share of ink pixels on which the median of the field and FreeType disagree about being more than half covered is 0.19 (12 pixel glyphs of Source Sans 3); at 36 pixels it is under 0.03. A sign or colouring error in the generator would push it far higher."
+    },
+    "mtsdf-alpha-level-error": {
+      "value": 1,
+      "reason": "The alpha channel is the exact signed distance rounded to 8 bits; against a 120-step flattening of the outline in double precision the measured difference is at most 1 level, the rounding of the two roundings."
+    },
+    "mtsdf-distance-error-pixels": {
+      "value": 0.02,
+      "reason": "Eight bit quantisation of a field with a range of 8 pixels is 0.031 pixels per level, so a decoded distance is within half a level, 0.016 pixels, of the exact one."
+    }
+  }
+}

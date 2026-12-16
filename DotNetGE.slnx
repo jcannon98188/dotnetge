@@ -97,6 +97,8 @@
     <Project Path="tests/DotNetGE.Platform.Desktop.Tests/DotNetGE.Platform.Desktop.Tests.csproj" />
     <Project Path="tests/DotNetGE.Tools.DevLauncher.Tests/DotNetGE.Tools.DevLauncher.Tests.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
+    <Project Path="tests/DotNetGE.Text.Rendering.Cases/DotNetGE.Text.Rendering.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Text.Rendering.Cases.Host/DotNetGE.Text.Rendering.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Text.Shaping.Cases/DotNetGE.Text.Shaping.Cases.csproj" />
     <Project Path="tests/DotNetGE.Text.Shaping.Cases.Host/DotNetGE.Text.Shaping.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />

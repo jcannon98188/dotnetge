@@ -17,7 +17,10 @@ internal sealed class FontFace
     {
         Data = data;
         var numTables = Be.U16(data, fontOffset + 4);
-        int head = 0, maxp = 0, hhea = 0, hmtx = 0, cmap = 0, gdef = 0, gsub = 0, gpos = 0;
+        int head = 0, maxp = 0, hhea = 0, hmtx = 0, cmap = 0, gdef = 0, gsub = 0, gpos = 0, glyf = 0, loca = 0, cff = 0;
+        var glyfLength = 0;
+        var locaLength = 0;
+        var cffLength = 0;
         for (var i = 0; i < numTables; i++)
         {
             var r = fontOffset + 12 + i * 16;
@@ -32,8 +35,16 @@ internal sealed class FontFace
                 case 0x47444546: gdef = offset; break; // GDEF
                 case 0x47535542: gsub = offset; break; // GSUB
                 case 0x47504F53: gpos = offset; break; // GPOS
+                case 0x676C7966: glyf = offset; glyfLength = (int)Be.U32(data, r + 12); break; // glyf
+                case 0x6C6F6361: loca = offset; locaLength = (int)Be.U32(data, r + 12); break; // loca
+                case 0x43464620: cff = offset; cffLength = (int)Be.U32(data, r + 12); break; // 'CFF '
             }
         }
+
+        var locaFormat = Be.I16(data, head + 50);
+        Ascender = Be.I16(data, hhea + 4);
+        Descender = Be.I16(data, hhea + 6);
+        LineGap = Be.I16(data, hhea + 8);
 
         UnitsPerEm = Be.U16(data, head + 18);
         if (UnitsPerEm == 0)
@@ -52,7 +63,20 @@ internal sealed class FontFace
         Gdef = new Gdef(data, gdef);
         Gsub = gsub != 0 ? new LayoutTable(data, gsub, true) : null;
         Gpos = gpos != 0 ? new LayoutTable(data, gpos, false) : null;
+        Outlines = new GlyphOutlineReader(this, glyf, glyfLength, loca, locaLength, locaFormat, cff, cffLength);
     }
+
+    /// <summary>The outline reader (glyf or CFF), for the rasteriser and the MTSDF generator.</summary>
+    public GlyphOutlineReader Outlines { get; }
+
+    /// <summary>The horizontal ascender in font units (hhea).</summary>
+    public int Ascender { get; }
+
+    /// <summary>The horizontal descender in font units (hhea), usually negative.</summary>
+    public int Descender { get; }
+
+    /// <summary>The recommended line gap in font units (hhea).</summary>
+    public int LineGap { get; }
 
     public byte[] Data { get; }
 

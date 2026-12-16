@@ -94,6 +94,12 @@
       "expectedCount": 21
     },
     {
+      "name": "TextRendering",
+      "host": "tests/DotNetGE.Text.Rendering.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Rendering.Cases.Host.Wasm",
+      "expectedCount": 12
+    },
+    {
       "name": "Audio",
       "host": "tests/DotNetGE.Audio.Cases.Host",
       "wasmHost": "tests/DotNetGE.Audio.Cases.Host.Wasm",
