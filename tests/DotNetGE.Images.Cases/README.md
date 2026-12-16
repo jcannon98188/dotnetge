@@ -10,7 +10,7 @@ The image Cases: a triangle from a WGSL shader compiled by our own Shader Compil
 - Adapters: `DOTNETGE_IMAGE_ADAPTER` picks `software` (the default where one exists), `hardware` or an exact adapter name, for both Backends. A Backend without an adapter skips its Cases, unless `DOTNETGE_REQUIRE_VULKAN=1` or `DOTNETGE_REQUIRE_D3D12=1` demands it.
 - Tint: the `tint` Oracle of `eng/oracles/manifest.json`. A missing Oracle skips the Case on a developer machine and fails CI. Dawn publishes no linux-arm64 Tint, so the differential is skipped there.
 - Ships: no, repo-only.
-- CI expects exactly the Case count in `eng/case-counts.json` (suite `Images`); changing the suite means changing that file.
+- CI expects exactly the Case count in `eng/case-counts.json` (suite `Images.Vulkan`, which also runs the Direct3D 12 Cases); changing the suite means changing that file.
 - Adding a project edge means editing `eng/dependencies.json` in the same change.
 
 Allowed references: `DotNetGE.Content.Build`, `DotNetGE.Core`, `DotNetGE.Graphics`, `DotNetGE.Platform.Headless`, `DotNetGE.Renderer2D`, `DotNetGE.Rhi`, `DotNetGE.Rhi.D3D12`, `DotNetGE.Rhi.Vulkan`, `DotNetGE.Shaders.Compiler`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`, `DotNetGE.Text`

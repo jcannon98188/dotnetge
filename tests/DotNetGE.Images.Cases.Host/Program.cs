@@ -13,15 +13,16 @@ if (args.Length > 0 && args[0] == "record-goldens")
 // The host advertises a capability for each Backend whose adapter the machine lists, and the Cases that need another are skipped (the count check still applies). Without a Vulkan 1.3
 // adapter the Vulkan Cases cannot run, and without Direct3D 12 (anywhere but Windows) the Direct3D 12 Cases cannot: CI demands the adapters it installed or that its OS has.
 var capabilities = new List<string>();
-foreach (var (kind, tag, variable, name) in new[]
+// The Hardware Lane reads the line "Image adapter: NAME (Kind)." to learn what the Vulkan Cases ran on, so that line keeps its form and the Direct3D 12 one is worded differently.
+foreach (var (kind, tag, variable, name, found) in new[]
 {
-    (ImageBackendKind.Vulkan, ImageCapabilities.Vulkan, "DOTNETGE_REQUIRE_VULKAN", "Vulkan 1.3"),
-    (ImageBackendKind.D3D12, ImageCapabilities.D3D12, "DOTNETGE_REQUIRE_D3D12", "Direct3D 12"),
+    (ImageBackendKind.Vulkan, ImageCapabilities.Vulkan, "DOTNETGE_REQUIRE_VULKAN", "Vulkan 1.3", "Image adapter"),
+    (ImageBackendKind.D3D12, ImageCapabilities.D3D12, "DOTNETGE_REQUIRE_D3D12", "Direct3D 12", "Direct3D 12 image adapter"),
 })
 {
     if (ImageContext.HasAdapter(kind))
     {
-        Console.Out.WriteLine($"Image adapter ({name}): {ImageContext.Describe(kind)}.");
+        Console.Out.WriteLine($"{found}: {ImageContext.Describe(kind)}.");
         capabilities.Add(tag);
     }
     else if (Environment.GetEnvironmentVariable(variable) == "1")
@@ -31,7 +32,7 @@ foreach (var (kind, tag, variable, name) in new[]
     }
     else
     {
-        Console.Out.WriteLine($"No {name} adapter found: the {kind} image Cases are skipped.");
+        Console.Out.WriteLine(kind == ImageBackendKind.Vulkan ? "No Vulkan 1.3 adapter found: every image Case is skipped." : $"No {name} adapter found: the {kind} image Cases are skipped.");
     }
 }
 
