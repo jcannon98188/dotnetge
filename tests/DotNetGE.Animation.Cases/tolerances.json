@@ -1,0 +1,20 @@
+{
+  "tolerances": {
+    "keyframe-sample": {
+      "value": 0.00002,
+      "reason": "The track blends float keys with float arithmetic; the reference works in double from the same float keys. Key values reach 4 and a cubic segment multiplies a tangent of 2 by a span of 1, so the Hermite weights (up to about 6 per unit of t, and t itself carries a float rounding of about 6e-8) put the float result a few 1e-6 away from the exact one, and the shortest-arc rotation adds an acos and sin round trip of the same size."
+    },
+    "easing-value": {
+      "value": 0.00001,
+      "reason": "Easing is evaluated in single precision (pow, sin, cos and sqrt of floats, each good to about 1e-7 relative, and the overshooting Back and Elastic curves reach about 1.1 and 1.4, so a few of those errors add up) and compared with a value worked out by hand to several digits or with an identity such as Out(t) = 1 - In(1 - t), which doubles the rounding."
+    },
+    "bezier-solve": {
+      "value": 0.000002,
+      "reason": "The cubic Bezier easing solves the curve for x in double and returns a float, so the result is within one float rounding (6e-8 for values up to 1) plus the stopping tolerance of its Newton iteration; the reference bisects to machine precision. 2e-6 leaves room for the steepest curves (x1 = x2 = 0), where a small error in x moves y by up to 10 times as much."
+    },
+    "time-math": {
+      "value": 0.000000001,
+      "reason": "Loop and playback positions are doubles computed with a remainder and a subtraction from times up to a few hundred seconds, so they are exact to about 1e-13; the reference steps through the timeline segment by segment and sums, which adds a few more roundings of the same size."
+    }
+  }
+}

@@ -114,6 +114,12 @@
       "expectedCount": 55
     },
     {
+      "name": "Animation",
+      "host": "tests/DotNetGE.Animation.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Animation.Cases.Host.Wasm",
+      "expectedCount": 54
+    },
+    {
       "name": "Platform.Browser.Wire",
       "host": "tests/DotNetGE.Platform.Browser.Cases.Host",
       "wasmHost": "tests/DotNetGE.Platform.Browser.Cases.Host.Wasm",

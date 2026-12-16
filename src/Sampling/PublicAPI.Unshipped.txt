@@ -1,0 +1,95 @@
+[unstable] DotNetGE.Sampling.CubicBezierEasing
+[unstable] DotNetGE.Sampling.CubicBezierEasing.CubicBezierEasing() -> void
+[unstable] DotNetGE.Sampling.CubicBezierEasing.CubicBezierEasing(float, float, float, float) -> void
+[unstable] DotNetGE.Sampling.CubicBezierEasing.Ease.get -> DotNetGE.Sampling.CubicBezierEasing
+[unstable] DotNetGE.Sampling.CubicBezierEasing.EaseIn.get -> DotNetGE.Sampling.CubicBezierEasing
+[unstable] DotNetGE.Sampling.CubicBezierEasing.EaseInOut.get -> DotNetGE.Sampling.CubicBezierEasing
+[unstable] DotNetGE.Sampling.CubicBezierEasing.EaseOut.get -> DotNetGE.Sampling.CubicBezierEasing
+[unstable] DotNetGE.Sampling.CubicBezierEasing.Equals(DotNetGE.Sampling.CubicBezierEasing) -> bool
+[unstable] DotNetGE.Sampling.CubicBezierEasing.Equals(object?) -> bool
+[unstable] DotNetGE.Sampling.CubicBezierEasing.Evaluate(float) -> float
+[unstable] DotNetGE.Sampling.CubicBezierEasing.GetHashCode() -> int
+[unstable] DotNetGE.Sampling.CubicBezierEasing.X1.get -> float
+[unstable] DotNetGE.Sampling.CubicBezierEasing.X2.get -> float
+[unstable] DotNetGE.Sampling.CubicBezierEasing.Y1.get -> float
+[unstable] DotNetGE.Sampling.CubicBezierEasing.Y2.get -> float
+[unstable] DotNetGE.Sampling.CubicBezierEasing.operator !=(DotNetGE.Sampling.CubicBezierEasing, DotNetGE.Sampling.CubicBezierEasing) -> bool
+[unstable] DotNetGE.Sampling.CubicBezierEasing.operator ==(DotNetGE.Sampling.CubicBezierEasing, DotNetGE.Sampling.CubicBezierEasing) -> bool
+[unstable] DotNetGE.Sampling.Easing
+[unstable] DotNetGE.Sampling.Easing.Evaluate(DotNetGE.Sampling.EasingKind, float) -> float
+[unstable] DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.BackIn = 22 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.BackInOut = 24 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.BackOut = 23 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.BounceIn = 28 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.BounceInOut = 30 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.BounceOut = 29 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.CircIn = 19 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.CircInOut = 21 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.CircOut = 20 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.CubicIn = 4 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.CubicInOut = 6 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.CubicOut = 5 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.ElasticIn = 25 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.ElasticInOut = 27 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.ElasticOut = 26 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.ExpoIn = 16 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.ExpoInOut = 18 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.ExpoOut = 17 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.Linear = 0 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuadIn = 1 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuadInOut = 3 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuadOut = 2 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuartIn = 7 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuartInOut = 9 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuartOut = 8 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuintIn = 10 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuintInOut = 12 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.QuintOut = 11 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.SineIn = 13 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.SineInOut = 15 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.EasingKind.SineOut = 14 -> DotNetGE.Sampling.EasingKind
+[unstable] DotNetGE.Sampling.Interpolation
+[unstable] DotNetGE.Sampling.Interpolation.CubicSpline = 2 -> DotNetGE.Sampling.Interpolation
+[unstable] DotNetGE.Sampling.Interpolation.Linear = 1 -> DotNetGE.Sampling.Interpolation
+[unstable] DotNetGE.Sampling.Interpolation.Step = 0 -> DotNetGE.Sampling.Interpolation
+[unstable] DotNetGE.Sampling.KeyframeTrack
+[unstable] DotNetGE.Sampling.KeyframeTrack.Components.get -> int
+[unstable] DotNetGE.Sampling.KeyframeTrack.Count.get -> int
+[unstable] DotNetGE.Sampling.KeyframeTrack.EndTime.get -> float
+[unstable] DotNetGE.Sampling.KeyframeTrack.Interpolation.get -> DotNetGE.Sampling.Interpolation
+[unstable] DotNetGE.Sampling.KeyframeTrack.IsRotation.get -> bool
+[unstable] DotNetGE.Sampling.KeyframeTrack.KeyframeTrack(System.ReadOnlySpan<float>, System.ReadOnlySpan<float>, int, DotNetGE.Sampling.Interpolation, bool) -> void
+[unstable] DotNetGE.Sampling.KeyframeTrack.MaxComponents = 16 -> int
+[unstable] DotNetGE.Sampling.KeyframeTrack.Sample(float, System.Span<float>) -> void
+[unstable] DotNetGE.Sampling.KeyframeTrack.SampleScalar(float) -> float
+[unstable] DotNetGE.Sampling.KeyframeTrack.StartTime.get -> float
+[unstable] DotNetGE.Sampling.KeyframeTrack.Times.get -> System.ReadOnlySpan<float>
+[unstable] DotNetGE.Sampling.KeyframeTrack.Values.get -> System.ReadOnlySpan<float>
+[unstable] DotNetGE.Sampling.LoopMode
+[unstable] DotNetGE.Sampling.LoopMode.Loop = 1 -> DotNetGE.Sampling.LoopMode
+[unstable] DotNetGE.Sampling.LoopMode.Once = 0 -> DotNetGE.Sampling.LoopMode
+[unstable] DotNetGE.Sampling.LoopMode.PingPong = 2 -> DotNetGE.Sampling.LoopMode
+[unstable] DotNetGE.Sampling.Playback
+[unstable] DotNetGE.Sampling.Playback.AppendCrossings(double, double, double, bool, System.Collections.Generic.List<double>) -> void
+[unstable] DotNetGE.Sampling.Playback.Direction.get -> DotNetGE.Sampling.PlaybackDirection
+[unstable] DotNetGE.Sampling.Playback.Duration.get -> double
+[unstable] DotNetGE.Sampling.Playback.Equals(DotNetGE.Sampling.Playback) -> bool
+[unstable] DotNetGE.Sampling.Playback.Equals(object?) -> bool
+[unstable] DotNetGE.Sampling.Playback.GetHashCode() -> int
+[unstable] DotNetGE.Sampling.Playback.IsFinished(double) -> bool
+[unstable] DotNetGE.Sampling.Playback.Length.get -> double
+[unstable] DotNetGE.Sampling.Playback.Loops.get -> bool
+[unstable] DotNetGE.Sampling.Playback.Normalize(double) -> double
+[unstable] DotNetGE.Sampling.Playback.Playback() -> void
+[unstable] DotNetGE.Sampling.Playback.Playback(double, DotNetGE.Sampling.PlaybackDirection, bool) -> void
+[unstable] DotNetGE.Sampling.Playback.Position(double, out bool) -> double
+[unstable] DotNetGE.Sampling.Playback.operator !=(DotNetGE.Sampling.Playback, DotNetGE.Sampling.Playback) -> bool
+[unstable] DotNetGE.Sampling.Playback.operator ==(DotNetGE.Sampling.Playback, DotNetGE.Sampling.Playback) -> bool
+[unstable] DotNetGE.Sampling.PlaybackDirection
+[unstable] DotNetGE.Sampling.PlaybackDirection.Forward = 0 -> DotNetGE.Sampling.PlaybackDirection
+[unstable] DotNetGE.Sampling.PlaybackDirection.PingPong = 2 -> DotNetGE.Sampling.PlaybackDirection
+[unstable] DotNetGE.Sampling.PlaybackDirection.Reverse = 1 -> DotNetGE.Sampling.PlaybackDirection
+[unstable] DotNetGE.Sampling.TimeMath
+[unstable] DotNetGE.Sampling.TimeMath.IsFinished(double, double, DotNetGE.Sampling.LoopMode) -> bool
+[unstable] DotNetGE.Sampling.TimeMath.Wrap(double, double, DotNetGE.Sampling.LoopMode) -> double
