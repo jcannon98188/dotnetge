@@ -18,4 +18,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Tools.DevLauncher" />
   </ItemGroup>
+  <!-- The dev launcher also reloads Assets (ADR 0004, ADR 0017) through AssetService.Reload, which is internal; the portable Content Cases drive it on every lane. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Content.Cases" />
+  </ItemGroup>
 </Project>

@@ -13,6 +13,7 @@
 [unstable] DotNetGE.Assets.AssetEvent.AssetEvent() -> void
 [unstable] DotNetGE.Assets.AssetEvent.Failure.get -> DotNetGE.Assets.AssetFailure
 [unstable] DotNetGE.Assets.AssetEvent.Id.get -> DotNetGE.Assets.AssetId
+[unstable] DotNetGE.Assets.AssetEvent.Reload.get -> DotNetGE.Assets.AssetReloadOutcome
 [unstable] DotNetGE.Assets.AssetEvent.State.get -> DotNetGE.Assets.AssetState
 [unstable] DotNetGE.Assets.AssetFailure
 [unstable] DotNetGE.Assets.AssetFailure.BuildMismatch = 7 -> DotNetGE.Assets.AssetFailure
@@ -59,15 +60,21 @@ DotNetGE.Assets.AssetRef<T>.IsNull.get -> bool
 DotNetGE.Assets.AssetRef<T>.ToString() -> string
 DotNetGE.Assets.AssetRef<T>.operator !=(DotNetGE.Assets.AssetRef<T>, DotNetGE.Assets.AssetRef<T>) -> bool
 DotNetGE.Assets.AssetRef<T>.operator ==(DotNetGE.Assets.AssetRef<T>, DotNetGE.Assets.AssetRef<T>) -> bool
+[unstable] DotNetGE.Assets.AssetReloadOutcome
+[unstable] DotNetGE.Assets.AssetReloadOutcome.Failed = 2 -> DotNetGE.Assets.AssetReloadOutcome
+[unstable] DotNetGE.Assets.AssetReloadOutcome.None = 0 -> DotNetGE.Assets.AssetReloadOutcome
+[unstable] DotNetGE.Assets.AssetReloadOutcome.Reloaded = 1 -> DotNetGE.Assets.AssetReloadOutcome
 [unstable] DotNetGE.Assets.AssetService
 [unstable] DotNetGE.Assets.AssetService.AssetService(DotNetGE.Assets.IContentArea, DotNetGE.Assets.AssetBudget?, ulong?) -> void
 [unstable] DotNetGE.Assets.AssetService.Events.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Assets.AssetEvent>
 [unstable] DotNetGE.Assets.AssetService.GetReferenceCount(DotNetGE.Assets.AssetId) -> int
 [unstable] DotNetGE.Assets.AssetService.GetReferenceCount(DotNetGE.Assets.AssetSetRef) -> int
+[unstable] DotNetGE.Assets.AssetService.GetReloadFailure(DotNetGE.Assets.AssetId) -> string
 [unstable] DotNetGE.Assets.AssetService.GetSetStatus(DotNetGE.Assets.AssetSetRef) -> DotNetGE.Assets.AssetStatus
 [unstable] DotNetGE.Assets.AssetService.GetStatus(DotNetGE.Assets.AssetId) -> DotNetGE.Assets.AssetStatus
 [unstable] DotNetGE.Assets.AssetService.GetStatus<T>(DotNetGE.Assets.AssetRef<T>) -> DotNetGE.Assets.AssetStatus
 [unstable] DotNetGE.Assets.AssetService.IsMountSettled.get -> bool
+[unstable] DotNetGE.Assets.AssetService.IsReloading.get -> bool
 [unstable] DotNetGE.Assets.AssetService.Load(DotNetGE.Assets.AssetSetRef) -> void
 [unstable] DotNetGE.Assets.AssetService.Load<T>(DotNetGE.Assets.AssetRef<T>) -> void
 [unstable] DotNetGE.Assets.AssetService.LoadingCount.get -> int

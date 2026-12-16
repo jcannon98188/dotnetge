@@ -18,7 +18,9 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
     <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" />
+    <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
+    <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\..\tools\Tools.DevLauncher\DotNetGE.Tools.DevLauncher.csproj" />
   </ItemGroup>
   <Import Project="$(RepoRoot)eng/Sdl3Native.targets" />

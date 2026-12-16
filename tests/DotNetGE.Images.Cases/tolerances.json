@@ -44,6 +44,38 @@
       "value": 1,
       "reason": "Both modules feed the same interpolators on the same adapter with the same values, so every texel should be identical; one 8-bit step is the smallest tolerance the file can name. Measured: 0 on lavapipe and on the RTX 2060 SUPER."
     },
+    "text-bitmap-channel": {
+      "value": 2,
+      "reason": "The shader mixes the glyph colour into the background in single precision and the target rounds to 8 bits, so adapters may round a mix differently by a step; the coverage is read from an 8-bit texel with textureLoad and is exact. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
+    "text-bitmap-edge-fraction": {
+      "value": 0.0005,
+      "reason": "Every texel is computed from integer texel reads, so no texel should differ in which glyph covers it; 0.0005 of the 22400 texels is 11 texels, room for rounding at partly covered texels on another adapter but not for a moved or missing glyph. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
+    "text-bitmap-model-channel": {
+      "value": 2,
+      "reason": "The CPU model mixes in single precision and rounds after each glyph where the shader keeps floats until the last, so overlapping glyph edges and an adapter's rounding of the final mix can differ by a step. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
+    "text-bitmap-model-fraction": {
+      "value": 0.0005,
+      "reason": "The model and the shader place the same integer coverage texels, so no texel should differ by more than rounding; 0.0005 of the 22400 texels is 11 texels, far fewer than a glyph that moved or went missing would change. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
+    "text-mtsdf-channel": {
+      "value": 2,
+      "reason": "The field is filtered by hand in single precision and ramped to coverage over the distance range, so an adapter whose position built-in or interpolation differs by an ulp moves a texel by a small fraction of a level. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
+    "text-mtsdf-edge-fraction": {
+      "value": 0.001,
+      "reason": "A pixel centre exactly on a quad edge may fall inside or outside by an ulp on another adapter; 0.001 of the 36864 texels is 36 texels, a small share of the several thousand texels at glyph edges, and a moved glyph or a broken field would change thousands. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
+    "text-mtsdf-model-channel": {
+      "value": 2,
+      "reason": "The CPU model evaluates the shader's expressions in single precision in the same order, so only an ulp of position or a median switching channel at a corner can differ, by well under a level. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
+    "text-mtsdf-model-fraction": {
+      "value": 0.001,
+      "reason": "A pixel centre exactly on a quad edge may land differently by an ulp; 0.001 of the 36864 texels is 36 texels, a small share of the several thousand texels at glyph edges, and a moved glyph or a broken field would change thousands. Measured: no texel differs by more than 1 level on lavapipe (the golden's adapter) or on an NVIDIA RTX 2060 SUPER."
+    },
     "colored-triangle-tint-edge-fraction": {
       "value": 0.0001,
       "reason": "Both modules compute the same vertex positions on the same rasterizer, so no texel may differ; 0.0001 of the 4096 texels is less than one texel, the smallest fraction that rejects any difference. Measured: 0 texels on lavapipe and on the RTX 2060 SUPER."

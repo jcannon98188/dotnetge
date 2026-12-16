@@ -16,7 +16,7 @@
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 79
+      "expectedCount": 92
     },
     {
       "name": "Platform.Headless",
@@ -44,7 +44,7 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 10
+      "expectedCount": 15
     },
     {
       "name": "Rhi.WebGpu",
@@ -79,7 +79,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 29
+      "expectedCount": 34
     },
     {
       "name": "Renderer2D",
@@ -98,6 +98,12 @@
       "host": "tests/DotNetGE.Text.Shaping.Cases.Host",
       "wasmHost": "tests/DotNetGE.Text.Shaping.Cases.Host.Wasm",
       "expectedCount": 21
+    },
+    {
+      "name": "TextRendering",
+      "host": "tests/DotNetGE.Text.Rendering.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Text.Rendering.Cases.Host.Wasm",
+      "expectedCount": 36
     },
     {
       "name": "Audio",
@@ -129,7 +135,7 @@
       "name": "Platform.Browser.Shim",
       "host": "",
       "wasmHost": "tests/DotNetGE.Platform.Browser.Conformance.Host.Wasm",
-      "expectedCount": 12,
+      "expectedCount": 16,
       "hosts": ["wasm"],
       "wasmArgs": ["--shim"]
     },
@@ -166,12 +172,22 @@
       "name": "Net",
       "host": "tests/DotNetGE.Net.Cases.Host",
       "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
-      "expectedCount": 35
+      "expectedCount": 41
     },
     {
       "name": "Net.Conformance.Loopback",
       "host": "tests/DotNetGE.Net.Loopback.Conformance.Host",
       "wasmHost": "tests/DotNetGE.Net.Loopback.Conformance.Host.Wasm",
+      "expectedCount": 15
+    },
+    {
+      "name": "Net.Conformance.Udp",
+      "host": "tests/DotNetGE.Net.Udp.Conformance.Host",
+      "expectedCount": 15
+    },
+    {
+      "name": "Net.Conformance.WebSocket",
+      "host": "tests/DotNetGE.Net.WebSocket.Conformance.Host",
       "expectedCount": 15
     }
   ]

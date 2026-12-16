@@ -82,6 +82,8 @@
     <Project Path="tests/DotNetGE.Net.Cases/DotNetGE.Net.Cases.csproj" />
     <Project Path="tests/DotNetGE.Net.Cases.Host/DotNetGE.Net.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Net.Loopback.Conformance.Host/DotNetGE.Net.Loopback.Conformance.Host.csproj" />
+    <Project Path="tests/DotNetGE.Net.Udp.Conformance.Host/DotNetGE.Net.Udp.Conformance.Host.csproj" />
+    <Project Path="tests/DotNetGE.Net.WebSocket.Conformance.Host/DotNetGE.Net.WebSocket.Conformance.Host.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases/DotNetGE.Physics2D.Cases.csproj" />
     <Project Path="tests/DotNetGE.Physics2D.Cases.Host/DotNetGE.Physics2D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Platform.Browser.Cases/DotNetGE.Platform.Browser.Cases.csproj" />
@@ -99,6 +101,8 @@
     <Project Path="tests/DotNetGE.Platform.Desktop.Tests/DotNetGE.Platform.Desktop.Tests.csproj" />
     <Project Path="tests/DotNetGE.Tools.DevLauncher.Tests/DotNetGE.Tools.DevLauncher.Tests.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Smoke/DotNetGE.Testing.Cases.Smoke.csproj" />
+    <Project Path="tests/DotNetGE.Text.Rendering.Cases/DotNetGE.Text.Rendering.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Text.Rendering.Cases.Host/DotNetGE.Text.Rendering.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Text.Shaping.Cases/DotNetGE.Text.Shaping.Cases.csproj" />
     <Project Path="tests/DotNetGE.Text.Shaping.Cases.Host/DotNetGE.Text.Shaping.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Testing.Cases.Host/DotNetGE.Testing.Cases.Host.csproj" />

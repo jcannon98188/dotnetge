@@ -34,7 +34,11 @@ public static class BuildProgram
           sample  Build samples/PlatformLayer.Stub (an out-of-tree Platform Layer) from the packed packages in the release feed only, then
                   run the Platform Layer Conformance Suite on it and the check that the suite fails each of its deliberate defects.
                   Needs the feed a release dry run fills (--version, --source and --out as for release).
-          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then a dry-run release, then the sample.
+          browser Publish the browser Launcher (tests/DotNetGE.Launcher.Browser.Smoke) with Mono AOT, run it in headless Chromium in both Game
+                  placements and check the bundle size and the linear-memory high-water mark against eng/browser-budget.json, then check that
+                  an over-budget build fails. Needs the wasm-tools workload and the pinned chrome-headless-shell (build oracles fetch): a loud
+                  skip on a developer machine, a failure in CI.
+          ci      The Merge Gate lane: fetch the pinned Oracles, test, then cases, then the browser lane, then a dry-run release, then the sample.
 
         --case runs one Case (in whichever suite lists it) and --seed forces the seed of a random Case: this is the one-line rerun a failed random Case prints.
 
@@ -132,7 +136,7 @@ public static class BuildProgram
             }
         }
 
-        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "ci" or "release" or "release-gates" or "sample"))
+        if (lane is not ("check" or "fragments" or "build" or "test" or "cases" or "browser" or "ci" or "release" or "release-gates" or "sample"))
         {
             output.WriteLine("Unknown lane: " + lane);
             output.WriteLine(Usage);
@@ -171,6 +175,11 @@ public static class BuildProgram
         if (lane == "sample")
         {
             return SampleLane.Run(repo, release, output);
+        }
+
+        if (lane == "browser")
+        {
+            return BrowserLane.Run(repo, output, Environment.GetEnvironmentVariable);
         }
 
         var failures = Check(repo, output);
@@ -223,6 +232,11 @@ public static class BuildProgram
         if (lane != "ci")
         {
             return 0;
+        }
+
+        if (BrowserLane.Run(repo, output, Environment.GetEnvironmentVariable) != 0)
+        {
+            return 1;
         }
 
         var releaseExit = ReleaseLane.Run(repo, release, Environment.GetEnvironmentVariable, output);

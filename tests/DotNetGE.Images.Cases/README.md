@@ -11,4 +11,4 @@ The image Cases: a triangle from a WGSL shader compiled by our own Shader Compil
 - CI expects exactly the Case count in `eng/case-counts.json` (suite `Images.Vulkan`); changing the suite means changing that file.
 - Adding a project edge means editing `eng/dependencies.json` in the same change.
 
-Allowed references: `DotNetGE.Content.Build`, `DotNetGE.Core`, `DotNetGE.Graphics`, `DotNetGE.Platform.Headless`, `DotNetGE.Renderer2D`, `DotNetGE.Rhi`, `DotNetGE.Rhi.Vulkan`, `DotNetGE.Shaders.Compiler`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`
+Allowed references: `DotNetGE.Content.Build`, `DotNetGE.Core`, `DotNetGE.Graphics`, `DotNetGE.Platform.Headless`, `DotNetGE.Renderer2D`, `DotNetGE.Rhi`, `DotNetGE.Rhi.Vulkan`, `DotNetGE.Shaders.Compiler`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`, `DotNetGE.Text`

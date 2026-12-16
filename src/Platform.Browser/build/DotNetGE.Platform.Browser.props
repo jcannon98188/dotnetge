@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    The browser Launcher's build defaults (ADR 0006, ADR 0029). A project is a browser Launcher when it sets <DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>
+    and uses Microsoft.NET.Sdk.WebAssembly. The package imports this file; inside the repo a Launcher imports it from src/Platform.Browser/build.
+
+      browser-wasm, single-threaded Mono: the runtime pack the Worker Host loads (no cross-origin isolation is needed, ADR 0006).
+      AOT in Release, the interpreter in dev: RunAOTCompilation is on for the Release configuration only (the property cannot depend on _IsPublishing: the restore that
+                                              picks the AOT packs does not see it), so a Debug build stays fast and needs no workload. A Release build or publish
+                                              needs the wasm-tools workload (dotnet workload install wasm-tools); the AOT compile itself runs on publish.
+  -->
+  <PropertyGroup Condition="'$(DotNetGEBrowserLauncher)' == 'true'">
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">browser-wasm</RuntimeIdentifier>
+    <InvariantGlobalization Condition="'$(InvariantGlobalization)' == ''">true</InvariantGlobalization>
+    <WasmEnableThreads Condition="'$(WasmEnableThreads)' == ''">false</WasmEnableThreads>
+    <RunAOTCompilation Condition="'$(RunAOTCompilation)' == '' and '$(Configuration)' == 'Release'">true</RunAOTCompilation>
+    <!-- Where the Shim modules and the launcher page live: the source tree of the repo, or the folders of the NuGet package. -->
+    <_DotNetGEBrowserRoot>$(MSBuildThisFileDirectory)..\</_DotNetGEBrowserRoot>
+    <DotNetGEBrowserJsDir Condition="'$(DotNetGEBrowserJsDir)' == '' and Exists('$(_DotNetGEBrowserRoot)js')">$(_DotNetGEBrowserRoot)js\</DotNetGEBrowserJsDir>
+    <DotNetGEBrowserJsDir Condition="'$(DotNetGEBrowserJsDir)' == ''">$(_DotNetGEBrowserRoot)dotnetge-browser\</DotNetGEBrowserJsDir>
+    <DotNetGEBrowserLauncherDir Condition="'$(DotNetGEBrowserLauncherDir)' == '' and Exists('$(_DotNetGEBrowserRoot)launcher')">$(_DotNetGEBrowserRoot)launcher\</DotNetGEBrowserLauncherDir>
+    <DotNetGEBrowserLauncherDir Condition="'$(DotNetGEBrowserLauncherDir)' == ''">$(_DotNetGEBrowserRoot)dotnetge-browser\launcher\</DotNetGEBrowserLauncherDir>
+  </PropertyGroup>
+</Project>
