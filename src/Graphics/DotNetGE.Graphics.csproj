@@ -4,4 +4,7 @@
     <ProjectReference Include="..\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Graphics.Cases" />
+  </ItemGroup>
 </Project>
