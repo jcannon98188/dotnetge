@@ -23,12 +23,12 @@ internal interface IEntityMap
 internal sealed class ReplicationSchema
 {
     /// <summary>Bumped when the wire format changes in a way an old peer cannot read.</summary>
-    public const ushort ProtocolVersion = 1;
+    public const ushort ProtocolVersion = 2;
 
     private readonly Dictionary<ulong, int> _componentIndex = [];
     private readonly Dictionary<ulong, int> _messageIndex = [];
 
-    public ReplicationSchema(IReadOnlyList<ComponentDescriptor>? components, IReadOnlyList<NetMessageDescriptor>? messages)
+    public ReplicationSchema(IReadOnlyList<ComponentDescriptor>? components, IReadOnlyList<NetMessageDescriptor>? messages, IReadOnlyList<ComponentDescriptor>? inputs = null)
     {
         var replicated = new List<ComponentDescriptor>();
         foreach (var descriptor in components ?? [])
@@ -78,6 +78,37 @@ internal sealed class ReplicationSchema
             hash = Mix(hash, message.LayoutHash);
         }
 
+        var inputList = new List<ComponentDescriptor>();
+        foreach (var descriptor in inputs ?? [])
+        {
+            if (descriptor.IsTag || descriptor.IsReplicated)
+            {
+                throw new ArgumentException($"{descriptor.Name} cannot be an input Component: an input is data the Client sends, so it is neither a Tag nor replicated.", nameof(inputs));
+            }
+
+            foreach (var field in descriptor.Fields)
+            {
+                if (field.Kind is ComponentFieldKind.Entity or ComponentFieldKind.TextHandle)
+                {
+                    throw new ArgumentException($"{descriptor.Name} cannot be an input Component: its field {field.Name} is an Entity or a text, which only mean something inside one World.", nameof(inputs));
+                }
+            }
+
+            if (!inputList.Exists(d => d.StableId == descriptor.StableId))
+            {
+                inputList.Add(descriptor);
+            }
+        }
+
+        inputList.Sort((a, b) => a.StableId.CompareTo(b.StableId));
+        Inputs = [.. inputList];
+        hash = Mix(hash, (ulong)Inputs.Length);
+        foreach (var input in Inputs)
+        {
+            hash = Mix(hash, input.StableId);
+            hash = Mix(hash, input.LayoutHash);
+        }
+
         Hash = hash;
     }
 
@@ -87,12 +118,17 @@ internal sealed class ReplicationSchema
     /// <summary>The message types, sorted by stable id.</summary>
     public NetMessageDescriptor[] Messages { get; }
 
+    /// <summary>The input Components a Client sends and the Server applies (ADR 0005), sorted by stable id.</summary>
+    public ComponentDescriptor[] Inputs { get; }
+
     /// <summary>A hash of everything above; the handshake compares it.</summary>
     public ulong Hash { get; }
 
     public int ComponentIndex(ulong stableId) => _componentIndex.TryGetValue(stableId, out var index) ? index : -1;
 
     public int MessageIndex(ulong stableId) => _messageIndex.TryGetValue(stableId, out var index) ? index : -1;
+
+    public int InputIndex(ulong stableId) => Array.FindIndex(Inputs, d => d.StableId == stableId);
 
     private static ulong Mix(ulong hash, ulong value)
     {
@@ -255,14 +291,15 @@ internal sealed class StateSnapshot
 
 /// <summary>
 /// The state message (ADR 0005): what changed between a baseline the receiver is known to hold and the current state. A join sends it against the empty baseline, so full state and delta
-/// are one encoder. Layout: tick, baseline tick, the despawned Network Ids, then per changed Entity its id, the Components whose value changed (index and bytes) and the ones it lost.
+/// are one encoder. Layout: tick, baseline tick, the newest input tick of the receiver the Server had applied by then (0 when none), the despawned Network Ids, then per changed Entity its id, the Components whose value changed (index and bytes) and the ones it lost.
 /// </summary>
 internal static class StateDelta
 {
-    public static void Encode(WireWriter writer, ReplicationSchema schema, long tick, long baselineTick, StateSnapshot baseline, StateSnapshot current)
+    public static void Encode(WireWriter writer, ReplicationSchema schema, long tick, long baselineTick, long inputTick, StateSnapshot baseline, StateSnapshot current)
     {
         writer.Var((ulong)tick);
         writer.Var((ulong)baselineTick);
+        writer.Var((ulong)inputTick);
 
         var despawned = new List<uint>();
         foreach (var netId in baseline.Entities.Keys)
@@ -336,10 +373,11 @@ internal static class StateDelta
         }
     }
 
-    public static void ReadHeader(ref WireReader reader, out long tick, out long baselineTick)
+    public static void ReadHeader(ref WireReader reader, out long tick, out long baselineTick, out long inputTick)
     {
         tick = (long)reader.Var();
         baselineTick = (long)reader.Var();
+        inputTick = (long)reader.Var();
     }
 
     /// <summary>Applies the rest of a state message (after <see cref="ReadHeader"/>) to <paramref name="baseline"/> and returns the snapshot at <paramref name="tick"/>.</summary>
@@ -432,10 +470,15 @@ internal sealed unsafe class StateCapture
         _map = map;
     }
 
-    public StateSnapshot Capture(World world, long tick, StateSnapshot? previous)
+    /// <summary>Reads the replicated state of <paramref name="world"/>. With <paramref name="assignIds"/> false it changes nothing in the World, so a read-only System can use it: Entities that have no Network Id yet are left out.</summary>
+    public StateSnapshot Capture(World world, long tick, StateSnapshot? previous, bool assignIds = true)
     {
-        AssignMissingIds(world);
-        _allocator.Sweep(world);
+        if (assignIds)
+        {
+            AssignMissingIds(world);
+            _allocator.Sweep(world);
+        }
+
         var entities = new Dictionary<uint, EntityState>();
         var idDescriptor = NetworkId.Descriptor;
         for (var a = 0; a < world.ArchetypeCount; a++)
@@ -638,6 +681,29 @@ internal sealed unsafe class StateSync
                 else if (then is not null && world.IsAlive(entity))
                 {
                     world.RemoveRaw(entity, _schema.Components[i]);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes every replicated Component value of <paramref name="state"/> onto the Entities that carry <see cref="Predicted"/>, whether or not it changed since the last state: a Predicted Entity holds the
+    /// Client's own value, so the difference between two Server states says nothing about the difference between the Server and the Client.
+    /// </summary>
+    public void Assert(World world, StateSnapshot state)
+    {
+        foreach (var (netId, entityState) in state.Entities)
+        {
+            if (!ByNetId.TryGetValue(netId, out var entity) || !world.IsAlive(entity) || !world.Has<Predicted>(entity))
+            {
+                continue;
+            }
+
+            for (var i = 0; i < entityState.Components.Length; i++)
+            {
+                if (entityState.Components[i] is { } wire)
+                {
+                    Write(world, entity, _schema.Components[i], wire);
                 }
             }
         }

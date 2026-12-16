@@ -127,7 +127,7 @@
       "name": "Net",
       "host": "tests/DotNetGE.Net.Cases.Host",
       "wasmHost": "tests/DotNetGE.Net.Cases.Host.Wasm",
-      "expectedCount": 27
+      "expectedCount": 35
     },
     {
       "name": "Net.Conformance.Loopback",

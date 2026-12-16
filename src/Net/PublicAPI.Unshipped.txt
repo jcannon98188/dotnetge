@@ -22,6 +22,15 @@
 [unstable] DotNetGE.Net.ITransport.Listen(string) -> void
 [unstable] DotNetGE.Net.ITransport.Send(DotNetGE.Net.ConnectionId, DotNetGE.Net.Channel, System.ReadOnlySpan<byte>) -> void
 [unstable] DotNetGE.Net.ITransport.TryReceive(out DotNetGE.Net.TransportEvent) -> bool
+[unstable] DotNetGE.Net.LagCompensation
+[unstable] DotNetGE.Net.LagCompensation.Contains(long) -> bool
+[unstable] DotNetGE.Net.LagCompensation.Count.get -> int
+[unstable] DotNetGE.Net.LagCompensation.Depth.get -> int
+[unstable] DotNetGE.Net.LagCompensation.NewestTick.get -> long
+[unstable] DotNetGE.Net.LagCompensation.OldestTick.get -> long
+[unstable] DotNetGE.Net.LagCompensation.TryGet<T>(DotNetGE.Ecs.Entity, long, out T) -> bool
+[unstable] DotNetGE.Net.LagCompensation.TryGet<T>(uint, long, out T) -> bool
+[unstable] DotNetGE.Net.LagCompensation.TryResolve(long, out long) -> bool
 [unstable] DotNetGE.Net.LoopbackNetwork
 [unstable] DotNetGE.Net.LoopbackNetwork.Advance(System.TimeSpan) -> void
 [unstable] DotNetGE.Net.LoopbackNetwork.CreateTransport() -> DotNetGE.Net.LoopbackTransport
@@ -71,11 +80,16 @@
 [unstable] DotNetGE.Net.NetworkClient.Disconnect() -> void
 [unstable] DotNetGE.Net.NetworkClient.Dispose() -> void
 [unstable] DotNetGE.Net.NetworkClient.EstimatedServerTick.get -> long
+[unstable] DotNetGE.Net.NetworkClient.InputAck.get -> long
+[unstable] DotNetGE.Net.NetworkClient.IsPredicting.get -> bool
 [unstable] DotNetGE.Net.NetworkClient.Joins.get -> int
 [unstable] DotNetGE.Net.NetworkClient.LastDisconnectReason.get -> string
 [unstable] DotNetGE.Net.NetworkClient.LastServerTick.get -> long
 [unstable] DotNetGE.Net.NetworkClient.NetworkClient(DotNetGE.Net.ITransport, DotNetGE.Net.NetworkClientOptions?) -> void
+[unstable] DotNetGE.Net.NetworkClient.PredictionSnaps.get -> int
+[unstable] DotNetGE.Net.NetworkClient.Reconciliations.get -> int
 [unstable] DotNetGE.Net.NetworkClient.RejectReason.get -> string
+[unstable] DotNetGE.Net.NetworkClient.ReplayedTicks.get -> long
 [unstable] DotNetGE.Net.NetworkClient.Send<T>(in T, DotNetGE.Net.Channel) -> bool
 [unstable] DotNetGE.Net.NetworkClient.ServerSendInterval.get -> int
 [unstable] DotNetGE.Net.NetworkClient.State.get -> DotNetGE.Net.NetworkClientState
@@ -90,11 +104,15 @@
 [unstable] DotNetGE.Net.NetworkClientOptions.BuildId.set -> void
 [unstable] DotNetGE.Net.NetworkClientOptions.Components.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?
 [unstable] DotNetGE.Net.NetworkClientOptions.Components.set -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.InputComponents.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?
+[unstable] DotNetGE.Net.NetworkClientOptions.InputComponents.set -> void
 [unstable] DotNetGE.Net.NetworkClientOptions.KeepAliveInterval.get -> System.TimeSpan
 [unstable] DotNetGE.Net.NetworkClientOptions.KeepAliveInterval.set -> void
 [unstable] DotNetGE.Net.NetworkClientOptions.Messages.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Net.NetMessageDescriptor>?
 [unstable] DotNetGE.Net.NetworkClientOptions.Messages.set -> void
 [unstable] DotNetGE.Net.NetworkClientOptions.NetworkClientOptions() -> void
+[unstable] DotNetGE.Net.NetworkClientOptions.Prediction.get -> DotNetGE.Net.PredictionOptions?
+[unstable] DotNetGE.Net.NetworkClientOptions.Prediction.set -> void
 [unstable] DotNetGE.Net.NetworkClientOptions.RetryDelay.get -> System.TimeSpan
 [unstable] DotNetGE.Net.NetworkClientOptions.RetryDelay.set -> void
 [unstable] DotNetGE.Net.NetworkClientOptions.Timeout.get -> System.TimeSpan
@@ -116,16 +134,19 @@
 [unstable] DotNetGE.Net.NetworkIdAllocator.TryGetEntity(DotNetGE.Ecs.World, uint, out DotNetGE.Ecs.Entity) -> bool
 [unstable] DotNetGE.Net.NetworkServer
 [unstable] DotNetGE.Net.NetworkServer.Allocator.get -> DotNetGE.Net.NetworkIdAllocator
+[unstable] DotNetGE.Net.NetworkServer.AppliedInputTick(DotNetGE.Net.ConnectionId) -> long
 [unstable] DotNetGE.Net.NetworkServer.Assign(DotNetGE.Ecs.Entity) -> void
 [unstable] DotNetGE.Net.NetworkServer.Attach(DotNetGE.Hosting.Game, DotNetGE.Ecs.World?) -> void
 [unstable] DotNetGE.Net.NetworkServer.Broadcast<T>(in T, DotNetGE.Net.Channel) -> void
 [unstable] DotNetGE.Net.NetworkServer.Capabilities.get -> DotNetGE.Net.TransportCapabilities
+[unstable] DotNetGE.Net.NetworkServer.ClearOwner(DotNetGE.Ecs.Entity) -> void
 [unstable] DotNetGE.Net.NetworkServer.ClientJoined -> System.Action<DotNetGE.Net.ConnectionId>?
 [unstable] DotNetGE.Net.NetworkServer.ClientLeft -> System.Action<DotNetGE.Net.ConnectionId, string>?
 [unstable] DotNetGE.Net.NetworkServer.ClientRejected -> System.Action<DotNetGE.Net.ConnectionId, string>?
 [unstable] DotNetGE.Net.NetworkServer.Clients.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Net.ConnectionId>
 [unstable] DotNetGE.Net.NetworkServer.Disconnect(DotNetGE.Net.ConnectionId, string) -> void
 [unstable] DotNetGE.Net.NetworkServer.Dispose() -> void
+[unstable] DotNetGE.Net.NetworkServer.LagCompensation.get -> DotNetGE.Net.LagCompensation?
 [unstable] DotNetGE.Net.NetworkServer.Listen(string) -> void
 [unstable] DotNetGE.Net.NetworkServer.NetworkServer(DotNetGE.Net.ITransport, DotNetGE.Net.NetworkServerOptions?) -> void
 [unstable] DotNetGE.Net.NetworkServer.RelevanceFilter.get -> System.Func<DotNetGE.Net.ConnectionId, DotNetGE.Ecs.Entity, bool>?
@@ -133,17 +154,25 @@
 [unstable] DotNetGE.Net.NetworkServer.ReliableStatesSent.get -> long
 [unstable] DotNetGE.Net.NetworkServer.SchemaHash.get -> ulong
 [unstable] DotNetGE.Net.NetworkServer.Send<T>(DotNetGE.Net.ConnectionId, in T, DotNetGE.Net.Channel) -> bool
+[unstable] DotNetGE.Net.NetworkServer.SetOwner(DotNetGE.Ecs.Entity, DotNetGE.Net.ConnectionId) -> void
 [unstable] DotNetGE.Net.NetworkServer.SetSendInterval(DotNetGE.Net.ConnectionId, int) -> void
 [unstable] DotNetGE.Net.NetworkServer.StateBytesSent.get -> long
 [unstable] DotNetGE.Net.NetworkServer.StatesSent.get -> long
 [unstable] DotNetGE.Net.NetworkServer.Systems.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>
 [unstable] DotNetGE.Net.NetworkServer.TakeMessages<T>(System.Collections.Generic.List<DotNetGE.Net.ReceivedMessage<T>>) -> int
 [unstable] DotNetGE.Net.NetworkServer.Tick.get -> long
+[unstable] DotNetGE.Net.NetworkServer.TryGetOwner(DotNetGE.Ecs.Entity, out DotNetGE.Net.ConnectionId) -> bool
 [unstable] DotNetGE.Net.NetworkServerOptions
 [unstable] DotNetGE.Net.NetworkServerOptions.BuildId.get -> ulong
 [unstable] DotNetGE.Net.NetworkServerOptions.BuildId.set -> void
 [unstable] DotNetGE.Net.NetworkServerOptions.Components.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?
 [unstable] DotNetGE.Net.NetworkServerOptions.Components.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.InputComponents.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?
+[unstable] DotNetGE.Net.NetworkServerOptions.InputComponents.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.LagCompensationTicks.get -> int
+[unstable] DotNetGE.Net.NetworkServerOptions.LagCompensationTicks.set -> void
+[unstable] DotNetGE.Net.NetworkServerOptions.MaxQueuedInputs.get -> int
+[unstable] DotNetGE.Net.NetworkServerOptions.MaxQueuedInputs.set -> void
 [unstable] DotNetGE.Net.NetworkServerOptions.MaxUnackedStates.get -> int
 [unstable] DotNetGE.Net.NetworkServerOptions.MaxUnackedStates.set -> void
 [unstable] DotNetGE.Net.NetworkServerOptions.Messages.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Net.NetMessageDescriptor>?
@@ -153,6 +182,16 @@
 [unstable] DotNetGE.Net.NetworkServerOptions.SendInterval.set -> void
 [unstable] DotNetGE.Net.NetworkServerOptions.Timeout.get -> System.TimeSpan
 [unstable] DotNetGE.Net.NetworkServerOptions.Timeout.set -> void
+[unstable] DotNetGE.Net.PredictionOptions
+[unstable] DotNetGE.Net.PredictionOptions.Executor.get -> DotNetGE.Systems.ISystemExecutor?
+[unstable] DotNetGE.Net.PredictionOptions.Executor.set -> void
+[unstable] DotNetGE.Net.PredictionOptions.PredictionOptions() -> void
+[unstable] DotNetGE.Net.PredictionOptions.RewindDepth.get -> int
+[unstable] DotNetGE.Net.PredictionOptions.RewindDepth.set -> void
+[unstable] DotNetGE.Net.PredictionOptions.Set.get -> string?
+[unstable] DotNetGE.Net.PredictionOptions.Set.set -> void
+[unstable] DotNetGE.Net.PredictionOptions.Systems.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Systems.SystemDescriptor>?
+[unstable] DotNetGE.Net.PredictionOptions.Systems.set -> void
 [unstable] DotNetGE.Net.ReceivedMessage<T>
 [unstable] DotNetGE.Net.ReceivedMessage<T>.From.get -> DotNetGE.Net.ConnectionId
 [unstable] DotNetGE.Net.ReceivedMessage<T>.Message.get -> T
