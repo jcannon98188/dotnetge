@@ -10,7 +10,7 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 119
+      "expectedCount": 128
     },
     {
       "name": "Content",
@@ -80,6 +80,12 @@
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
       "expectedCount": 29
+    },
+    {
+      "name": "Renderer2D",
+      "host": "tests/DotNetGE.Renderer2D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Renderer2D.Cases.Host.Wasm",
+      "expectedCount": 33
     },
     {
       "name": "GuiLayout",

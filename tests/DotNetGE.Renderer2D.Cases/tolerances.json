@@ -1,0 +1,12 @@
+{
+  "tolerances": {
+    "clip-position": {
+      "value": 0.000001,
+      "reason": "The viewport map multiplies a single-precision orthographic clip coordinate (itself the product of a scale and a position of a few units, good to a couple of ulps near 1) by a fraction and adds a shift. The expected values are exact fractions, so what is left is that rounding: a few times 1e-7 near 1, and a millionth is the smallest margin that does not flake."
+    },
+    "interpolated-position": {
+      "value": 0.0001,
+      "reason": "The engine blends two single-precision positions of up to 100 units, where one ulp is about 8e-6, and the reference blends the same two numbers in double precision; the difference is the rounding of a few single-precision operations, so a ten-thousandth of a unit (far below a pixel at any sensible scale) is the smallest margin that does not flake."
+    }
+  }
+}

@@ -17,72 +17,14 @@ namespace DotNetGE.Graphics.Cases;
 /// <summary>The runtime half of sprites and atlases (ADR 0023): the loaders turn baked bytes into Assets, upload the pages and release them.</summary>
 public static class SpriteAssetCases
 {
-    private const string AtlasPath = "sprites/hero.atlas";
-
-    private sealed class Rig
-    {
-        public required Device Device { get; init; }
-
-        public required NullBackend Backend { get; init; }
-
-        public required AssetService Assets { get; init; }
-
-        public void Settle()
-        {
-            for (var pumps = 0; pumps < 200; pumps++)
-            {
-                Assets.Pump();
-                if (Assets.LoadingCount == 0 && Assets.IsMountSettled)
-                {
-                    return;
-                }
-            }
-
-            throw new InvalidOperationException("the Asset Service was still loading after 200 pumps");
-        }
-
-        public static AssetRef<SpriteAsset> Sprite(string name) => new(AssetId.FromPath(AtlasPath, name));
-    }
-
-    private static Rig Load(string atlasText, TextureCompression compression, MemoryFiles files)
-    {
-        var request = new BakeRequest { TargetProfile = "win-x64", EngineVersion = "0.1.0", TextureCompression = compression };
-        foreach (var source in AtlasSources.Expand(AtlasPath, Encoding.UTF8.GetBytes(atlasText), files))
-        {
-            request.Sources.Add(source);
-        }
-
-        request.Sets.Add(new AssetSetSource("all.set", AtlasPath + "\n"));
-        request.Importers.Add(new AtlasImporter(files));
-        request.Importers.Add(new SpriteImporter());
-        var baked = ContentBaker.Bake(request);
-
-        var area = new MemoryContentArea(0);
-        foreach (var file in baked.Files)
-        {
-            area.Add(file.Key, file.Value);
-        }
-
-        var backend = new NullBackend();
-        var device = DeviceFactory.Create(backend);
-        var assets = new AssetService(area);
-        assets.RegisterLoader(new SpriteAtlasLoader(device));
-        assets.RegisterLoader(new SpriteLoader());
-        assets.Mount();
-        var rig = new Rig { Device = device, Backend = backend, Assets = assets };
-        assets.Load(new AssetSetRef(AssetId.FromPath("all.set")));
-        rig.Settle();
-        return rig;
-    }
-
     private static MemoryFiles TwoImages() => new MemoryFiles().AddPng("sprites/a.png", 20, 12, 1).AddPng("sprites/b.png", 9, 17, 2);
 
     [Case]
     public static void A_loaded_sprite_knows_its_frame_and_where_it_sits_in_the_page()
     {
-        var rig = Load("{ \"images\": [\"sprites/\"], \"padding\": 2, \"sprites\": { \"sprites/b\": { \"pivot\": [0, 1], \"border\": [1, 2, 3, 4] } } }", TextureCompression.None, TwoImages());
+        var rig = SpriteRig.Load("{ \"images\": [\"sprites/\"], \"padding\": 2, \"sprites\": { \"sprites/b\": { \"pivot\": [0, 1], \"border\": [1, 2, 3, 4] } } }", TextureCompression.None, TwoImages());
 
-        Assert.True(rig.Assets.TryGet(Rig.Sprite("sprites/b"), out var sprite), "the sprite did not load");
+        Assert.True(rig.Assets.TryGet(SpriteRig.Sprite("sprites/b"), out var sprite), "the sprite did not load");
         Assert.Equal("sprites/b", sprite!.Name);
         var frame = sprite.Frame;
         Assert.Equal(9, frame.OriginalWidth);
@@ -109,8 +51,8 @@ public static class SpriteAssetCases
     [Case]
     public static void A_smooth_atlas_page_is_uploaded_as_sRGB_with_every_mip_and_a_linear_sampler()
     {
-        var rig = Load("{ \"images\": [\"sprites/\"] }", TextureCompression.None, TwoImages());
-        Assert.True(rig.Assets.TryGet(Rig.Sprite("sprites/a"), out var sprite), "the sprite did not load");
+        var rig = SpriteRig.Load("{ \"images\": [\"sprites/\"] }", TextureCompression.None, TwoImages());
+        Assert.True(rig.Assets.TryGet(SpriteRig.Sprite("sprites/a"), out var sprite), "the sprite did not load");
         var atlas = sprite!.Atlas;
 
         rig.Device.EndFrame();
@@ -146,8 +88,8 @@ public static class SpriteAssetCases
     [Case]
     public static void A_pixel_atlas_is_sampled_with_nearest_filtering_and_has_no_mips()
     {
-        var rig = Load("{ \"preset\": \"pixel\", \"images\": [\"sprites/\"] }", TextureCompression.None, TwoImages());
-        Assert.True(rig.Assets.TryGet(Rig.Sprite("sprites/a"), out var sprite), "the sprite did not load");
+        var rig = SpriteRig.Load("{ \"preset\": \"pixel\", \"images\": [\"sprites/\"] }", TextureCompression.None, TwoImages());
+        Assert.True(rig.Assets.TryGet(SpriteRig.Sprite("sprites/a"), out var sprite), "the sprite did not load");
 
         rig.Device.EndFrame();
         var frame = rig.Backend.LastFrame;
@@ -162,8 +104,8 @@ public static class SpriteAssetCases
     [Case]
     public static void Unloading_every_sprite_releases_the_atlas_and_destroys_its_pages_and_sampler()
     {
-        var rig = Load("{ \"images\": [\"sprites/\"] }", TextureCompression.None, TwoImages());
-        Assert.True(rig.Assets.TryGet(Rig.Sprite("sprites/a"), out _), "the sprite did not load");
+        var rig = SpriteRig.Load("{ \"images\": [\"sprites/\"] }", TextureCompression.None, TwoImages());
+        Assert.True(rig.Assets.TryGet(SpriteRig.Sprite("sprites/a"), out _), "the sprite did not load");
         rig.Device.EndFrame();
 
         rig.Assets.Unload(new AssetSetRef(AssetId.FromPath("all.set")));
@@ -181,9 +123,9 @@ public static class SpriteAssetCases
     public static void An_atlas_baked_for_block_compression_fails_to_load_and_says_the_RHI_cannot_take_it()
     {
         var files = TwoImages();
-        var rig = Load("{ \"images\": [\"sprites/\"] }", TextureCompression.BC, files);
+        var rig = SpriteRig.Load("{ \"images\": [\"sprites/\"] }", TextureCompression.BC, files);
 
-        var status = rig.Assets.GetStatus(AssetId.FromPath(AtlasPath));
+        var status = rig.Assets.GetStatus(AssetId.FromPath(SpriteRig.AtlasPath));
 
         Assert.Equal(AssetState.Failed, status.State);
         Assert.True(status.Message.Contains("BC7", StringComparison.Ordinal), status.Message);
