@@ -36,6 +36,9 @@ public partial struct AudioSource
     /// <summary>The clip to play. The Game loads it through the Asset Service; the Voice starts when it is Ready.</summary>
     public AssetRef<AudioClip> Clip;
 
+    /// <summary>A long sound to stream instead of <see cref="Clip"/> (ADR 0025): when it is not null the Voice plays this Audio Stream and the clip is ignored.</summary>
+    public AssetRef<AudioStream> Stream;
+
     /// <summary>Where the source is, when <see cref="AudioSourceFlags.Spatial"/>.</summary>
     public Vector3 Position;
 
@@ -78,6 +81,14 @@ public partial struct AudioSource
             Rolloff = 1f,
             Flags = AudioSourceFlags.Playing,
         };
+
+    /// <summary>A source that streams <paramref name="stream"/> once, with the same defaults as <see cref="Create(AssetRef{AudioClip})"/>.</summary>
+    public static AudioSource Create(AssetRef<AudioStream> stream)
+    {
+        var source = Create(default(AssetRef<AudioClip>));
+        source.Stream = stream;
+        return source;
+    }
 }
 
 /// <summary>

@@ -115,6 +115,8 @@ public sealed class AudioStreamQueue
         var head = _head;
         Volatile.Write(ref _flushedHead, head);
         Volatile.Write(ref _head, Volatile.Read(ref _tail));
+        // A stream that had ended is decoded again from where the mixer was, so it ends again later: only the producer says so, after the flush.
+        Volatile.Write(ref _completed, 0);
         Volatile.Write(ref _flushDone, _flushRequested);
         return true;
     }

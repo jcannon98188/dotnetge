@@ -6,7 +6,7 @@ namespace DotNetGE.Audio;
 
 /// <summary>
 /// The Game-thread half of one playing Audio Stream (ADR 0025): it reads ranges of the stream's pack file through the Content Area, decodes them a unit at a time within the
-/// per-Frame budget the Audio Service gives it, and writes the PCM to the Backend's queue until about <c>lookahead</c> of audio is ahead of the speakers. It keeps a few
+/// per-Frame budget the Audio Service gives it, and writes the PCM to the Backend's queue until about the lookahead of audio is ahead of the speakers. It keeps a few
 /// checkpoints (a byte position and the little decoder state that carries across it) behind the decoder, so that it can drop every decoded frame it holds on a memory
 /// warning and decode them again from the checkpoint when they are wanted. The frames that were played are the only thing it cannot re-create, and it does not keep them.
 /// </summary>
@@ -39,11 +39,10 @@ internal sealed class StreamPlayer
     private readonly int _prebufferFrames;
     private readonly int _checkpointFrames;
     private readonly int _channels;
-    private readonly int _unitRoom;
+    private readonly object? _initial;
     private readonly List<Checkpoint> _checkpoints = [];
 
     private StreamDecoder? _decoder;
-    private object? _initial;
     private byte[] _window = [];
     private int _windowStart;
     private int _windowEnd;
@@ -62,32 +61,52 @@ internal sealed class StreamPlayer
     private bool _completed;
     private Recovery _recovery;
 
-    public StreamPlayer(AudioStream stream, AudioStreamQueue queue, bool loop, int chunkBytes, int lookaheadFrames)
+    private StreamPlayer(AudioStream stream, AudioStreamQueue queue, StreamDecoder decoder, bool loop, int chunkBytes, int lookaheadFrames)
     {
         _stream = stream;
         _queue = queue;
+        _decoder = decoder;
         _loop = loop;
-        _chunkBytes = Math.Max(chunkBytes, 1024);
+        _chunkBytes = chunkBytes;
+        _lookaheadFrames = lookaheadFrames;
         _channels = stream.Channels;
-        _lookaheadFrames = Math.Max(lookaheadFrames, 256);
-        _prebufferFrames = Math.Min(Math.Max(_lookaheadFrames / 4, 256), stream.FrameCount);
+        _prebufferFrames = Math.Min(Math.Max(lookaheadFrames / 4, 256), stream.FrameCount);
         _checkpointFrames = Math.Max(stream.SampleRate / 4, 1024);
-        _decoder = StreamDecoder.Create(stream);
-        _initial = _decoder.Save();
-        _unitRoom = Math.Max(Math.Min(_decoder.MaxUnitFrames, queue.Capacity - _lookaheadFrames), 1);
+        _initial = decoder.Save();
         _filePosition = stream.DataStart;
         _readPosition = stream.DataStart;
         _checkpoints.Add(new Checkpoint { T = 0, PassPosition = 0, FilePosition = stream.DataStart, State = _initial });
     }
 
+    /// <summary>
+    /// Opens a player for <paramref name="stream"/>. <paramref name="openQueue"/> is asked for a queue of at least the given frames (the lookahead and one decoded unit) and
+    /// returns null when the Backend cannot stream, in which case so does this.
+    /// </summary>
+    /// <exception cref="AudioDecodeException">The stream's codec headers are damaged.</exception>
+    public static StreamPlayer? Open(AudioStream stream, bool loop, int chunkBytes, int lookaheadFrames, Func<int, AudioStreamQueue?> openQueue)
+    {
+        var decoder = StreamDecoder.Create(stream);
+        lookaheadFrames = Math.Max(lookaheadFrames, 256);
+        var queue = openQueue(lookaheadFrames + decoder.MaxUnitFrames);
+        return queue is null ? null : new StreamPlayer(stream, queue, decoder, loop, Math.Max(chunkBytes, 1024), lookaheadFrames);
+    }
+
+    /// <summary>The queue the Backend mixes this stream from.</summary>
+    public AudioStreamQueue Queue => _queue;
+
     /// <summary>True once the decoder gave up (a damaged file or a failed read): the Voice plays what was queued and finishes.</summary>
     public bool Failed { get; private set; }
 
     /// <summary>True when enough is queued for the Voice to start without an immediate underrun, or the stream is as decoded as it will get.</summary>
-    public bool Ready => Failed || _completed || BufferedFrames >= _prebufferFrames;
+    public bool Ready => Failed || _completed || _queue.BufferedFrames >= _prebufferFrames;
 
     /// <summary>The decoded frames held ahead of the speakers: in the Backend's queue and staged for it.</summary>
-    public int BufferedFrames => _queue.BufferedFrames + ((_stageEnd - _stageStart) / _channels);
+    public int BufferedFrames => _queue.BufferedFrames + StagedFrames;
+
+    /// <summary>The frames decoded since this was last reset to zero; the Audio Service reads and clears it each Frame.</summary>
+    public int Decoded { get; set; }
+
+    private int StagedFrames => (_stageEnd - _stageStart) / _channels;
 
     private long NextT => _passBase + _passPosition;
 
@@ -130,7 +149,6 @@ internal sealed class StreamPlayer
                 {
                     if (!_loop)
                     {
-                        Complete();
                         break;
                     }
 
@@ -138,7 +156,7 @@ internal sealed class StreamPlayer
                     continue;
                 }
 
-                if (_queue.BufferedFrames >= _lookaheadFrames || _queue.FreeFrames < _unitRoom)
+                if (_queue.BufferedFrames >= _lookaheadFrames)
                 {
                     break;
                 }
@@ -163,32 +181,31 @@ internal sealed class StreamPlayer
     /// <summary>
     /// Gives back the decoded audio and the decoder's scratch memory, and returns how many decoded frames it dropped. The player decodes them again from a checkpoint when the
     /// queue wants them. <paramref name="started"/> says whether the Backend's mixer has begun to read the queue; if it has, the queued frames are dropped through the mixer.
+    /// A queue the mixer has not started on keeps what it holds, since only the mixer can take frames out of it.
     /// </summary>
     public int Release(bool started)
     {
-        if (Failed)
+        if (Failed || _recovery != Recovery.None)
         {
             return 0;
         }
 
-        var dropped = BufferedFrames;
         var queued = _queue.BufferedFrames;
-        if (_completed && (!started || queued == 0))
+        var dropped = StagedFrames;
+        var flush = started && queued > 0;
+        if (flush)
         {
-            // Everything is decoded and in the queue already; only the decoder's scratch can go.
-            DropWork();
-            return 0;
+            dropped += queued;
         }
 
-        _stageStart = 0;
-        _stageEnd = 0;
         DropWork();
-        if (started && queued > 0)
+        if (flush)
         {
+            // If the queue held the end of the stream, the stream ends again when the frames are decoded again.
             _queue.RequestFlush();
             _recovery = Recovery.Flushing;
         }
-        else
+        else if (!_completed)
         {
             _recovery = Recovery.Rewinding;
         }
@@ -206,10 +223,6 @@ internal sealed class StreamPlayer
         _stage = [];
         _stageStart = 0;
         _stageEnd = 0;
-        if (_recovery == Recovery.None && !_completed)
-        {
-            _recovery = Recovery.Rewinding;
-        }
     }
 
     private void Fail()
@@ -224,11 +237,7 @@ internal sealed class StreamPlayer
     {
         _completed = true;
         _queue.Complete();
-        _decoder = null;
-        _window = [];
-        _windowStart = 0;
-        _windowEnd = 0;
-        _read = null;
+        DropWork();
     }
 
     private void Deliver()
@@ -248,14 +257,16 @@ internal sealed class StreamPlayer
         }
     }
 
+    // Decodes one unit, or moves the file reading on. Returns false when nothing more can happen this Frame.
     private bool DecodeUnit(ref int budget)
     {
-        var decoder = _decoder ??= CreateDecoder();
+        var decoder = _decoder ??= StreamDecoder.Create(_stream);
         if (decoder.CanCheckpoint && NextT - _checkpoints[^1].T >= _checkpointFrames)
         {
             _checkpoints.Add(new Checkpoint { T = NextT, PassPosition = _passPosition, FilePosition = _filePosition, State = decoder.Save() });
         }
 
+        ReadAhead();
         var atEnd = _read is null && _readPosition >= _stream.FileLength;
         var status = decoder.Next(_window.AsSpan(_windowStart, _windowEnd - _windowStart), atEnd, out var consumed);
         _windowStart += consumed;
@@ -263,7 +274,14 @@ internal sealed class StreamPlayer
         switch (status)
         {
             case StreamStatus.NeedData:
-                return Feed();
+                // The unit is longer than what is read so far. A read in flight is waited for; with none, start one now, which may finish at once.
+                if (_read is null && _readPosition < _stream.FileLength)
+                {
+                    ReadAhead(true);
+                    return _read is null;
+                }
+
+                return false;
             case StreamStatus.End:
                 _passDone = true;
                 return true;
@@ -289,7 +307,7 @@ internal sealed class StreamPlayer
             var samples = count * _channels;
             if (_stage.Length < samples)
             {
-                _stage = new short[Math.Max(samples, _unitRoom * _channels)];
+                _stage = new short[Math.Max(samples, decoder.MaxUnitFrames * _channels)];
             }
 
             pcm.Slice(from * _channels, samples).CopyTo(_stage);
@@ -301,61 +319,57 @@ internal sealed class StreamPlayer
         return true;
     }
 
-    /// <summary>The frames decoded since this was last reset to zero; the Audio Service reads and clears it each Frame.</summary>
-    public int Decoded { get; set; }
-
-    // Takes the pending read's bytes into the window, or starts the next read. Returns true when bytes arrived (decode again) or the file has no more.
-    private bool Feed()
+    // Takes a finished read's bytes into the window and keeps one read in flight while the window runs low, so the decoder rarely waits on the Content Area.
+    private void ReadAhead(bool force = false)
     {
-        if (_read is null)
+        if (_read is not null)
         {
-            if (_readPosition >= _stream.FileLength)
+            switch (_read.Poll())
             {
-                return true;
+                case ContentReadStatus.Pending:
+                    return;
+                case ContentReadStatus.Failed:
+                    throw new AudioDecodeException("Reading the Audio Stream failed: " + _read.Error);
             }
 
+            var data = _read.Data;
+            if (data.Length != _readLength)
+            {
+                throw new AudioDecodeException($"Reading the Audio Stream returned {data.Length} bytes of the {_readLength} asked for.");
+            }
+
+            _read = null;
+            var used = _windowEnd - _windowStart;
+            if (_windowStart > 0)
+            {
+                Buffer.BlockCopy(_window, _windowStart, _window, 0, used);
+                _windowStart = 0;
+                _windowEnd = used;
+            }
+
+            if (_window.Length < used + data.Length)
+            {
+                Array.Resize(ref _window, Math.Max(used + data.Length, _chunkBytes * 2));
+            }
+
+            data.CopyTo(_window, used);
+            _windowEnd = used + data.Length;
+        }
+
+        if (_readPosition < _stream.FileLength && (force || _windowEnd - _windowStart < _chunkBytes))
+        {
             _readLength = (int)Math.Min(_chunkBytes, _stream.FileLength - _readPosition);
             _read = _stream.Area.Read(_stream.Pack, _stream.FileOffset + _readPosition, _readLength);
             _readPosition += _readLength;
+            if (_read.Poll() != ContentReadStatus.Pending)
+            {
+                ReadAhead();
+            }
         }
-
-        switch (_read.Poll())
-        {
-            case ContentReadStatus.Pending:
-                return false;
-            case ContentReadStatus.Failed:
-                throw new AudioDecodeException("Reading the Audio Stream failed: " + _read.Error);
-        }
-
-        var data = _read.Data;
-        if (data.Length != _readLength)
-        {
-            throw new AudioDecodeException($"Reading the Audio Stream returned {data.Length} bytes of the {_readLength} asked for.");
-        }
-
-        _read = null;
-        var used = _windowEnd - _windowStart;
-        if (_windowStart > 0)
-        {
-            Buffer.BlockCopy(_window, _windowStart, _window, 0, used);
-            _windowStart = 0;
-            _windowEnd = used;
-        }
-
-        if (_window.Length < used + data.Length)
-        {
-            Array.Resize(ref _window, Math.Max(used + data.Length, _chunkBytes * 2));
-        }
-
-        data.CopyTo(_window, used);
-        _windowEnd = used + data.Length;
-        return true;
     }
 
-    private StreamDecoder CreateDecoder() => StreamDecoder.Create(_stream);
-
-    // The pass is over and the stream loops: start from the first frame again. The decoder is already warm and the first chunk is read well before it is wanted,
-    // because the queue still holds about the lookahead of audio.
+    // The pass is over and the stream loops: start from the first frame again. The first chunk is read well before it is wanted, because the queue still holds
+    // about the lookahead of audio.
     private void BeginPass()
     {
         if (_passPosition == 0)
@@ -366,7 +380,7 @@ internal sealed class StreamPlayer
         _passBase += _passPosition;
         _passPosition = 0;
         _passDone = false;
-        _decoder ??= CreateDecoder();
+        _decoder ??= StreamDecoder.Create(_stream);
         _decoder.Restore(_initial);
         _windowStart = 0;
         _windowEnd = 0;
@@ -376,7 +390,7 @@ internal sealed class StreamPlayer
         _checkpoints.Add(new Checkpoint { T = _passBase, PassPosition = 0, FilePosition = _stream.DataStart, State = _initial });
     }
 
-    // Drops the checkpoints that lie behind the latest one the speakers have not passed: it is the one a rewind would use.
+    // Drops the checkpoints behind the latest one the speakers have reached: it is the earliest a rewind can start from.
     private void TrimCheckpoints()
     {
         var played = _written - _queue.BufferedFrames;
@@ -392,6 +406,7 @@ internal sealed class StreamPlayer
         }
     }
 
+    // Goes back to the latest checkpoint at or before frame `target` and decodes forward to it, discarding what it decodes.
     private void Rewind(long target)
     {
         var at = 0;
@@ -401,7 +416,8 @@ internal sealed class StreamPlayer
         }
 
         var checkpoint = _checkpoints[at];
-        _decoder = CreateDecoder();
+        _checkpoints.RemoveRange(at + 1, _checkpoints.Count - at - 1);
+        _decoder = StreamDecoder.Create(_stream);
         _decoder.Restore(checkpoint.State);
         _windowStart = 0;
         _windowEnd = 0;

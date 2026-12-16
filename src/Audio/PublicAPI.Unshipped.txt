@@ -283,3 +283,19 @@
 [unstable] DotNetGE.Audio.OfflineAudioBackend.RemoveStream(int) -> void
 [unstable] DotNetGE.Audio.SoftwareAudioBackend.AddStream(int, int, int, int) -> DotNetGE.Audio.AudioStreamQueue?
 [unstable] DotNetGE.Audio.SoftwareAudioBackend.RemoveStream(int) -> void
+[unstable] DotNetGE.Audio.AudioSource.Stream -> DotNetGE.Assets.AssetRef<DotNetGE.Audio.AudioStream>
+[unstable] DotNetGE.Audio.AudioSource.Create(DotNetGE.Assets.AssetRef<DotNetGE.Audio.AudioStream>) -> DotNetGE.Audio.AudioSource
+[unstable] DotNetGE.Audio.AudioOptions.StreamDecodeFramesPerFrame.get -> int
+[unstable] DotNetGE.Audio.AudioOptions.StreamDecodeFramesPerFrame.set -> void
+[unstable] DotNetGE.Audio.AudioOptions.StreamLookaheadSeconds.get -> double
+[unstable] DotNetGE.Audio.AudioOptions.StreamLookaheadSeconds.set -> void
+[unstable] DotNetGE.Audio.AudioOptions.StreamReadChunkBytes.get -> int
+[unstable] DotNetGE.Audio.AudioOptions.StreamReadChunkBytes.set -> void
+[unstable] DotNetGE.Audio.AudioEventKind.StreamUnderrun = 3 -> DotNetGE.Audio.AudioEventKind
+[unstable] DotNetGE.Audio.AudioService.StreamDecodedFrames.get -> int
+[unstable] DotNetGE.Audio.AudioService.StreamBufferedFrames.get -> int
+[unstable] DotNetGE.Audio.AudioService.StreamUnderruns.get -> long
+[unstable] DotNetGE.Audio.AudioService.StreamFailures.get -> long
+[unstable] DotNetGE.Audio.AudioService.Play(DotNetGE.Audio.AudioStream, in DotNetGE.Audio.PlayParameters) -> DotNetGE.Audio.Voice
+[unstable] DotNetGE.Audio.AudioService.Play(DotNetGE.Audio.AudioStream) -> DotNetGE.Audio.Voice
+[unstable] DotNetGE.Audio.AudioService.NotifyMemoryWarning() -> int
