@@ -29,6 +29,8 @@ export const Opcodes = Object.freeze({
   ReadTexture: 22,
   WriteBufferArena: 23,
   EndFrame: 24,
+  ConfigureSurface: 25,
+  BindBackbuffer: 26,
   BeginRenderPass: 32,
   EndRenderPass: 33,
   BeginComputePass: 34,
@@ -68,6 +70,8 @@ export const OpcodeNames = Object.freeze({
   22: 'ReadTexture',
   23: 'WriteBufferArena',
   24: 'EndFrame',
+  25: 'ConfigureSurface',
+  26: 'BindBackbuffer',
   32: 'BeginRenderPass',
   33: 'EndRenderPass',
   34: 'BeginComputePass',
@@ -408,6 +412,22 @@ export function decodeStream(bytes, handlers) {
         }
 
         handler.call(handlers, r.u64());
+        break;
+      case 25:
+        handler = handlers.ConfigureSurface;
+        if (handler === undefined) {
+          throw new Error('No handler for ConfigureSurface.');
+        }
+
+        handler.call(handlers, r.u32(), r.u32(), r.u32(), r.u64());
+        break;
+      case 26:
+        handler = handlers.BindBackbuffer;
+        if (handler === undefined) {
+          throw new Error('No handler for BindBackbuffer.');
+        }
+
+        handler.call(handlers, r.handle());
         break;
       case 32:
         handler = handlers.BeginRenderPass;

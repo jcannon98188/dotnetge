@@ -17,6 +17,9 @@ public enum NativeWindowKind
 
     /// <summary>A Wayland surface: <see cref="NativeWindow.Display"/> is the <c>wl_display*</c> and <see cref="NativeWindow.Window"/> the <c>wl_surface*</c>.</summary>
     Wayland = 3,
+
+    /// <summary>A browser canvas (ADR 0021): the Platform Layer's page half owns it and the executor beside the <c>GPUDevice</c> configures it, so <see cref="NativeWindow.Display"/> and <see cref="NativeWindow.Window"/> carry no handle.</summary>
+    Canvas = 4,
 }
 
 /// <summary>

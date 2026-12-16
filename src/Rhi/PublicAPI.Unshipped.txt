@@ -734,6 +734,7 @@ DotNetGE.Rhi.VertexFormat.Unorm8x4 = 6 -> DotNetGE.Rhi.VertexFormat
 [unstable] DotNetGE.Rhi.NativeWindow.Window.get -> nint
 [unstable] DotNetGE.Rhi.NativeWindow.Window.init -> void
 [unstable] DotNetGE.Rhi.NativeWindowKind
+[unstable] DotNetGE.Rhi.NativeWindowKind.Canvas = 4 -> DotNetGE.Rhi.NativeWindowKind
 [unstable] DotNetGE.Rhi.NativeWindowKind.None = 0 -> DotNetGE.Rhi.NativeWindowKind
 [unstable] DotNetGE.Rhi.NativeWindowKind.Wayland = 3 -> DotNetGE.Rhi.NativeWindowKind
 [unstable] DotNetGE.Rhi.NativeWindowKind.Win32 = 1 -> DotNetGE.Rhi.NativeWindowKind

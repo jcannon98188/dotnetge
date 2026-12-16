@@ -235,6 +235,7 @@ public sealed class GraphicsService : IRenderBoundary, IDisposable
             SurfaceWindowKind.Win32 => NativeWindowKind.Win32,
             SurfaceWindowKind.Xlib => NativeWindowKind.Xlib,
             SurfaceWindowKind.Wayland => NativeWindowKind.Wayland,
+            SurfaceWindowKind.Canvas => NativeWindowKind.Canvas,
             _ => NativeWindowKind.None,
         };
         return kind == NativeWindowKind.None ? default : new NativeWindow(kind, window.Display, window.Handle);

@@ -117,6 +117,9 @@ public enum SurfaceWindowKind
 
     /// <summary>A Wayland surface: <see cref="SurfaceWindow.Display"/> is the <c>wl_display*</c> and <see cref="SurfaceWindow.Handle"/> the <c>wl_surface*</c>.</summary>
     Wayland = 3,
+
+    /// <summary>A browser canvas (ADR 0021): <see cref="SurfaceWindow.Handle"/> is 1, the page's one canvas, and <see cref="SurfaceWindow.Display"/> is 0; the browser Platform Layer's page half owns the canvas and its executor configures it.</summary>
+    Canvas = 4,
 }
 
 /// <summary>

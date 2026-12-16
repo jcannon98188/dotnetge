@@ -300,6 +300,116 @@ public sealed class WebGpuBackendTests
         Assert.AreEqual("destroyed", backend.DeviceLostReason);
     }
 
+private static SurfaceTarget Canvas(uint width, uint height, ulong generation) =>
+        new(new NativeWindow(NativeWindowKind.Canvas, 0, 1), width, height, generation);
+
+    [TestMethod]
+    public void The_backend_presents_to_a_canvas_in_the_bgra_format_the_vulkan_backend_also_uses()
+    {
+        var (device, _, _) = New();
+
+        Assert.IsTrue(device.CanPresent);
+        Assert.AreEqual(TextureFormat.Bgra8Unorm, device.SurfaceFormat);
+    }
+
+    [TestMethod]
+    public void Configuring_a_canvas_surface_records_its_size_and_generation_in_call_order_and_the_backbuffer_is_bound_to_the_frames_handle()
+    {
+        var (device, _, executor) = New();
+
+        var status = device.ConfigureSurface(Canvas(640, 360, 3));
+        var backbuffer = device.AcquireBackbuffer();
+        var encoder = device.CreateCommandEncoder("present");
+        encoder.BeginRenderPass(new RenderPassDescriptor([new RenderPassColorAttachment(backbuffer, LoadOp.Clear, StoreOp.Store)], Label: "pass")).End();
+        encoder.Finish();
+        device.Queue.Submit([encoder]);
+        device.EndFrame();
+
+        Assert.AreEqual(SurfaceStatus.Ready, status);
+        Assert.IsFalse(backbuffer.IsNull);
+        Assert.AreEqual(640u, device.BackbufferWidth);
+        Assert.AreEqual(360u, device.BackbufferHeight);
+        var commands = CommandStreamReader.Decode(executor.Calls[0].Stream);
+        CollectionAssert.AreEqual(new[] { "ConfigureSurface", "BindBackbuffer", "BeginRenderPass", "EndRenderPass", "EndFrame" }, commands.Select(c => c.Name).ToArray());
+        Assert.AreEqual(640u, commands[0].U32("width"));
+        Assert.AreEqual(360u, commands[0].U32("height"));
+        Assert.AreEqual(3UL, commands[0].U64("generation"));
+        Assert.AreEqual((uint)TextureFormat.Bgra8Unorm, commands[0].U32("format"));
+        Assert.AreEqual(backbuffer.Value, commands[1].U64("texture"));
+    }
+
+    [TestMethod]
+    public void The_same_surface_again_records_nothing_and_a_new_size_or_generation_records_a_new_configuration()
+    {
+        var (device, _, executor) = New();
+        device.ConfigureSurface(Canvas(640, 360, 1));
+        device.EndFrame();
+
+        device.ConfigureSurface(Canvas(640, 360, 1));
+        device.EndFrame();
+        device.ConfigureSurface(Canvas(800, 450, 1));
+        device.EndFrame();
+        device.ConfigureSurface(Canvas(800, 450, 2));
+        device.EndFrame();
+
+        CollectionAssert.AreEqual(new[] { "ConfigureSurface", "EndFrame" }, Names(executor.Calls[0].Stream));
+        CollectionAssert.AreEqual(new[] { "EndFrame" }, Names(executor.Calls[1].Stream));
+        Assert.AreEqual(800u, CommandStreamReader.Decode(executor.Calls[2].Stream)[0].U32("width"));
+        Assert.AreEqual(2UL, CommandStreamReader.Decode(executor.Calls[3].Stream)[0].U64("generation"));
+    }
+
+    [TestMethod]
+    public void A_zero_size_or_missing_surface_is_unavailable_and_tells_the_executor_to_drop_the_canvas_configuration_once()
+    {
+        var (device, _, executor) = New();
+        device.ConfigureSurface(Canvas(640, 360, 1));
+        device.EndFrame();
+
+        var lost = device.ConfigureSurface(Canvas(0, 0, 2));
+        var backbuffer = device.AcquireBackbuffer();
+        device.EndFrame();
+        var again = device.ConfigureSurface(null);
+        device.EndFrame();
+
+        Assert.AreEqual(SurfaceStatus.Unavailable, lost);
+        Assert.AreEqual(SurfaceStatus.Unavailable, again);
+        Assert.IsTrue(backbuffer.IsNull, "nothing can be presented while the surface is gone");
+        var commands = CommandStreamReader.Decode(executor.Calls[1].Stream);
+        CollectionAssert.AreEqual(new[] { "ConfigureSurface", "EndFrame" }, commands.Select(c => c.Name).ToArray());
+        Assert.AreEqual(0u, commands[0].U32("width"));
+        Assert.AreEqual(0u, commands[0].U32("height"));
+        CollectionAssert.AreEqual(new[] { "EndFrame" }, Names(executor.Calls[2].Stream));
+    }
+
+    [TestMethod]
+    public void A_window_that_is_not_a_canvas_cannot_be_presented_to()
+    {
+        var (device, _, _) = New();
+
+        var status = device.ConfigureSurface(new SurfaceTarget(new NativeWindow(NativeWindowKind.Win32, 1, 2), 640, 360, 1));
+
+        Assert.AreEqual(SurfaceStatus.Unavailable, status);
+        Assert.IsTrue(device.AcquireBackbuffer().IsNull);
+    }
+
+    [TestMethod]
+    public void Recovering_the_surface_after_a_loss_records_the_configuration_again_and_presents_again()
+    {
+        var (device, _, executor) = New();
+        device.ConfigureSurface(Canvas(640, 360, 1));
+        device.EndFrame();
+        device.ConfigureSurface(Canvas(0, 0, 2));
+        device.EndFrame();
+
+        var status = device.ConfigureSurface(Canvas(640, 360, 3));
+        var backbuffer = device.AcquireBackbuffer();
+        device.EndFrame();
+
+        Assert.AreEqual(SurfaceStatus.Ready, status);
+        Assert.IsFalse(backbuffer.IsNull);
+        CollectionAssert.AreEqual(new[] { "ConfigureSurface", "BindBackbuffer", "EndFrame" }, Names(executor.Calls[2].Stream));
+    }
+
     [TestMethod]
     public void The_backend_advertises_that_it_executes_gpu_work_and_the_features_it_was_given()
     {

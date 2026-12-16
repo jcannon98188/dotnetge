@@ -37,6 +37,10 @@
 23 WriteBufferArena buffer:handle offset:u64 arenaOffset:u64 size:u64
 # The last record of a Frame stream; the executor answers it with a FrameDone Completion Record once the GPU has finished the Frame.
 24 EndFrame frame:u64
+# Presentation to a browser canvas (ADR 0021, ADR 0033). ConfigureSurface sets the canvas drawing buffer to width x height and configures its GPU context for the format (a TextureFormat) with the surface generation;
+# a zero size drops the configuration, which is how a lost surface is told. BindBackbuffer makes the handle the texture the canvas shows this Frame (the executor takes it from the context at that point of the stream).
+25 ConfigureSurface width:u32 height:u32 format:u32 generation:u64
+26 BindBackbuffer texture:handle
 
 # Encoder-level records.
 # colorOps: two u32 per attachment: load op, store op. clearColors: four floats per attachment.
