@@ -608,6 +608,12 @@ public sealed class IrIoVariable
 
     /// <summary>The <c>@interpolate</c> type and sampling, or <c>null</c>.</summary>
     public string? Interpolation { get; internal set; }
+
+    /// <summary>The <c>@blend_src</c> index (0 or 1) of a dual-source output, or <c>null</c>.</summary>
+    public int? BlendSrc { get; internal set; }
+
+    /// <summary>True when the value carries <c>@invariant</c> (only the position built-in may).</summary>
+    public bool Invariant { get; internal set; }
 }
 
 /// <summary>An entry point of the module.</summary>

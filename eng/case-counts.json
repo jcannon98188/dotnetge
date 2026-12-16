@@ -1,4 +1,4 @@
-﻿{
+{
   "suites": [
     {
       "name": "Smoke",
@@ -115,7 +115,7 @@
     {
       "name": "ShadersCompiler",
       "host": "tests/DotNetGE.Shaders.Compiler.Cases.Host",
-      "expectedCount": 124
+      "expectedCount": 199
     },
     {
       "name": "Physics2D",
