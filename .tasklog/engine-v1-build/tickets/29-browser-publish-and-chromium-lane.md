@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Browser publish and Chromium lane
-status: open
+status: claimed
+claimed_by: implement-spec-orchestrator
 blocked_by: [28]
 tags: [ready-for-agent]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16T05:36:45Z
 ---
 
 ## Question
