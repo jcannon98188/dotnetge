@@ -140,6 +140,9 @@ internal static class Scenes
     /// <summary>The 3D Renderer's PBR scene with a sun that casts no shadow, on a 160 by 120 target: see <see cref="PbrScene"/>.</summary>
     public static readonly PbrScene Pbr = new("pbr", shadows: false);
 
+    /// <summary>The 3D Renderer's material scene (wrap modes and occlusion textures) on a 240 by 120 target: see <see cref="MaterialScene"/>.</summary>
+    public static readonly MaterialScene PbrMaterials = new();
+
     /// <summary>The same scene with the sun's shadow.</summary>
     public static readonly PbrScene PbrShadow = new("pbr-shadow", shadows: true);
 
@@ -176,7 +179,7 @@ internal static class Scenes
     public static readonly DebugUiScene DebugUi = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, Skinned, SkinnedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrMaterials, Skinned, SkinnedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

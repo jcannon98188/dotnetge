@@ -48,7 +48,7 @@ public sealed class MaterialImporter : IAssetImporter
     public string Kind => "material";
 
     /// <inheritdoc />
-    public int Version => 1;
+    public int Version => 2;
 
     /// <inheritdoc />
     public byte[] Import(ImportContext context)
@@ -87,7 +87,9 @@ public sealed class MaterialImporter : IAssetImporter
             Tuple.Create(MaterialSlots.MetallicRoughness, (object?)pbr, "metallicRoughnessTexture"),
             Tuple.Create(MaterialSlots.Normal, (object?)material, "normalTexture"),
             Tuple.Create(MaterialSlots.Emissive, (object?)material, "emissiveTexture"),
+            Tuple.Create(MaterialSlots.Occlusion, (object?)material, "occlusionTexture"),
         };
+        var wraps = new MaterialWrapKind[MaterialSlots.Count * 2];
         foreach (var slot in slots)
         {
             var texture = document.TextureOf(slot.Item2, slot.Item3, name);
@@ -95,6 +97,7 @@ public sealed class MaterialImporter : IAssetImporter
             {
                 var image = document.ImageOfTexture(texture.Value);
                 textures[slot.Item1] = AssetIdentity.Hash(document.Path, GltfSources.TextureFragment(image, usages[image]));
+                document.WrapOfTexture(texture.Value, name, out wraps[slot.Item1 * 2], out wraps[(slot.Item1 * 2) + 1]);
             }
         }
 
@@ -107,7 +110,9 @@ public sealed class MaterialImporter : IAssetImporter
             (float)(Js.Num(pbr, "roughnessFactor") ?? 1),
             Js.Floats(material, "emissiveFactor", new[] { 0f, 0f, 0f }),
             (float)(Js.Num(Js.Obj(material, "normalTexture"), "scale") ?? 1),
-            textures);
+            textures,
+            (float)(Js.Num(Js.Obj(material, "occlusionTexture"), "strength") ?? 1),
+            wraps);
         return MaterialFormat.Write(data);
     }
 }
@@ -413,12 +418,17 @@ public static class GltfSources
                 document.TextureOf(pbr, "metallicRoughnessTexture", document.Materials[m]),
                 document.TextureOf(material, "normalTexture", document.Materials[m]),
                 document.TextureOf(material, "emissiveTexture", document.Materials[m]),
+                document.TextureOf(material, "occlusionTexture", document.Materials[m]),
             })
             {
                 if (texture is not null)
                 {
-                    var image = document.ImageOfTexture(texture.Value);
-                    textures.Add(Reference(path, TextureFragment(image, usages[image])));
+                    // An image read for two slots (roughness and occlusion of one ORM picture) is one dependency.
+                    var reference = Reference(path, TextureFragment(document.ImageOfTexture(texture.Value), usages[document.ImageOfTexture(texture.Value)]));
+                    if (!textures.Contains(reference))
+                    {
+                        textures.Add(reference);
+                    }
                 }
             }
 
@@ -520,6 +530,7 @@ public static class GltfSources
             Note(document, usages, document.TextureOf(pbr, "metallicRoughnessTexture", name), "linear", name);
             Note(document, usages, document.TextureOf(materials[m], "normalTexture", name), "normal", name);
             Note(document, usages, document.TextureOf(materials[m], "emissiveTexture", name), "color", name);
+            Note(document, usages, document.TextureOf(materials[m], "occlusionTexture", name), "linear", name);
         }
 
         return usages;
