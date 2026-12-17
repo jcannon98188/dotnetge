@@ -59,6 +59,13 @@
       "requiredExecuted": { "windows": 29, "linux": 67, "hardware": 93 }
     },
     {
+      "name": "FrameBench",
+      "host": "tests/DotNetGE.FrameBench.Cases.Host",
+      "expectedCount": 48,
+      "hardware": true,
+      "requiredExecuted": { "windows": 46, "linux": 46, "hardware": 48 }
+    },
+    {
       "name": "Rhi.WebGpu",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",

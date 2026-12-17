@@ -6,6 +6,9 @@
 #             check: each live native Oracle is rerun over its recorded input and a drifted Recorded Oracle Output fails the run. Hosted runners.
 # benchmarks  The wall-clock scenes (ECS iteration, mixer, physics, GUI layout) on the one self-hosted Windows GPU runner, compared with the stored
 #             history on the orphan `benchmarks` branch; a scene more than eng/benchmarks.json's percentage over its recent median fails the job.
+#             The same job then runs the frame-time harness (build.cmd frame-bench --history <directory>): whole frames of ECS, Physics 2D, sprites, particles and
+#             meshes at three counts on the real GPU, with allocation and collections, compared with the last run of the same machine in `frame-history.ndjson` on
+#             that branch and with eng/frame-baseline.json; a warm frame over its allocation budget fails the job, and so does a median over eng/frame-bench.json's percentage.
 # The Hardware Lane (hardware-lane.yml) is its own workflow because the release gate waits for it by name.
 name: Nightly
 
@@ -95,15 +98,19 @@ jobs:
           }
       - name: Run the benchmarks and compare with the history
         run: build.cmd benchmarks --history benchmark-history
+      - name: Run the frame-time harness and compare with its history
+        # After the benchmarks, whatever they found: the two never share the GPU, and a benchmark alert must not hide a frame-time one.
+        if: always()
+        run: build.cmd frame-bench --history benchmark-history
       - name: Store the night's medians
         if: always()
         shell: pwsh
         working-directory: benchmark-history
         run: |
-          if (Test-Path history.ndjson) {
+          if ((Test-Path history.ndjson) -or (Test-Path frame-history.ndjson)) {
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add history.ndjson
+            git add --all
             git commit -m "Benchmarks of ${{ github.sha }}"
             git push origin HEAD:refs/heads/benchmarks
           }
@@ -112,7 +119,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
-          path: artifacts/benchmarks
+          path: |
+            artifacts/benchmarks
+            artifacts/frame-bench
           if-no-files-found: warn
           retention-days: 90
 
