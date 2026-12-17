@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using DotNetGE.Testing.Cases;
 
@@ -23,6 +24,19 @@ public static class GpuSceneCases
 
     [Case(FrameBenchCapabilities.D3D12)]
     public static void The_GPU_scenes_do_not_allocate_on_the_hot_path_beyond_their_budget_on_Direct3D_12() => StayInsideTheirBudget(BenchBackend.D3D12);
+
+    /// <summary>A result names its adapter's driver: on Windows a real adapter's driver version is read from the system, so a baseline never says "unknown" for the one thing that differs between two runs of one GPU.</summary>
+    [Case(FrameBenchCapabilities.Vulkan)]
+    public static void A_real_adapter_on_Windows_has_its_driver_version_in_its_identity()
+    {
+        using var gpu = GpuContext.Open(BenchBackend.Vulkan);
+        if (!OperatingSystem.IsWindows() || gpu.Identity.Kind == "Software")
+        {
+            return;
+        }
+
+        Assert.True(System.Text.RegularExpressions.Regex.IsMatch(gpu.Identity.Driver, @"^\d+(\.\d+)+$"), $"the driver version of {gpu.Identity.Adapter} is '{gpu.Identity.Driver}'");
+    }
 
     private static void DrawWhatTheyAreBuiltWith(BenchBackend kind)
     {

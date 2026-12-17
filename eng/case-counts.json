@@ -61,9 +61,9 @@
     {
       "name": "FrameBench",
       "host": "tests/DotNetGE.FrameBench.Cases.Host",
-      "expectedCount": 48,
+      "expectedCount": 49,
       "hardware": true,
-      "requiredExecuted": { "windows": 46, "linux": 46, "hardware": 48 }
+      "requiredExecuted": { "windows": 46, "linux": 47, "hardware": 49 }
     },
     {
       "name": "Rhi.WebGpu",

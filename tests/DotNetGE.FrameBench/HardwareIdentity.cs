@@ -77,7 +77,7 @@ public sealed record HardwareIdentity(string Cpu, int LogicalProcessors, string 
     {
         try
         {
-            using var classKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11cd-bfc1-08002be10318}");
+            using var classKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
             if (classKey is null)
             {
                 return null;
@@ -85,10 +85,17 @@ public sealed record HardwareIdentity(string Cpu, int LogicalProcessors, string 
 
             foreach (var name in classKey.GetSubKeyNames())
             {
-                using var device = classKey.OpenSubKey(name);
-                if (device?.GetValue("DriverDesc") is string description && description == adapter && device.GetValue("DriverVersion") is string version)
+                try
                 {
-                    return version;
+                    using var device = classKey.OpenSubKey(name);
+                    if (device?.GetValue("DriverDesc") is string description && description == adapter && device.GetValue("DriverVersion") is string version)
+                    {
+                        return version;
+                    }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+                {
+                    // A device key that cannot be read (the class also holds a Properties key) is skipped, not the whole search.
                 }
             }
         }
