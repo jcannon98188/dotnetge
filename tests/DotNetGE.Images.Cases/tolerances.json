@@ -236,6 +236,30 @@
       "value": 2,
       "reason": "The expected texels are worked out from the CPU's deformed positions and the ambient light times the surface's colour in linear light, stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both."
     },
+    "skinned-gltf-channel": {
+      "value": 3,
+      "reason": "As skinned-channel: the three ribbons are lit by ambient light alone, so a texel is the surface's colour through the sRGB encode, but the vertex positions are blended in single precision over the joint matrices the pose evaluated from the clip, and adapters round a texel by a step or two. Three steps cover that and reject a changed blend, a pose of the wrong time or a wrong colour."
+    },
+    "skinned-gltf-edge-fraction": {
+      "value": 0.01,
+      "reason": "Rasterizers may disagree on which texels the edges of the three ribbons cover: 0.01 of the 19200 texels is 192 texels, a fraction of the roughly 900 texels along the edges, so a rasterizer may disagree on a few edge texels but not on the shape; a pose of the wrong time moves whole quads, thousands of texels."
+    },
+    "skinned-gltf-probe": {
+      "value": 2,
+      "reason": "As skinned-probe: the expected texels are the ambient light times the surface's colour in linear light, stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both. The probes stay a texel and a half away from every edge, so no rasterization rule decides them."
+    },
+    "skinned-gltf-palette": {
+      "value": 0.00001,
+      "reason": "The clip's key quaternions are stored with eight digits and sampled and blended in single precision, and the matrices are multiplied in single precision, while the Oracle turns the joint by an angle computed in double precision: elements of the matrices (of the order of one) agree to a few units of the last place, 0.00001."
+    },
+    "d3d12-skinned-gltf-channel": {
+      "value": 3,
+      "reason": "The Vulkan golden's scene (skinned-gltf) drawn by the D3D12 Backend, whose float arithmetic and sRGB encode may differ from Vulkan's by a step or two on another adapter. On WARP against the lavapipe golden the picture is identical, texel for texel, so the room is the Vulkan tolerance's (skinned-gltf-channel): a changed blend or a pose of the wrong time moves a quadrant by far more."
+    },
+    "d3d12-skinned-gltf-edge-fraction": {
+      "value": 0.01,
+      "reason": "The Vulkan golden's fraction (skinned-gltf-edge-fraction) for the same scene on the D3D12 Backend: identical on WARP, with the room an adapter that rasterizes the three ribbons' edges differently needs; a pose of the wrong time would change thousands of texels."
+    },
     "d3d12-sprites-channel": {
       "value": 2,
       "reason": "The Vulkan golden's tolerance (sprites-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): 0 per channel on the RTX 2060 SUPER."

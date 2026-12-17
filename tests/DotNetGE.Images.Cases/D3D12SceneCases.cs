@@ -37,6 +37,9 @@ public static class D3D12SceneCases
     public static void The_skinned_ribbons_match_the_Vulkan_golden() => Matches(Scenes.Skinned);
 
     [Case(ImageCapabilities.D3D12)]
+    public static void The_posed_glTF_ribbons_match_the_Vulkan_golden() => Matches(Scenes.SkinnedGltf);
+
+    [Case(ImageCapabilities.D3D12)]
     public static void The_skinned_ribbon_with_its_shadow_matches_the_Vulkan_golden() => Matches(Scenes.SkinnedShadow);
 
     [Case(ImageCapabilities.D3D12)]

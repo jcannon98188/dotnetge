@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
 using DotNetGE.Hosting;
@@ -152,6 +152,9 @@ internal static class Scenes
     /// <summary>The bent ribbon laid flat in the sun, with its shadow.</summary>
     public static readonly SkinnedScene SkinnedShadow = new("skinned-shadow", shadows: true);
 
+    /// <summary>A skinned and animated glTF model imported, loaded and posed the way a Game does it, drawn three times at three times of its clip: see <see cref="SkinnedGltfScene"/>.</summary>
+    public static readonly SkinnedGltfScene SkinnedGltf = new();
+
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
     /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>
@@ -179,7 +182,7 @@ internal static class Scenes
     public static readonly DebugUiScene DebugUi = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrMaterials, Skinned, SkinnedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrMaterials, Skinned, SkinnedShadow, SkinnedGltf, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }
