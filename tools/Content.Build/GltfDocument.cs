@@ -179,6 +179,8 @@ internal sealed class GltfDocument
         _buffers = new byte[]?[Js.Arr(root, "buffers").Count];
         Meshes = Names("meshes", "name");
         Materials = Names("materials", "name");
+        Skins = Names("skins", "name");
+        Animations = Names("animations", "name");
     }
 
     public string Path => _path;
@@ -189,6 +191,18 @@ internal sealed class GltfDocument
     public IReadOnlyList<string> Meshes { get; }
 
     public IReadOnlyList<string> Materials { get; }
+
+    /// <summary>The sub-asset name of each skin (<c>skeletons/Name</c>).</summary>
+    public IReadOnlyList<string> Skins { get; }
+
+    /// <summary>The sub-asset name of each animation (<c>animations/Name</c>).</summary>
+    public IReadOnlyList<string> Animations { get; }
+
+    public List<object?> NodeList => Js.Arr(_root, "nodes");
+
+    public List<object?> SkinList => Js.Arr(_root, "skins");
+
+    public List<object?> AnimationList => Js.Arr(_root, "animations");
 
     public List<object?> MeshList => Js.Arr(_root, "meshes");
 

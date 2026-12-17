@@ -232,7 +232,7 @@ public sealed class ModelImporter : IAssetImporter
     private static float[] Identity() => new float[] { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 
     /// <summary>A node's own transform in the engine's row-vector order. glTF stores a matrix column-major for column vectors, which is the same 16 floats read as rows for row vectors.</summary>
-    private static float[] Local(GltfDocument document, object? node, int index)
+    internal static float[] Local(GltfDocument document, object? node, int index)
     {
         if (node is Dictionary<string, object?> fields && fields.TryGetValue("matrix", out var raw) && raw is not null)
         {
@@ -290,7 +290,7 @@ public sealed class ModelImporter : IAssetImporter
     }
 
     /// <summary>Row-vector product: <paramref name="a"/> applied first, then <paramref name="b"/>.</summary>
-    private static float[] Multiply(float[] a, float[] b)
+    internal static float[] Multiply(float[] a, float[] b)
     {
         var result = new float[16];
         for (var row = 0; row < 4; row++)
@@ -406,10 +406,37 @@ public static class GltfSources
             textureSources.Add(new ContentSource(path, document.ImageBytes(image), "texture", fragment: fragment));
         }
 
+        // Skins, skeletons and clips: a skin for each mesh a node places with a skin, a skeleton for each glTF skin and a clip for each animation.
+        var rigSources = new List<ContentSource>();
+        for (var m = 0; m < document.Meshes.Count; m++)
+        {
+            if (GltfRigReader.SkinOfMesh(document, m) is not null)
+            {
+                var fragment = GltfRigReader.SkinFragment(document, m);
+                references.Add(Reference(path, fragment));
+                rigSources.Add(new ContentSource(path, wrapped, "skin", fragment: fragment));
+            }
+        }
+
+        for (var s = 0; s < document.Skins.Count; s++)
+        {
+            var fragment = GltfRigReader.SkeletonFragment(document, s);
+            references.Add(Reference(path, fragment));
+            rigSources.Add(new ContentSource(path, wrapped, "skeleton", fragment: fragment));
+        }
+
+        for (var a = 0; a < document.Animations.Count; a++)
+        {
+            var fragment = GltfRigReader.ClipFragment(document, a);
+            references.Add(Reference(path, fragment));
+            rigSources.Add(new ContentSource(path, wrapped, "animation-clip", fragment: fragment));
+        }
+
         var result = new List<ContentSource> { new ContentSource(path, wrapped, "model", dataDependencies: meshRefs, referenceDependencies: references) };
         result.AddRange(meshes);
         result.AddRange(materialSources);
         result.AddRange(textureSources);
+        result.AddRange(rigSources);
         return result;
     }
 
