@@ -111,6 +111,7 @@ One repository, one solution (`DotNetGE.slnx`), one assembly per package, and a 
   - [Rendering](docs/engine/rendering.md): the RHI, Backends, Shader Compiler, Graphics Service, Renderers, presentation.
   - [Platform layers](docs/engine/platform-layers.md): desktop, browser, headless and the Launcher.
   - [Build and test](docs/engine/build-and-test.md): lanes, Cases, Oracles, goldens, Recordings, the Merge Gate and the release pipeline.
+  - [Performance baseline](docs/engine/performance.md): the frame-time harness, the first stored baseline, its noise and what is not measured.
   - [Writing a game](docs/engine/writing-a-game.md): a walkthrough of Crate Dash.
   - [Glossary pointers](docs/engine/glossary-pointers.md)
 - [GLOSSARY.md](GLOSSARY.md): the project's language. The docs use its terms exactly.
