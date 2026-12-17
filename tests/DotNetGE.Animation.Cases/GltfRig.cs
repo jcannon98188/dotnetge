@@ -41,10 +41,10 @@ internal sealed class GltfRig
     public AssetRef<SkinAsset> SkinRef(string mesh) => SkinRef(Path, mesh);
 
     /// <summary>Imports and bakes <paramref name="model"/> as the file <paramref name="path"/>; the baker throws what the importers refuse with.</summary>
-    public static IReadOnlyDictionary<string, byte[]> Bake(string path, byte[] model, MemoryFiles files, Action<BakeRequest>? configure = null)
+    public static IReadOnlyDictionary<string, byte[]> Bake(string path, byte[] model, MemoryFiles files, Action<BakeRequest>? configure = null, GltfImportSettings? settings = null)
     {
         var request = new BakeRequest { TargetProfile = "win-x64", EngineVersion = "0.1.0" };
-        foreach (var source in GltfSources.Expand(path, model, files))
+        foreach (var source in GltfSources.Expand(path, model, files, settings ?? new GltfImportSettings()))
         {
             request.Sources.Add(source);
         }
@@ -67,9 +67,9 @@ internal sealed class GltfRig
     }
 
     /// <summary>Bakes <paramref name="model"/> and mounts the result with the skeleton, clip and skin loaders.</summary>
-    public static GltfRig Load(string path, byte[] model, MemoryFiles? files = null, Action<BakeRequest>? configure = null)
+    public static GltfRig Load(string path, byte[] model, MemoryFiles? files = null, Action<BakeRequest>? configure = null, GltfImportSettings? settings = null)
     {
-        var baked = Bake(path, model, files ?? new MemoryFiles(), configure);
+        var baked = Bake(path, model, files ?? new MemoryFiles(), configure, settings);
         var area = new MemoryContentArea();
         foreach (var file in baked)
         {

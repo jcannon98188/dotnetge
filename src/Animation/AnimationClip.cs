@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using DotNetGE.Sampling;
 
@@ -45,6 +46,18 @@ public sealed class AnimationClip
     /// <param name="loops">True when playback wraps from the end to the start; false when it holds the last pose.</param>
     /// <exception cref="ArgumentException">A track has the wrong number of components.</exception>
     public AnimationClip(IEnumerable<JointTrack> joints, IEnumerable<MorphTrack>? morphs = null, bool loops = true)
+        : this(joints, morphs, loops, null, null)
+    {
+    }
+
+    /// <summary>Creates a clip that carries root motion: the motion of the skeleton's root joint that the clip's own tracks no longer move (see <see cref="RootDelta"/>).</summary>
+    /// <param name="joints">The joint tracks. The root joint's track holds the pose the root motion starts from.</param>
+    /// <param name="morphs">The morph target tracks.</param>
+    /// <param name="loops">True when playback wraps from the end to the start; false when it holds the last pose.</param>
+    /// <param name="rootPosition">The root joint's translation over time, as the animation had it before it was taken out of the joint's track, or null.</param>
+    /// <param name="rootRotation">The root joint's rotation over time (unit quaternions), or null.</param>
+    /// <exception cref="ArgumentException">A track has the wrong number of components.</exception>
+    public AnimationClip(IEnumerable<JointTrack> joints, IEnumerable<MorphTrack>? morphs, bool loops, KeyframeTrack? rootPosition, KeyframeTrack? rootRotation)
     {
         ArgumentNullException.ThrowIfNull(joints);
         _joints = [.. joints];
@@ -65,6 +78,11 @@ public sealed class AnimationClip
             duration = Math.Max(duration, End(morph.Weights));
         }
 
+        Check(rootPosition, 3, "root position");
+        Check(rootRotation, 4, "root rotation");
+        RootPosition = rootPosition;
+        RootRotation = rootRotation;
+        duration = Math.Max(duration, Math.Max(End(rootPosition), End(rootRotation)));
         Duration = duration;
     }
 
@@ -79,6 +97,120 @@ public sealed class AnimationClip
 
     /// <summary>The morph target tracks.</summary>
     public ReadOnlySpan<MorphTrack> MorphTracks => _morphs;
+
+    /// <summary>The translation of the root joint over time that was taken out of its joint track (root motion), or null.</summary>
+    public KeyframeTrack? RootPosition { get; }
+
+    /// <summary>The rotation of the root joint over time that was taken out of its joint track (root motion), or null.</summary>
+    public KeyframeTrack? RootRotation { get; }
+
+    /// <summary>True when the clip carries root motion: the importer was asked to extract it and the root joint moved.</summary>
+    public bool HasRootMotion => RootPosition is not null || RootRotation is not null;
+
+    /// <summary>
+    /// How far the skeleton's root Entity has to move for the clip to look as it did before its root motion was taken out of the pose, between playback time <paramref name="from"/> and <paramref name="elapsed"/>
+    /// seconds later (<paramref name="elapsed"/> is playback time, so a slot's speed is already in it). The pose holds the root joint where the clip starts, and the whole root joint's motion goes to the Entity: a move
+    /// of <paramref name="position"/> (in metres, in the Entity's own space) after a turn of <paramref name="rotation"/>, to apply to the Entity's local Transform (see <see cref="Animator.ApplyRootMotion"/>).
+    /// A looping clip carries on from where it ended when it wraps, so the jump from its last pose back to its first is not part of the motion; a clip that does not loop stops at its end. Without root motion, or without time,
+    /// the move is none.
+    /// </summary>
+    /// <param name="from">The playback time the slot was at, in seconds.</param>
+    /// <param name="elapsed">How much playback time has passed since.</param>
+    /// <param name="position">The translation of the move.</param>
+    /// <param name="rotation">The rotation of the move: a turn first, then <paramref name="position"/>.</param>
+    public void RootDelta(double from, double elapsed, out Vector3 position, out Quaternion rotation)
+    {
+        var delta = RigidMove.Identity;
+        if (HasRootMotion && elapsed > 0 && Duration > 0)
+        {
+            var start = Wrap(from);
+            var end = start + elapsed;
+            if (!Loops)
+            {
+                delta = Segment(start, Math.Min(end, Duration));
+            }
+            else
+            {
+                var wraps = (long)Math.Floor(end / Duration);
+                if (wraps == 0)
+                {
+                    delta = Segment(start, end);
+                }
+                else
+                {
+                    // The rest of this loop, whole loops, and the start of the last one. A move applies to an Entity's matrix from the left (new = move * old), so a later part comes first in the product.
+                    var rest = Segment(start, Duration);
+                    var whole = Segment(0, Duration);
+                    var middle = RigidMove.Identity;
+                    for (var count = wraps - 1; count > 0; count >>= 1)
+                    {
+                        if ((count & 1) != 0)
+                        {
+                            middle = RigidMove.Then(middle, whole);
+                        }
+
+                        whole = RigidMove.Then(whole, whole);
+                    }
+
+                    var last = Segment(0, end - wraps * Duration);
+                    delta = RigidMove.Then(RigidMove.Then(last, middle), rest);
+                }
+            }
+        }
+
+        position = delta.Position;
+        rotation = delta.Rotation;
+    }
+
+    /// <summary>The move of the Entity between two playback times inside the clip: the root joint's motion from <paramref name="a"/> to <paramref name="b"/>, in the frame of the pose that holds it at the start.</summary>
+    private RigidMove Segment(double a, double b)
+    {
+        var held = RootJoint(float.MinValue);
+        var before = RootJoint((float)a);
+        var after = RootJoint((float)b);
+
+        // Entity move = held^-1 * after * before^-1 * held, as matrices that apply their left side first.
+        return RigidMove.Then(RigidMove.Then(RigidMove.Then(RigidMove.Inverse(held), after), RigidMove.Inverse(before)), held);
+    }
+
+    private RigidMove RootJoint(float time)
+    {
+        var position = Vector3.Zero;
+        var rotation = Quaternion.Identity;
+        Span<float> sample = stackalloc float[4];
+        if (RootPosition is { } p)
+        {
+            p.Sample(time, sample);
+            position = new Vector3(sample[0], sample[1], sample[2]);
+        }
+
+        if (RootRotation is { } r)
+        {
+            r.Sample(time, sample);
+            rotation = Quaternion.Normalize(new Quaternion(sample[0], sample[1], sample[2], sample[3]));
+        }
+
+        return new RigidMove(position, rotation);
+    }
+
+    /// <summary>A rotation followed by a translation, composed like row-vector matrices: <see cref="Then"/> applies its first argument first.</summary>
+    private readonly struct RigidMove(Vector3 position, Quaternion rotation)
+    {
+        public static RigidMove Identity => new(Vector3.Zero, Quaternion.Identity);
+
+        public Vector3 Position { get; } = position;
+
+        public Quaternion Rotation { get; } = rotation;
+
+        public static RigidMove Then(RigidMove first, RigidMove second) =>
+            new(Vector3.Transform(first.Position, second.Rotation) + second.Position, Quaternion.Normalize(Quaternion.Concatenate(first.Rotation, second.Rotation)));
+
+        public static RigidMove Inverse(RigidMove move)
+        {
+            var back = Quaternion.Inverse(move.Rotation);
+            return new RigidMove(-Vector3.Transform(move.Position, back), back);
+        }
+    }
 
     /// <summary>Where in the clip <paramref name="time"/> seconds of playback land: wrapped into [0, duration) when the clip loops, held at the duration when it does not, 0 for a negative or not-a-number time or a clip without duration.</summary>
     public double Wrap(double time)

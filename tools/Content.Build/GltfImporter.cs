@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using DotNetGE.Assets;
 using DotNetGE.Graphics;
@@ -311,6 +312,23 @@ public sealed class ModelImporter : IAssetImporter
     }
 }
 
+/// <summary>What the importer does with the motion of a skeleton's root joint.</summary>
+public enum RootMotionMode
+{
+    /// <summary>The root joint's tracks stay in the clip, so the root joint moves the model's skin and the Entity stays where it is.</summary>
+    Keep,
+
+    /// <summary>The root joint's translation and rotation tracks are taken out of the pose and baked as the clip's root motion, which the Animator hands to the Entity (see <c>AnimationClip.RootDelta</c>); the pose holds the root joint where the clip starts.</summary>
+    Extract,
+}
+
+/// <summary>Choices a model's import can be given through <see cref="GltfSources.Expand(string, byte[], ISourceFiles, GltfImportSettings)"/>.</summary>
+public sealed class GltfImportSettings
+{
+    /// <summary>What happens to the motion of the first joint of the model's first skin in each clip. The default keeps it in the pose.</summary>
+    public RootMotionMode RootMotion { get; set; }
+}
+
 /// <summary>Turns a glTF or glb file into the Assets it bakes to: the model, its meshes, its materials and the textures the materials use.</summary>
 public static class GltfSources
 {
@@ -322,8 +340,17 @@ public static class GltfSources
     /// <see cref="TextureImporter"/> given <see cref="TextureSettings"/>. The sources end with a digest of the files the model's buffers live in, so changing one changes the build.
     /// </summary>
     /// <exception cref="GltfException">The model is malformed, needs something the importer does not support, or refers to a file that is missing.</exception>
-    public static IReadOnlyList<ContentSource> Expand(string modelPath, byte[] modelBytes, ISourceFiles files)
+    public static IReadOnlyList<ContentSource> Expand(string modelPath, byte[] modelBytes, ISourceFiles files) => Expand(modelPath, modelBytes, files, new GltfImportSettings());
+
+    /// <summary>The sources of a model (see <see cref="Expand(string, byte[], ISourceFiles)"/>) imported with <paramref name="settings"/>. Settings that are not the defaults are part of the clips' sources, so changing one rebuilds them.</summary>
+    /// <exception cref="GltfException">The model is malformed, needs something the importer does not support, or refers to a file that is missing.</exception>
+    public static IReadOnlyList<ContentSource> Expand(string modelPath, byte[] modelBytes, ISourceFiles files, GltfImportSettings settings)
     {
+        if (settings is null)
+        {
+            throw new ArgumentNullException(nameof(settings));
+        }
+
         if (modelPath is null)
         {
             throw new ArgumentNullException(nameof(modelPath));
@@ -342,6 +369,9 @@ public static class GltfSources
         var path = AssetIdentity.Normalize(modelPath);
         var document = GltfDocument.Parse(path, modelBytes, files);
         var wrapped = Wrap(modelBytes, document.ExternalDigest());
+
+        // Clips are the only sources the settings change, and a default setting adds nothing, so a model imported with the defaults bakes the bytes it always did.
+        var clipSource = settings.RootMotion == RootMotionMode.Keep ? wrapped : Wrap(modelBytes, document.ExternalDigest() + "\nrootMotion=extract");
         var usages = ImageUsages(document);
 
         var meshRefs = new List<string>();
@@ -429,7 +459,7 @@ public static class GltfSources
         {
             var fragment = GltfRigReader.ClipFragment(document, a);
             references.Add(Reference(path, fragment));
-            rigSources.Add(new ContentSource(path, wrapped, "animation-clip", fragment: fragment));
+            rigSources.Add(new ContentSource(path, clipSource, "animation-clip", fragment: fragment));
         }
 
         var result = new List<ContentSource> { new ContentSource(path, wrapped, "model", dataDependencies: meshRefs, referenceDependencies: references) };
@@ -520,6 +550,29 @@ public static class GltfSources
         Array.Copy(model, 0, result, 4, model.Length);
         Array.Copy(tail, 0, result, 4 + model.Length, tail.Length);
         return result;
+    }
+
+    /// <summary>The import settings framed into a source by <see cref="Expand(string, byte[], ISourceFiles, GltfImportSettings)"/>: the lines after the digest.</summary>
+    internal static GltfImportSettings SettingsOf(ImportContext context)
+    {
+        var source = context.Source;
+        var length = source.Length >= 4 ? BitConverter.ToUInt32(source, 0) : 0;
+        var settings = new GltfImportSettings();
+        if (source.Length < 4 || length > source.Length - 4)
+        {
+            return settings;
+        }
+
+        var tail = Encoding.ASCII.GetString(source, 4 + (int)length, source.Length - 4 - (int)length);
+        foreach (var line in tail.Split('\n').Skip(1))
+        {
+            if (line == "rootMotion=extract")
+            {
+                settings.RootMotion = RootMotionMode.Extract;
+            }
+        }
+
+        return settings;
     }
 
     internal static GltfDocument Open(ImportContext context, ISourceFiles? files)

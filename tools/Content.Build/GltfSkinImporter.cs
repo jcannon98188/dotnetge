@@ -71,7 +71,7 @@ public sealed class AnimationClipImporter : IAssetImporter
         }
 
         var document = GltfSources.Open(context, _files);
-        var clip = GltfRigReader.ReadClip(document, GltfRigReader.FindAnimation(document, context.Fragment));
+        var clip = GltfRigReader.ReadClip(document, GltfRigReader.FindAnimation(document, context.Fragment), GltfSources.SettingsOf(context).RootMotion == RootMotionMode.Extract);
         return GltfRigReader.WriteClip(clip);
     }
 }
@@ -159,6 +159,12 @@ internal sealed class ClipPlan
     }
 
     public List<ClipJoint> Joints { get; }
+
+    /// <summary>The translation of the root joint, taken out of its track, when root motion is extracted.</summary>
+    public ClipTrack? RootPosition { get; set; }
+
+    /// <summary>The rotation of the root joint, taken out of its track, when root motion is extracted.</summary>
+    public ClipTrack? RootRotation { get; set; }
 }
 
 internal sealed class ClipJoint
@@ -600,7 +606,7 @@ internal static class GltfRigReader
 
     // ---- clips ----
 
-    public static ClipPlan ReadClip(GltfDocument document, int animation)
+    public static ClipPlan ReadClip(GltfDocument document, int animation, bool extractRootMotion = false)
     {
         var name = document.Animations[animation];
         var channels = Js.Arr(document.AnimationList[animation], "channels");
@@ -680,7 +686,46 @@ internal static class GltfRigReader
             joints.Add(pair.Value);
         }
 
-        return new ClipPlan(joints);
+        var plan = new ClipPlan(joints);
+        if (extractRootMotion && document.Skins.Count > 0)
+        {
+            ExtractRootMotion(plan, NameHash(PlanSkeleton(document, 0).Names[0]));
+        }
+
+        return plan;
+    }
+
+    /// <summary>
+    /// Takes the translation and rotation tracks of the root joint out of the pose: the clip keeps the whole tracks as its root motion and the joint gets a track that stays at the first key, so the pose holds the
+    /// root where the clip starts (the duration of a clip is that of its longest track, root motion included, so it does not change). A scale track stays where it is.
+    /// </summary>
+    private static void ExtractRootMotion(ClipPlan plan, ulong root)
+    {
+        foreach (var joint in plan.Joints)
+        {
+            if (joint.Hash != root)
+            {
+                continue;
+            }
+
+            plan.RootPosition = joint.Position;
+            plan.RootRotation = joint.Rotation;
+            joint.Position = Held(joint.Position);
+            joint.Rotation = Held(joint.Rotation);
+        }
+    }
+
+    /// <summary>A track of one key: the first value of <paramref name="track"/> (the value of the first key, not its tangents, for a cubic spline), held for ever.</summary>
+    private static ClipTrack? Held(ClipTrack? track)
+    {
+        if (track is null)
+        {
+            return null;
+        }
+
+        var first = new float[track.Components];
+        Array.Copy(track.Values, track.Interpolation == 2 ? track.Components : 0, first, 0, track.Components);
+        return new ClipTrack(1, track.Components, new[] { track.Times[0] }, first);
     }
 
     /// <summary>The name of every node that is a joint of some skin.</summary>
@@ -1046,6 +1091,12 @@ internal static class GltfRigReader
                 }
 
                 writer.Write(0);
+                if (plan.RootPosition is not null || plan.RootRotation is not null)
+                {
+                    writer.Write((byte)1);
+                    WriteTrack(writer, plan.RootPosition);
+                    WriteTrack(writer, plan.RootRotation);
+                }
             }
 
             return stream.ToArray();

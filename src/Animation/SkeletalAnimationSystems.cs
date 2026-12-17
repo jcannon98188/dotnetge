@@ -121,6 +121,8 @@ public static class SkeletalAnimationSystems
                         }
 
                         var count = 0;
+                        var rootPosition = Vector3.Zero;
+                        var rootRotation = Quaternion.Identity;
                         for (var s = 0; s < Animator.SlotCount; s++)
                         {
                             ref var slot = ref animator.Slot(s);
@@ -132,7 +134,16 @@ public static class SkeletalAnimationSystems
                             if ((slot.Flags & AnimationSlotFlags.Playing) != 0)
                             {
                                 var speed = slot.Speed > 0 ? slot.Speed : 0;
+                                var before = slot.Time;
                                 slot.Time = clip.Wrap(slot.Time + deltaSeconds * speed);
+
+                                // Root motion comes from the slots that pose the whole skeleton and replace the pose; a masked or additive slot leaves the Entity where it is.
+                                if (clip.HasRootMotion && slot.Weight > 0 && slot.Mask == 0 && (slot.Flags & AnimationSlotFlags.Additive) == 0 && deltaSeconds * speed > 0)
+                                {
+                                    clip.RootDelta(before, deltaSeconds * speed, out var move, out var turn);
+                                    rootPosition += move * slot.Weight;
+                                    rootRotation = Quaternion.Normalize(Quaternion.Concatenate(Quaternion.Slerp(Quaternion.Identity, turn, Math.Min(slot.Weight, 1f)), rootRotation));
+                                }
                             }
 
                             if (slot.Weight > 0)
@@ -141,6 +152,8 @@ public static class SkeletalAnimationSystems
                             }
                         }
 
+                        animator.RootPosition = rootPosition;
+                        animator.RootRotation = rootRotation;
                         poses.Acquire(entities[i], skeleton).Evaluate(_layers.AsSpan(0, count));
                         Array.Clear(_layers);
                     }

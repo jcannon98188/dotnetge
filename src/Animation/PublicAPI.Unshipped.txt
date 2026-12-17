@@ -237,3 +237,11 @@
 [unstable] DotNetGE.Animation.Socket.Rotation -> System.Numerics.Quaternion
 [unstable] DotNetGE.Animation.Socket.Socket() -> void
 [unstable] DotNetGE.Animation.IkSolvers.MaxCcdSweeps = 128 -> int
+[unstable] DotNetGE.Animation.AnimationClip.AnimationClip(System.Collections.Generic.IEnumerable<DotNetGE.Animation.JointTrack>, System.Collections.Generic.IEnumerable<DotNetGE.Animation.MorphTrack>?, bool, DotNetGE.Sampling.KeyframeTrack?, DotNetGE.Sampling.KeyframeTrack?) -> void
+[unstable] DotNetGE.Animation.AnimationClip.HasRootMotion.get -> bool
+[unstable] DotNetGE.Animation.AnimationClip.RootDelta(double, double, out System.Numerics.Vector3, out System.Numerics.Quaternion) -> void
+[unstable] DotNetGE.Animation.AnimationClip.RootPosition.get -> DotNetGE.Sampling.KeyframeTrack?
+[unstable] DotNetGE.Animation.AnimationClip.RootRotation.get -> DotNetGE.Sampling.KeyframeTrack?
+[unstable] DotNetGE.Animation.Animator.ApplyRootMotion(ref DotNetGE.Transforms.LocalTransform) -> void
+[unstable] DotNetGE.Animation.Animator.RootPosition -> System.Numerics.Vector3
+[unstable] DotNetGE.Animation.Animator.RootRotation -> System.Numerics.Quaternion

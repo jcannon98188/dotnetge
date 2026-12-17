@@ -71,7 +71,7 @@ internal static class RigModels
     public static float[] Translate(float x, float y, float z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
 
     /// <summary>The walker as a <c>.gltf</c> (or a <c>.glb</c>), optionally standing in an Armature node (not a joint) that moves and scales it, with joint indices stored as bytes or as 16-bit integers, and with or without normals on its one primitive.</summary>
-    public static byte[] Walker(bool byteJoints = false, bool noNormals = false, bool glb = false, bool animations = true, bool armature = false, RigFault fault = RigFault.None, GltfBuilder? into = null)
+    public static byte[] Walker(bool byteJoints = false, bool noNormals = false, bool glb = false, bool animations = true, bool armature = false, RigFault fault = RigFault.None, GltfBuilder? into = null, bool drive = false)
     {
         var b = into ?? new GltfBuilder();
         var position = b.Floats([0, 0, 0, 1, 0, 0, 1, 3, 0, 0, 3, 0], "VEC3");
@@ -138,6 +138,16 @@ internal static class RigModels
                 "Bob",
                 new GltfChannel(SpineNode, "translation", "CUBICSPLINE", [0f, 1f], [0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0]),
                 new GltfChannel(BodyNode, "translation", "LINEAR", [0f, 1f], [0, 0, 0, 1, 0, 0]));
+        }
+
+        if (drive)
+        {
+            // The hip drives two metres along x and two along z while it turns a quarter turn about y; the spine bends meanwhile, which is not root motion.
+            b.Animation(
+                "Drive",
+                new GltfChannel(HipNode, "translation", "LINEAR", [0f, 1f, 2f], [0, 1, 0, 2, 1, 0, 2, 1, 2]),
+                new GltfChannel(HipNode, "rotation", "LINEAR", [0f, 2f], [0, 0, 0, 1, 0, 0.70710678f, 0, 0.70710678f]),
+                new GltfChannel(SpineNode, "rotation", "LINEAR", [0f, 2f], [0, 0, 0, 1, 0.70710678f, 0, 0, 0.70710678f]));
         }
 
         return glb ? b.ToGlb() : b.ToGltf();
