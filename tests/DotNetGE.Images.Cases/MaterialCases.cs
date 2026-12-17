@@ -5,7 +5,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Images.Cases;
 
 /// <summary>
-/// How a glTF material's textures are read, drawn through the RHI on the Vulkan Backend and read back (ADR 0023, ADR 0035): the picture against a golden the Vulkan reference Backend made, and the sampler's wrap
+/// How a glTF material's textures are read, drawn through the RHI on the Vulkan Backend and read back (ADR 0023, ADR 0036): the picture against a golden the Vulkan reference Backend made, and the sampler's wrap
 /// modes and the occlusion texture against texels worked out here, in double precision, from the glTF specification's definitions (see <see cref="MaterialScene"/>), which no golden can drift away from.
 /// </summary>
 public static class MaterialCases

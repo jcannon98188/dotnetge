@@ -7,7 +7,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Images.Cases;
 
 /// <summary>
-/// A skinned and animated glTF model, imported by the Content Build and drawn by the 3D Renderer through the RHI on the Vulkan Backend (ADR 0028, ADR 0035, ADR 0023): the posed picture against a golden the Vulkan reference
+/// A skinned and animated glTF model, imported by the Content Build and drawn by the 3D Renderer through the RHI on the Vulkan Backend (ADR 0028, ADR 0036, ADR 0023): the posed picture against a golden the Vulkan reference
 /// Backend made, and against texels worked out here from the model's numbers alone: where the clip puts the joints (<see cref="SkinnedGltfScene.Palette"/>) and so where every vertex of each of the three instances is
 /// (<see cref="SkinnedScene.Deformed"/>), which no golden can drift away from.
 /// </summary>

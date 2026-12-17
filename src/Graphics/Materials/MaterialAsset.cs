@@ -32,7 +32,7 @@ public readonly record struct TextureWrap(AddressMode U, AddressMode V)
 /// <summary>
 /// A material as an Asset (ADR 0023): the metallic-roughness PBR surface of glTF 2.0. The colour factors are linear; each texture, when there is one, is multiplied by its factor (the normal map
 /// is scaled by <see cref="NormalScale"/>, and the occlusion texture's red channel darkens the ambient light by <see cref="OcclusionStrength"/>). Each texture is read with the wrap modes of the
-/// glTF sampler it was named with, so the sampler belongs to the material and not to the texture (ADR 0035). The textures stay loaded as long as the material is.
+/// glTF sampler it was named with, so the sampler belongs to the material and not to the texture (ADR 0036). The textures stay loaded as long as the material is.
 /// </summary>
 [UnstableApi]
 public sealed class MaterialAsset

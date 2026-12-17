@@ -7,7 +7,7 @@ namespace DotNetGE.Graphics;
 
 /// <summary>
 /// A texture as an Asset (ADR 0023): a baked image uploaded to the Device with its whole mip chain, in the colour space its material uses it in, and a default sampler
-/// (repeating, linearly filtered); a material that names other wrap modes reads it with its own sampler (ADR 0035). It lives as long as it is loaded; the materials that use it keep it loaded.
+/// (repeating, linearly filtered); a material that names other wrap modes reads it with its own sampler (ADR 0036). It lives as long as it is loaded; the materials that use it keep it loaded.
 /// </summary>
 [UnstableApi]
 public sealed class TextureAsset

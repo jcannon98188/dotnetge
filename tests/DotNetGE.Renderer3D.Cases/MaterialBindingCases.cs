@@ -13,7 +13,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Renderer3D.Cases;
 
 /// <summary>
-/// How the 3D Renderer binds a material's textures (ADR 0023, ADR 0035), read from the Command Stream on the null Backend: the occlusion texture beside the other four, and one sampler for each texture made with
+/// How the 3D Renderer binds a material's textures (ADR 0023, ADR 0036), read from the Command Stream on the null Backend: the occlusion texture beside the other four, and one sampler for each texture made with
 /// the wrap modes its material names. Whether the shader then reads them right is the image Cases' business.
 /// </summary>
 public static class MaterialBindingCases

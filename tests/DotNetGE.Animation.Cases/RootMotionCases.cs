@@ -11,7 +11,7 @@ using DotNetGE.Transforms;
 namespace DotNetGE.Animation.Cases;
 
 /// <summary>
-/// Root motion (ADR 0028, ADR 0035): the importer can take the translation and rotation of a skeleton's root joint out of the pose and bake them as the clip's root motion; the pose then holds the root where the clip
+/// Root motion (ADR 0028, ADR 0036): the importer can take the translation and rotation of a skeleton's root joint out of the pose and bake them as the clip's root motion; the pose then holds the root where the clip
 /// starts, the Animator hands the move of each Frame to the Entity, and an Entity that applies it looks as the clip looked before the motion was taken out. The Oracle is matrix algebra written out here, not the
 /// quaternion algebra the clip uses: the Entity's matrix after a Frame is the move times its matrix before, and the whole skin it draws is the skin of the original pose carried by the Entity's matrix.
 /// </summary>

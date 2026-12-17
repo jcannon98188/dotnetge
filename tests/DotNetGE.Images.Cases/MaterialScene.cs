@@ -12,7 +12,7 @@ using DotNetGE.Transforms;
 namespace DotNetGE.Images.Cases;
 
 /// <summary>
-/// What a glTF material says about how its textures are read, drawn (ADR 0023, ADR 0035): a model of seven one-metre quads facing the camera, each with a material of its own, imported and baked by the
+/// What a glTF material says about how its textures are read, drawn (ADR 0023, ADR 0036): a model of seven one-metre quads facing the camera, each with a material of its own, imported and baked by the
 /// Content Build, loaded onto the Device and drawn by the <see cref="MeshRenderer"/> with the PBR shader compiled by our Shader Compiler, in a 240 by 120 sRGB target.
 /// </summary>
 /// <remarks>

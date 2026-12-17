@@ -6,7 +6,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Graphics.Cases;
 
 /// <summary>
-/// What a loaded material says about how its textures are read (ADR 0023, ADR 0035): the occlusion texture and its strength, and the wrap modes of the glTF sampler each texture was named with, as the Device's
+/// What a loaded material says about how its textures are read (ADR 0023, ADR 0036): the occlusion texture and its strength, and the wrap modes of the glTF sampler each texture was named with, as the Device's
 /// address modes. The model is baked by the Content Build and loaded through the Asset Service, as a Game does.
 /// </summary>
 public static class MaterialTextureCases

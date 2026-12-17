@@ -340,7 +340,7 @@ public static class GltfSources
     /// <summary>
     /// The sources of a model: a <c>model</c> Asset at <paramref name="modelPath"/> that refers to everything below, a <c>mesh</c> (<c>path#meshes/Name</c>) for each mesh depending on its materials, a
     /// <c>material</c> (<c>path#materials/Name</c>) for each material depending on its textures, and a <c>texture</c> (<c>path#images/N-usage</c>) for each image a material uses, baked as a colour,
-    /// normal or linear-data texture by what the material uses it for, a <c>skeleton</c> (<c>path#skeletons/Name</c>) for each skin, a <c>clip</c> (<c>path#clips/Name</c>) for each animation, and a <c>skin</c> (<c>path#skins/MeshName</c>) for each mesh a node places with a skin (ADR 0035). A mesh or material with no name, a name another has or a name that is not a valid path segment is named by its index.
+    /// normal or linear-data texture by what the material uses it for, a <c>skeleton</c> (<c>path#skeletons/Name</c>) for each skin, a <c>clip</c> (<c>path#clips/Name</c>) for each animation, and a <c>skin</c> (<c>path#skins/MeshName</c>) for each mesh a node places with a skin (ADR 0036). A mesh or material with no name, a name another has or a name that is not a valid path segment is named by its index.
     /// Add them all to <see cref="BakeRequest.Sources"/> with a <see cref="ModelImporter"/>, a <see cref="MeshImporter"/>, a <see cref="MaterialImporter"/> and a
     /// <see cref="TextureImporter"/> given <see cref="TextureSettings"/>. The sources end with a digest of the files the model's buffers live in, so changing one changes the build.
     /// </summary>

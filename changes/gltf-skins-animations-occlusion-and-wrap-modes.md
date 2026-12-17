@@ -2,7 +2,7 @@
 kind: spi
 packages: DotNetGE.Animation, DotNetGE.Graphics, DotNetGE.Renderer3D
 ---
-Imports glTF skins and animations and applies occlusion textures and sampler wrap modes (ADR 0035). All of it is `[unstable]`.
+Imports glTF skins and animations and applies occlusion textures and sampler wrap modes (ADR 0036). All of it is `[unstable]`.
 
 The Content Build's glTF importer now bakes a skeleton for each glTF skin (`model.glb#skeletons/Name`), an animation clip for each animation (`#clips/Name`) and a skin for each mesh placed with one (`#skins/MeshName`), through `SkeletonImporter`, `AnimationClipImporter` and `SkinImporter`, into the formats `DotNetGE.Animation` and `DotNetGE.Graphics` already load. `GltfImportSettings.RootMotion` chooses whether a clip keeps its root joint's motion in the pose (`Keep`, the default, and the clip has the bytes it had) or bakes it as root motion (`Extract`): `AnimationClip` gets `HasRootMotion` and `RootDelta`, the pose holds the root where the clip starts, and the `Animator` exposes each Frame's move as `RootPosition` and `RootRotation` for the game to apply with `ApplyRootMotion`. Nothing moves an Entity automatically.
 

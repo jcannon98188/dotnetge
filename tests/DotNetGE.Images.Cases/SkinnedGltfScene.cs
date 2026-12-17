@@ -13,7 +13,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Images.Cases;
 
 /// <summary>
-/// A skinned and animated glTF model, imported, baked, loaded and posed the way a Game does it, and drawn by the 3D Renderer (ADR 0028, ADR 0035, ADR 0023): the Content Build's glTF importers bake the ribbon's mesh, its
+/// A skinned and animated glTF model, imported, baked, loaded and posed the way a Game does it, and drawn by the 3D Renderer (ADR 0028, ADR 0036, ADR 0023): the Content Build's glTF importers bake the ribbon's mesh, its
 /// two-joint skeleton, its skin and its one clip, the runtime loaders load them, a <see cref="SkeletonPose"/> evaluates the clip at three times, and the renderer draws three instances of the one mesh, each in the Skin Palette of
 /// its own time. The picture is 160 by 120 sRGB, ambient light alone, the ribbon of <see cref="SkinnedScene"/> seen from the front.
 /// </summary>

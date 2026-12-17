@@ -888,7 +888,7 @@ public sealed class MeshRenderer : IDisposable
         return group;
     }
 
-    // One sampler for each pair of wrap modes a material has asked for, made the first time one does: a material names its wrap modes, and a texture is read with them (ADR 0035).
+    // One sampler for each pair of wrap modes a material has asked for, made the first time one does: a material names its wrap modes, and a texture is read with them (ADR 0036).
     private SamplerHandle SamplerFor(TextureWrap wrap)
     {
         if (!_samplers.TryGetValue(wrap, out var sampler))

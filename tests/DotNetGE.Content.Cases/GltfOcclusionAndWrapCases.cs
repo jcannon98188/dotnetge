@@ -8,7 +8,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Content.Cases;
 
 /// <summary>
-/// The parts of a glTF material that decide how a texture is read (ADR 0023, ADR 0035): the occlusion texture and its strength, and the wrap mode of the sampler each texture names. Each is baked into the
+/// The parts of a glTF material that decide how a texture is read (ADR 0023, ADR 0036): the occlusion texture and its strength, and the wrap mode of the sampler each texture names. Each is baked into the
 /// material, per texture slot, because a glTF texture is an image and a sampler, and two materials may read one image with different samplers.
 /// </summary>
 public static class GltfOcclusionAndWrapCases

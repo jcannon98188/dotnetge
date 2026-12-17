@@ -281,7 +281,7 @@ public static class SkinnedMeshCases
     }
 
     /// <summary>
-    /// Skinned meshes are not batched (ADR 0035): the renderer makes one draw call for each instance of a mesh, plain or skinned, never one instanced draw for several (the batcher only orders draws to save state changes),
+    /// Skinned meshes are not batched (ADR 0036): the renderer makes one draw call for each instance of a mesh, plain or skinned, never one instanced draw for several (the batcher only orders draws to save state changes),
     /// and a skinned instance carries a palette of its own, so two instances of one mesh and one skin in two poses are two draws whose objects point at two palette blocks, each with its own joint matrices, over the one
     /// skin bind group that holds their shared per-vertex data.
     /// </summary>
