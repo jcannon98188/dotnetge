@@ -196,7 +196,7 @@ internal sealed class GltfDocument
     /// <summary>The sub-asset name of each skin (<c>skeletons/Name</c>).</summary>
     public IReadOnlyList<string> Skins { get; }
 
-    /// <summary>The sub-asset name of each animation (<c>animations/Name</c>).</summary>
+    /// <summary>The sub-asset name of each animation (<c>clips/Name</c>).</summary>
     public IReadOnlyList<string> Animations { get; }
 
     public List<object?> NodeList => Js.Arr(_root, "nodes");

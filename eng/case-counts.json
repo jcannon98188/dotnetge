@@ -17,7 +17,7 @@
       "name": "Content",
       "host": "tests/DotNetGE.Content.Cases.Host",
       "wasmHost": "tests/DotNetGE.Content.Cases.Host.Wasm",
-      "expectedCount": 126
+      "expectedCount": 131
     },
     {
       "name": "Platform.Headless",
@@ -54,9 +54,9 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 93,
+      "expectedCount": 103,
       "hardware": true,
-      "requiredExecuted": { "windows": 29, "linux": 67, "hardware": 93 }
+      "requiredExecuted": { "windows": 32, "linux": 75, "hardware": 103 }
     },
     {
       "name": "Rhi.WebGpu",
@@ -107,7 +107,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 78
+      "expectedCount": 81
     },
     {
       "name": "Renderer2D",
@@ -125,7 +125,7 @@
       "name": "Renderer3D",
       "host": "tests/DotNetGE.Renderer3D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
-      "expectedCount": 56
+      "expectedCount": 60
     },
     {
       "name": "GuiLayout",

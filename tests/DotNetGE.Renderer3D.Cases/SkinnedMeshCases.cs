@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -278,6 +278,45 @@ public static class SkinnedMeshCases
         Assert.Equal(3, frame.Of(Opcode.SetBindGroup).Count(c => c.U32("index") == 0), "the frame constants are bound after every pipeline change, since a pipeline with another layout may drop them");
         Assert.Equal(3, frame.Of(Opcode.SetBindGroup).Count(c => c.U32("index") == 1), "and so is the material");
         Assert.SequenceEqual(new uint[] { 0, 1, 2 }, frame.Of(Opcode.DrawIndexed).Select(d => d.U32("firstInstance")));
+    }
+
+    /// <summary>
+    /// Skinned meshes are not batched (ADR 0035): the renderer makes one draw call for each instance of a mesh, plain or skinned, never one instanced draw for several (the batcher only orders draws to save state changes),
+    /// and a skinned instance carries a palette of its own, so two instances of one mesh and one skin in two poses are two draws whose objects point at two palette blocks, each with its own joint matrices, over the one
+    /// skin bind group that holds their shared per-vertex data.
+    /// </summary>
+    [Case]
+    public static void Two_instances_of_one_skinned_mesh_are_two_draws_with_a_palette_block_each_over_one_skin_group()
+    {
+        var stage = Stage.Create(Fixtures.SkinnedScene(), skinned: true);
+        var first = Fixtures.Palette();
+        var second = new[] { first[2], first[0], first[1] };
+        var meshes = new[]
+        {
+            Skinned(stage.Models, "Copper", 1, FarZ, first),
+            Skinned(stage.Models, "Copper", 2, FarZ - 1, second),
+        };
+
+        var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes);
+
+        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 2, ShadowDraws: 0), stats);
+        var draws = frame.Of(Opcode.DrawIndexed).ToArray();
+        Assert.Equal(2, draws.Length, "one draw call for each instance");
+        Assert.True(draws.All(d => d.U32("instanceCount") == 1), "none of them is instanced");
+        Assert.SequenceEqual(new uint[] { 0, 1 }, draws.Select(d => d.U32("firstInstance")).OrderBy(i => i).ToArray(), "each names its own object");
+        Assert.Equal(1, frame.Of(Opcode.SetBindGroup).Count(c => c.U32("index") == 2), "the two instances share the skin's per-vertex group, bound once");
+
+        // Both palettes are in the frame's palette storage, one block of a header, two weight vec4 and three matrices each, and each object names the block that holds its own.
+        var blockSize = (3 + (4 * first.Length)) * Vec4;
+        var blocks = Writes(frame, 2 * blockSize).Single();
+        float[] Matrices(int block) => blocks[((block * blockSize / sizeof(float)) + 12)..((block + 1) * blockSize / sizeof(float))];
+        float[] Flat(Matrix4x4[] palette) => palette.SelectMany(m => new[] { m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43, m.M44 }).ToArray();
+        Assert.SequenceEqual(Flat(first), Matrices(0), "the first instance's palette");
+        Assert.SequenceEqual(Flat(second), Matrices(1), "the second instance's palette");
+        var objects = Writes(frame, 2 * ObjectSize).Single();
+        var firstBlock = objects[33];
+        var secondBlock = objects[(ObjectSize / sizeof(float)) + 33];
+        Assert.True(firstBlock != secondBlock && firstBlock > 0 && secondBlock > 0, $"the objects name two different palette blocks: {firstBlock} and {secondBlock}");
     }
 
     [Case]

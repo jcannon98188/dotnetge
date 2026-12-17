@@ -323,7 +323,7 @@ public enum RootMotionMode
     /// <summary>The root joint's tracks stay in the clip, so the root joint moves the model's skin and the Entity stays where it is.</summary>
     Keep,
 
-    /// <summary>The root joint's translation and rotation tracks are taken out of the pose and baked as the clip's root motion, which the Animator hands to the Entity (see <c>AnimationClip.RootDelta</c>); the pose holds the root joint where the clip starts.</summary>
+    /// <summary>The root joint's translation and rotation tracks are taken out of the pose and baked as the clip's root motion, which the Animator exposes each Frame for the game to apply to the Entity (see <c>AnimationClip.RootDelta</c>); the pose holds the root joint where the clip starts.</summary>
     Extract,
 }
 
@@ -334,13 +334,13 @@ public sealed class GltfImportSettings
     public RootMotionMode RootMotion { get; set; }
 }
 
-/// <summary>Turns a glTF or glb file into the Assets it bakes to: the model, its meshes, its materials and the textures the materials use.</summary>
+/// <summary>Turns a glTF or glb file into the Assets it bakes to: the model, its meshes, its materials, the textures the materials use, and the skeletons, skins and animation clips it holds.</summary>
 public static class GltfSources
 {
     /// <summary>
     /// The sources of a model: a <c>model</c> Asset at <paramref name="modelPath"/> that refers to everything below, a <c>mesh</c> (<c>path#meshes/Name</c>) for each mesh depending on its materials, a
     /// <c>material</c> (<c>path#materials/Name</c>) for each material depending on its textures, and a <c>texture</c> (<c>path#images/N-usage</c>) for each image a material uses, baked as a colour,
-    /// normal or linear-data texture by what the material uses it for. A mesh or material with no name, a name another has or a name that is not a valid path segment is named by its index.
+    /// normal or linear-data texture by what the material uses it for, a <c>skeleton</c> (<c>path#skeletons/Name</c>) for each skin, a <c>clip</c> (<c>path#clips/Name</c>) for each animation, and a <c>skin</c> (<c>path#skins/MeshName</c>) for each mesh a node places with a skin (ADR 0035). A mesh or material with no name, a name another has or a name that is not a valid path segment is named by its index.
     /// Add them all to <see cref="BakeRequest.Sources"/> with a <see cref="ModelImporter"/>, a <see cref="MeshImporter"/>, a <see cref="MaterialImporter"/> and a
     /// <see cref="TextureImporter"/> given <see cref="TextureSettings"/>. The sources end with a digest of the files the model's buffers live in, so changing one changes the build.
     /// </summary>
