@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: "RHI render state: cull mode, depth bias, depth write"
-status: open
+status: claimed
+claimed_by: implementer-03
 tags: [ready-for-agent, gap]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17T22:39:43Z
 ---
 
 ## Question

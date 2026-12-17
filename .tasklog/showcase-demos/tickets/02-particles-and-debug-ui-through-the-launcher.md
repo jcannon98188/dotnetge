@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: Particles and Debug UI through the Launcher
-status: open
+status: claimed
+claimed_by: implementer-02
 tags: [ready-for-agent, gap]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17T22:39:42Z
 ---
 
 ## Question

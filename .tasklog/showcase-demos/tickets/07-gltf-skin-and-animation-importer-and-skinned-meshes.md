@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: glTF skin and animation importer and skinned meshes
-status: open
+status: claimed
+claimed_by: implementer-07
 tags: [ready-for-agent, gap]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17T22:39:43Z
 ---
 
 ## Question

@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: Performance baseline and frame-time harness
-status: open
+status: claimed
+claimed_by: implementer-01
 tags: [ready-for-agent, perf]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17T22:39:42Z
 ---
 
 ## Question
