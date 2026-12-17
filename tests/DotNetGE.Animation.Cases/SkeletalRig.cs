@@ -182,6 +182,12 @@ internal sealed class SkeletalRig : IDisposable
         Game.Frame(new FrameRequest(TimeSpan.FromTicks(_ticks), new SurfaceDescription(640, 360)), InputBatch.Empty);
     }
 
+    /// <summary>Replaces the World with the one <paramref name="snapshot"/> holds (only before the first Frame, as <see cref="Hosting.Game.RestoreWorld"/> says): the rig then runs on from that World with time starting over.</summary>
+    public void Restore(Snapshot snapshot) =>
+        Game.RestoreWorld(
+            snapshot,
+            [LocalTransform.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor, .. DotNetGE.Animation.GeneratedComponents.All]);
+
     public SkeletonPose PoseOf(Entity entity)
     {
         if (!Poses.Of(World).TryGet(entity, out var pose))
