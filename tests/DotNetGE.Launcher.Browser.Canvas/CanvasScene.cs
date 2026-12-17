@@ -4,6 +4,7 @@ using System.Numerics;
 using DotNetGE.Assets;
 using DotNetGE.Content.Build;
 using DotNetGE.Content.Cases;
+using DotNetGE.DebugUi;
 using DotNetGE.Ecs;
 using DotNetGE.EngineShaders;
 using DotNetGE.Graphics;
@@ -11,6 +12,7 @@ using DotNetGE.Graphics.Cases;
 using DotNetGE.Gui;
 using DotNetGE.Gui.Layout;
 using DotNetGE.Gui.Renderer;
+using DotNetGE.Particles;
 using DotNetGE.Platform.Headless;
 using DotNetGE.Renderer2D;
 using DotNetGE.Renderer3D;
@@ -19,17 +21,18 @@ using DotNetGE.Transforms;
 
 namespace DotNetGE.Launcher.Browser.Canvas;
 
-/// <summary>What one drawn Frame put in the backbuffer: the passes each Renderer made.</summary>
-internal readonly record struct CanvasDraw(int MeshPasses, int SpritePasses, int GuiQuads)
+/// <summary>What one drawn Frame put in the backbuffer: the passes each Renderer made, the instanced draws of the Particle Renderer and the windows the Debug UI drew.</summary>
+internal readonly record struct CanvasDraw(int MeshPasses, int SpritePasses, int GuiQuads, int ParticleDraws = 0, int DebugUiWindows = 0)
 {
     /// <summary>True when every Renderer drew something.</summary>
-    public bool All => MeshPasses > 0 && SpritePasses > 0 && GuiQuads > 0;
+    public bool All => MeshPasses > 0 && SpritePasses > 0 && GuiQuads > 0 && ParticleDraws > 0 && DebugUiWindows > 0;
 }
 
 /// <summary>
-/// The picture the browser Canvas Launcher draws (ADR 0010, ADR 0012): a lit 3D scene by the <see cref="MeshRenderer"/> (a ground, a box that turns and a flat plate), sprites over it by the
-/// <see cref="SpriteRenderer"/> (two images of a pixel-art atlas, one of them half transparent) and a small GUI over that by the <see cref="GuiRenderer"/> (three buttons and a progress bar). All
-/// three draw into the backbuffer the Graphics Service owns, which the WebGPU Backend presents to the page's canvas. The assets are written, baked and loaded here, so the Launcher needs no content
+/// The picture the browser Canvas Launcher draws (ADR 0010, ADR 0012, ADR 0014): a lit 3D scene by the <see cref="MeshRenderer"/> (a ground, a box that turns and a flat plate), sprites over it by the
+/// <see cref="SpriteRenderer"/> (two images of a pixel-art atlas, one of them half transparent), a burst of Particles over those by the <see cref="ParticleRenderer"/> (simulated by its compute kernel on the
+/// WebGPU Backend, then drawn) and a small GUI over that by the <see cref="GuiRenderer"/> (three buttons and a progress bar) with the Debug UI's window drawn by the same pass. All of them draw into the
+/// backbuffer the Graphics Service owns, which the WebGPU Backend presents to the page's canvas. The assets are written, baked and loaded here, so the Launcher needs no content
 /// folder. The motion is a function of the Frame number that stops at <see cref="AnimationFrames"/>, so the picture is the same from then on, which a golden can be compared to.
 /// </summary>
 internal sealed class CanvasScene : IDisposable
@@ -44,6 +47,9 @@ internal sealed class CanvasScene : IDisposable
     private readonly SpriteRenderer _sprites;
     private readonly MeshRenderer _meshes;
     private readonly GuiRenderer _gui;
+    private readonly ParticleRenderer _particles;
+    private readonly DebugUiService _debugUi = new() { Visible = true };
+    private readonly EmitterDefinition _burst = Burst();
     private readonly AssetService _spriteAssets;
     private readonly AssetService _modelAssets;
     private readonly GuiThemeSet _themes;
@@ -52,12 +58,26 @@ internal sealed class CanvasScene : IDisposable
     private readonly List<GuiDrawCommand> _commands = [];
     private readonly Dictionary<string, SpriteAsset> _spriteByName = [];
     private readonly Dictionary<string, MeshAsset> _meshByName = [];
+    private Emitter _emitter;
+    private int _emitterFirstBlock;
+    private readonly Func<int> _pipelinesNotReady;
+    private int _particleStep = -1;
 
-    private CanvasScene(SpriteRenderer sprites, MeshRenderer meshes, GuiRenderer gui, AssetService spriteAssets, AssetService modelAssets)
+    private CanvasScene(SpriteRenderer sprites, MeshRenderer meshes, GuiRenderer gui, ParticleRenderer particles, AssetService spriteAssets, AssetService modelAssets, Func<int> pipelinesNotReady)
     {
         _sprites = sprites;
         _meshes = meshes;
         _gui = gui;
+        _particles = particles;
+        _pipelinesNotReady = pipelinesNotReady;
+        if (!particles.Pool.TryAllocate(_burst.Blocks, out _emitterFirstBlock))
+        {
+            throw new InvalidOperationException("the Particle pool has no room for the burst");
+        }
+
+        _emitter = Emitter.Create(new EmitterHandle(1), BurstSeed);
+        _emitter.FirstBlock = _emitterFirstBlock;
+        _debugUi.AddPanel("canvas", "Canvas", DebugPanel, x: 8f, y: 240f, width: 180f);
         _spriteAssets = spriteAssets;
         _modelAssets = modelAssets;
         _themes = Themes();
@@ -80,7 +100,7 @@ internal sealed class CanvasScene : IDisposable
     }
 
     /// <summary>Bakes the assets, loads them onto the Device and makes the three Renderers for the backbuffer format of <paramref name="graphics"/>.</summary>
-    public static CanvasScene Create(Device device, GraphicsService graphics)
+    public static CanvasScene Create(Device device, GraphicsService graphics, Func<int> pipelinesNotReady)
     {
         var format = graphics.BackbufferFormat;
         var sprites = new SpriteRenderer(device, EngineShaderModules.Get(EngineShader.Sprite, device), EngineShaderModules.Get(EngineShader.LitSprite, device), format);
@@ -93,7 +113,43 @@ internal sealed class CanvasScene : IDisposable
             skinnedPbrShader: EngineShaderModules.Get(EngineShader.PbrSkinned, device),
             skinnedShadowShader: EngineShaderModules.Get(EngineShader.ShadowSkinned, device));
         var gui = new GuiRenderer(device, EngineShaderModules.Get(EngineShader.Gui, device), format, new GuiFonts());
-        return new CanvasScene(sprites, meshes, gui, LoadSprites(device), LoadModel(device));
+        var particles = new ParticleRenderer(
+            device,
+            EngineShaderModules.Get(EngineShader.ParticleKernel, device),
+            EngineShaderModules.Get(EngineShader.ParticleDraw, device),
+            format,
+            ParticleRenderer.DefaultPoolBlocks);
+        return new CanvasScene(sprites, meshes, gui, particles, LoadSprites(device), LoadModel(device), pipelinesNotReady);
+    }
+
+    /// <summary>The seed of the burst's random draws, so its Particles are the same on every run.</summary>
+    private const uint BurstSeed = 20260;
+
+    /// <summary>The Emitter's Definition: 48 yellow to orange Particles burst at once from a flat box above the scene, drift outwards under a little gravity and are alive for far longer than the motion lasts.</summary>
+    private static EmitterDefinition Burst() => new()
+    {
+        Name = "canvas burst",
+        Duration = 1,
+        Bursts = [new ParticleBurst(0, 48)],
+        MaxParticles = 48,
+        Lifetime = new ParticleRange(8, 9),
+        Speed = new ParticleRange(0.6f, 1.6f),
+        Size = new ParticleRange(0.5f, 0.7f),
+        StartColorA = new Vector4(1f, 0.85f, 0.2f, 1f),
+        StartColorB = new Vector4(1f, 0.35f, 0.1f, 0.85f),
+        Shape = EmitterShape.Box,
+        ShapeSize = new Vector3(1.2f, 0.1f, 0.4f),
+        Space = ParticleSpace.World,
+        Acceleration = new Vector3(0, -0.4f, 0),
+        Blend = ParticleBlend.Alpha,
+    };
+
+    private static void DebugPanel(DebugUiFrame frame)
+    {
+        // The overlay has no font here (the GUI draws no text in this Launcher), so the panel is its windows, a graph of a fixed series and two rows.
+        frame.Section("Canvas");
+        frame.Graph([4f, 8f, 6f, 12f, 9f, 5f, 14f, 7f, 10f, 11f], 16f);
+        frame.Label("Debug UI");
     }
 
     /// <summary>
@@ -142,20 +198,51 @@ internal sealed class CanvasScene : IDisposable
         GuiLayoutPass.Compute(_guiWorld, width / scale, height / scale);
         _commands.Clear();
         GuiDrawList.Build(_guiWorld, _themes, scale, _commands);
+        _debugUi.Append(_guiWorld, scale, _commands);
 
         var encoder = graphics.CreateCommandEncoder("canvas scene");
         var backbuffer = graphics.Backbuffer;
         var m = _meshes.Record(encoder, new MeshRenderTarget(backbuffer, width, height), [new MeshCameraInput(camera3D, new WorldTransform { Matrix = cameraWorld }, 1)], meshes, lights);
         var s = _sprites.Record(encoder, new SpriteRenderTarget(backbuffer, width, height), [new SpriteCameraInput(camera2D, identity, 2)], sprites);
+
+        // The burst steps once per drawn Frame up to the Frame the motion stops at (one step a Frame, because the renderer's per-Emitter table is written when the Frame's work is queued, so two steps in one
+        // Command Encoder would both see the last one's), so it is the same picture from then on. Its first step is of no time at all, which makes the Particles; the pool is not read, only simulated and drawn.
+        var particleCamera = new WorldTransform { Matrix = cameraWorld };
+        var target = Math.Min(frame, AnimationFrames);
+        if (_particleStep < target)
+        {
+            // The WebGPU Backend makes pipelines asynchronously and they are ready a Frame or more after the renderer was made (ADR 0008), and a step recorded before the kernel's pipeline is ready is
+            // refused by the encoder and never runs. The burst is spawned by its first step, so that step must not be lost: when the Device reports the pipeline not ready while this step is recorded,
+            // the step is taken back and tried again in the next Frame, which makes the picture the same whenever the pipelines became ready.
+            var before = _emitter;
+            var notReady = _pipelinesNotReady();
+            var step = _particleStep + 1;
+            var dt = step == 0 ? 0.0 : 1.0 / 60.0;
+            EmitterPlayback.Advance(_burst, ref _emitter, dt, step + 1);
+            var emitterFrame = new ParticleEmitterFrame(_burst, BurstSeed, _emitterFirstBlock, _emitter.SpawnStart, _emitter.SpawnCount, (float)dt, _emitter.Time, step == 0, Matrix4x4.CreateTranslation(0.4f, 2.4f, 0.6f));
+            _particles.Simulate(encoder, [emitterFrame]);
+            if (_pipelinesNotReady() == notReady)
+            {
+                _particleStep = step;
+            }
+            else
+            {
+                _emitter = before;
+            }
+        }
+
+        var p = _particles.Draw(encoder, new ParticleRenderTarget(backbuffer, width, height), [new ParticleCameraInput(camera3D, particleCamera, 1)]);
         var g = _gui.Record(encoder, new GuiRenderTarget(backbuffer, width, height), _commands.ToArray(), _guiWorld, _spriteAssets);
         encoder.Finish();
-        return new CanvasDraw(m.Passes, s.Passes, g.Quads);
+        var windows = _debugUi.WindowBounds("canvas").Width > 0 ? 1 : 0;
+        return new CanvasDraw(m.Passes, s.Passes, g.Quads, p.Draws, windows);
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
         _gui.Dispose();
+        _particles.Dispose();
         _meshes.Dispose();
         _sprites.Dispose();
         _guiWorld.Dispose();

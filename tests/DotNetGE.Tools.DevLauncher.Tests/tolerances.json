@@ -1,0 +1,12 @@
+{
+  "tolerances": {
+    "launcher-sprites-channel": {
+      "value": 2,
+      "reason": "The picture is four pixel-art sprites (flat colours, nearest-neighbour texels, edges on whole pixels) drawn by the launcher's 2D Renderer into a 128 by 64 RGBA8 backbuffer and read back, so the only differences between adapters are the rounding of the blend of a half-transparent sprite (one step of 8 bits) and of the linear-to-8-bit conversion. Two 8-bit steps of a channel are far below what a wrong colour, a lost blend or a mirrored sprite costs."
+    },
+    "launcher-sprites-pixel-fraction": {
+      "value": 0.002,
+      "reason": "Rasterizers may disagree about which pixels a quad's edge covers: the sprites' edges are on whole pixels at this camera, so none should, but 0.002 of the 8192 pixels (sixteen pixels) leaves room for a rounding at one corner of one quad. A moved, missing or mirrored sprite changes a few hundred pixels at least and fails the comparison."
+    }
+  }
+}

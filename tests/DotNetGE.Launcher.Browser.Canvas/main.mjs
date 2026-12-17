@@ -237,20 +237,20 @@ const until = async (what, read, accept, ms = 120000) => {
   throw new Error(`timed out waiting for ${what}; the last value was ${JSON.stringify(last)}${consoleErrors.length ? `; console errors: ${brief(consoleErrors)}` : ''}`);
 };
 
-/** What the Game says about itself in the window title, or null before its first Frame: `canvas:frame=N;bb=WxH;scale=S;draw=M/S/G;errors=E`. */
+/** What the Game says about itself in the window title, or null before its first Frame: `canvas:frame=N;bb=WxH;scale=S;draw=M/S/G/P/U;errors=E` (3D passes, 2D passes, GUI quads, Particle draws, Debug UI windows). */
 const readTitle = async () => {
   // Reading the pixel ratio makes the page bring its style and media queries up to date, which headless Chromium (no display to paint for) otherwise does only when something else asks; a page on a
   // screen does it every refresh. Without it a device pixel ratio change is not noticed until the next click or resize.
   const title = await evaluate('(devicePixelRatio, document.title)');
-  const match = /^canvas:frame=(\d+);bb=(\d+)x(\d+);scale=([\d.]+);draw=(\d+)\/(\d+)\/(\d+);errors=(\d+)$/.exec(title ?? '');
+  const match = /^canvas:frame=(\d+);bb=(\d+)x(\d+);scale=([\d.]+);draw=(\d+)\/(\d+)\/(\d+)\/(\d+)\/(\d+);errors=(\d+)$/.exec(title ?? '');
   if (!match) return null;
-  const [, frame, width, height, scale, mesh, sprites, gui, errors] = match;
-  return { frame: Number(frame), width: Number(width), height: Number(height), scale: Number(scale), mesh: Number(mesh), sprites: Number(sprites), gui: Number(gui), errors: Number(errors), title };
+  const [, frame, width, height, scale, mesh, sprites, gui, particles, debugUi, errors] = match;
+  return { frame: Number(frame), width: Number(width), height: Number(height), scale: Number(scale), mesh: Number(mesh), sprites: Number(sprites), gui: Number(gui), particles: Number(particles), debugUi: Number(debugUi), errors: Number(errors), title };
 };
 
 /** The title once the Game has drawn a Frame that satisfies `accept`, and the Frame number has moved on after that (so the Frame is the one in view). */
 const untilFrame = (what, accept, ms) => until(what, readTitle, (t) => t !== null && accept(t), ms);
-const drewEverything = (t) => t.mesh > 0 && t.sprites > 0 && t.gui > 0;
+const drewEverything = (t) => t.mesh > 0 && t.sprites > 0 && t.gui > 0 && t.particles > 0 && t.debugUi > 0;
 
 /**
  * Like untilFrame, but each poll also takes a screenshot. Headless Chromium has no display to paint for, so it brings a page's media queries up to date (which is how the Shim hears of a device
@@ -297,12 +297,12 @@ if (page) {
   });
 
   if (booted) {
-    await run('The_Game_draws_live_Frames_to_the_canvas_with_the_2D_3D_and_GUI_Renderers', async () => {
+    await run('The_Game_draws_live_Frames_to_the_canvas_with_the_2D_3D_Particle_GUI_and_Debug_UI_Renderers', async () => {
       const first = await untilFrame('the first drawn Frame', (t) => t.width > 0);
       const later = await untilFrame('sixty more Frames', (t) => t.frame >= first.frame + 60 && t.frame >= settledFrame + 30);
       if (later.width !== canvasWidth || later.height !== canvasHeight) throw new Error(`the backbuffer is ${later.width}x${later.height}, expected ${canvasWidth}x${canvasHeight}`);
       if (later.scale !== 1) throw new Error(`the display scale is ${later.scale}, expected 1`);
-      if (!drewEverything(later)) throw new Error(`a Renderer drew nothing: 3D passes ${later.mesh}, 2D passes ${later.sprites}, GUI quads ${later.gui}`);
+      if (!drewEverything(later)) throw new Error(`a Renderer drew nothing: 3D passes ${later.mesh}, 2D passes ${later.sprites}, GUI quads ${later.gui}, Particle draws ${later.particles}, Debug UI windows ${later.debugUi}`);
       if (later.errors !== 0) throw new Error(`the Backend heard ${later.errors} error(s) from the browser`);
     });
 
@@ -365,7 +365,7 @@ if (page) {
       const errorsBefore = consoleErrors.length;
       const lost = await (async () => {
         await showCanvas(false);
-        return untilFrame('the Game to see its surface lost', (t) => t.width === 0 && t.height === 0 && t.mesh === 0 && t.sprites === 0 && t.gui === 0);
+        return untilFrame('the Game to see its surface lost', (t) => t.width === 0 && t.height === 0 && t.mesh === 0 && t.sprites === 0 && t.gui === 0 && t.particles === 0 && t.debugUi === 0);
       })();
       // Frames keep running without a surface: the Game does not stop and does not draw.
       await untilFrame('Frames to keep running while the surface is lost', (t) => t.frame >= lost.frame + 10 && t.width === 0);
