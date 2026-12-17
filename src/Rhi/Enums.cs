@@ -280,3 +280,26 @@ public enum BlendMode : uint
     /// <summary>Additive: color = source * source alpha + destination. The destination alpha is kept.</summary>
     Additive = 3,
 }
+
+/// <summary>Which faces of a triangle a render pipeline discards before rasterising. Lines and points are never culled.</summary>
+public enum CullMode : uint
+{
+    /// <summary>Both faces are drawn.</summary>
+    None = 0,
+
+    /// <summary>Front faces are discarded.</summary>
+    Front = 1,
+
+    /// <summary>Back faces are discarded.</summary>
+    Back = 2,
+}
+
+/// <summary>The winding order that makes a triangle a front face, as seen with clip space's +X to the right and +Y up (the same on every Backend, as in WebGPU).</summary>
+public enum FrontFace : uint
+{
+    /// <summary>A triangle whose vertices run counterclockwise is a front face.</summary>
+    CounterClockwise = 0,
+
+    /// <summary>A triangle whose vertices run clockwise is a front face.</summary>
+    Clockwise = 1,
+}

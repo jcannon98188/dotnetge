@@ -85,6 +85,13 @@ internal static class D3D12Mapping
 
     public static Format Index(IndexFormat format) => format == IndexFormat.Uint16 ? Format.R16Uint : Format.R32Uint;
 
+    public static Bindings.D3D12.CullMode Cull(CullMode mode) => mode switch
+    {
+        CullMode.Front => Bindings.D3D12.CullMode.Front,
+        CullMode.Back => Bindings.D3D12.CullMode.Back,
+        _ => Bindings.D3D12.CullMode.None,
+    };
+
     public static D3dTopology Topology(PrimitiveTopology topology) => topology switch
     {
         PrimitiveTopology.TriangleList => D3dTopology.TriangleList,

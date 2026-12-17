@@ -161,6 +161,20 @@ DotNetGE.Rhi.ComputePipelineHandle.IsNull.get -> bool
 DotNetGE.Rhi.ComputePipelineHandle.ToString() -> string
 DotNetGE.Rhi.ComputePipelineHandle.Value.get -> ulong
 DotNetGE.Rhi.ComputePipelineHandle.Value.init -> void
+DotNetGE.Rhi.CullMode
+DotNetGE.Rhi.CullMode.Back = 2 -> DotNetGE.Rhi.CullMode
+DotNetGE.Rhi.CullMode.Front = 1 -> DotNetGE.Rhi.CullMode
+DotNetGE.Rhi.CullMode.None = 0 -> DotNetGE.Rhi.CullMode
+DotNetGE.Rhi.DepthBias
+DotNetGE.Rhi.DepthBias.Clamp.get -> float
+DotNetGE.Rhi.DepthBias.Clamp.init -> void
+DotNetGE.Rhi.DepthBias.Constant.get -> int
+DotNetGE.Rhi.DepthBias.Constant.init -> void
+DotNetGE.Rhi.DepthBias.DepthBias() -> void
+DotNetGE.Rhi.DepthBias.DepthBias(int, float, float) -> void
+DotNetGE.Rhi.DepthBias.IsZero.get -> bool
+DotNetGE.Rhi.DepthBias.SlopeScale.get -> float
+DotNetGE.Rhi.DepthBias.SlopeScale.init -> void
 DotNetGE.Rhi.Device
 DotNetGE.Rhi.Device.AcquireBackbuffer() -> DotNetGE.Rhi.TextureHandle
 DotNetGE.Rhi.Device.BackendName.get -> string
@@ -231,6 +245,9 @@ DotNetGE.Rhi.FeatureSet.Has(DotNetGE.Rhi.Feature) -> bool
 DotNetGE.Rhi.FilterMode
 DotNetGE.Rhi.FilterMode.Linear = 2 -> DotNetGE.Rhi.FilterMode
 DotNetGE.Rhi.FilterMode.Nearest = 1 -> DotNetGE.Rhi.FilterMode
+DotNetGE.Rhi.FrontFace
+DotNetGE.Rhi.FrontFace.Clockwise = 1 -> DotNetGE.Rhi.FrontFace
+DotNetGE.Rhi.FrontFace.CounterClockwise = 0 -> DotNetGE.Rhi.FrontFace
 DotNetGE.Rhi.GpuHandle
 DotNetGE.Rhi.GpuHandle.Generation(ulong) -> uint
 DotNetGE.Rhi.GpuHandle.Pack(uint, uint) -> ulong
@@ -439,10 +456,18 @@ DotNetGE.Rhi.RenderPipelineDescriptor.Blend.get -> DotNetGE.Rhi.BlendMode
 DotNetGE.Rhi.RenderPipelineDescriptor.Blend.init -> void
 DotNetGE.Rhi.RenderPipelineDescriptor.ColorFormats.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Rhi.TextureFormat>
 DotNetGE.Rhi.RenderPipelineDescriptor.ColorFormats.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.CullMode.get -> DotNetGE.Rhi.CullMode
+DotNetGE.Rhi.RenderPipelineDescriptor.CullMode.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.DepthBias.get -> DotNetGE.Rhi.DepthBias
+DotNetGE.Rhi.RenderPipelineDescriptor.DepthBias.init -> void
 DotNetGE.Rhi.RenderPipelineDescriptor.DepthFormat.get -> DotNetGE.Rhi.TextureFormat
 DotNetGE.Rhi.RenderPipelineDescriptor.DepthFormat.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.DepthWriteEnabled.get -> bool
+DotNetGE.Rhi.RenderPipelineDescriptor.DepthWriteEnabled.init -> void
 DotNetGE.Rhi.RenderPipelineDescriptor.Fragment.get -> DotNetGE.Rhi.ProgrammableStage?
 DotNetGE.Rhi.RenderPipelineDescriptor.Fragment.init -> void
+DotNetGE.Rhi.RenderPipelineDescriptor.FrontFace.get -> DotNetGE.Rhi.FrontFace
+DotNetGE.Rhi.RenderPipelineDescriptor.FrontFace.init -> void
 DotNetGE.Rhi.RenderPipelineDescriptor.Label.get -> string?
 DotNetGE.Rhi.RenderPipelineDescriptor.Label.init -> void
 DotNetGE.Rhi.RenderPipelineDescriptor.Layout.get -> DotNetGE.Rhi.PipelineLayoutHandle

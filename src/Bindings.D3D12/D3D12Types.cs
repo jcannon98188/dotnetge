@@ -300,6 +300,8 @@ public enum FillMode
 public enum CullMode
 {
     None = 1,
+    Front = 2,
+    Back = 3,
 }
 
 /// <summary>A blend factor (<c>D3D12_BLEND</c>).</summary>

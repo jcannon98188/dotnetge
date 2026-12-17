@@ -188,6 +188,8 @@ public sealed class NullBackend : IBackend, IAdapterSource
             .U64(descriptor.Vertex.Module.Value).Utf8(descriptor.Vertex.EntryPoint)
             .U64(fragment?.Module.Value ?? 0).Utf8(fragment?.EntryPoint)
             .U32Array(colorFormats).U32((uint)descriptor.DepthFormat).U32((uint)descriptor.Topology).U32((uint)descriptor.Blend)
+            .U32((uint)descriptor.CullMode).U32((uint)descriptor.FrontFace).U32(descriptor.DepthWriteEnabled ? 1u : 0u)
+            .U32(unchecked((uint)descriptor.DepthBias.Constant)).F32(descriptor.DepthBias.SlopeScale).F32(descriptor.DepthBias.Clamp)
             .U64Array(strides).U32Array(attributes.ToArray()).Utf8(descriptor.Label).End();
         _pipelineCreatedAt[handle.Value] = _endedFrames;
     }

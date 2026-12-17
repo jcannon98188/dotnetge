@@ -205,7 +205,9 @@ public sealed class WebGpuBackend : IBackend, IPresentingBackend
 
         var fragment = descriptor.Fragment;
         _queue.CreateRenderPipeline(handle.Value, descriptor.Layout.Value, descriptor.Vertex.Module.Value, descriptor.Vertex.EntryPoint,
-            fragment?.Module.Value ?? 0, fragment?.EntryPoint, colorFormats, (uint)descriptor.DepthFormat, (uint)descriptor.Topology, (uint)descriptor.Blend, strides, attributes.ToArray(), descriptor.Label);
+            fragment?.Module.Value ?? 0, fragment?.EntryPoint, colorFormats, (uint)descriptor.DepthFormat, (uint)descriptor.Topology, (uint)descriptor.Blend,
+            (uint)descriptor.CullMode, (uint)descriptor.FrontFace, descriptor.DepthWriteEnabled ? 1u : 0u, unchecked((uint)descriptor.DepthBias.Constant), descriptor.DepthBias.SlopeScale, descriptor.DepthBias.Clamp,
+            strides, attributes.ToArray(), descriptor.Label);
         _pending.Add((PipelineKind.Render, Slot(handle.Value)));
     }
 

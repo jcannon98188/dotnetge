@@ -1,0 +1,7 @@
+---
+kind: spi
+packages: DotNetGE.Rhi.CommandStream, DotNetGE.Rhi.Null, DotNetGE.Rhi.Vulkan, DotNetGE.Rhi.D3D12, DotNetGE.Rhi.WebGpu, DotNetGE.Bindings.D3D12, DotNetGE.Conformance.Rhi, DotNetGE.Renderer3D
+---
+The Backends honour the new pipeline render state (ADR 0035). The `CreateRenderPipeline` Command Stream record gained `cullMode`, `frontFace`, `depthWrite`, `depthBias`, `depthBiasSlopeScale` and `depthBiasClamp` after `blend`, so a stream recorded before this change does not decode. The Vulkan Backend now requires and enables the `depthBiasClamp` device feature. `DotNetGE.Bindings.D3D12`'s `CullMode` gained `Front` and `Back`. The Conformance Suite gained six Cases (`RenderStateCases`): a cull and front-face matrix, depth write, constant and slope bias, the bias clamp and the validation of the new fields, with a `State` shader module for each Backend.
+
+The 3D Renderer's `MeshRenderer` now culls back faces with the pipeline instead of discarding them in the lit shader, and makes a pipeline that does not cull, on first use, for a double-sided material. Its shadow map is a `Depth32Float` texture drawn by a depth-only pipeline with a hardware depth bias, which replaces the one-channel colour target: `ShadowShader.FragmentEntry` is gone, `ShadowShader` has no fragment stage, and a game that took the shaders as source or SPIR-V and DXIL from its build takes the new ones. Images of lit scenes can differ at the edge of a shadow.

@@ -44,6 +44,13 @@ internal static class VulkanMapping
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Not a vertex format the Vulkan Backend supports."),
     };
 
+    public static VkCullModeFlagBits Cull(CullMode mode) => mode switch
+    {
+        CullMode.Front => VkCullModeFlagBits.VK_CULL_MODE_FRONT_BIT,
+        CullMode.Back => VkCullModeFlagBits.VK_CULL_MODE_BACK_BIT,
+        _ => VkCullModeFlagBits.VK_CULL_MODE_NONE,
+    };
+
     public static VkPrimitiveTopology Topology(PrimitiveTopology topology) => topology switch
     {
         PrimitiveTopology.TriangleList => VkPrimitiveTopology.VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,

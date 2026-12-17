@@ -5,7 +5,7 @@ namespace DotNetGE.Renderer3D;
 
 /// <summary>
 /// The 3D Renderer's shadow shader as WGSL source (ADR 0010): the depth pass of the directional light. It places each vertex by the model matrix of the object that <c>instance_index</c> names and
-/// the light's matrix, and writes the depth, 0 to 1 along the light's direction, to a one-channel float target, which the lit shader reads back as the shadow map. See <see cref="PbrShader"/>
+/// the light's matrix, and has no fragment stage: the pipeline writes the depth, 0 to 1 along the light's direction, to a depth texture (with the depth bias of the pass), which the lit shader reads back as the shadow map. See <see cref="PbrShader"/>
 /// for how a Game takes the shader to its Backend.
 /// </summary>
 [UnstableApi]
@@ -13,9 +13,6 @@ public static class ShadowShader
 {
     /// <summary>The vertex entry point.</summary>
     public const string VertexEntry = "vs";
-
-    /// <summary>The fragment entry point.</summary>
-    public const string FragmentEntry = "fs";
 
     private const string Declarations = """
         // The 3D Renderer's shadow pass (ADR 0010). Group 0: the light's matrix (uniform, dynamic offset) and the objects of the frame (read-only storage), the same objects the lit pass reads.
@@ -40,10 +37,6 @@ public static class ShadowShader
         }
 
         struct VertexOutput {
-            @builtin(position) position : vec4<f32>,
-        }
-
-        struct FragmentInput {
             @builtin(position) position : vec4<f32>,
         }
         """;
@@ -75,21 +68,14 @@ public static class ShadowShader
         }
         """;
 
-    private const string Fragment = """
-        @fragment
-        fn fs(input : FragmentInput) -> @location(0) vec4<f32> {
-            return vec4<f32>(input.position.z, 0.0, 0.0, 1.0);
-        }
-        """;
-
     /// <summary>The WGSL source.</summary>
-    public const string Wgsl = Declarations + "\n\n" + PlainVertex + "\n\n" + Fragment;
+    public const string Wgsl = Declarations + "\n\n" + PlainVertex;
 
     /// <summary>
-    /// The WGSL source of the skinned variant (ADR 0028): the same fragment stage, and a vertex stage that morphs and skins the position with the data <see cref="SkinShader"/> describes, which it reads from bind
+    /// The WGSL source of the skinned variant (ADR 0028): a vertex stage, and no fragment stage as in <see cref="Wgsl"/>, that morphs and skins the position with the data <see cref="SkinShader"/> describes, which it reads from bind
     /// group 1.
     /// </summary>
-    public const string SkinnedWgsl = Declarations + "\n\n" + SkinShader.ShadowBindings + "\n\n" + SkinShader.Functions + "\n\n" + SkinnedVertex + "\n\n" + Fragment;
+    public const string SkinnedWgsl = Declarations + "\n\n" + SkinShader.ShadowBindings + "\n\n" + SkinShader.Functions + "\n\n" + SkinnedVertex;
 
     /// <summary>The shader as a module for the browser Backend, which takes WGSL source.</summary>
     public static ShaderModuleDescriptor Module() => new(ShaderFormat.Wgsl, Encoding.UTF8.GetBytes(Wgsl), "shadow");

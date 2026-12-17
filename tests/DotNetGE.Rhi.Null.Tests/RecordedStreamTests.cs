@@ -171,6 +171,45 @@ public sealed class RecordedStreamTests
     }
 
     [TestMethod]
+    public void A_pipelines_render_state_is_recorded_and_defaults_to_no_culling_counterclockwise_and_writing_depth()
+    {
+        var (device, backend) = NewDevice();
+        var pipelineLayout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([]));
+        var shader = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.Wgsl, new byte[] { 1, 2, 3, 4 }));
+        device.CreateRenderPipeline(new RenderPipelineDescriptor(pipelineLayout, new ProgrammableStage(shader, "vs"))
+        {
+            Fragment = new ProgrammableStage(shader, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+            DepthFormat = TextureFormat.Depth32Float,
+            CullMode = CullMode.Back,
+            FrontFace = FrontFace.Clockwise,
+            DepthWriteEnabled = false,
+            DepthBias = new DepthBias(-3, 1.5f, 0.25f),
+        });
+        device.CreateRenderPipeline(new RenderPipelineDescriptor(pipelineLayout, new ProgrammableStage(shader, "vs"))
+        {
+            Fragment = new ProgrammableStage(shader, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+        });
+        device.EndFrame();
+
+        var pipelines = backend.LastFrame.Of(Opcode.CreateRenderPipeline).ToArray();
+        Assert.AreEqual(2, pipelines.Length, backend.LastFrame.Dump());
+        Assert.AreEqual(2u, pipelines[0].U32("cullMode"), "back culling is 2");
+        Assert.AreEqual(1u, pipelines[0].U32("frontFace"), "clockwise is 1");
+        Assert.AreEqual(0u, pipelines[0].U32("depthWrite"));
+        Assert.AreEqual(unchecked((uint)-3), pipelines[0].U32("depthBias"), "a signed bias travels as its two's-complement word");
+        Assert.AreEqual(1.5f, pipelines[0].F32("depthBiasSlopeScale"));
+        Assert.AreEqual(0.25f, pipelines[0].F32("depthBiasClamp"));
+        Assert.AreEqual(0u, pipelines[1].U32("cullMode"), "the default is no culling");
+        Assert.AreEqual(0u, pipelines[1].U32("frontFace"), "the default front face is counterclockwise");
+        Assert.AreEqual(1u, pipelines[1].U32("depthWrite"), "the default is to write depth");
+        Assert.AreEqual(0u, pipelines[1].U32("depthBias"));
+        Assert.AreEqual(0f, pipelines[1].F32("depthBiasSlopeScale"));
+        Assert.AreEqual(0f, pipelines[1].F32("depthBiasClamp"));
+    }
+
+    [TestMethod]
     public void A_large_queue_write_is_split_into_records_that_reassemble_to_the_data()
     {
         var (device, backend) = NewDevice();

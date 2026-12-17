@@ -96,6 +96,7 @@ internal sealed unsafe class VulkanContext : IDisposable
             dynamicRendering = VK_TRUE,
         };
         var features2 = new VkPhysicalDeviceFeatures2 { sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, pNext = &features13 };
+        features2.features.depthBiasClamp = VK_TRUE;
         features2.features.vertexPipelineStoresAndAtomics = adapter.VertexStoresAndAtomics ? VK_TRUE : 0;
         features2.features.fragmentStoresAndAtomics = adapter.FragmentStoresAndAtomics ? VK_TRUE : 0;
 

@@ -1,0 +1,36 @@
+; The shader module the render state Cases of the RHI Conformance Suite give a Backend that consumes SPIR-V (see Gpu.StateShader). Assemble with
+;   spirv-as --target-env vulkan1.3 State.spvasm -o State.spv       (and check with: spirv-val --target-env vulkan1.3 State.spv)
+; Two entry points, no resources:
+;   "vs"   (vertex)    passes the vec4 at vertex input location 0 through as the clip-space position, so a Case chooses every vertex's depth;
+;   "fs"   (fragment)  writes magenta (1, 0, 1, 1) to color attachment 0.
+               OpCapability Shader
+               OpMemoryModel Logical GLSL450
+               OpEntryPoint Vertex %vs "vs" %in_position %gl_Position
+               OpEntryPoint Fragment %fs "fs" %out_color
+               OpExecutionMode %fs OriginUpperLeft
+               OpDecorate %in_position Location 0
+               OpDecorate %gl_Position BuiltIn Position
+               OpDecorate %out_color Location 0
+       %void = OpTypeVoid
+         %fn = OpTypeFunction %void
+      %float = OpTypeFloat 32
+    %v4float = OpTypeVector %float 4
+  %ptr_in_v4 = OpTypePointer Input %v4float
+ %ptr_out_v4 = OpTypePointer Output %v4float
+%in_position = OpVariable %ptr_in_v4 Input
+%gl_Position = OpVariable %ptr_out_v4 Output
+  %out_color = OpVariable %ptr_out_v4 Output
+    %float_0 = OpConstant %float 0
+    %float_1 = OpConstant %float 1
+    %magenta = OpConstantComposite %v4float %float_1 %float_0 %float_1 %float_1
+         %vs = OpFunction %void None %fn
+   %vs_entry = OpLabel
+        %pos = OpLoad %v4float %in_position
+               OpStore %gl_Position %pos
+               OpReturn
+               OpFunctionEnd
+         %fs = OpFunction %void None %fn
+   %fs_entry = OpLabel
+               OpStore %out_color %magenta
+               OpReturn
+               OpFunctionEnd

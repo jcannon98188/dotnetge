@@ -200,8 +200,7 @@ public static class PbrShader
 
             let inside = input.position.x >= frame.viewport.x && input.position.x < frame.viewport.z
                 && input.position.y >= frame.viewport.y && input.position.y < frame.viewport.w;
-            let double_sided = (flags & 16u) != 0u;
-            if (!inside || (!input.front && !double_sided)) {
+            if (!inside) {
                 discard;
             }
 

@@ -15,6 +15,7 @@ import { createFakeCanvas, createFakeDevice, installGpuGlobals } from './fake-de
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TWO_32 = 4294967296;
+const DEPTH32_FLOAT = 12;
 const text = new TextEncoder();
 
 // ---- a Command Stream encoder driven by the schema file the real generator reads ----
@@ -105,11 +106,12 @@ function rig(setup, { canvas = false } = {}) {
 
 const VERTEX_SHADER = text.encode('@vertex fn vs() -> @builtin(position) vec4<f32> { return vec4<f32>(); }');
 /** The records that build a pipeline: shader, empty layouts and a render pipeline named by `entry`. */
-const pipelineRecords = (entry = 'vs', blend = 0) => [
+const pipelineRecords = (entry = 'vs', blend = 0, state = {}) => [
   record('CreateShaderModule', handle(1), 3, VERTEX_SHADER, ''),
   record('CreateBindGroupLayout', handle(1), [], ''),
   record('CreatePipelineLayout', handle(1), [handle(1)], ''),
-  record('CreateRenderPipeline', handle(1), handle(1), handle(1), entry, handle(1), 'fs', [3], 0, 1, blend, [16], [0, 4, 0, 0], ''),
+  record('CreateRenderPipeline', handle(1), handle(1), handle(1), entry, handle(1), 'fs', [3], state.depthFormat ?? 0, 1, blend,
+    state.cullMode ?? 0, state.frontFace ?? 0, state.depthWrite ?? 1, state.depthBias ?? 0, state.slopeScale ?? 0, state.clamp ?? 0, [16], [0, 4, 0, 0], ''),
 ];
 
 // ---- the Cases ----
@@ -230,6 +232,40 @@ add('A_render_pipelines_blend_mode_becomes_the_blend_state_of_its_color_targets'
     equal(targets.length, 1, `blend mode ${mode}: the targets`);
     equal(targets[0].blend, expected[mode], `blend mode ${mode}: the blend state`);
   }
+});
+
+add('A_render_pipelines_cull_mode_front_face_depth_write_and_depth_bias_become_the_WebGPU_state', async () => {
+  // A pipeline with no depth attachment has no depth state at all, and the default is no culling, counterclockwise front faces and a written, unbiased depth.
+  const plain = rig();
+  plain.executor.execute(stream(...pipelineRecords()), new Uint8Array(0));
+  await settle();
+  const [, , , , plainPrimitive, plainDepth] = plain.device.entries('createRenderPipelineAsync')[0];
+  equal(plainPrimitive, { topology: 'triangle-list', cullMode: 'none', frontFace: 'ccw' }, 'the default primitive state');
+  equal(plainDepth, undefined, 'no depth state without a depth attachment');
+
+  const modes = [['none', 0], ['front', 1], ['back', 2]];
+  for (const [name, value] of modes) {
+    for (const [face, faceValue] of [['ccw', 0], ['cw', 1]]) {
+      const r = rig();
+      r.executor.execute(stream(...pipelineRecords('vs', 0, { cullMode: value, frontFace: faceValue })), new Uint8Array(0));
+      await settle();
+      const primitive = r.device.entries('createRenderPipelineAsync')[0][4];
+      equal([primitive.cullMode, primitive.frontFace], [name, face], `cull mode ${name}, front face ${face}`);
+    }
+  }
+
+  const biased = rig();
+  biased.executor.execute(stream(...pipelineRecords('vs', 0, { depthFormat: DEPTH32_FLOAT, depthWrite: 0, depthBias: -7 >>> 0, slopeScale: 1.5, clamp: 0.25 })), new Uint8Array(0));
+  await settle();
+  const depth = biased.device.entries('createRenderPipelineAsync')[0][5];
+  equal(depth.depthWriteEnabled, false, 'depth writes off');
+  equal([depth.depthBias, depth.depthBiasSlopeScale, depth.depthBiasClamp], [-7, 1.5, 0.25], 'the signed constant bias, the slope scale and the clamp');
+  equal(depth.depthCompare, 'less', 'the compare function');
+
+  const written = rig();
+  written.executor.execute(stream(...pipelineRecords('vs', 0, { depthFormat: DEPTH32_FLOAT })), new Uint8Array(0));
+  await settle();
+  equal(written.device.entries('createRenderPipelineAsync')[0][5].depthWriteEnabled, true, 'depth writes on by default');
 });
 
 add('A_pipeline_the_browser_rejects_is_announced_as_failed_with_its_message', async () => {

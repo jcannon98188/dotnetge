@@ -108,7 +108,7 @@ A Renderer is ordinary Render Phase Systems. `SpriteSystems.Create`, `MeshSystem
 
 **Renderer2D.** Sprites (batched by `SpriteBatcher`, drawn from `Sprite` Components with a `Camera`), tile maps from Tiled, 2D lights and shadow-casting hulls. Not built yet: 9-slice sprites and Y-sort ordering.
 
-**Renderer3D.** A forward renderer with glTF's metallic-roughness PBR model (Cook-Torrance, GGX), alpha mask and blend, ambient light, one directional light with a filtered shadow map and up to eight point lights, skinning and morph targets, culling by frustum and render layer, opaque draws grouped by material and blended draws sorted far to near. Its limits come from what the RHI has not got yet: no cull mode, depth bias or depth-write control (the shader discards back faces and biases the shadow itself), and one shadow map per Frame fitted to the casters.
+**Renderer3D.** A forward renderer with glTF's metallic-roughness PBR model (Cook-Torrance, GGX), alpha mask and blend, ambient light, one directional light with a filtered shadow map and up to eight point lights, skinning and morph targets, culling by frustum and render layer, opaque draws grouped by material and blended draws sorted far to near. Back faces are culled by the pipeline (double-sided materials get a pipeline that does not cull) and the shadow map is a depth texture drawn depth-only with a hardware depth bias (ADR 0035). Its limits: one shadow map per Frame fitted to the casters, and blended draws still write depth.
 
 **Gui.Renderer.** Draws the retained GUI and the Debug UI from draw commands, with text from Glyph Atlases.
 
