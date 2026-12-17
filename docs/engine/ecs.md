@@ -59,8 +59,11 @@ The method's parameters are its **Query** and its other inputs:
 | `Entity` | The Entity being visited. |
 | `CommandBuffer` | A buffer to record structural changes into. |
 | `World` | Whole-World access. This makes an **Exclusive System**, which runs alone and cannot have a Query or filters (`DNGECO014`). |
+| `in S`, `ref S` | A Service marked `[Service]`: shared (`in`) or exclusive (`ref`). `in S?` and `ref S?` tolerate a Game that did not register it. |
+| `in R`, `ref R` | A Resource (an unmanaged `[Resource]` struct): read or write. The System runs once, not once per Entity. |
+| `EventWriter<E>`, `EventReader<E>` | An Event (an unmanaged `[Event]` struct): send it, or read what was sent. |
 
-`[With<T>]` and `[Without<T>]` add Components an Entity must have or lack without reading them. `[Changed<T>]` narrows the Query to chunks whose `T` column was written since the System last ran (see Change Versions). A Tag cannot be accessed as data (`DNGECO015`). Other diagnostics are `DNGECO010` (the method must be a public or internal static void non-generic method), `DNGECO011` (unsupported parameter), `DNGECO012` (a Component declared twice) and `DNGECO013` (contradicting `With` and `Without`).
+`[With<T>]` and `[Without<T>]` add Components an Entity must have or lack without reading them. `[Changed<T>]` narrows the Query to chunks whose `T` column was written since the System last ran (see Change Versions). A Tag cannot be accessed as data (`DNGECO015`). Other diagnostics are `DNGECO010` (the method must be a public or internal static void non-generic method), `DNGECO011` (unsupported parameter) and `DNGECO012` (a Component declared twice). `DNGECO013` is contradicting `With` and `Without`. The Service, Resource and Event diagnostics are listed under Services, Resources and Events below.
 
 This complete program was compiled against the packages in this repository. It spawns one Entity in the Startup Phase, moves it in every Fixed Update, and steps the Game with the headless Platform Layer:
 
@@ -116,14 +119,49 @@ public static class Program
 
 The project needs references to `DotNetGE.Core`, to `DotNetGE.Platform.Headless`, and to `DotNetGE.Core.Generators` as an analyzer (`OutputItemType="Analyzer" ReferenceOutputAssembly="false"`). `GeneratedComponents` and `GeneratedSystems` appear in the assembly's root namespace.
 
-### What a System cannot take yet
+### Services, Resources and Events
 
-A `[System]` method cannot receive a Service by injection, and there are no Resource or Event types in Core yet. A System that needs a Service (the Graphics Service, the Audio Service, the GUI Service) is written by hand as a `SystemDescriptor` whose body closes over the Service, and a game's host class passes those descriptors alongside `GeneratedSystems.All`. `CrateDashHost` does exactly this:
+A System can take what is not an Entity's data by injection, and the generator turns each parameter into declared access that the scheduler orders like a Component read or write ([ADR 0034](../adr/0034-systems-take-services-resources-and-events-by-injection-with-declared-access-and-events-are-dropped-at-the-end-of-the-next-frame.md)).
+
+A **Service** is a class or interface marked `[Service]` (`DotNetGE.Hosting`): the Time, Platform, Input, Assets, Audio, Graphics, GUI and Debug UI Services all are. A System takes `in S` to share it with other readers or `ref S` to use it alone, and the nullable `in S?` or `ref S?` when the Game may not have registered it (a Server has no Audio Service). A Service parameter with neither `in` nor `ref` is `DNGECO011`, and a class that is not marked `[Service]` is `DNGECO020`. A Service is fetched every time the System runs, so `Game.Services.Replace` can swap one while the Game runs.
+
+A **Resource** is an unmanaged `[Resource]` struct, one value per World, created on first use. `in R` reads it and `ref R` writes it, and two Systems conflict on it by its stable id exactly as they would on a Component column. `World.GetResource<T>`, `SetResource<T>`, `HasResource<T>` and `RemoveResource<T>` are the same value for code that is not a System. An **Event** is an unmanaged `[Event]` struct. `EventWriter<E>` sends and `EventReader<E>` is enumerated (it also has `Count` and an indexer). Two senders of one Event type conflict, so the events come out in serial System order, as do a sender and a reader; two readers do not.
+
+```csharp
+[Resource]
+public partial struct Score { public int Points; }
+
+[Event]
+public partial struct Coin { public int Value; }
+
+public static class Rules
+{
+    [System(Phase.FixedUpdate)]
+    public static void Pay(in Hero hero, EventWriter<Coin> coins)
+    {
+        if (hero.Collected > 0) { coins.Send(new Coin { Value = 1 }); }
+    }
+
+    [System(Phase.FixedUpdate)]
+    public static void Tally(EventReader<Coin> coins, ref Score score)
+    {
+        foreach (var coin in coins) { score.Points += coin.Value; }
+    }
+}
+```
+
+An Event is readable from when it is sent until the end of the Frame after the one it was sent in, and then it is dropped (`World.EndEventFrame`, called by the Game after the Render Phase). Each reader System sees each Event once, however many times it runs in that window, because it keeps its own cursor per Event type. A System that runs before the sender in the schedule therefore sees the Event in the next Frame, not never.
+
+Misuse is a diagnostic: `DNGECO021` (the same Service, Resource or Event taken twice, or both `in` and `ref`), `DNGECO022` (a Resource or Event that is not unmanaged) and `DNGECO023` (one that is not a partial, non-generic, accessible struct). A Prediction Set System that writes a Resource is `DNGECO025` when the Schedule is built, because a re-run could not rewind it; Events sent during a re-run are discarded.
+
+The Input Service's Action State is a Resource of its World. A System takes it as `in ActionStates` (read) or `ref ActionStates` (write the requests that push and pop Action Maps), reached through the generated Actions' handles, and it is in Snapshots and in the World hash like any Resource.
+
+Not everything that touches a Service is a generated System yet. A System that reads a Service and also needs a host's fields (an Entity the host created, a callback into the platform) or that is built by a factory is still a `SystemDescriptor` whose body closes over them, and a game's host class passes those alongside `GeneratedSystems.All`. `CrateDashHost` does this for its input hook, HUD and control Systems, while its audio cues are the generated `CrateCues.Detect` and `CrateCues.Play`:
 
 ```csharp
 var systems = new List<SystemDescriptor>(GeneratedSystems.All)
 {
-    // (excerpt: the sample has five of these)
+    // (excerpt: the sample has four of these)
     new("CrateDash.Host.Control", Phase.FixedUpdate, (world, _) => Control(world), isExclusive: true, before: ["CrateRules.Drive"]),
     new("CrateDash.Host.Hud", Phase.Update, (world, _) => UpdateHud(world), isExclusive: true),
 };
@@ -131,7 +169,7 @@ systems.AddRange(Gui.Systems());
 Game = new Game(systems, gameOptions);
 ```
 
-Each Renderer, the GUI, the physics step and the network endpoints publish their Systems the same way (`SpriteSystems.Create`, `Gui.Systems()`, `PhysicsSystems2D.Step`, `server.Systems`).
+Each Renderer, the GUI, the physics step and the network endpoints still publish their Systems as hand-written descriptors (`SpriteSystems.Create`, `Gui.Systems()`, `PhysicsSystems2D.Step`, `server.Systems`); they run as Exclusive Systems, and converting them would change how much of a Frame may run in parallel.
 
 ## Command Buffers
 
@@ -159,13 +197,13 @@ A **Prediction Set** is a System Set a Client marks for Prediction. `Schedule` t
 
 ## Snapshots
 
-`World.TakeSnapshot()` captures the Entity slots, every archetype's chunk bytes and the Text Store, slot for slot. `World.Restore(snapshot, components)` rebuilds a World that continues exactly as the captured one would; `Game.RestoreWorld` does it for the default World before the first Frame. A Snapshot is a session-local byte format, independent of the Game Module that produced it, and not a save format. The Snapshot is what the dev launcher uses to Reload a Game Module ([ADR 0004](../adr/0004-hot-reload-is-whole-module-reload-with-snapshot-restore.md)): it captures the World, rewrites it for the new build's Component layouts (`SnapshotMigrator`), and builds a new World from it.
+`World.TakeSnapshot()` captures the Entity slots, every archetype's chunk bytes, the Text Store, the Resources and the in-flight Events, slot for slot. `World.Restore(snapshot, components)` rebuilds a World that continues exactly as the captured one would; `Game.RestoreWorld` does it for the default World before the first Frame. A Snapshot is a session-local byte format, independent of the Game Module that produced it, and not a save format. The Snapshot is what the dev launcher uses to Reload a Game Module ([ADR 0004](../adr/0004-hot-reload-is-whole-module-reload-with-snapshot-restore.md)): it captures the World, rewrites it for the new build's Component layouts (`SnapshotMigrator`), and builds a new World from it.
 
-State that is derived rather than authoritative is rebuilt, never stored: the physics Scene, the animation Pose and the Glyph Atlases are not in a Snapshot. Cosmetic state (Voices, Particles) is not either. Input Action State is not yet in a Snapshot (see the gaps in the top-level README).
+State that is derived rather than authoritative is rebuilt, never stored: the physics Scene, the animation Pose and the Glyph Atlases are not in a Snapshot. Cosmetic state (Voices, Particles) is not either. Resources, the Events still in flight and the Input Action State are authoritative and are in a Snapshot, in a trailing section that is written only when the World has any, so a World without them keeps the bytes and hash it always had.
 
 ## Text Store
 
-Managed text lives in a World-owned **Text Store** of immutable values (a string plus plain-data Spans), addressed by 64-bit generational `TextHandle`s that Components hold. Nothing is freed explicitly. The Game sweeps a World at the end of a Frame once enough allocations have happened (`TextStore.IsSweepDue`, a count of allocations and never time): `World.SweepText` marks every handle found in Component columns and in pending Command Buffers, frees the rest, and bumps their generations so a stale handle is detected. Resources and Events are not sweep roots yet because those facilities do not exist.
+Managed text lives in a World-owned **Text Store** of immutable values (a string plus plain-data Spans), addressed by 64-bit generational `TextHandle`s that Components hold. Nothing is freed explicitly. The Game sweeps a World at the end of a Frame once enough allocations have happened (`TextStore.IsSweepDue`, a count of allocations and never time): `World.SweepText` marks every handle found in Component columns and in pending Command Buffers, frees the rest, and bumps their generations so a stale handle is detected. A `TextHandle` held by a Resource or by an Event still in flight is a root too, so the text it points at is kept.
 
 ## Scenes
 

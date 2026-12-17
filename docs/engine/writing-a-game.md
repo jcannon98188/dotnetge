@@ -184,7 +184,7 @@ public static void Mirror(in Pose2D pose, ref Visual visual)
 
 ## 4. Build the Game
 
-The host class gathers the generated Systems and the ones that need a Service, and builds a `Game`:
+The host class gathers the generated Systems and the few that need host fields, and builds a `Game`. The audio cues are generated Systems (`CrateCues.Detect` raises a `CueEvent` Event and counts in a `CueState` Resource, `CrateCues.Play` reads the Events and takes the Audio Service), so they are in `GeneratedSystems.All`:
 
 ```csharp
 var systems = new List<SystemDescriptor>(GeneratedSystems.All)
@@ -193,7 +193,6 @@ var systems = new List<SystemDescriptor>(GeneratedSystems.All)
     new("CrateDash.Host.Hud.Build", Phase.Startup, (world, _) => BuildHud(world), isExclusive: true),
     new("CrateDash.Host.Control", Phase.FixedUpdate, (world, _) => Control(world), isExclusive: true, before: ["CrateRules.Drive"]),
     new("CrateDash.Host.Hud", Phase.Update, (world, _) => UpdateHud(world), isExclusive: true),
-    new("CrateDash.Host.Cues", Phase.Update, (world, _) => PlayCues(world), isExclusive: true),
 };
 systems.AddRange(Gui.Systems());
 ```
@@ -278,7 +277,7 @@ with `ServerOptions()` giving the Components and `GeneratedNetMessages.All`. A C
 - Keep the Game Module free of a window and a Backend, so a Server, a test and a Launcher all run the same assembly.
 - Put game state in Components so Snapshots, Recordings, Reload and replication work without extra code, and seed anything random from a Component.
 - Order Systems with Sets and `[Before]`/`[After]` rather than by name, and declare Components as `in` when you only read them, so the scheduler can parallelise.
-- A System that needs a Service is a hand-written `SystemDescriptor` today.
+- A System takes a Service, a Resource or an Event as a parameter (`in`/`ref`, `EventWriter<E>`, `EventReader<E>`), and the scheduler orders it by what it declares. Reach for a hand-written `SystemDescriptor` only when the body needs state the host owns.
 - A Recording of a session plus a golden of its last Frame is a cheap end-to-end test: that is what `tests/DotNetGE.CrateDash.Cases` and the Crate Dash scene in `tests/DotNetGE.Images.Cases` do.
 
 ## Starting your own

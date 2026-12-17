@@ -1,6 +1,6 @@
 # Core services
 
-A **Service** is a Game-wide facility reached through `Game.Services` (`Add<T>`, `Get<T>`, `TryGet<T>`) and shared by every World. `Core` registers the Time Service and the Platform Service; the optional packages bring their own and a game adds them. Because a `[System]` method cannot take a Service as a parameter yet, a System that needs one is a hand-written `SystemDescriptor` that closes over it (see [The ECS](ecs.md#what-a-system-cannot-take-yet)).
+A **Service** is a Game-wide facility reached through `Game.Services` (`Add<T>`, `Get<T>`, `TryGet<T>`) and shared by every World. `Core` registers the Time Service and the Platform Service; the optional packages bring their own and a game adds them. A Service marked `[Service]` is a parameter a `[System]` method can take as `in S` or `ref S` (see [The ECS](ecs.md#services-resources-and-events)); the engine's own System factories are still hand-written `SystemDescriptor`s that close over theirs.
 
 The packages on this page are all optional except Assets and Input, which live in `Core`. Each package's own `README.md` is the detailed record of what is implemented.
 
@@ -37,13 +37,13 @@ public static partial class Play
 
 This is the declaration from `samples/CrateDash/CrateDash.Game/Components.cs`. The generator fills the class in with one typed handle per Action (`Play.Move`, `Play.Jump`, `Play.Restart`) and lists the map in `GeneratedActions.All`.
 
-4. A System reads the typed Action State, which is one value per Fixed Update: a button press is true for exactly one Fixed Update, not for the next Frame.
+4. A System reads the typed Action State (a Resource of its World, taken as `in ActionStates`, and part of every Snapshot), which is one value per Fixed Update: a button press is true for exactly one Fixed Update, not for the next Frame.
 
 Default Bindings are a JSON document, and a Local Player can rebind at run time. Crate Dash's defaults (`CrateDashBindings.Defaults`) bind the Move axis to A and D, the left and right arrows and the left gamepad stick with a dead zone, and register them with `Game.Input.Register(world, GeneratedActions.All, BindingSet.Parse(...))`. The Input Service also recognises Gestures from touch input.
 
 `ActionStates.Inject` is the remote-input path: a Server writes a Client's input into Action State for the Input Components it replicates. A GUI or Debug UI router that consumes an event removes it before the Game sees it.
 
-Gaps: the desktop Platform Layer does not yet produce touch, pen or gamepad events, although the Input Service handles them and the headless layer can script them, and Action State is not yet captured in a Snapshot.
+Gaps: the desktop Platform Layer does not yet produce touch, pen or gamepad events, although the Input Service handles them and the headless layer can script them.
 
 ## Audio
 

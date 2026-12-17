@@ -1,3 +1,4 @@
+using DotNetGE.Hosting;
 using System;
 using System.Collections.Generic;
 
@@ -16,6 +17,7 @@ namespace DotNetGE.Assets;
 /// The service belongs to the Game thread.
 /// </summary>
 [UnstableApi]
+[Service]
 public sealed partial class AssetService
 {
     /// <summary>The name of the manifest in the Content Area.</summary>

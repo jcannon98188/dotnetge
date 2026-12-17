@@ -60,17 +60,11 @@ public sealed class CrateDashHost : IDisposable
     private readonly CrateDashOptions _options;
     private readonly ActionStates? _actions;
     private readonly List<ReceivedMessage<DriveRequest>> _inbox = [];
-    private readonly AudioClip _collectCue = Tone(880, 0.12);
-    private readonly AudioClip _jumpCue = Tone(440, 0.12);
-    private readonly AudioClip _endCue = Tone(220, 0.4);
     private int _move;
     private bool _jump;
     private bool _restart;
     private int _netMove;
     private bool _netJump;
-    private int _seenCollected;
-    private int _seenJumps;
-    private int _seenState;
 
     /// <summary>Creates the Game with the module's Systems and the host's.</summary>
     /// <param name="gameOptions">How time is stepped; <see cref="DefaultOptions"/> for a Game that is played.</param>
@@ -90,7 +84,6 @@ public sealed class CrateDashHost : IDisposable
             new("CrateDash.Host.Hud.Build", Phase.Startup, (world, _) => BuildHud(world), isExclusive: true),
             new("CrateDash.Host.Control", Phase.FixedUpdate, (world, _) => Control(world), isExclusive: true, before: ["CrateRules.Drive"]),
             new("CrateDash.Host.Hud", Phase.Update, (world, _) => UpdateHud(world), isExclusive: true),
-            new("CrateDash.Host.Cues", Phase.Update, (world, _) => PlayCues(world), isExclusive: true),
         };
         systems.AddRange(Gui.Systems());
         if (_options.ExtraSystems is { } extra)
@@ -104,6 +97,11 @@ public sealed class CrateDashHost : IDisposable
         }
 
         Game = new Game(systems, gameOptions);
+        if (Audio is not null)
+        {
+            Game.Services.Add(Audio);
+        }
+
         Gui.Attach(Game);
         _options.Server?.Attach(Game);
         if (_options.LocalInput)
@@ -130,6 +128,7 @@ public sealed class CrateDashHost : IDisposable
         ArgumentNullException.ThrowIfNull(backend);
         Audio?.Dispose();
         Audio = new AudioService(backend);
+        Game.Services.Replace(Audio);
     }
 
     /// <summary>The restart button of the HUD.</summary>
@@ -142,13 +141,13 @@ public sealed class CrateDashHost : IDisposable
     public Entity ClockBar { get; private set; }
 
     /// <summary>How many times the collect cue has played.</summary>
-    public int CollectCues { get; private set; }
+    public int CollectCues => Game.World.GetResource<CueState>().CollectCues;
 
     /// <summary>How many times the jump cue has played.</summary>
-    public int JumpCues { get; private set; }
+    public int JumpCues => Game.World.GetResource<CueState>().JumpCues;
 
     /// <summary>How many times the end-of-round cue has played.</summary>
-    public int EndCues { get; private set; }
+    public int EndCues => Game.World.GetResource<CueState>().EndCues;
 
     /// <summary>Every Component the Game's Worlds hold: the module's, the physics and the HUD's. A Recording replay and a Snapshot restore are given these.</summary>
     public static IReadOnlyList<ComponentDescriptor> Components { get; } =
@@ -254,20 +253,6 @@ public sealed class CrateDashHost : IDisposable
         Game.Dispose();
     }
 
-    /// <summary>A short mono sine tone as a clip.</summary>
-    private static AudioClip Tone(double hertz, double seconds)
-    {
-        const int rate = 48000;
-        var samples = new short[(int)(rate * seconds)];
-        for (var i = 0; i < samples.Length; i++)
-        {
-            var fade = 1.0 - ((double)i / samples.Length);
-            samples[i] = (short)(Math.Sin(2 * Math.PI * hertz * i / rate) * fade * 12000);
-        }
-
-        return new AudioClip(samples, 1, rate);
-    }
-
     private void Control(World world)
     {
         int move;
@@ -367,45 +352,4 @@ public sealed class CrateDashHost : IDisposable
         world.Get<GuiValue>(ClockBar).Value = state.Ticks;
     }
 
-    private void PlayCues(World world)
-    {
-        var hero = FindHero();
-        if (!hero.IsNull)
-        {
-            var state = world.Get<Hero>(hero);
-            if (state.Collected > _seenCollected)
-            {
-                Cue(_collectCue, ref _collectCueCount);
-            }
-
-            if (state.Jumps > _seenJumps)
-            {
-                Cue(_jumpCue, ref _jumpCueCount);
-            }
-
-            if (state.State == 1 && _seenState == 0)
-            {
-                Cue(_endCue, ref _endCueCount);
-            }
-
-            _seenCollected = state.Collected;
-            _seenJumps = state.Jumps;
-            _seenState = state.State;
-            CollectCues = _collectCueCount;
-            JumpCues = _jumpCueCount;
-            EndCues = _endCueCount;
-        }
-
-        Audio?.Update(Game);
-    }
-
-    private int _collectCueCount;
-    private int _jumpCueCount;
-    private int _endCueCount;
-
-    private void Cue(AudioClip clip, ref int count)
-    {
-        count++;
-        Audio?.Play(clip);
-    }
 }

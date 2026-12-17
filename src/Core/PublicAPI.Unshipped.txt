@@ -704,7 +704,6 @@ DotNetGE.Systems.SystemDescriptor.Phase.get -> DotNetGE.Systems.Phase
 DotNetGE.Systems.SystemDescriptor.Reads.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
 DotNetGE.Systems.SystemDescriptor.Run.get -> DotNetGE.Systems.SystemAction
 DotNetGE.Systems.SystemDescriptor.Sets.get -> System.Collections.Generic.IReadOnlyList<string>
-DotNetGE.Systems.SystemDescriptor.SystemDescriptor(string, DotNetGE.Systems.Phase, DotNetGE.Systems.SystemAction, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, bool?, bool, bool, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<string>?) -> void
 DotNetGE.Systems.SystemDescriptor.ToString() -> string
 DotNetGE.Systems.SystemDescriptor.UsesCommands.get -> bool
 DotNetGE.Systems.SystemDescriptor.Writes.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
@@ -1342,3 +1341,53 @@ DotNetGE.Localisation.StringKey.operator ==(DotNetGE.Localisation.StringKey, Dot
 [unstable] DotNetGE.Hosting.IRenderBoundary
 [unstable] DotNetGE.Hosting.IRenderBoundary.BeginRender(in DotNetGE.Hosting.FrameRequest) -> void
 [unstable] DotNetGE.Hosting.IRenderBoundary.EndRender() -> void
+
+[unstable] DotNetGE.Ecs.EventWriter<T>
+[unstable] DotNetGE.Ecs.EventWriter<T>.Send(in T) -> void
+[unstable] DotNetGE.Ecs.EventWriter<T>.Send() -> void
+[unstable] DotNetGE.Ecs.EventWriter<T>.EventWriter() -> void
+[unstable] DotNetGE.Ecs.EventReader<T>
+[unstable] DotNetGE.Ecs.EventReader<T>.Count.get -> int
+[unstable] DotNetGE.Ecs.EventReader<T>.IsEmpty.get -> bool
+[unstable] DotNetGE.Ecs.EventReader<T>.this[int].get -> T
+[unstable] DotNetGE.Ecs.EventReader<T>.GetEnumerator() -> DotNetGE.Ecs.EventReader<T>.Enumerator
+[unstable] DotNetGE.Ecs.EventReader<T>.EventReader() -> void
+[unstable] DotNetGE.Ecs.EventReader<T>.Enumerator
+[unstable] DotNetGE.Ecs.EventReader<T>.Enumerator.Current.get -> T
+[unstable] DotNetGE.Ecs.EventReader<T>.Enumerator.MoveNext() -> bool
+[unstable] DotNetGE.Ecs.EventReader<T>.Enumerator.Enumerator() -> void
+[unstable] DotNetGE.Ecs.ResourceAttribute
+[unstable] DotNetGE.Ecs.ResourceAttribute.ResourceAttribute() -> void
+[unstable] DotNetGE.Ecs.EventAttribute
+[unstable] DotNetGE.Ecs.EventAttribute.EventAttribute() -> void
+[unstable] DotNetGE.Ecs.IResource
+[unstable] DotNetGE.Ecs.IResource.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.IEvent
+[unstable] DotNetGE.Ecs.IEvent.Descriptor.get -> DotNetGE.Ecs.ComponentDescriptor
+[unstable] DotNetGE.Ecs.World.Services.get -> DotNetGE.Hosting.Services?
+[unstable] DotNetGE.Ecs.World.Services.set -> void
+[unstable] DotNetGE.Ecs.World.GetService<T>() -> T
+[unstable] DotNetGE.Ecs.World.FindService<T>() -> T?
+[unstable] DotNetGE.Ecs.World.HasResource<T>() -> bool
+[unstable] DotNetGE.Ecs.World.GetResource<T>() -> T
+[unstable] DotNetGE.Ecs.World.SetResource<T>(in T) -> void
+[unstable] DotNetGE.Ecs.World.RemoveResource<T>() -> bool
+[unstable] DotNetGE.Ecs.World.GetEventWriter<T>() -> DotNetGE.Ecs.EventWriter<T>
+[unstable] DotNetGE.Ecs.World.GetEventReader<T>() -> DotNetGE.Ecs.EventReader<T>
+[unstable] DotNetGE.Ecs.World.EndEventFrame() -> void
+[unstable] DotNetGE.Hosting.ServiceAttribute
+[unstable] DotNetGE.Hosting.ServiceAttribute.ServiceAttribute() -> void
+DotNetGE.Systems.ScheduleException.PredictionWritesResource = "DNGECO025" -> string
+DotNetGE.Systems.SystemContext.SystemName.get -> string
+DotNetGE.Systems.SystemDescriptor.SystemDescriptor(string, DotNetGE.Systems.Phase, DotNetGE.Systems.SystemAction, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, bool?, bool, bool, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<string>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>?, System.Collections.Generic.IReadOnlyList<System.Type>?, System.Collections.Generic.IReadOnlyList<System.Type>?) -> void
+DotNetGE.Systems.SystemDescriptor.ResourceReads.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.SystemDescriptor.ResourceWrites.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.SystemDescriptor.EventSends.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.SystemDescriptor.EventReads.get -> System.Collections.Generic.IReadOnlyList<DotNetGE.Ecs.ComponentDescriptor>
+DotNetGE.Systems.SystemDescriptor.ServiceShared.get -> System.Collections.Generic.IReadOnlyList<System.Type>
+DotNetGE.Systems.SystemDescriptor.ServiceExclusive.get -> System.Collections.Generic.IReadOnlyList<System.Type>
+
+[unstable] DotNetGE.Ecs.World.GetActionStates() -> DotNetGE.Input.ActionStates
+[unstable] DotNetGE.Ecs.World.FindActionStates() -> DotNetGE.Input.ActionStates?
+
+DotNetGE.Hosting.Services.Replace<T>(T) -> void

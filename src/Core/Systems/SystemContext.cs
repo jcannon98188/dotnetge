@@ -45,6 +45,9 @@ public static class SystemContext
     /// <summary>The tick-scoped time of a re-run; the default value (tick 0, no step) outside one.</summary>
     public static TickTime Time => s_current?.Time ?? default;
 
+    /// <summary>The full name of the System the scheduler is running on this thread; empty outside one. An <see cref="EventReader{T}"/> keeps its read cursor under it.</summary>
+    public static string SystemName => s_current?.SystemName ?? string.Empty;
+
     /// <summary>
     /// True when a write Query may visit the Entities of <paramref name="archetype"/>: always in the live pass, and only for archetypes of
     /// <see cref="Predicted"/> Entities during a re-run. Read-only Queries do not ask and always see the whole World. Generated Systems with write
@@ -70,5 +73,6 @@ public static class SystemContext
         public ulong LastRunVersion;
         public bool IsReRun;
         public TickTime Time;
+        public string SystemName = string.Empty;
     }
 }

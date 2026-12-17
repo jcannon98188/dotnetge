@@ -20,6 +20,23 @@ public sealed class SystemGenerator : IIncrementalGenerator
     private const string DescriptorMetadataName = "DotNetGE.Systems.SystemDescriptor";
     private const string SystemsNamespace = "DotNetGE.Systems";
     private const string EcsNamespace = "DotNetGE.Ecs";
+    private const string HostingNamespace = "DotNetGE.Hosting";
+
+    private static readonly DiagnosticDescriptor UnknownService = new(
+        "DNGECO020",
+        "A class parameter of a System must be a Service",
+        "System '{0}' parameter '{1}': '{2}' is not a Service; mark the class [Service] (DotNetGE.Hosting) so the Game can register it and the scheduler can order its use, or take only Component, Resource, Event, Entity, CommandBuffer or World parameters",
+        "DotNetGE.Systems",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    private static readonly DiagnosticDescriptor ConflictingAccess = new(
+        "DNGECO021",
+        "A System must declare access to a Service, Resource or Event once",
+        "System '{0}' declares access to {1} '{2}' more than once; one parameter is its whole access ('ref' is exclusive or write, 'in' is shared or read, and an Event is either sent or read)",
+        "DotNetGE.Systems",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor BadShape = new(
         "DNGECO010",
@@ -31,7 +48,7 @@ public sealed class SystemGenerator : IIncrementalGenerator
 
     private static readonly DiagnosticDescriptor BadParameter = new(
         "DNGECO011",
-        "A System parameter must be a Component access, an Entity, a CommandBuffer or a World",
+        "A System parameter must be a Component, Resource, Service or Event access, an Entity, a CommandBuffer or a World",
         "System '{0}' parameter '{1}': {2}",
         "DotNetGE.Systems",
         DiagnosticSeverity.Error,
@@ -212,10 +229,130 @@ public sealed class SystemGenerator : IIncrementalGenerator
         return null;
     }
 
+    /// <summary>
+    /// Handles the parameters that are not Component access: an Event writer or reader (by value), a Resource (<c>ref</c> writes, <c>in</c> reads) and a
+    /// Service (<c>ref</c> is exclusive access, <c>in</c> is shared access, a nullable type is optional). Returns false for a parameter it does not recognise.
+    /// </summary>
+    private static bool TryDescribeInjected(SystemInfo info, IParameterSymbol parameter, Location location)
+    {
+        var type = parameter.Type;
+        if (type is INamedTypeSymbol { IsGenericType: true, TypeArguments.Length: 1 } generic
+            && generic.ContainingNamespace?.ToDisplayString() == EcsNamespace
+            && generic.Name is "EventWriter" or "EventReader")
+        {
+            var isWriter = generic.Name == "EventWriter";
+            var argument = generic.TypeArguments[0];
+            if (parameter.RefKind != RefKind.None)
+            {
+                info.Add(Diagnostic.Create(BadParameter, location, info.Name, parameter.Name, $"an Event {(isWriter ? "writer" : "reader")} is passed by value, without 'ref' or 'in'"));
+                return true;
+            }
+
+            if (!IsEvent(argument))
+            {
+                info.Add(Diagnostic.Create(BadParameter, location, info.Name, parameter.Name, $"'{argument.ToDisplayString()}' is not an [Event] struct"));
+                return true;
+            }
+
+            var eventName = ComponentName(argument);
+            if (info.Parameters.Any(p => p.Kind is ParameterKind.EventSend or ParameterKind.EventRead && p.Component == eventName))
+            {
+                info.Add(Diagnostic.Create(ConflictingAccess, location, info.Name, "Event", eventName));
+                return true;
+            }
+
+            info.Parameters.Add(new ParameterInfo(isWriter ? ParameterKind.EventSend : ParameterKind.EventRead, eventName, 0));
+            return true;
+        }
+
+        if (parameter.RefKind is RefKind.Ref or RefKind.In or RefKind.RefReadOnlyParameter && IsResource(type))
+        {
+            var resourceName = ComponentName(type);
+            if (info.Parameters.Any(p => p.Kind is ParameterKind.ResourceRead or ParameterKind.ResourceWrite && p.Component == resourceName))
+            {
+                info.Add(Diagnostic.Create(ConflictingAccess, location, info.Name, "Resource", resourceName));
+                return true;
+            }
+
+            info.Parameters.Add(new ParameterInfo(parameter.RefKind == RefKind.Ref ? ParameterKind.ResourceWrite : ParameterKind.ResourceRead, resourceName, 0));
+            return true;
+        }
+
+        if (type.TypeKind is TypeKind.Class or TypeKind.Interface && type.SpecialType == SpecialType.None)
+        {
+            if (!IsService(type))
+            {
+                info.Add(Diagnostic.Create(UnknownService, location, info.Name, parameter.Name, type.ToDisplayString()));
+                return true;
+            }
+
+            if (parameter.RefKind == RefKind.None)
+            {
+                info.Add(Diagnostic.Create(BadParameter, location, info.Name, parameter.Name, $"Service '{type.ToDisplayString()}' must be passed by 'in' (shared access) or 'ref' (exclusive access) so the System's access is declared"));
+                return true;
+            }
+
+            var serviceName = ComponentName(type.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
+            if (info.Parameters.Any(p => p.Kind is ParameterKind.ServiceShared or ParameterKind.ServiceExclusive && p.Component == serviceName))
+            {
+                info.Add(Diagnostic.Create(ConflictingAccess, location, info.Name, "Service", serviceName));
+                return true;
+            }
+
+            var exclusive = parameter.RefKind == RefKind.Ref;
+            info.Parameters.Add(new ParameterInfo(exclusive ? ParameterKind.ServiceExclusive : ParameterKind.ServiceShared, serviceName, 0, parameter.NullableAnnotation == NullableAnnotation.Annotated));
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsResource(ITypeSymbol type) =>
+        type.IsValueType
+        && !type.IsRefLikeType
+        && (type.GetAttributes().Any(a => a.AttributeClass is { Name: "ResourceAttribute" } c && c.ContainingNamespace.ToDisplayString() == EcsNamespace)
+            || type.AllInterfaces.Any(i => i.Name == "IResource" && i.ContainingNamespace.ToDisplayString() == EcsNamespace));
+
+    private static bool IsEvent(ITypeSymbol type) =>
+        type.IsValueType
+        && !type.IsRefLikeType
+        && (type.GetAttributes().Any(a => a.AttributeClass is { Name: "EventAttribute" } c && c.ContainingNamespace.ToDisplayString() == EcsNamespace)
+            || type.AllInterfaces.Any(i => i.Name == "IEvent" && i.ContainingNamespace.ToDisplayString() == EcsNamespace));
+
+    private const string ActionStatesName = "DotNetGE.Input.ActionStates";
+
+    private static bool IsService(ITypeSymbol type)
+    {
+        // The Action State is the one object a System takes that is a Resource of its World instead of a Service of the Game (ADR 0034); it is accessed the same way.
+        if (type is { Name: "ActionStates", TypeKind: TypeKind.Class } && type.ContainingNamespace?.ToDisplayString() == "DotNetGE.Input")
+        {
+            return true;
+        }
+
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (current.GetAttributes().Any(a => a.AttributeClass is { Name: "ServiceAttribute" } c && c.ContainingNamespace.ToDisplayString() == HostingNamespace))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static void DescribeParameter(SystemInfo info, IParameterSymbol parameter, Location location)
     {
         var type = parameter.Type;
         var typeNamespace = type.ContainingNamespace?.ToDisplayString();
+        if (parameter.RefKind == RefKind.None && typeNamespace == EcsNamespace && type.Name is "World" or "CommandBuffer" or "Entity")
+        {
+            // handled below
+        }
+        else if (TryDescribeInjected(info, parameter, location))
+        {
+            return;
+        }
+
         if (parameter.RefKind == RefKind.None && typeNamespace == EcsNamespace)
         {
             switch (type.Name)
@@ -267,7 +404,7 @@ public sealed class SystemGenerator : IIncrementalGenerator
             parameter.Name,
             IsComponent(type)
                 ? $"Component '{type.ToDisplayString()}' must be passed by 'ref' (write) or 'in' (read) so the System's access is declared"
-                : $"'{type.ToDisplayString()}' cannot be injected; use 'ref'/'in' Component parameters, Entity, CommandBuffer or World"));
+                : $"'{type.ToDisplayString()}' cannot be injected; use 'ref'/'in' Component, Resource or Service parameters, EventWriter<T> or EventReader<T>, Entity, CommandBuffer or World"));
     }
 
     private static void SetOnce(SystemInfo info, IParameterSymbol parameter, Location location, ParameterKind kind)
@@ -502,7 +639,80 @@ public sealed class SystemGenerator : IIncrementalGenerator
         AppendStrings(text, "sets", system.Sets);
         AppendStrings(text, "before", system.Before);
         AppendStrings(text, "after", system.After);
+        AppendAccess(text, "resourceReads", system, ParameterKind.ResourceRead, isType: false);
+        AppendAccess(text, "resourceWrites", system, ParameterKind.ResourceWrite, isType: false);
+        AppendAccess(text, "eventSends", system, ParameterKind.EventSend, isType: false);
+        AppendAccess(text, "eventReads", system, ParameterKind.EventRead, isType: false);
+        AppendAccess(text, "serviceShared", system, ParameterKind.ServiceShared, isType: true);
+        AppendAccess(text, "serviceExclusive", system, ParameterKind.ServiceExclusive, isType: true);
         text.Append("),\n");
+    }
+
+    /// <summary>Appends the declared Resource, Event or Service access of a System as one named argument; nothing for a System without any, so Systems that never used them generate what they always did.</summary>
+    private static void AppendAccess(StringBuilder text, string argument, SystemInfo system, ParameterKind kind, bool isType)
+    {
+        var names = system.Parameters.Where(p => p.Kind == kind).Select(p => p.Component).ToList();
+        if (names.Count == 0)
+        {
+            return;
+        }
+
+        text.Append(",\n                ").Append(argument).Append(": new ");
+        text.Append(isType ? "global::System.Type[] { " : "global::DotNetGE.Ecs.ComponentDescriptor[] { ");
+        text.Append(string.Join(", ", names.Select(n => isType ? "typeof(global::" + n + ")" : "global::" + n + ".Descriptor")));
+        text.Append(" }");
+    }
+
+    /// <summary>The statements that look up the Services, Resources and Events of a System once, before it visits any Entity.</summary>
+    private static void AppendInjection(StringBuilder text, SystemInfo system, string indent)
+    {
+        for (var i = 0; i < system.Parameters.Count; i++)
+        {
+            var p = system.Parameters[i];
+            switch (p.Kind)
+            {
+                case ParameterKind.ServiceShared:
+                case ParameterKind.ServiceExclusive:
+                    if (p.Component == ActionStatesName)
+                    {
+                        text.Append(indent).Append("var service").Append(i).Append(" = world.").Append(p.Optional ? "FindActionStates" : "GetActionStates").Append("();\n");
+                        break;
+                    }
+
+                    text.Append(indent).Append("var service").Append(i).Append(" = world.").Append(p.Optional ? "FindService" : "GetService").Append("<global::").Append(p.Component).Append(">();\n");
+                    break;
+                case ParameterKind.ResourceRead:
+                case ParameterKind.ResourceWrite:
+                    text.Append(indent).Append("ref var resource").Append(i).Append(" = ref world.GetResource<global::").Append(p.Component).Append(">();\n");
+                    break;
+                case ParameterKind.EventSend:
+                    text.Append(indent).Append("var writer").Append(i).Append(" = world.GetEventWriter<global::").Append(p.Component).Append(">();\n");
+                    break;
+                case ParameterKind.EventRead:
+                    text.Append(indent).Append("var reader").Append(i).Append(" = world.GetEventReader<global::").Append(p.Component).Append(">();\n");
+                    break;
+            }
+        }
+    }
+
+    /// <summary>The argument that passes parameter <paramref name="index"/> of a System; <paramref name="row"/> is the Entity-loop form of a Component or Entity argument.</summary>
+    private static string Argument(SystemInfo system, int index)
+    {
+        var p = system.Parameters[index];
+        return p.Kind switch
+        {
+            ParameterKind.World => "world",
+            ParameterKind.Commands => "commands!",
+            ParameterKind.Write => "ref column" + p.Column + "[i]",
+            ParameterKind.Read => "in column" + p.Column + "[i]",
+            ParameterKind.Entity => "entities[i]",
+            ParameterKind.ServiceShared => "in service" + index,
+            ParameterKind.ServiceExclusive => "ref service" + index,
+            ParameterKind.ResourceRead => "in resource" + index,
+            ParameterKind.ResourceWrite => "ref resource" + index,
+            ParameterKind.EventSend => "writer" + index,
+            _ => "reader" + index,
+        };
     }
 
     private static void AppendComponents(StringBuilder text, string argument, List<string> components)
@@ -530,9 +740,10 @@ public sealed class SystemGenerator : IIncrementalGenerator
     private static void RunSource(StringBuilder text, SystemInfo system, int index)
     {
         text.Append("        private static void Run").Append(index).Append("(global::DotNetGE.Ecs.World world, global::DotNetGE.Ecs.CommandBuffer? commands)\n        {\n");
+        AppendInjection(text, system, "            ");
         if (!system.HasQuery || system.IsExclusive)
         {
-            var arguments = string.Join(", ", system.Parameters.Select(p => p.Kind == ParameterKind.World ? "world" : "commands!"));
+            var arguments = string.Join(", ", Enumerable.Range(0, system.Parameters.Count).Select(i => Argument(system, i)));
             text.Append("            ").Append(system.Call).Append('(').Append(arguments).Append(");\n        }\n");
             return;
         }
@@ -575,13 +786,7 @@ public sealed class SystemGenerator : IIncrementalGenerator
         }
 
         text.Append("                    for (var i = 0; i < count; i++)\n                    {\n");
-        var arguments2 = string.Join(", ", system.Parameters.Select(p => p.Kind switch
-        {
-            ParameterKind.Write => "ref column" + p.Column + "[i]",
-            ParameterKind.Read => "in column" + p.Column + "[i]",
-            ParameterKind.Entity => "entities[i]",
-            _ => "commands!",
-        }));
+        var arguments2 = string.Join(", ", Enumerable.Range(0, system.Parameters.Count).Select(i => Argument(system, i)));
         text.Append("                        ").Append(system.Call).Append('(').Append(arguments2).Append(");\n");
         text.Append("                    }\n                }\n            }\n        }\n");
     }
@@ -607,16 +812,26 @@ public sealed class SystemGenerator : IIncrementalGenerator
         Entity,
         Commands,
         World,
+        ServiceShared,
+        ServiceExclusive,
+        ResourceRead,
+        ResourceWrite,
+        EventSend,
+        EventRead,
     }
 
     private sealed class ParameterInfo
     {
-        public ParameterInfo(ParameterKind kind, string component, int column)
+        public ParameterInfo(ParameterKind kind, string component, int column, bool optional = false)
         {
             Kind = kind;
             Component = component;
             Column = column;
+            Optional = optional;
         }
+
+        /// <summary>True for a nullable Service parameter: it is null when the Game has not registered the Service.</summary>
+        public bool Optional { get; }
 
         public ParameterKind Kind { get; }
 
@@ -689,7 +904,7 @@ public sealed class SystemGenerator : IIncrementalGenerator
                 string.Join(",", Sets),
                 string.Join(",", Before),
                 string.Join(",", After),
-                string.Join(",", Parameters.Select(p => p.Kind + ":" + p.Component + ":" + p.Column)),
+                string.Join(",", Parameters.Select(p => p.Kind + ":" + p.Component + ":" + p.Column + ":" + p.Optional)),
                 string.Join(",", Diagnostics.Select(d => d.Id + d.GetMessage())));
             return this;
         }

@@ -20,6 +20,7 @@ public sealed class SystemGeneratorTests
 {
     private const string Prelude = """
         using DotNetGE.Ecs;
+        using DotNetGE.Hosting;
         using DotNetGE.Systems;
 
         namespace Sample
@@ -28,7 +29,52 @@ public sealed class SystemGeneratorTests
             [Component] public partial struct Velocity { public float Dx; public float Dy; }
             [Component] public partial struct Health { public int Value; }
             [Component] public partial struct Frozen { }
+            [Resource] public partial struct Score { public int Points; }
+            [Event] public partial struct Hit { public int Amount; }
+            [Service] public sealed class Ledger { }
+            public sealed class NotAService { }
             public struct NotAComponent { public int Value; }
+        """;
+
+    private const string StoreSample = """
+        using DotNetGE.Ecs;
+        using DotNetGE.Hosting;
+        using DotNetGE.Systems;
+
+        namespace Sample
+        {
+            [Component] public partial struct Position { public float X; public float Y; }
+            [Resource] public partial struct Score { public int Points; }
+            [Event] public partial struct Hit { public int Amount; }
+            [Service] public sealed class Ledger { public int Total; }
+            [Service] public interface IClock { long Now { get; } }
+
+            public static class Rules
+            {
+                [System(Phase.Update)]
+                public static void Announce(EventWriter<Hit> hits, in IClock clock)
+                {
+                    hits.Send(new Hit { Amount = (int)clock.Now });
+                }
+
+                [System(Phase.Update)]
+                [After("Sample.Rules.Announce")]
+                public static void Tally(EventReader<Hit> hits, ref Score score, ref Ledger ledger)
+                {
+                    foreach (var hit in hits)
+                    {
+                        score.Points += hit.Amount;
+                        ledger.Total += hit.Amount;
+                    }
+                }
+
+                [System(Phase.Update)]
+                public static void Drift(ref Position position, in Score score, in IClock? clock)
+                {
+                    position.X += score.Points;
+                }
+            }
+        }
         """;
 
     private const string Sample = """
@@ -147,6 +193,86 @@ public sealed class SystemGeneratorTests
         Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
         Assert.AreEqual(0, errors.Length, string.Join("\n", errors));
         AssertGolden("Systems.g.cs.txt", sources["GeneratedSystems.g.cs"]);
+    }
+
+    [TestMethod]
+    public void Systems_that_take_Services_Resources_and_Events_declare_that_access_and_fetch_them_through_the_World()
+    {
+        var (diagnostics, errors, sources) = Generate(StoreSample);
+
+        Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
+        Assert.AreEqual(0, errors.Length, string.Join("\n", errors));
+        AssertGolden("StoreSystems.g.cs.txt", sources["GeneratedSystems.g.cs"]);
+    }
+
+    private const string ActionSample = """
+        using DotNetGE.Ecs;
+        using DotNetGE.Input;
+        using DotNetGE.Systems;
+
+        namespace Sample
+        {
+            [Component] public partial struct Position { public float X; public float Y; }
+
+            public static class Control
+            {
+                [System(Phase.Input)]
+                public static void Feed(ref ActionStates actions) { }
+
+                [System(Phase.FixedUpdate)]
+                public static void Move(ref Position position, in ActionStates actions) { }
+
+                [System(Phase.Update)]
+                public static void Look(in ActionStates? actions) { }
+            }
+        }
+        """;
+
+    [TestMethod]
+    public void A_System_takes_the_Action_State_as_a_Resource_read_with_in_and_written_with_ref()
+    {
+        var (diagnostics, errors, sources) = Generate(ActionSample);
+
+        Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
+        Assert.AreEqual(0, errors.Length, string.Join("\n", errors));
+        AssertGolden("ActionStateSystems.g.cs.txt", sources["GeneratedSystems.g.cs"]);
+    }
+
+    [TestMethod]
+    public void Generated_store_System_source_is_identical_across_runs()
+    {
+        Assert.AreEqual(Generate(StoreSample).Sources["GeneratedSystems.g.cs"], Generate(StoreSample).Sources["GeneratedSystems.g.cs"]);
+    }
+
+    [TestMethod]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(Ledger ledger) { } }", "DNGECO011", DisplayName = "Service without in or ref")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(Score score) { } }", "DNGECO011", DisplayName = "Resource by value")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(ref EventWriter<Hit> hits) { } }", "DNGECO011", DisplayName = "Event writer by reference")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(in NotAService service) { } }", "DNGECO020", DisplayName = "unknown Service: a class that is not a [Service]")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(ref NotAService service) { } }", "DNGECO020", DisplayName = "unknown Service taken exclusively")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(ref Ledger a, in Ledger b) { } }", "DNGECO021", DisplayName = "Service taken exclusively and shared in one System")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(in Ledger a, in Ledger b) { } }", "DNGECO021", DisplayName = "Service taken twice")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(ref Score a, in Score b) { } }", "DNGECO021", DisplayName = "Resource read and written in one System")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(EventWriter<Hit> a, EventReader<Hit> b) { } }", "DNGECO021", DisplayName = "Event sent and read in one System")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(EventReader<Hit> a, EventReader<Hit> b) { } }", "DNGECO021", DisplayName = "Event reader taken twice")]
+    public void A_System_that_misuses_a_Service_Resource_or_Event_is_an_error_naming_the_rule(string members, string id)
+    {
+        var diagnostic = DiagnosticsOf(members).Single();
+
+        Assert.AreEqual(id, diagnostic.Id);
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostic.Severity);
+    }
+
+    [TestMethod]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(in Ledger? ledger) { } }", DisplayName = "optional Service")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(ref Score score, in Ledger ledger, EventWriter<Hit> hits) { } }", DisplayName = "all three")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(ref Position position, in Score score) { } }", DisplayName = "Component with a Resource")]
+    [DataRow("public static class C { [System(Phase.Update)] public static void M(World world, in Ledger ledger) { } }", DisplayName = "Exclusive System that also takes a Service")]
+    public void A_System_may_take_Services_Resources_and_Events_beside_its_Components(string members)
+    {
+        var diagnostics = DiagnosticsOf(members);
+
+        Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
     }
 
     [TestMethod]

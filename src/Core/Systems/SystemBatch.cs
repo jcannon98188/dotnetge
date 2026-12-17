@@ -78,6 +78,7 @@ public sealed class SystemBatch
         context.LastRunVersion = _lastRun[index];
         context.IsReRun = _reRun;
         context.Time = _time;
+        context.SystemName = system.Name;
         var previous = SystemContext.Enter(context);
         try
         {

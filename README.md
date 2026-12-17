@@ -134,10 +134,9 @@ The engine is a complete first build with a playable sample, not a released prod
 
 **Core**
 
-- There are no Resources and no Events types yet. Systems that need to tell each other something read data (physics contacts are read with `PhysicsQueries2D.ContactEvents`), and the Text Store's reachability sweep has no Resource or Event roots.
-- A `[System]` method may take Components, `Entity`, a `CommandBuffer` or the `World`; it cannot take a Service. Systems that need a Service are built by hand as `SystemDescriptor`s that close over it, which is what the Crate Dash host does.
+- A `[System]` method takes Components, `Entity`, a `CommandBuffer`, the `World`, Services (`in S`, `ref S`), Resources (`in R`, `ref R`) and Events (`EventWriter<E>`, `EventReader<E>`), and the scheduler orders by what it declares. The engine's own System factories (`Gui.Systems()`, the Renderers, physics, the network endpoints) and the parts of the Crate Dash host that need host fields are still hand-written `SystemDescriptor`s that close over their Service. The physics packages still report contacts as data (`PhysicsQueries2D.ContactEvents`) rather than as Events.
 - The physics packages write their own `Pose2D` and `Pose3D` rather than the Transform family, so a game bridges them to what a Renderer draws (Crate Dash keeps a `Visual` Component in step with the pose).
-- Input Action State is not part of a Snapshot. Gamepad and touch events are handled by the Input Service and can be scripted on the headless layer, but the desktop layer does not yet emit them.
+- Gamepad and touch events are handled by the Input Service and can be scripted on the headless layer, but the desktop layer does not yet emit them.
 - Reload in the dev launcher works for a single World.
 
 **Rendering and content**

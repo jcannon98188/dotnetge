@@ -19,6 +19,11 @@ public sealed class ComponentGenerator : IIncrementalGenerator
     private const string DescriptorMetadataName = "DotNetGE.Ecs.ComponentDescriptor";
     private const string TextHandleMetadataName = "DotNetGE.Ecs.TextHandle";
     private const string ReplicatedMetadataName = "DotNetGE.Ecs.ReplicatedAttribute";
+    private const string ResourceAttributeMetadataName = "DotNetGE.Ecs.ResourceAttribute";
+    private const string EventAttributeMetadataName = "DotNetGE.Ecs.EventAttribute";
+    private const string ComponentKind = "Component";
+    private const string ResourceKind = "Resource";
+    private const string EventKind = "Event";
 
     private static readonly DiagnosticDescriptor NotPartial = new(
         "DNGECO001",
@@ -68,19 +73,43 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    private static readonly DiagnosticDescriptor StoreNotUnmanaged = new(
+        "DNGECO022",
+        "A Resource or Event must be unmanaged",
+        "[{1}] struct '{0}' is not unmanaged: Resources and Events are plain bytes that Snapshots capture, so keep managed data in a Service and refer to it by a handle",
+        "DotNetGE.Ecs",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    private static readonly DiagnosticDescriptor StoreNotUsable = new(
+        "DNGECO023",
+        "A Resource or Event must be a concrete partial struct the generated registry can reach",
+        "[{1}] struct '{0}' and every type that contains it must be declared 'partial', non-generic, not a ref struct and not private or protected, so the generator can add its descriptor and the registry can reach it",
+        "DotNetGE.Ecs",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
     /// <inheritdoc />
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var components = context.SyntaxProvider
-            .ForAttributeWithMetadataName(ComponentAttributeMetadataName, static (node, _) => node is StructDeclarationSyntax, static (ctx, _) => Describe(ctx))
+            .ForAttributeWithMetadataName(ComponentAttributeMetadataName, static (node, _) => node is StructDeclarationSyntax, static (ctx, _) => Describe(ctx, ComponentKind))
+            .Collect();
+        var resources = context.SyntaxProvider
+            .ForAttributeWithMetadataName(ResourceAttributeMetadataName, static (node, _) => node is StructDeclarationSyntax, static (ctx, _) => Describe(ctx, ResourceKind))
+            .Collect();
+        var events = context.SyntaxProvider
+            .ForAttributeWithMetadataName(EventAttributeMetadataName, static (node, _) => node is StructDeclarationSyntax, static (ctx, _) => Describe(ctx, EventKind))
             .Collect();
         var target = context.CompilationProvider
             .Select(static (compilation, _) => compilation.GetTypeByMetadataName(DescriptorMetadataName) is null ? null : Sanitize(compilation.AssemblyName ?? "Assembly"));
 
-        context.RegisterSourceOutput(components.Combine(target), static (spc, input) => Emit(spc, input.Left, input.Right));
+        context.RegisterSourceOutput(components.Combine(target), static (spc, input) => Emit(spc, input.Left, input.Right, ComponentKind));
+        context.RegisterSourceOutput(resources.Combine(target), static (spc, input) => Emit(spc, input.Left, input.Right, ResourceKind));
+        context.RegisterSourceOutput(events.Combine(target), static (spc, input) => Emit(spc, input.Left, input.Right, EventKind));
     }
 
-    private static ComponentInfo Describe(GeneratorAttributeSyntaxContext context)
+    private static ComponentInfo Describe(GeneratorAttributeSyntaxContext context, string kind)
     {
         var symbol = (INamedTypeSymbol)context.TargetSymbol;
         var syntax = (StructDeclarationSyntax)context.TargetNode;
@@ -92,31 +121,32 @@ public sealed class ComponentGenerator : IIncrementalGenerator
             chain.Insert(0, type);
         }
 
+        var isComponent = kind == ComponentKind;
         if (chain.Any(t => t.IsGenericType))
         {
-            return ComponentInfo.Invalid(IsGeneric, name, location);
+            return ComponentInfo.Invalid(isComponent ? IsGeneric : StoreNotUsable, name, location, kind);
         }
 
         if (symbol.IsRefLikeType || chain.Any(t => !IsPartial(t)))
         {
-            return ComponentInfo.Invalid(NotPartial, name, location);
+            return ComponentInfo.Invalid(isComponent ? NotPartial : StoreNotUsable, name, location, kind);
         }
 
         if (!symbol.IsUnmanagedType)
         {
-            return ComponentInfo.Invalid(NotUnmanaged, name, location);
+            return ComponentInfo.Invalid(isComponent ? NotUnmanaged : StoreNotUnmanaged, name, location, kind);
         }
 
         if (chain.Any(t => t.DeclaredAccessibility is Accessibility.Private or Accessibility.Protected or Accessibility.ProtectedAndInternal))
         {
-            return ComponentInfo.Invalid(NotAccessible, name, location);
+            return ComponentInfo.Invalid(isComponent ? NotAccessible : StoreNotUsable, name, location, kind);
         }
 
         var paths = new List<string>();
         var textHandle = context.SemanticModel.Compilation.GetTypeByMetadataName(TextHandleMetadataName);
         if (textHandle is not null && !CollectTextPaths(context.SemanticModel.Compilation, symbol, symbol, string.Empty, textHandle, paths))
         {
-            return ComponentInfo.Invalid(TextHandleNotAField, name, location);
+            return ComponentInfo.Invalid(TextHandleNotAField, name, location, kind);
         }
 
         var isTag = !symbol.GetMembers().OfType<IFieldSymbol>().Any(f => !f.IsStatic && !f.IsConst);
@@ -124,9 +154,14 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         var ns = symbol.ContainingNamespace is { IsGlobalNamespace: false } n ? n.ToDisplayString() : string.Empty;
 
         var fields = new List<string>();
-        CollectFields(context.SemanticModel.Compilation, symbol, symbol, string.Empty, string.Empty, fields);
-        var replicated = symbol.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == ReplicatedMetadataName);
-        return new ComponentInfo(name, ns, containers, symbol.Name, isTag, location, null, string.Join("\u0001", paths), string.Join("\u0001", fields), replicated);
+        var replicated = false;
+        if (isComponent)
+        {
+            CollectFields(context.SemanticModel.Compilation, symbol, symbol, string.Empty, string.Empty, fields);
+            replicated = symbol.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == ReplicatedMetadataName);
+        }
+
+        return new ComponentInfo(name, ns, containers, symbol.Name, isTag, location, null, string.Join("\u0001", paths), string.Join("\u0001", fields), replicated, kind);
     }
 
     /// <summary>
@@ -252,14 +287,14 @@ public sealed class ComponentGenerator : IIncrementalGenerator
     internal static string Keyword(INamedTypeSymbol type) =>
         type.IsRecord ? (type.IsValueType ? "record struct" : "record") : type.TypeKind == TypeKind.Struct ? "struct" : type.TypeKind == TypeKind.Interface ? "interface" : "class";
 
-    private static void Emit(SourceProductionContext context, ImmutableArray<ComponentInfo> found, string? targetNamespace)
+    private static void Emit(SourceProductionContext context, ImmutableArray<ComponentInfo> found, string? targetNamespace, string kind)
     {
         var valid = new List<ComponentInfo>();
         foreach (var info in found)
         {
             if (info.Error is { } error)
             {
-                context.ReportDiagnostic(Diagnostic.Create(error, info.Location, info.Name));
+                context.ReportDiagnostic(Diagnostic.Create(error, info.Location, info.Name, kind));
             }
             else
             {
@@ -285,10 +320,18 @@ public sealed class ComponentGenerator : IIncrementalGenerator
                 seen.Add(info.StableId, info);
             }
 
-            context.AddSource(info.Name + ".Component.g.cs", ComponentSource(info));
+            context.AddSource(info.Name + "." + kind + ".g.cs", ComponentSource(info));
         }
 
-        context.AddSource("GeneratedComponents.g.cs", RegistrySource(targetNamespace, sorted));
+        if (kind == ComponentKind)
+        {
+            context.AddSource("GeneratedComponents.g.cs", RegistrySource(targetNamespace, sorted));
+        }
+        else if (sorted.Count > 0)
+        {
+            // The Resource and Event registries exist only in an assembly that declares some, so an assembly without any generates what it always did.
+            context.AddSource(kind == ResourceKind ? "GeneratedResources.g.cs" : "GeneratedEvents.g.cs", RegistrySource(targetNamespace, sorted, kind));
+        }
     }
 
     private static string ComponentSource(ComponentInfo info)
@@ -310,7 +353,7 @@ public sealed class ComponentGenerator : IIncrementalGenerator
 
         var full = "global::" + info.Name;
         var size = info.IsTag ? "0" : "global::System.Runtime.CompilerServices.Unsafe.SizeOf<" + full + ">()";
-        text.Append(indent).Append("partial struct ").Append(info.Identifier).Append(" : global::DotNetGE.Ecs.IComponent\n");
+        text.Append(indent).Append("partial struct ").Append(info.Identifier).Append(" : global::DotNetGE.Ecs.I").Append(info.Kind).Append('\n');
         text.Append(indent).Append("{\n");
         text.Append(indent).Append("    /// <summary>The generated descriptor of <see cref=\"").Append(info.Identifier).Append("\"/>.</summary>\n");
         text.Append(indent).Append("    public static global::DotNetGE.Ecs.ComponentDescriptor Descriptor { get; } = new global::DotNetGE.Ecs.ComponentDescriptor(\n");
@@ -394,14 +437,14 @@ public sealed class ComponentGenerator : IIncrementalGenerator
         return text.ToString();
     }
 
-    private static string RegistrySource(string targetNamespace, List<ComponentInfo> components)
+    private static string RegistrySource(string targetNamespace, List<ComponentInfo> components, string kind = ComponentKind)
     {
         var text = new StringBuilder();
         text.Append("// <auto-generated/>\n#nullable enable\n\n");
         text.Append("namespace ").Append(targetNamespace).Append("\n{\n");
-        text.Append("    /// <summary>The descriptors of the [Component] structs in this assembly, sorted by name.</summary>\n");
-        text.Append("    public static class GeneratedComponents\n    {\n");
-        text.Append("        /// <summary>Every Component descriptor in this assembly.</summary>\n");
+        text.Append("    /// <summary>The descriptors of the [").Append(kind).Append("] structs in this assembly, sorted by name.</summary>\n");
+        text.Append("    public static class Generated").Append(kind).Append("s\n    {\n");
+        text.Append("        /// <summary>Every ").Append(kind).Append(" descriptor in this assembly.</summary>\n");
         text.Append("        public static global::System.Collections.Generic.IReadOnlyList<global::DotNetGE.Ecs.ComponentDescriptor> All { get; } = new global::DotNetGE.Ecs.ComponentDescriptor[]\n        {\n");
         foreach (var info in components)
         {
@@ -441,8 +484,9 @@ public sealed class ComponentGenerator : IIncrementalGenerator
 
     private sealed class ComponentInfo : IEquatable<ComponentInfo>
     {
-        public ComponentInfo(string name, string ns, string containers, string identifier, bool isTag, Location location, DiagnosticDescriptor? error, string textPaths = "", string fields = "", bool isReplicated = false)
+        public ComponentInfo(string name, string ns, string containers, string identifier, bool isTag, Location location, DiagnosticDescriptor? error, string textPaths = "", string fields = "", bool isReplicated = false, string kind = ComponentKind)
         {
+            Kind = kind;
             TextPaths = textPaths;
             Fields = fields;
             IsReplicated = isReplicated;
@@ -455,6 +499,9 @@ public sealed class ComponentGenerator : IIncrementalGenerator
             Error = error;
             StableId = Hash(name);
         }
+
+        /// <summary>Component, Resource or Event.</summary>
+        public string Kind { get; }
 
         public string Name { get; }
 
@@ -481,10 +528,10 @@ public sealed class ComponentGenerator : IIncrementalGenerator
 
         public ulong StableId { get; }
 
-        public static ComponentInfo Invalid(DiagnosticDescriptor error, string name, Location location) => new(name, string.Empty, string.Empty, name, false, location, error);
+        public static ComponentInfo Invalid(DiagnosticDescriptor error, string name, Location location, string kind = ComponentKind) => new(name, string.Empty, string.Empty, name, false, location, error, kind: kind);
 
         public bool Equals(ComponentInfo? other) =>
-            other is not null && Name == other.Name && Namespace == other.Namespace && Containers == other.Containers && IsTag == other.IsTag && TextPaths == other.TextPaths && Fields == other.Fields && IsReplicated == other.IsReplicated && Error == other.Error && Location.Equals(other.Location);
+            other is not null && Kind == other.Kind && Name == other.Name && Namespace == other.Namespace && Containers == other.Containers && IsTag == other.IsTag && TextPaths == other.TextPaths && Fields == other.Fields && IsReplicated == other.IsReplicated && Error == other.Error && Location.Equals(other.Location);
 
         public override bool Equals(object? obj) => Equals(obj as ComponentInfo);
 

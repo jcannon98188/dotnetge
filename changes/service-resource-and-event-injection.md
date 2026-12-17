@@ -1,0 +1,5 @@
+---
+kind: feature
+packages: DotNetGE.Core
+---
+A `[System]` method can take Services, Resources and Events. Mark a class or interface `[Service]` and take it as `in S` (shared) or `ref S` (exclusive), or `in S?` / `ref S?` when the Game may not register it; mark an unmanaged struct `[Resource]` and take `in R` or `ref R`; mark one `[Event]` and take `EventWriter<E>` or `EventReader<E>`. The scheduler orders Systems by this access like Component access, `World.GetResource`, `SetResource` and `GetEventWriter`/`GetEventReader` do the same by hand, and `World.EndEventFrame` drops an Event at the end of the Frame after the one it was sent in. Resources and the Events in flight are in Snapshots and the World hash, and the Input Action State is a Resource (`in ActionStates`, `World.GetActionStates()`), so it is in Snapshots too. A Prediction Set System that writes a Resource is `DNGECO025`. `Services.Replace` swaps a registered Service. New diagnostics `DNGECO020` to `DNGECO023` report misuse. A Recording made before this change has different World-hash checkpoints for a Game with an Input Service (the Action State is now hashed) and has to be re-recorded.

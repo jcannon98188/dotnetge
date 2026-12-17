@@ -15,6 +15,9 @@ public sealed class Snapshot
     internal const uint Magic = 0x53474E44; // "DNGS" read as little-endian bytes
     internal const uint FormatVersion = 1;
 
+    /// <summary>Opens the optional section after the Text Store that holds the World's Resources and in-flight Events; a World with neither has no such section.</summary>
+    internal const uint StoreMagic = 0x52455644; // "DVER" read as little-endian bytes
+
     private readonly byte[] _bytes;
 
     private Snapshot(byte[] bytes)

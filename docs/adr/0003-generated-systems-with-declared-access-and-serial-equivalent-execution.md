@@ -8,3 +8,7 @@ A System is an attributed method whose parameters (Queries, Services, Resources,
 - **Infer access by analysing System bodies**: fragile and slow, and defeated by calls into other code.
 - **Relaxed ordering between unconstrained conflicting Systems (an error or undefined order)**: safer for parallelism, but tedious for authors and non-deterministic.
 - **Immediate structural changes during iteration**: simpler to write, but invalidates iteration and cannot be made parallel-safe.
+
+## Consequences
+
+- Amended by ADR 0034: a System's parameter list also declares Service, Resource and Event access (`in` shares, `ref` is exclusive; Events by sender and reader), and the scheduler orders by it as it does for Components; serial equivalence is unchanged.

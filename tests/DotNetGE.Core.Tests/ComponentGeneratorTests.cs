@@ -114,6 +114,67 @@ public sealed class ComponentGeneratorTests
         }
     }
 
+    private const string StoreSample = """
+        using DotNetGE.Ecs;
+
+        namespace Sample
+        {
+            [Resource]
+            public partial struct Score
+            {
+                public int Points;
+                public TextHandle Caption;
+            }
+
+            [Event]
+            public partial struct Hit
+            {
+                public int Amount;
+                public Entity Target;
+            }
+        }
+        """;
+
+    [TestMethod]
+    public void A_Resource_and_an_Event_get_a_descriptor_and_their_own_interface_and_registry()
+    {
+        var (diagnostics, errors, sources) = Generate(StoreSample);
+
+        Assert.AreEqual(0, diagnostics.Length, string.Join("\n", diagnostics));
+        Assert.AreEqual(0, errors.Length, string.Join("\n", errors));
+        CollectionAssert.AreEqual(
+            new[] { "GeneratedComponents.g.cs", "GeneratedEvents.g.cs", "GeneratedResources.g.cs", "Sample.Hit.Event.g.cs", "Sample.Score.Resource.g.cs" },
+            sources.Keys.Order(StringComparer.Ordinal).ToArray());
+        AssertGolden("Score.Resource.g.cs.txt", sources["Sample.Score.Resource.g.cs"]);
+        AssertGolden("Hit.Event.g.cs.txt", sources["Sample.Hit.Event.g.cs"]);
+        AssertGolden("ResourcesRegistry.g.cs.txt", sources["GeneratedResources.g.cs"]);
+        AssertGolden("EventsRegistry.g.cs.txt", sources["GeneratedEvents.g.cs"]);
+    }
+
+    [TestMethod]
+    public void An_assembly_without_Resources_and_Events_generates_no_registry_for_them()
+    {
+        var (_, _, sources) = Generate(Sample);
+
+        Assert.IsFalse(sources.ContainsKey("GeneratedResources.g.cs"));
+        Assert.IsFalse(sources.ContainsKey("GeneratedEvents.g.cs"));
+    }
+
+    [TestMethod]
+    [DataRow("Resource", "public partial struct S { public string Name; }", "DNGECO022", DisplayName = "Resource with a reference field")]
+    [DataRow("Event", "public partial struct S { public string Name; }", "DNGECO022", DisplayName = "Event with a reference field")]
+    [DataRow("Event", "public partial struct S { public int[] Values; }", "DNGECO022", DisplayName = "Event with an array")]
+    [DataRow("Resource", "public struct S { public int X; }", "DNGECO023", DisplayName = "Resource that is not partial")]
+    [DataRow("Event", "public struct S { public int X; }", "DNGECO023", DisplayName = "Event that is not partial")]
+    [DataRow("Resource", "public partial struct S<T> where T : unmanaged { public T Value; }", "DNGECO023", DisplayName = "generic Resource")]
+    public void A_struct_that_cannot_be_a_Resource_or_an_Event_is_an_error_naming_the_rule(string kind, string declaration, string id)
+    {
+        var (diagnostics, _, _) = Generate("using DotNetGE.Ecs; namespace Sample { [" + kind + "] " + declaration + " }");
+
+        Assert.AreEqual(id, diagnostics.Single().Id);
+        Assert.AreEqual(DiagnosticSeverity.Error, diagnostics.Single().Severity);
+    }
+
     private const string Settable = """
         using DotNetGE.Assets;
         using DotNetGE.Ecs;

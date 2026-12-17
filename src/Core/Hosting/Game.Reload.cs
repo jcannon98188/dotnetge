@@ -49,6 +49,7 @@ public sealed partial class Game
                 var slot = _slots[i];
                 var replacement = replacements[i];
                 old[i] = slot.World;
+                replacement.World.Services = Services;
                 _worlds[i] = replacement.World;
                 _slots[i] = new WorldSlot(replacement.World, replacement.Schedule) { Started = slot.Started, ShutDown = slot.ShutDown };
                 if (slot.World.SceneSpawnerIfCreated is { } spawner)

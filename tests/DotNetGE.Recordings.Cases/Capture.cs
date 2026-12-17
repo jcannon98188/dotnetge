@@ -20,14 +20,23 @@ public sealed class Capture : IDisposable
     /// <param name="spawnInStartup">See <see cref="TallyGame.Create"/>; without it the Recording starts from a Snapshot.</param>
     /// <param name="options">The Game's options; null means the defaults.</param>
     public Capture(bool spawnInStartup, GameOptions? options = null)
+        : this((gameOptions, notice) => TallyGame.Create(gameOptions, spawnInStartup, notice), options, startFromSnapshot: false)
+    {
+    }
+
+    /// <summary>Creates a layer and a Game made by <paramref name="create"/>, before any Frame has run.</summary>
+    /// <param name="create">Makes the Game; it must call the callback it is given first thing in the Input Phase of every Frame, as <see cref="TallyGame.Create"/> does.</param>
+    /// <param name="options">The Game's options; null means the defaults.</param>
+    /// <param name="startFromSnapshot">Whether the Recording starts from a Snapshot even when the World holds no Entity (the World may hold only Resources and Events).</param>
+    public Capture(Func<GameOptions, Action<PlatformService>, Game> create, GameOptions? options, bool startFromSnapshot)
     {
         Options = options ?? new GameOptions();
-        Game = TallyGame.Create(Options, spawnInStartup, platform =>
+        Game = create(Options, platform =>
         {
             var input = platform.Input;
             _seen = (platform.Request, input.Events.ToArray(), input.TextArena.ToArray(), input.DataArena.ToArray());
         });
-        _snapshot = Game.World.EntityCount > 0 ? Game.World.TakeSnapshot().Bytes.ToArray() : default(ReadOnlyMemory<byte>);
+        _snapshot = startFromSnapshot || Game.World.EntityCount > 0 ? Game.World.TakeSnapshot().Bytes.ToArray() : default(ReadOnlyMemory<byte>);
         Layer = new HeadlessPlatformLayer();
         Layer.Run(Game);
     }

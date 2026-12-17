@@ -41,6 +41,7 @@ public sealed unsafe partial class World
             }
         }
 
+        MarkStoreText();
         foreach (var buffer in pending)
         {
             buffer.MarkTextHandles(Text);
@@ -102,6 +103,7 @@ public sealed unsafe partial class World
         }
 
         Text.Write(writer);
+        WriteStores(writer);
         return Snapshot.Complete(writer);
     }
 
@@ -209,6 +211,7 @@ public sealed unsafe partial class World
 
         EntityCount = entities;
         Text = TextStore.Read(reader);
+        ReadStores(reader);
         if (reader.Remaining != 0)
         {
             throw new InvalidDataException($"The Snapshot is damaged: {reader.Remaining} bytes follow the last section.");

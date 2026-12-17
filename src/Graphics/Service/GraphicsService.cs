@@ -16,6 +16,7 @@ namespace DotNetGE.Graphics;
 /// Offline code (a Case, a tool) calls them itself, with a Frame Request that describes the size it wants; on a Device that cannot present the backbuffer is then an offscreen texture.
 /// </remarks>
 [UnstableApi]
+[Service]
 public sealed class GraphicsService : IRenderBoundary, IDisposable
 {
     private readonly GraphicsOptions _options;

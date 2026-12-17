@@ -1,3 +1,4 @@
+using DotNetGE.Hosting;
 using System;
 using System.Collections.Generic;
 using DotNetGE.Assets;
@@ -162,6 +163,7 @@ public sealed class SceneSpawner
 /// It is also in the Game's Services.
 /// </summary>
 [UnstableApi]
+[Service]
 public sealed class SceneService
 {
     /// <summary>Creates the service over <paramref name="assets"/> and registers the Scene loader there.</summary>

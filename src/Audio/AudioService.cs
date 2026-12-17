@@ -172,6 +172,7 @@ public readonly struct AudioEvent
 /// Voices are cosmetic and never part of a Snapshot. The service belongs to the Game thread.
 /// </summary>
 [UnstableApi]
+[Service]
 public sealed class AudioService : IDisposable
 {
     private const float ChangeEpsilon = 1e-4f;

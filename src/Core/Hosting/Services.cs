@@ -29,6 +29,26 @@ public sealed class Services
         }
     }
 
+    /// <summary>
+    /// Registers <paramref name="service"/> under <typeparamref name="T"/>, in place of the one registered there if any: for a Service the game swaps while it runs, such as
+    /// the Audio Service a Launcher attaches once its Platform Layer is up. Systems fetch Services by type every time they run, so the next one to run gets the new one.
+    /// </summary>
+    public void Replace<T>(T service)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(service);
+        if (_byType.TryGetValue(typeof(T), out var old) && old is IRenderBoundary oldBoundary)
+        {
+            _boundaries.Remove(oldBoundary);
+        }
+
+        _byType[typeof(T)] = service;
+        if (service is IRenderBoundary boundary && !_boundaries.Contains(boundary))
+        {
+            _boundaries.Add(boundary);
+        }
+    }
+
     /// <summary>The registered Services that act at the edges of the Render Phase, in registration order.</summary>
     internal IReadOnlyList<IRenderBoundary> RenderBoundaries => _boundaries;
 

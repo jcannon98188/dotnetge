@@ -9,6 +9,7 @@ namespace DotNetGE.Hosting;
 /// requests, never calls into the platform from a System, so a Game behaves the same on every layer.
 /// </summary>
 [UnstableApi]
+[Service]
 public sealed class PlatformService
 {
     private readonly List<PlatformCommand> _commands = [];

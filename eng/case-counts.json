@@ -11,7 +11,7 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 133
+      "expectedCount": 156
     },
     {
       "name": "Content",
@@ -213,13 +213,13 @@
       "name": "Recordings",
       "host": "tests/DotNetGE.Recordings.Cases.Host",
       "wasmHost": "tests/DotNetGE.Recordings.Cases.Host.Wasm",
-      "expectedCount": 17
+      "expectedCount": 20
     },
     {
       "name": "Input",
       "host": "tests/DotNetGE.Input.Cases.Host",
       "wasmHost": "tests/DotNetGE.Input.Cases.Host.Wasm",
-      "expectedCount": 74
+      "expectedCount": 76
     },
     {
       "name": "Scenes",

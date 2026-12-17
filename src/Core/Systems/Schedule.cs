@@ -115,6 +115,12 @@ public sealed class Schedule
                     continue;
                 }
 
+                if (system.ResourceWrites.Count > 0)
+                {
+                    // A re-run discards what it sends but would keep what it wrote to a Resource, and a Resource is not in the Rewind Ring (ADR 0013).
+                    throw new ScheduleException(ScheduleException.PredictionWritesResource, $"System {system.Name} is in Prediction Set '{set}' and writes Resource {system.ResourceWrites[0].Name}; a re-run cannot rewind a Resource, so a Prediction Set System may only read Resources.");
+                }
+
                 found = true;
                 order.Add(system);
                 orderIndex.Add(plan.OrderIndex[at]);
@@ -408,6 +414,9 @@ public sealed class ScheduleException : InvalidOperationException
 
     /// <summary>Two Systems share a name.</summary>
     public const string DuplicateName = "DNGECO019";
+
+    /// <summary>A System of a Prediction Set writes a Resource, which a re-run cannot rewind (ADR 0013).</summary>
+    public const string PredictionWritesResource = "DNGECO025";
 
     /// <summary>Creates the exception.</summary>
     public ScheduleException(string code, string message)

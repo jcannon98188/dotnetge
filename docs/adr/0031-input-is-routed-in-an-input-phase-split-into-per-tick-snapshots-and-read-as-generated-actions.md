@@ -34,3 +34,4 @@ We chose per-tick snapshots and a per-World Action State over a live Service que
 - On-screen touch controls (virtual sticks and buttons) and any touch-specific Binding sources are left to the mobile review; on-screen keyboards stay with ADR 0016.
 - Raw joysticks, gyro, touchpad and motion sensors, custom recognisers, hold and multi-tap interactions, and custom processors are not in V1 and not precluded.
 - ADR 0033 derives Gesture thresholds from the Surface's `PhysicalDpi` and fixes the touch-controls design-for: on-screen controls will be an optional GUI widget feeding Actions through the same injection path networking uses for remote input, so the Binding grammar does not change.
+- Amended by ADR 0034: the Action State is a Resource that is in Snapshots, the World hash and a Recording's checkpoints, and a System takes it as `in` or `ref` ActionStates.

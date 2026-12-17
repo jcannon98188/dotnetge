@@ -130,6 +130,7 @@ internal sealed class PadSlot
 /// <see cref="ActionStates"/> of each registered World, and does rebinding, rumble and pointer lock. Reached as <see cref="Game.Input"/>; it is in the Game's Services.
 /// </summary>
 [UnstableApi]
+[Service]
 public sealed class InputService
 {
     private readonly PlatformService _platform;
@@ -316,6 +317,7 @@ public sealed class InputService
         var states = new ActionStates(this, catalog, defaults, count);
         _states[world] = states;
         _stateList.Add(states);
+        world.AttachState(ActionStates.StateName, states);
         return states;
     }
 
@@ -325,6 +327,8 @@ public sealed class InputService
         if (_states.Remove(from, out var states))
         {
             _states[to] = states;
+            from.DetachState(ActionStates.StateName);
+            to.AttachState(ActionStates.StateName, states);
         }
     }
 
@@ -335,6 +339,9 @@ public sealed class InputService
         ArgumentNullException.ThrowIfNull(world);
         return _states.TryGetValue(world, out var states) ? states : throw new InvalidOperationException("The World has not registered its Actions with the Input Service.");
     }
+
+    /// <summary>The Action State <paramref name="world"/> registered, or null.</summary>
+    internal ActionStates? FindStatesOf(World world) => _states.GetValueOrDefault(world);
 
     /// <summary>The Local Player that owns <paramref name="device"/>, or -1.</summary>
     public int PlayerOf(InputDevice device)

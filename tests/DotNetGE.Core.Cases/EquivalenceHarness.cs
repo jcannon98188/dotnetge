@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using DotNetGE.Ecs;
+using DotNetGE.Hosting;
 using DotNetGE.Systems;
 using DotNetGE.Testing.Cases;
 
@@ -33,10 +34,14 @@ internal sealed class Scenario
     /// <summary>Runs after every tick, as the Game would at a Frame boundary (for example the Text Store sweep). It must depend on the World alone.</summary>
     public Action<World>? AfterTick { get; init; }
 
+    /// <summary>Makes the Services each run's World reaches, when the Systems take any. Each run gets new ones, so a run starts from the same state as the one before.</summary>
+    public Func<Services>? CreateServices { get; init; }
+
     /// <summary>Runs the scenario to its end under <paramref name="executor"/> and returns the final World; the caller disposes it.</summary>
     public World Run(ISystemExecutor executor)
     {
         var world = CreateWorld();
+        world.Services = CreateServices?.Invoke();
         try
         {
             RunTicks(world, executor, 0, Ticks.Length);
@@ -56,12 +61,15 @@ internal sealed class Scenario
     public World RunWithRestore(ISystemExecutor executor, int restoreAfterTick, Action<World>? damage = null)
     {
         var world = CreateWorld();
+        world.Services = CreateServices?.Invoke();
         try
         {
             RunTicks(world, executor, 0, restoreAfterTick);
             var snapshot = Snapshot.FromBytes(world.TakeSnapshot().Bytes);
+            var services = world.Services;
             world.Dispose();
             world = World.Restore(snapshot, GeneratedComponents.All);
+            world.Services = services;
             damage?.Invoke(world);
             RunTicks(world, executor, restoreAfterTick, Ticks.Length);
             return world;

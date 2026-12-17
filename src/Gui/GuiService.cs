@@ -12,6 +12,7 @@ namespace DotNetGE.Gui;
 /// and the position of the pointer, so a Recording replayed on a fresh Game reaches the same state.
 /// </summary>
 [UnstableApi]
+[Service]
 public sealed class GuiService
 {
     /// <summary>The name of the layout System <see cref="Systems"/> returns.</summary>

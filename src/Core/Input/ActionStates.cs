@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Numerics;
+using DotNetGE.Ecs;
 
 namespace DotNetGE.Input;
 
@@ -78,11 +80,13 @@ internal struct Injection
 /// same handles. Obtained from <see cref="InputService.Register(DotNetGE.Ecs.World, ActionCatalog, BindingSet)"/>.
 /// </summary>
 /// <remarks>
-/// V1 keeps this state in the Input Service, one object per registered World, rather than as a declared-access Resource: it is not in Snapshots or the World hash.
+/// It is a Resource of its World (ADR 0034): a System takes it as an <c>in ActionStates</c> parameter (read) or <c>ref ActionStates</c> (the Systems that inject
+/// input) and the scheduler orders it like any Resource. It is held as an object because the Input Service evaluates it, so the World writes it into every
+/// Snapshot, which puts it in the World hash and in a Recording's checkpoints, and loads it again on a restore.
 /// A Server or a prediction re-run writes the same entries with the <c>Inject</c> methods, which is also how on-screen controls will feed Actions.
 /// </remarks>
 [UnstableApi]
-public sealed class ActionStates
+public sealed class ActionStates : IWorldState
 {
     private readonly InputService _service;
     private readonly ActionCatalog _catalog;
@@ -356,6 +360,141 @@ public sealed class ActionStates
         }
 
         return false;
+    }
+
+    /// <summary>The name the Action State is attached to its World under, and so the name of its section in a Snapshot.</summary>
+    internal const string StateName = "DotNetGE.Input.ActionStates";
+
+    /// <inheritdoc />
+    void IWorldState.Save(ByteWriter writer)
+    {
+        writer.I32(_players);
+        writer.I32(_catalog.Count);
+        writer.I32(_catalog.Maps.Count);
+        SaveValues(writer, _tick);
+        SaveValues(writer, _frame);
+        SaveFlags(writer, _tickPrevious);
+        SaveFlags(writer, _framePrevious);
+        foreach (var injection in _injections)
+        {
+            writer.U8((byte)((injection.Active ? 1 : 0) | (injection.Held ? 2 : 0) | (injection.TickPressed ? 4 : 0) | (injection.TickReleased ? 8 : 0) | (injection.FramePressed ? 16 : 0) | (injection.FrameReleased ? 32 : 0)));
+            writer.F32(injection.X);
+            writer.F32(injection.Y);
+        }
+
+        writer.I32(_stack.Count);
+        foreach (var entry in _stack)
+        {
+            writer.I32(entry.Map);
+            writer.U8((byte)((entry.Exclusive ? 1 : 0) | (entry.Enabled ? 2 : 0)));
+        }
+
+        writer.I32(_requests.Count);
+        foreach (var request in _requests)
+        {
+            writer.U8((byte)request.Kind);
+            writer.I32(request.Map);
+            writer.U8(request.Flag ? (byte)1 : (byte)0);
+        }
+    }
+
+    /// <inheritdoc />
+    void IWorldState.Load(ByteReader reader)
+    {
+        var players = reader.I32();
+        var count = reader.I32();
+        var maps = reader.I32();
+        if (players != _players || count != _catalog.Count || maps != _catalog.Maps.Count)
+        {
+            throw new InvalidDataException($"The Snapshot's Action State is for {players} players, {count} Actions and {maps} Action Maps; this Game registered {_players}, {_catalog.Count} and {_catalog.Maps.Count}.");
+        }
+
+        LoadValues(reader, _tick);
+        LoadValues(reader, _frame);
+        LoadFlags(reader, _tickPrevious);
+        LoadFlags(reader, _framePrevious);
+        for (var i = 0; i < _injections.Length; i++)
+        {
+            var bits = reader.U8();
+            _injections[i] = new Injection
+            {
+                Active = (bits & 1) != 0,
+                Held = (bits & 2) != 0,
+                TickPressed = (bits & 4) != 0,
+                TickReleased = (bits & 8) != 0,
+                FramePressed = (bits & 16) != 0,
+                FrameReleased = (bits & 32) != 0,
+                X = reader.F32(),
+                Y = reader.F32(),
+            };
+        }
+
+        _stack.Clear();
+        var stackCount = reader.Count(5);
+        for (var i = 0; i < stackCount; i++)
+        {
+            var map = reader.I32();
+            var bits = reader.U8();
+            if ((uint)map >= (uint)maps)
+            {
+                throw new InvalidDataException($"The Snapshot's Action State names the Action Map {map}, which does not exist.");
+            }
+
+            _stack.Add(new StackEntry(map, (bits & 1) != 0, (bits & 2) != 0));
+        }
+
+        _requests.Clear();
+        var requestCount = reader.Count(6);
+        for (var i = 0; i < requestCount; i++)
+        {
+            var kind = reader.U8();
+            var map = reader.I32();
+            var flag = reader.U8() != 0;
+            if (kind > (byte)MapRequestKind.Enable || (uint)map >= (uint)maps)
+            {
+                throw new InvalidDataException("The Snapshot's Action State holds a damaged Action Map request.");
+            }
+
+            _requests.Add(new MapRequest((MapRequestKind)kind, map, flag));
+        }
+    }
+
+    private static void SaveValues(ByteWriter writer, ActionValue[] values)
+    {
+        foreach (var value in values)
+        {
+            writer.F32(value.X);
+            writer.F32(value.Y);
+            writer.U8((byte)((value.Held ? 1 : 0) | (value.Pressed ? 2 : 0) | (value.Released ? 4 : 0)));
+            writer.I32(value.HeldTicks);
+        }
+    }
+
+    private static void LoadValues(ByteReader reader, ActionValue[] values)
+    {
+        for (var i = 0; i < values.Length; i++)
+        {
+            var x = reader.F32();
+            var y = reader.F32();
+            var bits = reader.U8();
+            values[i] = new ActionValue { X = x, Y = y, Held = (bits & 1) != 0, Pressed = (bits & 2) != 0, Released = (bits & 4) != 0, HeldTicks = reader.I32() };
+        }
+    }
+
+    private static void SaveFlags(ByteWriter writer, bool[] flags)
+    {
+        foreach (var flag in flags)
+        {
+            writer.U8(flag ? (byte)1 : (byte)0);
+        }
+    }
+
+    private static void LoadFlags(ByteReader reader, bool[] flags)
+    {
+        for (var i = 0; i < flags.Length; i++)
+        {
+            flags[i] = reader.U8() != 0;
+        }
     }
 
     internal void Rebuild()

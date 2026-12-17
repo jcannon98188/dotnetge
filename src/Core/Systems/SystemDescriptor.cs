@@ -19,6 +19,7 @@ public sealed class SystemDescriptor
 {
     private static readonly string[] NoStrings = [];
     private static readonly ComponentDescriptor[] NoComponents = [];
+    private static readonly Type[] NoTypes = [];
 
     /// <summary>Creates a descriptor. Called by generated code.</summary>
     /// <param name="name">The unique full name, normally <c>Namespace.Type.Method</c>.</param>
@@ -32,6 +33,12 @@ public sealed class SystemDescriptor
     /// <param name="sets">The System Sets the System belongs to.</param>
     /// <param name="before">Systems and Sets this System must run before.</param>
     /// <param name="after">Systems and Sets this System must run after.</param>
+    /// <param name="resourceReads">The Resources the System reads and never writes.</param>
+    /// <param name="resourceWrites">The Resources the System may write.</param>
+    /// <param name="eventSends">The Events the System sends.</param>
+    /// <param name="eventReads">The Events the System reads.</param>
+    /// <param name="serviceShared">The Services the System uses with shared access: other Systems may use them at the same time.</param>
+    /// <param name="serviceExclusive">The Services the System uses with exclusive access: no other System that takes the Service runs at the same time.</param>
     public SystemDescriptor(
         string name,
         Phase phase,
@@ -43,7 +50,13 @@ public sealed class SystemDescriptor
         bool usesCommands = false,
         IReadOnlyList<string>? sets = null,
         IReadOnlyList<string>? before = null,
-        IReadOnlyList<string>? after = null)
+        IReadOnlyList<string>? after = null,
+        IReadOnlyList<ComponentDescriptor>? resourceReads = null,
+        IReadOnlyList<ComponentDescriptor>? resourceWrites = null,
+        IReadOnlyList<ComponentDescriptor>? eventSends = null,
+        IReadOnlyList<ComponentDescriptor>? eventReads = null,
+        IReadOnlyList<Type>? serviceShared = null,
+        IReadOnlyList<Type>? serviceExclusive = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(run);
@@ -64,6 +77,45 @@ public sealed class SystemDescriptor
                 if (read.StableId == written.StableId)
                 {
                     throw new ArgumentException($"System {name} declares {read.Name} as both read and written; declare it as written only.", nameof(writes));
+                }
+            }
+        }
+
+        ResourceReads = Copy(resourceReads) ?? NoComponents;
+        ResourceWrites = Copy(resourceWrites) ?? NoComponents;
+        EventSends = Copy(eventSends) ?? NoComponents;
+        EventReads = Copy(eventReads) ?? NoComponents;
+        ServiceShared = Copy(serviceShared) ?? NoTypes;
+        ServiceExclusive = Copy(serviceExclusive) ?? NoTypes;
+        foreach (var written in ResourceWrites)
+        {
+            foreach (var read in ResourceReads)
+            {
+                if (read.StableId == written.StableId)
+                {
+                    throw new ArgumentException($"System {name} declares Resource {read.Name} as both read and written; declare it as written only.", nameof(resourceWrites));
+                }
+            }
+        }
+
+        foreach (var sent in EventSends)
+        {
+            foreach (var read in EventReads)
+            {
+                if (read.StableId == sent.StableId)
+                {
+                    throw new ArgumentException($"System {name} both sends and reads Event {read.Name}; a System does one of the two.", nameof(eventReads));
+                }
+            }
+        }
+
+        foreach (var exclusive in ServiceExclusive)
+        {
+            foreach (var shared in ServiceShared)
+            {
+                if (exclusive == shared)
+                {
+                    throw new ArgumentException($"System {name} declares Service {shared} as both shared and exclusive; declare it as exclusive only.", nameof(serviceShared));
                 }
             }
         }
@@ -90,6 +142,24 @@ public sealed class SystemDescriptor
 
     /// <summary>The Components the System may write.</summary>
     public IReadOnlyList<ComponentDescriptor> Writes { get; }
+
+    /// <summary>The Resources the System reads and never writes.</summary>
+    public IReadOnlyList<ComponentDescriptor> ResourceReads { get; }
+
+    /// <summary>The Resources the System may write.</summary>
+    public IReadOnlyList<ComponentDescriptor> ResourceWrites { get; }
+
+    /// <summary>The Events the System sends.</summary>
+    public IReadOnlyList<ComponentDescriptor> EventSends { get; }
+
+    /// <summary>The Events the System reads.</summary>
+    public IReadOnlyList<ComponentDescriptor> EventReads { get; }
+
+    /// <summary>The Services the System uses with shared (<c>in</c>) access.</summary>
+    public IReadOnlyList<Type> ServiceShared { get; }
+
+    /// <summary>The Services the System uses with exclusive (<c>ref</c>) access.</summary>
+    public IReadOnlyList<Type> ServiceExclusive { get; }
 
     /// <summary>True when the System iterates Entities, so a structural change made earlier in the Phase must be applied before it runs.</summary>
     public bool HasQuery { get; }
@@ -122,7 +192,29 @@ public sealed class SystemDescriptor
             return true;
         }
 
-        return Overlaps(Writes, other.Writes) || Overlaps(Writes, other.Reads) || Overlaps(Reads, other.Writes);
+        // Resources conflict like Components. Events conflict when one side sends: two senders would interleave their appends, and a sender and a reader
+        // would change what the reader sees, so the scheduler orders both as a serial run does; readers alone commute. A Service used exclusively conflicts
+        // with every other System that uses it at all; Services used with shared access commute.
+        return Overlaps(Writes, other.Writes) || Overlaps(Writes, other.Reads) || Overlaps(Reads, other.Writes)
+            || Overlaps(ResourceWrites, other.ResourceWrites) || Overlaps(ResourceWrites, other.ResourceReads) || Overlaps(ResourceReads, other.ResourceWrites)
+            || Overlaps(EventSends, other.EventSends) || Overlaps(EventSends, other.EventReads) || Overlaps(EventReads, other.EventSends)
+            || Overlaps(ServiceExclusive, other.ServiceExclusive) || Overlaps(ServiceExclusive, other.ServiceShared) || Overlaps(ServiceShared, other.ServiceExclusive);
+    }
+
+    private static bool Overlaps(IReadOnlyList<Type> a, IReadOnlyList<Type> b)
+    {
+        foreach (var x in a)
+        {
+            foreach (var y in b)
+            {
+                if (x == y)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <inheritdoc />

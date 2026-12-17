@@ -24,3 +24,4 @@ What a Client rewinds is derived from the set's declared write access: every Com
 - Chunk-granular stamps mean the `Changed` filter and delta Replication both over-report, and neither may be used as proof that a value changed.
 - The reconcile step is ordinary game-package code: an Exclusive System placed first in the FixedUpdate Phase, so a Frame with no Fixed Update defers its correction to the next one.
 - The Snapshot format's descriptor and byte-copy layer must be reusable as a library by the ring, which the Snapshot and asset-pipeline work should keep in mind.
+- Amended by ADR 0034: a Prediction Set System that writes a Resource is the schedule error `DNGECO025`, and Events sent during a re-run are discarded.

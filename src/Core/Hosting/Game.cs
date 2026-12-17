@@ -91,7 +91,7 @@ public sealed partial class Game : IDisposable
         ArgumentNullException.ThrowIfNull(systems);
         ThrowIfDisposed();
         var schedule = new Schedule(systems);
-        var world = new World();
+        var world = new World { Services = Services };
         if (Scenes is not null)
         {
             world.Scenes.Host = Scenes;
@@ -184,6 +184,7 @@ public sealed partial class Game : IDisposable
                 boundaries[i].EndRender();
             }
 
+            EndEventFrame();
             SweepText();
             OnFrameFinished();
         }
@@ -213,7 +214,9 @@ public sealed partial class Game : IDisposable
         }
 
         var restored = Ecs.World.Restore(snapshot, components);
+        restored.Services = Services;
         var slot = _slots[0];
+        Input.Rebind(slot.World, restored);
         _worlds[0] = restored;
         _slots[0] = new WorldSlot(restored, slot.Schedule);
         slot.World.Dispose();
@@ -292,6 +295,15 @@ public sealed partial class Game : IDisposable
         foreach (var slot in _slots)
         {
             slot.Schedule.Run(phase, slot.World, _executor);
+        }
+    }
+
+    /// <summary>The Frame boundary for Events (ADR 0034): an Event stays readable through the end of the Frame after the one it was sent in, then is dropped.</summary>
+    private void EndEventFrame()
+    {
+        foreach (var slot in _slots)
+        {
+            slot.World.EndEventFrame();
         }
     }
 

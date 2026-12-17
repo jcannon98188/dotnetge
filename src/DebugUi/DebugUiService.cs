@@ -26,6 +26,7 @@ namespace DotNetGE.DebugUi;
 /// </para>
 /// </remarks>
 [UnstableApi]
+[Service]
 public sealed class DebugUiService : IGuiCommandSource
 {
     private const float TitleHeight = 20f;

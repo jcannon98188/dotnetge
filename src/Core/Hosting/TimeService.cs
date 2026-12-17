@@ -6,6 +6,7 @@ namespace DotNetGE.Hosting;
 /// The time Service: what a System may know about time. Every value comes from the Frame Requests the Platform Layer supplied, never from a
 /// clock, so a recorded sequence of Frame Requests replays identically. Registered by the <see cref="Game"/>.
 /// </summary>
+[Service]
 public sealed class TimeService
 {
     internal TimeService(int fixedUpdatesPerSecond)
