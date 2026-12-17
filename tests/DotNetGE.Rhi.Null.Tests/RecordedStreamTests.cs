@@ -144,6 +144,43 @@ public sealed class RecordedStreamTests
     }
 
     [TestMethod]
+    public void An_instanced_indexed_draw_is_recorded_with_its_instance_count_and_first_instance()
+    {
+        var (device, backend) = NewDevice();
+        var target = Target(device);
+        var pipelineLayout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([]));
+        var shader = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.Wgsl, new byte[] { 1, 2, 3, 4 }));
+        var pipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(pipelineLayout, new ProgrammableStage(shader, "vs"))
+        {
+            Fragment = new ProgrammableStage(shader, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+        });
+        var indices = device.CreateBuffer(new BufferDescriptor(256, BufferUsage.Index));
+        var encoder = device.CreateCommandEncoder();
+        var pass = encoder.BeginRenderPass(PassTo(target));
+        pass.SetPipeline(pipeline);
+        pass.SetIndexBuffer(indices, IndexFormat.Uint16);
+        pass.DrawIndexed(6, 10000, 3, -2, 7);
+        pass.DrawIndexed(6);
+        pass.End();
+        encoder.Finish();
+
+        device.Queue.Submit(encoder);
+        device.EndFrame();
+
+        Assert.AreEqual(0, device.TakeDiagnostics().Count);
+        var draws = backend.LastFrame.Of(Opcode.DrawIndexed);
+        Assert.AreEqual(2, draws.Count);
+        Assert.AreEqual(6u, draws[0].U32("indexCount"));
+        Assert.AreEqual(10000u, draws[0].U32("instanceCount"));
+        Assert.AreEqual(3u, draws[0].U32("firstIndex"));
+        Assert.AreEqual(unchecked((uint)-2), draws[0].U32("baseVertex"));
+        Assert.AreEqual(7u, draws[0].U32("firstInstance"));
+        Assert.AreEqual(1u, draws[1].U32("instanceCount"), "an unspecified instance count is one instance");
+        Assert.AreEqual(0u, draws[1].U32("firstInstance"));
+    }
+
+    [TestMethod]
     public void A_pipelines_blend_mode_is_recorded_and_defaults_to_opaque()
     {
         var (device, backend) = NewDevice();

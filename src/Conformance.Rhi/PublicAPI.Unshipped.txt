@@ -36,6 +36,10 @@
 [unstable] DotNetGE.Conformance.Rhi.FormatCases.Depth32Float_clears_to_the_requested_depth() -> void
 [unstable] DotNetGE.Conformance.Rhi.FormatCases.Every_baseline_color_format_clears_to_its_exact_texel_bytes() -> void
 [unstable] DotNetGE.Conformance.Rhi.FormatCases.Every_baseline_color_format_round_trips_a_texture_write() -> void
+[unstable] DotNetGE.Conformance.Rhi.InstanceCases
+[unstable] DotNetGE.Conformance.Rhi.InstanceCases.A_draw_of_no_instances_draws_nothing_and_a_draw_of_all_sixteen_draws_every_cell() -> void
+[unstable] DotNetGE.Conformance.Rhi.InstanceCases.An_instanced_draw_runs_each_instance_with_its_own_instance_index_counted_from_the_first_instance() -> void
+[unstable] DotNetGE.Conformance.Rhi.InstanceCases.Instanced_draws_in_one_pass_do_not_leak_their_first_instance_into_the_next_draw() -> void
 [unstable] DotNetGE.Conformance.Rhi.LimitCases
 [unstable] DotNetGE.Conformance.Rhi.LimitCases.A_buffer_of_the_Baseline_maximum_size_holds_data_at_both_ends() -> void
 [unstable] DotNetGE.Conformance.Rhi.LimitCases.A_dispatch_can_use_the_Baseline_maximum_workgroup_count_in_each_dimension() -> void
