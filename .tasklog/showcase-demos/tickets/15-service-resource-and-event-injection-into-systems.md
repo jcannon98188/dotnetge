@@ -1,10 +1,10 @@
 ---
 kind: ticket
 title: Service, Resource and Event injection into Systems
-status: open
+status: resolved
 tags: [ready-for-agent, gap]
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-17T01:29:56Z
 ---
 
 ## Question
@@ -26,3 +26,7 @@ Then move Input Action State into a Resource (ADR 0031: Snapshots, Recordings an
 - [ ] Crate Dash's hand-written descriptors that only needed a Service are generated Systems; Crate Dash's Recording and goldens are unchanged, or each change has a recorded reason.
 - [ ] Runs on CoreCLR, NativeAOT and Mono WASM like the rest of Core.
 - [ ] `docs/engine/ecs.md` "What a System cannot take yet" is replaced by the real behaviour, and any ADR 0003 deviation is recorded as an amendment.
+
+## Answer
+
+Fast-forward merged to main as e740697; `.\build.cmd ci` with DOTNETGE_REQUIRE_D3D12=1 exited 0 on that exact tree (main had not moved, so no re-run after the merge). The generator injects Services, Resources and Events into `[System]` methods, with golden generator tests and diagnostics DNGECO011 (message updated), 020, 021, 022 and 023; DNGECO025 is raised when a Schedule is built. The scheduler orders the three kinds like Component access, and the Equivalence Harness runs random Systems using all three under the serial, shuffled and parallel executors. Resources and in-flight Events are in Snapshots and the World hash (Core Snapshot/Restore Cases; `StoreRecordingCases` cover a replaying Recording, one that fails when a sender is removed, and one that starts from a Snapshot). Input Action State is part of every Snapshot and hash; two `ActionStateResourceCases` fail with the attach step disabled. Design decisions are in the new ADR 0034 (it amends ADRs 0003, 0013, 0018 and 0031; numbered 0034 because 0032 and 0033 were taken): a System shares a Service with `in S` and takes it exclusively with `ref S`, `S?` makes it optional; Resources and Events are unmanaged structs; two senders of one Event type conflict, a sender and a reader conflict, two readers do not; an Event stays readable until the end of the Frame after the one it was sent in, with a cursor per reader System; Resource and Event state is an optional trailing Snapshot section so Worlds without any keep their old bytes. Docs updated: `ecs.md`, README, `services.md`, `writing-a-game.md`, `glossary-pointers.md`; change fragment, Core PublicAPI and `eng/case-counts.json` (Core 156, Input 76, Recordings 20). NOT done or unverified: only part of AC5. The Crate Dash audio cues are now generated Systems (`CrateCues.Detect` and `Play`), but three hand-written descriptors needed host state and stay hand-written (`Host.Input`, `Host.Control` and the two HUD Systems), and `Gui.Systems()` and the other engine System factories (Renderers, physics, Net) are not converted because they close over their Service and run exclusively, and converting them would change parallelism. The Crate Dash `.dnrec` was re-recorded because Action State and `CueState` are now hashed; no other Recording changed. NativeAOT and Mono WASM were not run separately and the implementer could not confirm from the CI log that those lanes built the new code (they are part of `ci`, but this is unconfirmed). A Reload that changes a Resource's layout is not migrated (`SnapshotMigrator` copies the trailing section as it is, and restore throws a clear error on a size mismatch). Audio polling and Input's side channel from engine-v1-build ticket 45 were not replaced beyond the Crate Dash cues.

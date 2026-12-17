@@ -14,6 +14,8 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 
 ## Decisions so far
 
+- [Service, Resource and Event injection into Systems](tickets/15-service-resource-and-event-injection-into-systems.md): Systems take Services, Resources and Events by generated injection (ADR 0034).
+
 ## Not yet specified
 
 ## Out of scope
