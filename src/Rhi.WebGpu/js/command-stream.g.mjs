@@ -339,7 +339,7 @@ export function decodeStream(bytes, handlers) {
           throw new Error('No handler for CreateRenderPipeline.');
         }
 
-        handler.call(handlers, r.handle(), r.handle(), r.handle(), r.utf8(), r.handle(), r.utf8(), r.u32s(), r.u32(), r.u32(), r.u32(), r.u64s(), r.u32s(), r.utf8());
+        handler.call(handlers, r.handle(), r.handle(), r.handle(), r.utf8(), r.handle(), r.utf8(), r.u32s(), r.u32(), r.u32(), r.u32(), r.u32(), r.u32(), r.u32(), r.u32(), r.f32(), r.f32(), r.u64s(), r.u32s(), r.utf8());
         break;
       case 16:
         handler = handlers.DestroyRenderPipeline;

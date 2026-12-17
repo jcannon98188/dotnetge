@@ -45,6 +45,13 @@
 [unstable] DotNetGE.Conformance.Rhi.LimitCases.Every_Limit_a_Device_reports_meets_the_Baseline() -> void
 [unstable] DotNetGE.Conformance.Rhi.LimitCases.The_largest_2D_Baseline_texture_can_be_rendered_to() -> void
 [unstable] DotNetGE.Conformance.Rhi.LimitCases.The_largest_Baseline_textures_work() -> void
+[unstable] DotNetGE.Conformance.Rhi.RenderStateCases
+[unstable] DotNetGE.Conformance.Rhi.RenderStateCases.A_constant_depth_bias_moves_the_written_depth_by_that_many_units() -> void
+[unstable] DotNetGE.Conformance.Rhi.RenderStateCases.A_depth_bias_clamp_limits_the_bias_from_above_and_from_below() -> void
+[unstable] DotNetGE.Conformance.Rhi.RenderStateCases.A_pipeline_that_does_not_write_depth_leaves_the_depth_attachment_as_it_was() -> void
+[unstable] DotNetGE.Conformance.Rhi.RenderStateCases.A_slope_scaled_depth_bias_follows_the_triangles_depth_slope() -> void
+[unstable] DotNetGE.Conformance.Rhi.RenderStateCases.Cull_mode_and_front_face_decide_which_windings_are_drawn() -> void
+[unstable] DotNetGE.Conformance.Rhi.RenderStateCases.Invalid_render_state_is_reported_and_the_defaults_are_valid() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.A_reused_slot_gets_a_new_generation_so_the_old_handle_never_matches() -> void
 [unstable] DotNetGE.Conformance.Rhi.ResourceLifetimeCases.A_stale_handle_is_reported_and_the_reused_slot_is_unaffected() -> void

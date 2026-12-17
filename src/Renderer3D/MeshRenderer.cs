@@ -26,8 +26,9 @@ public readonly record struct MeshRenderStats(int Passes, int Draws, int ShadowD
 /// first draws the casters' depth from the light into a shadow map rented from the Graphics Service's <see cref="TransientTexturePool"/>, one map for the frame, fitted to the casters' bounds. For
 /// each camera, in increasing <see cref="Camera.Order"/>, it then records one render pass that clears the target to the camera's colour when the camera clears and covers the whole target
 /// (otherwise it keeps what is there), clears depth, and draws the camera's opaque and alpha-masked draws grouped by material and then its blended draws far to near. All the objects of a frame
-/// go through one storage buffer and each camera's constants through one uniform buffer at its own dynamic offset; materials are bound by bind groups kept between frames. Culling of back faces is
-/// the lit shader's: the RHI has no cull mode, so a back face of a surface that is not double sided is discarded in the fragment stage. The renderer owns its GPU objects and frees them in
+/// go through one storage buffer and each camera's constants through one uniform buffer at its own dynamic offset; materials are bound by bind groups kept between frames. Back faces are culled by
+/// the pipeline's cull mode: a surface that is not double sided is drawn with back-face culling and one that is double sided with none (that variant is made the first time one is drawn). The shadow
+/// map is a depth texture drawn by a depth-only pipeline with a hardware depth bias, which the lit shader reads back. The renderer owns its GPU objects and frees them in
 /// <see cref="Dispose"/>.
 /// </summary>
 [UnstableApi]
@@ -43,7 +44,11 @@ public sealed class MeshRenderer : IDisposable
     private const int LightBufferSize = MaxPointLights * 32;
     private const int UnusedFramesBeforeEviction = 120;
     private const TextureFormat DepthFormat = TextureFormat.Depth32Float;
-    private const TextureFormat ShadowFormat = TextureFormat.R32Float;
+    private const TextureFormat ShadowFormat = TextureFormat.Depth32Float;
+
+    // The depth bias of the shadow pass (ADR 0035): the hardware adds the slope scale times the casters' largest depth slope, plus a few units of the depth format's resolution, to the stored depth, which
+    // keeps a surface from shadowing itself where the shader's own offsets (below) are too small for a steep triangle.
+    private static readonly DepthBias ShadowDepthBias = new(Constant: 4, SlopeScale: 1.5f);
 
     // The constants of the shadow test, in the terms of the light's own depth (0 to 1 over the fitted range) and of world units: a constant offset, an offset that grows as the surface
     // turns from the light, and how far along its normal the lit point is moved, in shadow-map texels, which grows the same way.
@@ -62,6 +67,8 @@ public sealed class MeshRenderer : IDisposable
     private readonly ShaderModuleHandle _shadowShader;
     private readonly RenderPipelineHandle _opaquePipeline;
     private readonly RenderPipelineHandle _blendPipeline;
+    private RenderPipelineHandle _opaqueTwoSidedPipeline;
+    private RenderPipelineHandle _blendTwoSidedPipeline;
     private readonly RenderPipelineHandle _shadowPipeline;
     private readonly TextureHandle _whiteTexture;
     private readonly TextureHandle _noShadowTexture;
@@ -171,37 +178,13 @@ public sealed class MeshRenderer : IDisposable
                 ]),
         ];
         _shadowVertices = [new VertexBufferLayout(MeshAsset.VertexStride, [new VertexAttribute(VertexFormat.Float32x3, MeshAsset.PositionOffset, 0)])];
-        _opaquePipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(_litPipelineLayout, new ProgrammableStage(_litShader, PbrShader.VertexEntry))
-        {
-            Fragment = new ProgrammableStage(_litShader, PbrShader.FragmentEntry),
-            ColorFormats = [targetFormat],
-            DepthFormat = DepthFormat,
-            Blend = BlendMode.Opaque,
-            VertexBuffers = _litVertices,
-            Label = "meshes opaque",
-        });
-        _blendPipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(_litPipelineLayout, new ProgrammableStage(_litShader, PbrShader.VertexEntry))
-        {
-            Fragment = new ProgrammableStage(_litShader, PbrShader.FragmentEntry),
-            ColorFormats = [targetFormat],
-            DepthFormat = DepthFormat,
-            Blend = BlendMode.Alpha,
-            VertexBuffers = _litVertices,
-            Label = "meshes blend",
-        });
-        _shadowPipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(_shadowPipelineLayout, new ProgrammableStage(_shadowShader, ShadowShader.VertexEntry))
-        {
-            Fragment = new ProgrammableStage(_shadowShader, ShadowShader.FragmentEntry),
-            ColorFormats = [ShadowFormat],
-            DepthFormat = DepthFormat,
-            Blend = BlendMode.Opaque,
-            VertexBuffers = _shadowVertices,
-            Label = "mesh shadows",
-        });
+        _opaquePipeline = LitPipeline(_litPipelineLayout, _litShader, BlendMode.Opaque, CullMode.Back, "meshes opaque");
+        _blendPipeline = LitPipeline(_litPipelineLayout, _litShader, BlendMode.Alpha, CullMode.Back, "meshes blend");
+        _shadowPipeline = ShadowPipeline(_shadowPipelineLayout, _shadowShader, "mesh shadows");
         _samplers.Add(TextureWrap.Repeat, CreateSampler(TextureWrap.Repeat));
         _whiteTexture = device.CreateTexture(new TextureDescriptor(1, 1, TextureFormat.Rgba8Unorm, TextureUsage.TextureBinding | TextureUsage.CopyDst, Label: "mesh white"));
         device.Queue.WriteTexture(_whiteTexture, new TextureWriteRegion(0, 0, 0, 1, 1, 4), new byte[] { 255, 255, 255, 255 });
-        _noShadowTexture = device.CreateTexture(new TextureDescriptor(1, 1, ShadowFormat, TextureUsage.TextureBinding | TextureUsage.CopyDst, Label: "mesh no shadow"));
+        _noShadowTexture = device.CreateTexture(new TextureDescriptor(1, 1, TextureFormat.R32Float, TextureUsage.TextureBinding | TextureUsage.CopyDst, Label: "mesh no shadow"));
         device.Queue.WriteTexture(_noShadowTexture, new TextureWriteRegion(0, 0, 0, 1, 1, 4), BitConverter.GetBytes(1f));
         _lightBuffer = device.CreateBuffer(new BufferDescriptor(LightBufferSize, BufferUsage.Storage | BufferUsage.CopyDst, "mesh lights"));
     }
@@ -236,17 +219,15 @@ public sealed class MeshRenderer : IDisposable
         EnsureObjectBuffer(meshes.Length);
 
         TextureHandle shadowMap = default;
-        TextureHandle shadowDepth = default;
         var passes = 0;
         var shadowDraws = 0;
         if (shadow)
         {
             shadowMap = _pool.Rent(ShadowMapSize, ShadowMapSize, ShadowFormat, TextureUsage.RenderAttachment | TextureUsage.TextureBinding, "mesh shadow map");
-            shadowDepth = _pool.Rent(ShadowMapSize, ShadowMapSize, DepthFormat, TextureUsage.RenderAttachment, "mesh shadow depth");
             WriteFrameSlot(_sortedCameras.Count, default(FrameData) with { ViewProjection = shadowMatrix });
             var pass = encoder.BeginRenderPass(new RenderPassDescriptor(
-                [new RenderPassColorAttachment(shadowMap, LoadOp.Clear, StoreOp.Store, new Color(1, 0, 0, 1))],
-                new RenderPassDepthAttachment(shadowDepth, LoadOp.Clear, StoreOp.Discard),
+                [],
+                new RenderPassDepthAttachment(shadowMap, LoadOp.Clear, StoreOp.Store),
                 "mesh shadows"));
             passes++;
             pass.SetPipeline(_shadowPipeline);
@@ -363,9 +344,8 @@ public sealed class MeshRenderer : IDisposable
                 {
                     var draw = _draws[pass.FirstDraw + d];
                     var skin = _deformed[draw.Candidate];
-                    var wanted = skin is null
-                        ? (draw.Blended ? _blendPipeline : _opaquePipeline)
-                        : (draw.Blended ? _skinPipelines!.Blend : _skinPipelines!.Opaque);
+                    var twoSided = draw.Material.DoubleSided;
+                    var wanted = skin is null ? LitPipeline(draw.Blended, twoSided) : SkinnedLitPipeline(draw.Blended, twoSided);
                     if (wanted != bound)
                     {
                         // The skinned pipelines have a layout of their own (the skin's group after the frame's and the material's), so crossing between them and the plain ones binds everything again.
@@ -413,7 +393,6 @@ public sealed class MeshRenderer : IDisposable
         if (shadow)
         {
             _pool.Return(shadowMap);
-            _pool.Return(shadowDepth);
         }
 
         if (depth.Value != 0)
@@ -456,6 +435,8 @@ public sealed class MeshRenderer : IDisposable
         DestroyIfSet(ref _lightBuffer);
         Device.Destroy(_opaquePipeline);
         Device.Destroy(_blendPipeline);
+        DestroyIfSet(ref _opaqueTwoSidedPipeline);
+        DestroyIfSet(ref _blendTwoSidedPipeline);
         Device.Destroy(_shadowPipeline);
         Device.Destroy(_litShader);
         Device.Destroy(_shadowShader);
@@ -676,32 +657,73 @@ public sealed class MeshRenderer : IDisposable
         var shadowLayout = Device.CreatePipelineLayout(new PipelineLayoutDescriptor([_shadowLayout, layout], "mesh shadows skinned"));
         var litShader = Device.CreateShaderModule(_skinnedPbrShader!);
         var shadowShader = Device.CreateShaderModule(_skinnedShadowShader!);
-        RenderPipelineHandle Lit(BlendMode blend, string label) => Device.CreateRenderPipeline(new RenderPipelineDescriptor(litLayout, new ProgrammableStage(litShader, PbrShader.VertexEntry))
-        {
-            Fragment = new ProgrammableStage(litShader, PbrShader.FragmentEntry),
-            ColorFormats = [TargetFormat],
-            DepthFormat = DepthFormat,
-            Blend = blend,
-            VertexBuffers = _litVertices,
-            Label = label,
-        });
         _skinPipelines = new SkinPipelines(
             layout,
             litLayout,
             shadowLayout,
             litShader,
             shadowShader,
-            Lit(BlendMode.Opaque, "meshes skinned opaque"),
-            Lit(BlendMode.Alpha, "meshes skinned blend"),
-            Device.CreateRenderPipeline(new RenderPipelineDescriptor(shadowLayout, new ProgrammableStage(shadowShader, ShadowShader.VertexEntry))
-            {
-                Fragment = new ProgrammableStage(shadowShader, ShadowShader.FragmentEntry),
-                ColorFormats = [ShadowFormat],
-                DepthFormat = DepthFormat,
-                Blend = BlendMode.Opaque,
-                VertexBuffers = _shadowVertices,
-                Label = "mesh shadows skinned",
-            }));
+            LitPipeline(litLayout, litShader, BlendMode.Opaque, CullMode.Back, "meshes skinned opaque"),
+            LitPipeline(litLayout, litShader, BlendMode.Alpha, CullMode.Back, "meshes skinned blend"),
+            ShadowPipeline(shadowLayout, shadowShader, "mesh shadows skinned"));
+    }
+
+    /// <summary>A lit pipeline over <paramref name="layout"/> and <paramref name="shader"/> that blends as <paramref name="blend"/> and culls the faces <paramref name="cull"/> names; the front face is counterclockwise, as in glTF.</summary>
+    private RenderPipelineHandle LitPipeline(PipelineLayoutHandle layout, ShaderModuleHandle shader, BlendMode blend, CullMode cull, string label) =>
+        Device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(shader, PbrShader.VertexEntry))
+        {
+            Fragment = new ProgrammableStage(shader, PbrShader.FragmentEntry),
+            ColorFormats = [TargetFormat],
+            DepthFormat = DepthFormat,
+            Blend = blend,
+            CullMode = cull,
+            VertexBuffers = _litVertices,
+            Label = label,
+        });
+
+    /// <summary>A depth-only pipeline for the shadow pass: no fragment stage and no color target, the depth bias of the pass, and no culling so that a caster open on one side still casts.</summary>
+    private RenderPipelineHandle ShadowPipeline(PipelineLayoutHandle layout, ShaderModuleHandle shader, string label) =>
+        Device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(shader, ShadowShader.VertexEntry))
+        {
+            DepthFormat = ShadowFormat,
+            DepthBias = ShadowDepthBias,
+            VertexBuffers = _shadowVertices,
+            Label = label,
+        });
+
+    /// <summary>The pipeline of a plain (not deformed) draw. A double-sided material has one that does not cull, made the first time one is drawn.</summary>
+    private RenderPipelineHandle LitPipeline(bool blended, bool twoSided)
+    {
+        if (!twoSided)
+        {
+            return blended ? _blendPipeline : _opaquePipeline;
+        }
+
+        ref var slot = ref (blended ? ref _blendTwoSidedPipeline : ref _opaqueTwoSidedPipeline);
+        if (slot.Value == 0)
+        {
+            slot = LitPipeline(_litPipelineLayout, _litShader, blended ? BlendMode.Alpha : BlendMode.Opaque, CullMode.None, blended ? "meshes blend two sided" : "meshes opaque two sided");
+        }
+
+        return slot;
+    }
+
+    /// <summary>The pipeline of a deformed draw, with the same two sided variants as <see cref="LitPipeline(bool, bool)"/>.</summary>
+    private RenderPipelineHandle SkinnedLitPipeline(bool blended, bool twoSided)
+    {
+        var skin = _skinPipelines!;
+        if (!twoSided)
+        {
+            return blended ? skin.Blend : skin.Opaque;
+        }
+
+        ref var slot = ref (blended ? ref skin.BlendTwoSided : ref skin.OpaqueTwoSided);
+        if (slot.Value == 0)
+        {
+            slot = LitPipeline(skin.LitLayout, skin.LitShader, blended ? BlendMode.Alpha : BlendMode.Opaque, CullMode.None, blended ? "meshes skinned blend two sided" : "meshes skinned opaque two sided");
+        }
+
+        return slot;
     }
 
     /// <summary>Adds the ambient lights, takes the first directional light and the first point lights, writes the point lights to their buffer and returns the frame constants that do not depend on the camera.</summary>
@@ -995,6 +1017,15 @@ public sealed class MeshRenderer : IDisposable
         }
     }
 
+    private void DestroyIfSet(ref RenderPipelineHandle handle)
+    {
+        if (handle.Value != 0)
+        {
+            Device.Destroy(handle);
+            handle = default;
+        }
+    }
+
     private readonly record struct Pass(int Camera, MeshCameraView View, int FirstDraw, int OpaqueCount, int BlendedCount);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -1074,10 +1105,29 @@ public sealed class MeshRenderer : IDisposable
 
         public RenderPipelineHandle Shadow { get; } = shadow;
 
+        public PipelineLayoutHandle LitLayout => litLayout;
+
+        public ShaderModuleHandle LitShader => litShader;
+
+        /// <summary>The variants for double-sided materials, made the first time one is drawn; the handle's value is 0 until then.</summary>
+        public RenderPipelineHandle OpaqueTwoSided;
+
+        public RenderPipelineHandle BlendTwoSided;
+
         public void Destroy(Device device)
         {
             device.Destroy(Opaque);
             device.Destroy(Blend);
+            if (OpaqueTwoSided.Value != 0)
+            {
+                device.Destroy(OpaqueTwoSided);
+            }
+
+            if (BlendTwoSided.Value != 0)
+            {
+                device.Destroy(BlendTwoSided);
+            }
+
             device.Destroy(Shadow);
             device.Destroy(litShader);
             device.Destroy(shadowShader);

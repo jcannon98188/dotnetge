@@ -60,11 +60,21 @@ public sealed unsafe partial class D3D12Backend
                 PS = new ShaderBytecode { Code = pFragment, Length = (nuint)fragment.Length },
                 BlendState = blend,
                 SampleMask = 0xFFFFFFFF,
-                RasterizerState = new RasterizerDesc { FillMode = FillMode.Solid, CullMode = CullMode.None, FrontCounterClockwise = 1, DepthClipEnable = 1 },
+                // Direct3D's clip space has +Y up, as WebGPU's does, so its counterclockwise winding is the RHI's.
+                RasterizerState = new RasterizerDesc
+                {
+                    FillMode = FillMode.Solid,
+                    CullMode = D3D12Mapping.Cull(descriptor.CullMode),
+                    FrontCounterClockwise = descriptor.FrontFace == FrontFace.CounterClockwise ? 1 : 0,
+                    DepthBias = hasDepth ? descriptor.DepthBias.Constant : 0,
+                    DepthBiasClamp = hasDepth ? descriptor.DepthBias.Clamp : 0f,
+                    SlopeScaledDepthBias = hasDepth ? descriptor.DepthBias.SlopeScale : 0f,
+                    DepthClipEnable = 1,
+                },
                 DepthStencilState = new DepthStencilDesc
                 {
                     DepthEnable = hasDepth ? 1 : 0,
-                    DepthWriteMask = hasDepth ? DepthWriteMask.All : DepthWriteMask.Zero,
+                    DepthWriteMask = hasDepth && descriptor.DepthWriteEnabled ? DepthWriteMask.All : DepthWriteMask.Zero,
                     DepthFunc = ComparisonFunc.Less,
                     FrontFace = keep,
                     BackFace = keep,

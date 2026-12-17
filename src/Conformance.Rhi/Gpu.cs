@@ -44,6 +44,17 @@ internal static class Gpu
         }
         """;
 
+    // The WGSL twin of Shaders/State.spvasm: vs passes the vertex buffer's vec4 at location 0 through as the position, fs writes magenta.
+    private const string StateWgsl = """
+        @vertex fn vs(@location(0) position : vec4<f32>) -> @builtin(position) vec4<f32> {
+          return position;
+        }
+
+        @fragment fn fs() -> @location(0) vec4<f32> {
+          return vec4<f32>(1.0, 0.0, 1.0, 1.0);
+        }
+        """;
+
     public static BufferHandle Buffer(Device device, ulong size = 256, BufferUsage usage = BufferUsage.CopyDst | BufferUsage.Vertex, string? label = null) =>
         device.CreateBuffer(new BufferDescriptor(size, usage, label));
 
@@ -57,6 +68,56 @@ internal static class Gpu
     /// </summary>
     public static ShaderModuleHandle Shader(Device device) =>
         device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, Code(device.ShaderFormat, SpirvModules.Basic, DxilModules.Basic, BasicWgsl)));
+
+    /// <summary>
+    /// The render state shader module <c>Shaders/State.spvasm</c>: <c>vs</c> passes the vec4 at vertex location 0 through as the clip-space position, so a Case chooses every vertex's depth,
+    /// and <c>fs</c> writes <see cref="Magenta"/> to attachment 0.
+    /// </summary>
+    public static ShaderModuleHandle StateShader(Device device) =>
+        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, Code(device.ShaderFormat, SpirvModules.State, DxilModules.State, StateWgsl)));
+
+    /// <summary>A pipeline over <see cref="StateShader"/> that draws to one Rgba8Unorm attachment and, with <paramref name="depth"/>, a Depth32Float one, reading one Float32x4 vertex buffer.</summary>
+    public static RenderPipelineHandle StatePipeline(
+        Device device,
+        CullMode cull = CullMode.None,
+        FrontFace frontFace = FrontFace.CounterClockwise,
+        DepthBias bias = default,
+        bool depthWrite = true,
+        bool depth = true)
+    {
+        var shader = StateShader(device);
+        return device.CreateRenderPipeline(new RenderPipelineDescriptor(PipelineLayout(device), new ProgrammableStage(shader, "vs"))
+        {
+            Fragment = new ProgrammableStage(shader, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+            DepthFormat = depth ? TextureFormat.Depth32Float : TextureFormat.Undefined,
+            VertexBuffers = MakeVertexBuffers(1),
+            CullMode = cull,
+            FrontFace = frontFace,
+            DepthBias = bias,
+            DepthWriteEnabled = depthWrite,
+        });
+    }
+
+    /// <summary>Draws one triangle of the given clip-space vertices (x, y, z, w each) with <paramref name="pipeline"/> into a 16x16 Rgba8Unorm target and a Depth32Float one cleared to <paramref name="clearDepth"/>, and returns both.</summary>
+    public static (TextureHandle Color, TextureHandle Depth) DrawTriangle(Device device, RenderPipelineHandle pipeline, ReadOnlySpan<float> vertices, float clearDepth = 1f)
+    {
+        var color = Texture(device, TextureUsage.RenderAttachment | TextureUsage.CopySrc, TextureFormat.Rgba8Unorm, 16);
+        var depth = Texture(device, TextureUsage.RenderAttachment | TextureUsage.CopySrc, TextureFormat.Depth32Float, 16);
+        var buffer = Buffer(device, (ulong)(vertices.Length * sizeof(float)), BufferUsage.CopyDst | BufferUsage.Vertex);
+        device.Queue.WriteBuffer(buffer, 0, System.Runtime.InteropServices.MemoryMarshal.AsBytes(vertices));
+        var encoder = device.CreateCommandEncoder();
+        var pass = encoder.BeginRenderPass(new RenderPassDescriptor(
+            [new RenderPassColorAttachment(color, LoadOp.Clear, StoreOp.Store, new Color(0, 0, 0, 1))],
+            new RenderPassDepthAttachment(depth, LoadOp.Clear, StoreOp.Store, clearDepth)));
+        pass.SetPipeline(pipeline);
+        pass.SetVertexBuffer(0, buffer);
+        pass.Draw((uint)(vertices.Length / 4), 1, 0, 0);
+        pass.End();
+        encoder.Finish();
+        device.Queue.Submit(encoder);
+        return (color, depth);
+    }
 
     /// <summary>The module in the format a Backend consumes: SPIR-V and DXIL are precompiled, anything else gets the WGSL.</summary>
     private static byte[] Code(ShaderFormat format, ReadOnlySpan<byte> spirv, ReadOnlySpan<byte> dxil, string wgsl) => format switch

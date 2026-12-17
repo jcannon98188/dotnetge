@@ -18,6 +18,9 @@ const BLEND_STATES = [
   { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' } },
   { color: { srcFactor: 'src-alpha', dstFactor: 'one', operation: 'add' }, alpha: { srcFactor: 'zero', dstFactor: 'one', operation: 'add' } },
 ];
+// The CullMode and FrontFace of the RHI as WebGPU's: the RHI's front face is WebGPU's, counterclockwise with clip space's +Y up.
+const CULL_MODES = ['none', 'front', 'back'];
+const FRONT_FACES = ['ccw', 'cw'];
 const LOAD_OPS =[undefined, 'load', 'clear'];
 const STORE_OPS = [undefined, 'store', 'discard'];
 const WGSL = 3;
@@ -193,7 +196,7 @@ export function createExecutor({ device, post, onIdle = () => {}, canvas = null 
       bindGroups[slot] = device.createBindGroup({ layout: need(bindGroupLayouts, layout, 'Bind group layout'), entries: list, label: label(name) });
     },
     DestroyBindGroup(slot) { bindGroups[slot] = undefined; },
-    CreateRenderPipeline(slot, layout, vertexModule, vertexEntry, fragmentModule, fragmentEntry, colorFormats, depthFormat, topology, blend, strides, attributes, name) {
+    CreateRenderPipeline(slot, layout, vertexModule, vertexEntry, fragmentModule, fragmentEntry, colorFormats, depthFormat, topology, blend, cullMode, frontFace, depthWrite, depthBias, depthBiasSlopeScale, depthBiasClamp, strides, attributes, name) {
       const vertexBuffers = [...strides].map((arrayStride) => ({ arrayStride, attributes: [] }));
       for (let i = 0; i < attributes.length; i += 4) {
         vertexBuffers[attributes[i]].attributes.push({ format: VERTEX_FORMATS[attributes[i + 1]], offset: attributes[i + 2], shaderLocation: attributes[i + 3] });
@@ -202,12 +205,12 @@ export function createExecutor({ device, post, onIdle = () => {}, canvas = null 
         label: label(name),
         layout: need(pipelineLayouts, layout, 'Pipeline layout'),
         vertex: { module: need(modules, vertexModule, 'Shader module'), entryPoint: vertexEntry, buffers: vertexBuffers },
-        primitive: { topology: TOPOLOGIES[topology] },
+        primitive: { topology: TOPOLOGIES[topology], cullMode: CULL_MODES[cullMode], frontFace: FRONT_FACES[frontFace] },
       };
       if (fragmentModule >= 0) {
         descriptor.fragment = { module: need(modules, fragmentModule, 'Shader module'), entryPoint: fragmentEntry, targets: [...colorFormats].map((f) => ({ format: TEXTURE_FORMATS[f], ...(BLEND_STATES[blend] ? { blend: BLEND_STATES[blend] } : {}) })) };
       }
-      if (depthFormat !== 0) descriptor.depthStencil = { format: TEXTURE_FORMATS[depthFormat], depthWriteEnabled: true, depthCompare: 'less' };
+      if (depthFormat !== 0) descriptor.depthStencil = { format: TEXTURE_FORMATS[depthFormat], depthWriteEnabled: depthWrite !== 0, depthCompare: 'less', depthBias: depthBias | 0, depthBiasSlopeScale, depthBiasClamp };
       createPipeline(PipelineKind.Render, renderPipelines, slot, () => device.createRenderPipelineAsync(descriptor));
     },
     DestroyRenderPipeline(slot) { renderPipelines[slot] = undefined; },

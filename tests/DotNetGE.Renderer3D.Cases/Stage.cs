@@ -89,6 +89,10 @@ internal sealed class Stage
     /// <summary>How many records with an opcode every frame the Backend ended holds since the stage was made.</summary>
     public int CountSinceStart(Opcode opcode) => Models.Backend!.Frames.Sum(f => f.Of(opcode).Count) - _baseline[opcode];
 
+    /// <summary>The record that made the render pipeline with this handle, from any frame the Backend ended.</summary>
+    public DecodedCommand PipelineCreated(ulong pipeline) =>
+        Models.Backend!.Frames.SelectMany(f => f.Of(Opcode.CreateRenderPipeline)).Single(c => c.U64("pipeline") == pipeline);
+
     private void AssertNoDiagnostics()
     {
         var diagnostics = Device.TakeDiagnostics();

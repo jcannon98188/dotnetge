@@ -64,7 +64,8 @@ internal sealed unsafe class VulkanAdapter
         var features13 = new VkPhysicalDeviceVulkan13Features { sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES };
         var features2 = new VkPhysicalDeviceFeatures2 { sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, pNext = &features13 };
         Vk.vkGetPhysicalDeviceFeatures2(device, &features2);
-        if (features13.dynamicRendering == 0 || features13.synchronization2 == 0)
+        // depthBiasClamp is optional in Vulkan but every desktop driver has it, and the RHI's depth bias has a clamp (RenderPipelineDescriptor.DepthBias), so an adapter without it is not usable.
+        if (features13.dynamicRendering == 0 || features13.synchronization2 == 0 || features2.features.depthBiasClamp == 0)
         {
             return null;
         }

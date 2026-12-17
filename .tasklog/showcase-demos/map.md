@@ -15,6 +15,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 ## Decisions so far
 
 - [Service, Resource and Event injection into Systems](tickets/15-service-resource-and-event-injection-into-systems.md): Systems take Services, Resources and Events by generated injection (ADR 0034).
+- [RHI render state: cull mode, depth bias, depth write](tickets/03-rhi-render-state-cull-mode-depth-bias-depth-write.md): Pipelines carry cull mode, front face, depth bias and depth write on all Backends; Mesh Renderer culls back faces and uses a hardware-biased depth-only shadow pass (ADR 0035).
 
 ## Not yet specified
 

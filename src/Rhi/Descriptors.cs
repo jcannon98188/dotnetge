@@ -74,6 +74,17 @@ public readonly record struct VertexAttribute(VertexFormat Format, ulong Offset,
 /// <summary>The layout of one vertex buffer slot.</summary>
 public sealed record VertexBufferLayout(ulong ArrayStride, IReadOnlyList<VertexAttribute> Attributes);
 
+/// <summary>
+/// A depth bias (polygon offset): <c>constant</c> units of the depth format's smallest resolvable difference plus <c>slope scale</c> times the triangle's largest depth slope, with the sum limited to
+/// <c>clamp</c> (a positive clamp caps the bias from above, a negative one from below, zero means unclamped). Positive bias moves the fragment away from the camera for the default depth range.
+/// The units follow WebGPU's <c>depthBias</c>, <c>depthBiasSlopeScale</c> and <c>depthBiasClamp</c>, and every Backend applies the formula of its API for the depth format.
+/// </summary>
+public readonly record struct DepthBias(int Constant = 0, float SlopeScale = 0f, float Clamp = 0f)
+{
+    /// <summary>True when this bias changes nothing.</summary>
+    public bool IsZero => Constant == 0 && SlopeScale == 0f && Clamp == 0f;
+}
+
 /// <summary>Describes a render pipeline.</summary>
 public sealed record RenderPipelineDescriptor(PipelineLayoutHandle Layout, ProgrammableStage Vertex)
 {
@@ -91,6 +102,18 @@ public sealed record RenderPipelineDescriptor(PipelineLayoutHandle Layout, Progr
 
     /// <summary>How vertices form primitives.</summary>
     public PrimitiveTopology Topology { get; init; } = PrimitiveTopology.TriangleList;
+
+    /// <summary>Which faces of a triangle are discarded; none by default.</summary>
+    public CullMode CullMode { get; init; }
+
+    /// <summary>The winding order of a front face; counterclockwise by default, as in glTF and WebGPU.</summary>
+    public FrontFace FrontFace { get; init; }
+
+    /// <summary>The offset added to the depth of every triangle fragment before the depth test and the depth write; none by default. Zero is the only valid value for line and point topologies. Ignored when there is no depth attachment.</summary>
+    public DepthBias DepthBias { get; init; }
+
+    /// <summary>Whether a fragment that passes the depth test writes its depth to the depth attachment; true by default. Ignored when there is no depth attachment.</summary>
+    public bool DepthWriteEnabled { get; init; } = true;
 
     /// <summary>The vertex buffer slots the pipeline reads, by slot.</summary>
     public IReadOnlyList<VertexBufferLayout> VertexBuffers { get; init; } = [];

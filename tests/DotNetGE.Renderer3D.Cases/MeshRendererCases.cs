@@ -132,7 +132,7 @@ public static class MeshRendererCases
         Assert.Equal(1, stats.Passes);
         Assert.Equal(0, stats.ShadowDraws);
         Assert.Equal(1, frame.Of(Opcode.BeginRenderPass).Count);
-        Assert.True(frame.Of(Opcode.CreateTexture).All(t => t.U32("format") != (uint)TextureFormat.R32Float || t.U32("width") == 1), "no shadow map is made");
+        Assert.True(frame.Of(Opcode.CreateTexture).All(t => t.U32("width") != Stage.ShadowMapSize), "no shadow map is made");
     }
 
     [Case]
@@ -146,11 +146,13 @@ public static class MeshRendererCases
         Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 3, ShadowDraws: 3), stats);
         var passes = frame.Of(Opcode.BeginRenderPass);
         Assert.Equal(2, passes.Count);
-        Assert.SequenceEqual(new[] { 1f, 0f, 0f, 1f }, passes[0].F32Array("clearColors").ToArray(), "the shadow map starts at the far depth");
-        Assert.True(passes[0].U64Array("colorTextures")[0] != stage.Target.Texture.Value, "the first pass draws into the shadow map");
+        Assert.Equal(0, passes[0].U64Array("colorTextures").Length, "the shadow pass has no colour attachment: the shadow map is a depth texture");
+        Assert.Equal(1f, passes[0].F32("depthClear"), "the shadow map starts at the far depth");
+        Assert.Equal((uint)StoreOp.Store, passes[0].U32("depthStoreOp"), "the depth is kept for the lit pass to read");
         Assert.SequenceEqual(new[] { stage.Target.Texture.Value }, passes[1].U64Array("colorTextures").ToArray(), "the second draws into the target");
-        var shadowTexture = frame.Of(Opcode.CreateTexture).Single(t => t.U32("format") == (uint)TextureFormat.R32Float && t.U32("width") == Stage.ShadowMapSize);
+        var shadowTexture = frame.Of(Opcode.CreateTexture).Single(t => t.U32("format") == (uint)TextureFormat.Depth32Float && t.U32("width") == Stage.ShadowMapSize);
         Assert.Equal(Stage.ShadowMapSize, shadowTexture.U32("height"));
+        Assert.Equal(shadowTexture.U64("texture"), passes[0].U64("depthTexture"), "the first pass draws into the shadow map");
         var shadowDraws = frame.Of(Opcode.DrawIndexed).Take(3).ToArray();
         Assert.SequenceEqual(new uint[] { 0, 1, 1 }, shadowDraws.Select(d => d.U32("firstInstance")), "the shadow pass draws each submesh of each caster by object index");
     }
@@ -187,6 +189,42 @@ public static class MeshRendererCases
     }
 
     [Case]
+    public static void The_shadow_pass_draws_with_a_depth_only_pipeline_that_biases_the_depth()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+
+        var (frame, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper"), [Fixtures.Sun(new Vector3(-1, -1, -1))]);
+
+        var created = stage.PipelineCreated(frame.Of(Opcode.SetPipeline).First().U64("pipeline"));
+        Assert.Equal(0, created.U32Array("colorFormats").Length, "no colour target");
+        Assert.Equal(0UL, created.U64("fragmentModule"), "and so no fragment stage");
+        Assert.Equal((uint)TextureFormat.Depth32Float, created.U32("depthFormat"));
+        Assert.Equal(1u, created.U32("depthWrite"));
+        Assert.True(created.U32("depthBias") != 0 || created.F32("depthBiasSlopeScale") != 0f, "the pass biases the depth it writes, so a surface does not shadow itself");
+        Assert.True(created.F32("depthBiasSlopeScale") > 0f, "by the steepness of the triangle too");
+    }
+
+    [Case]
+    public static void The_lit_pipelines_cull_back_faces_and_a_double_sided_material_draws_with_a_pipeline_that_does_not()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+
+        var (single, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper"));
+        var (both, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper", "Sheet"));
+        var (again, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper", "Sheet"));
+
+        var copper = single.Of(Opcode.SetPipeline).Single().U64("pipeline");
+        Assert.Equal(2u, stage.PipelineCreated(copper).U32("cullMode"), "a surface that is not double sided is drawn with back faces culled");
+        Assert.Equal(0u, stage.PipelineCreated(copper).U32("frontFace"), "counterclockwise is the front, as in glTF");
+        var pipelines = both.Of(Opcode.SetPipeline);
+        Assert.Equal(2, pipelines.Count);
+        Assert.Equal(copper, pipelines[0].U64("pipeline"));
+        Assert.True(pipelines[1].U64("pipeline") != copper, "the double sided sheet has a pipeline of its own");
+        Assert.Equal(0u, stage.PipelineCreated(pipelines[1].U64("pipeline")).U32("cullMode"), "which does not cull");
+        Assert.Equal(0, again.Of(Opcode.CreateRenderPipeline).Count, "the two sided pipeline is made once");
+    }
+
+    [Case]
     public static void The_shadow_map_and_the_depth_buffer_are_rented_from_the_pool_and_given_back_each_frame()
     {
         var stage = Stage.Create(Fixtures.Scene());
@@ -199,8 +237,8 @@ public static class MeshRendererCases
         var (second, _) = stage.Draw(cameras, meshes, sun);
 
         Assert.Equal(0, stage.Pool.RentedCount, "everything rented is returned by the time Record returns");
-        Assert.Equal(3, stage.Pool.Count, "the shadow map, its depth buffer and the depth buffer of the target");
-        Assert.Equal(3, created);
+        Assert.Equal(2, stage.Pool.Count, "the shadow map, which is its own depth buffer, and the depth buffer of the target");
+        Assert.Equal(2, created);
         Assert.Equal(0, second.Of(Opcode.CreateTexture).Count, "the second frame finds them in the pool");
     }
 

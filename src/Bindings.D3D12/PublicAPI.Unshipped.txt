@@ -114,6 +114,8 @@
 [unstable] DotNetGE.Bindings.D3D12.CpuPageProperty
 [unstable] DotNetGE.Bindings.D3D12.CpuPageProperty.Unknown = 0 -> DotNetGE.Bindings.D3D12.CpuPageProperty
 [unstable] DotNetGE.Bindings.D3D12.CullMode
+[unstable] DotNetGE.Bindings.D3D12.CullMode.Back = 3 -> DotNetGE.Bindings.D3D12.CullMode
+[unstable] DotNetGE.Bindings.D3D12.CullMode.Front = 2 -> DotNetGE.Bindings.D3D12.CullMode
 [unstable] DotNetGE.Bindings.D3D12.CullMode.None = 1 -> DotNetGE.Bindings.D3D12.CullMode
 [unstable] DotNetGE.Bindings.D3D12.DepthStencilDesc
 [unstable] DotNetGE.Bindings.D3D12.DepthStencilDesc.BackFace -> DotNetGE.Bindings.D3D12.DepthStencilOpDesc

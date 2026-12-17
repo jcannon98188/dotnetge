@@ -449,6 +449,30 @@ public sealed partial class Device
             return false;
         }
 
+        if (!Enum.IsDefined(d.CullMode))
+        {
+            Report(ValidationError.InvalidRenderPipeline, "createRenderPipeline: the cull mode is not a defined value.");
+            return false;
+        }
+
+        if (!Enum.IsDefined(d.FrontFace))
+        {
+            Report(ValidationError.InvalidRenderPipeline, "createRenderPipeline: the front face is not a defined value.");
+            return false;
+        }
+
+        if (!float.IsFinite(d.DepthBias.SlopeScale) || !float.IsFinite(d.DepthBias.Clamp))
+        {
+            Report(ValidationError.InvalidRenderPipeline, "createRenderPipeline: the depth bias slope scale and clamp must be finite numbers.");
+            return false;
+        }
+
+        if (!d.DepthBias.IsZero && d.Topology is not (PrimitiveTopology.TriangleList or PrimitiveTopology.TriangleStrip))
+        {
+            Report(ValidationError.InvalidRenderPipeline, $"createRenderPipeline: a depth bias applies to triangles only, and the topology is {d.Topology}.");
+            return false;
+        }
+
         if (d.VertexBuffers.Count > limits.MaxVertexBuffers)
         {
             Report(ValidationError.InvalidRenderPipeline, $"createRenderPipeline: {d.VertexBuffers.Count} vertex buffers are above the maxVertexBuffers limit {limits.MaxVertexBuffers}.");

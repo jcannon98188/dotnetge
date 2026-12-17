@@ -35,21 +35,21 @@
       "name": "Rhi.Null",
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
-      "expectedCount": 72,
-      "requiredExecuted": { "windows": 47, "linux": 47, "wasm": 47 }
+      "expectedCount": 78,
+      "requiredExecuted": { "windows": 48, "linux": 48, "wasm": 48 }
     },
     {
       "name": "Rhi.Vulkan",
       "host": "tests/DotNetGE.Rhi.Vulkan.Host",
-      "expectedCount": 72,
+      "expectedCount": 78,
       "hardware": true,
-      "requiredExecuted": { "windows": 0, "linux": 72, "hardware": 72 }
+      "requiredExecuted": { "windows": 0, "linux": 78, "hardware": 78 }
     },
     {
       "name": "Rhi.D3D12",
       "host": "tests/DotNetGE.Rhi.D3D12.Host",
-      "expectedCount": 72,
-      "requiredExecuted": { "windows": 72, "linux": 0, "hardware": 72 }
+      "expectedCount": 78,
+      "requiredExecuted": { "windows": 78, "linux": 0, "hardware": 78 }
     },
     {
       "name": "Images.Vulkan",
@@ -62,14 +62,14 @@
       "name": "Rhi.WebGpu",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 72,
+      "expectedCount": 78,
       "hosts": ["wasm"]
     },
     {
       "name": "Rhi.WebGpu.Triangle",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 72,
+      "expectedCount": 78,
       "requiredExecuted": { "wasm": 1 },
       "hosts": ["wasm"],
       "wasmArgs": ["--case", "DotNetGE.Conformance.Rhi.ResultCases.A_draw_covers_the_viewport_with_the_fragment_color"]
@@ -78,7 +78,7 @@
       "name": "Rhi.WebGpu.Executor",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 56,
+      "expectedCount": 57,
       "hosts": ["wasm"],
       "wasmArgs": ["--executor"]
     },
@@ -125,7 +125,7 @@
       "name": "Renderer3D",
       "host": "tests/DotNetGE.Renderer3D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
-      "expectedCount": 60
+      "expectedCount": 62
     },
     {
       "name": "GuiLayout",

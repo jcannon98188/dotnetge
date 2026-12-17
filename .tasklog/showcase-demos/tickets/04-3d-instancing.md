@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: 3D instancing
-status: open
+status: claimed
+claimed_by: implementer-04
 blocked_by: [3]
 tags: [ready-for-agent, gap]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17T23:36:45Z
 ---
 
 ## Question

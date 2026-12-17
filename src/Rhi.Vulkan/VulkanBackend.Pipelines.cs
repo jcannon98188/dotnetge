@@ -97,8 +97,13 @@ public sealed unsafe partial class VulkanBackend
                 {
                     sType = VkStructureType.VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
                     polygonMode = VkPolygonMode.VK_POLYGON_MODE_FILL,
-                    cullMode = VkCullModeFlagBits.VK_CULL_MODE_NONE,
-                    frontFace = VkFrontFace.VK_FRONT_FACE_COUNTER_CLOCKWISE,
+                    cullMode = VulkanMapping.Cull(descriptor.CullMode),
+                    // The viewport is flipped (see VulkanEncoder), so clip space has +Y up and Vulkan's winding is the one WebGPU's front face names.
+                    frontFace = descriptor.FrontFace == FrontFace.Clockwise ? VkFrontFace.VK_FRONT_FACE_CLOCKWISE : VkFrontFace.VK_FRONT_FACE_COUNTER_CLOCKWISE,
+                    depthBiasEnable = hasDepth && !descriptor.DepthBias.IsZero ? 1u : 0u,
+                    depthBiasConstantFactor = descriptor.DepthBias.Constant,
+                    depthBiasSlopeFactor = descriptor.DepthBias.SlopeScale,
+                    depthBiasClamp = descriptor.DepthBias.Clamp,
                     lineWidth = 1f,
                 };
                 var multisample = new VkPipelineMultisampleStateCreateInfo
@@ -110,7 +115,7 @@ public sealed unsafe partial class VulkanBackend
                 {
                     sType = VkStructureType.VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
                     depthTestEnable = hasDepth ? 1u : 0u,
-                    depthWriteEnable = hasDepth ? 1u : 0u,
+                    depthWriteEnable = hasDepth && descriptor.DepthWriteEnabled ? 1u : 0u,
                     depthCompareOp = VkCompareOp.VK_COMPARE_OP_LESS,
                 };
                 var blend = new VkPipelineColorBlendStateCreateInfo
