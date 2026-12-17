@@ -5,6 +5,7 @@ using DotNetGE.Ecs;
 using DotNetGE.Graphics;
 using DotNetGE.Gui;
 using DotNetGE.Gui.Renderer;
+using DotNetGE.Particles;
 using DotNetGE.Renderer2D;
 using DotNetGE.Renderer3D;
 using DotNetGE.Transforms;
@@ -12,7 +13,7 @@ using DotNetGE.Transforms;
 namespace DotNetGE.Tools.DevLauncher;
 
 /// <summary>
-/// The Components the engine's Systems and Renderers put in a Game's World (Transforms, Sprites, Meshes, GUI nodes): a Game Module's generated registry describes only its own, so the launcher hands the rest to
+/// The Components the engine's Systems and Renderers put in a Game's World (Transforms, Sprites, Meshes, Emitters, GUI nodes): a Game Module's generated registry describes only its own, so the launcher hands the rest to
 /// <see cref="DevHost"/> as host Components, and a Reload carries them through the Snapshot (ADR 0004).
 /// </summary>
 internal static class EngineComponents
@@ -43,6 +44,7 @@ internal static class EngineComponents
             typeof(SpriteRenderer).Assembly,
             typeof(MeshRenderer).Assembly,
             typeof(GuiRenderer).Assembly,
+            typeof(ParticleRenderer).Assembly,
         ];
         foreach (var assembly in assemblies)
         {

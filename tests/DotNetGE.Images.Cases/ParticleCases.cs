@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using DotNetGE.Graphics;
+using DotNetGE.Hosting;
 using DotNetGE.Particles;
 using DotNetGE.Particles.Cases;
 using DotNetGE.Rhi;
@@ -331,12 +332,15 @@ public static class ParticleCases
         }
     }
 
-    /// <summary>A Device with a Particle Renderer over a 64 by 64 target, and the means to run Frames and read the pool and the picture back.</summary>
+    /// <summary>
+    /// A Graphics Service (ADR 0008) over the Device with a Particle Renderer drawing into its 64 by 64 offscreen backbuffer, and the means to run Frames the way a Game's Render Systems do and to read the pool and the picture back
+    /// (engine-v1-build/56, showcase-demos/02): the Frame is the Service's, the encoders come from the Service and are submitted by it, and the picture is the Service's backbuffer; nothing here touches the Device's queue to draw.
+    /// </summary>
     private sealed class ParticleRig : IDisposable
     {
         public const int Size = 64;
 
-        private readonly TextureHandle _target;
+        private Readback? _picture;
 
         public ParticleRig(ImageContext context)
         {
@@ -344,21 +348,30 @@ public static class ParticleCases
             var format = Device.ShaderFormat;
             var kernel = new ShaderModuleDescriptor(format, Shaders.ModuleOf("particle-kernel", ParticleKernel.Wgsl, format), "particle kernel");
             var draw = new ShaderModuleDescriptor(format, Shaders.ModuleOf("particle-draw", ParticleDrawShader.Wgsl, format), "particle draw");
-            Renderer = new ParticleRenderer(Device, kernel, draw, TextureFormat.Rgba8Unorm, Blocks);
-            _target = Device.CreateTexture(new TextureDescriptor(Size, Size, TextureFormat.Rgba8Unorm, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "particles"));
+            Graphics = new GraphicsService(Device, new GraphicsOptions { PresentToSurface = false, OffscreenBackbuffer = true, OffscreenFormat = TextureFormat.Rgba8Unorm, ClearColor = null });
+            Renderer = new ParticleRenderer(Device, kernel, draw, Graphics.BackbufferFormat, Blocks);
         }
 
         public Device Device { get; }
 
+        public GraphicsService Graphics { get; }
+
         public ParticleRenderer Renderer { get; }
 
-        /// <summary>Runs one Frame: clears the target to <paramref name="clearTo"/> when drawing, simulates <paramref name="emitters"/> and draws them for an orthographic camera at the origin.</summary>
+        /// <summary>
+        /// Runs one Frame of the Graphics Service: when drawing, the backbuffer is cleared to <paramref name="clearTo"/>; <paramref name="emitters"/> are simulated and, when drawing, drawn for an orthographic camera at the origin;
+        /// the Service submits the encoders and ends the Frame, and the picture of a drawing Frame is read back for <see cref="Pixels"/>.
+        /// </summary>
         public void Frame(ParticleEmitterFrame[] emitters, bool draw, Color clearTo)
         {
-            var encoder = Device.CreateCommandEncoder("particles");
+            Graphics.BeginRender(new FrameRequest(TimeSpan.Zero, new SurfaceDescription(Size, Size, 1f, 1)));
+            Assert.True(
+                Graphics.HasBackbuffer && Graphics.BackbufferWidth == Size && Graphics.BackbufferHeight == Size,
+                $"particles: the Graphics Service gave no backbuffer of {Size} by {Size}");
+            var encoder = Graphics.CreateCommandEncoder("particles");
             if (draw)
             {
-                var clear = encoder.BeginRenderPass(new RenderPassDescriptor([new RenderPassColorAttachment(_target, LoadOp.Clear, StoreOp.Store, clearTo)], Label: "clear"));
+                var clear = encoder.BeginRenderPass(new RenderPassDescriptor([new RenderPassColorAttachment(Graphics.Backbuffer, LoadOp.Clear, StoreOp.Store, clearTo)], Label: "clear"));
                 clear.End();
             }
 
@@ -367,22 +380,24 @@ public static class ParticleCases
             {
                 var camera = Camera.Orthographic(4);
                 var identity = new WorldTransform { Matrix = Matrix4x4.Identity };
-                Renderer.Draw(encoder, new ParticleRenderTarget(_target, Size, Size), [new ParticleCameraInput(camera, identity, 1)]);
+                Renderer.Draw(encoder, new ParticleRenderTarget(Graphics.Backbuffer, Graphics.BackbufferWidth, Graphics.BackbufferHeight), [new ParticleCameraInput(camera, identity, 1)]);
             }
 
             encoder.Finish();
-            Device.Queue.Submit(encoder);
-            Device.EndFrame();
+            Graphics.SubmitFinished();
+            _picture = draw ? Device.Queue.ReadTexture(Graphics.Backbuffer, 0) : null;
+            Graphics.EndRender();
         }
 
         public ParticleSlot[] Read(int firstSlot, int slots) => ParticleReadback.Parse(Await(Renderer.ReadPool(firstSlot, slots)).Span);
 
-        public byte[] Pixels() => Await(Device.Queue.ReadTexture(_target, 0)).ToArray();
+        /// <summary>The picture of the last Frame that drew, as tightly packed Rgba8 rows.</summary>
+        public byte[] Pixels() => Await(_picture ?? throw new InvalidOperationException("no Frame has drawn")).ToArray();
 
         public void Dispose()
         {
             Renderer.Dispose();
-            Device.Destroy(_target);
+            Graphics.Dispose();
             Device.EndFrame();
         }
 
