@@ -2,7 +2,7 @@
 kind: ticket
 title: ECS core performance pass
 status: open
-blocked_by: [1]
+blocked_by: [1, 15]
 tags: [ready-for-agent, perf]
 created: 2026-12-16
 updated: 2026-12-16
