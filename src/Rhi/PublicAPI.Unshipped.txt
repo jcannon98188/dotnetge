@@ -70,7 +70,13 @@ DotNetGE.Rhi.BindGroupLayoutDescriptor.Label.get -> string?
 DotNetGE.Rhi.BindGroupLayoutDescriptor.Label.init -> void
 DotNetGE.Rhi.BindGroupLayoutEntry
 DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry() -> void
-DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry(uint, DotNetGE.Rhi.ShaderStage, DotNetGE.Rhi.BindingKind, bool, ulong) -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry(uint, DotNetGE.Rhi.ShaderStage, DotNetGE.Rhi.BindingKind, bool, ulong, DotNetGE.Rhi.TextureSampleType) -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.SampleType.get -> DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.BindGroupLayoutEntry.SampleType.init -> void
+DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.TextureSampleType.Depth = 2 -> DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.TextureSampleType.Float = 0 -> DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.TextureSampleType.UnfilterableFloat = 1 -> DotNetGE.Rhi.TextureSampleType
 DotNetGE.Rhi.BindGroupLayoutEntry.Binding.get -> uint
 DotNetGE.Rhi.BindGroupLayoutEntry.Binding.init -> void
 DotNetGE.Rhi.BindGroupLayoutEntry.HasDynamicOffset.get -> bool

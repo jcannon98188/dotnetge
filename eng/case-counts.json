@@ -286,7 +286,7 @@
   ],
   "browserSuites": [
     { "name": "Launcher.Browser.Smoke", "project": "tests/DotNetGE.Launcher.Browser.Smoke", "expectedCount": 4 },
-    { "name": "Launcher.Browser.Canvas", "project": "tests/DotNetGE.Launcher.Browser.Canvas", "expectedCount": 9 },
+    { "name": "Launcher.Browser.Canvas", "project": "tests/DotNetGE.Launcher.Browser.Canvas", "expectedCount": 10 },
     { "name": "CrateDash.Launcher.Browser", "project": "samples/CrateDash/CrateDash.Launcher.Browser", "expectedCount": 10 }
   ]
 }

@@ -289,6 +289,17 @@ add('A_compute_pipeline_is_announced_as_a_compute_pipeline', async () => {
   equal(hex(r.posted[0]), hex(pipelineReady(PipelineKind.Compute, 2)), 'the readiness record');
 });
 
+add('A_sampled_texture_binding_carries_its_sample_type_to_the_bind_group_layout', () => {
+  const r = rig();
+  // Entries are binding, visibility, kind, dynamic, minSize, sampleType: a Float, an UnfilterableFloat (the shadow map) and a Depth texture, and a sampler.
+  r.executor.execute(stream(
+    record('CreateBindGroupLayout', handle(1), [0, 2, 5, 0, 0, 0, 1, 2, 5, 0, 0, 1, 2, 2, 5, 0, 0, 2, 3, 2, 4, 0, 0, 0], 'textures'),
+  ), new Uint8Array(0));
+  const entries = r.device.entries('createBindGroupLayout')[0][1];
+  equal(entries.map((e) => e.texture?.sampleType ?? null), ['float', 'unfilterable-float', 'depth', null], 'the sample types of the texture entries');
+  equal(entries.map((e) => e.binding), [0, 1, 2, 3], 'the bindings');
+});
+
 add('Ending_a_frame_submits_the_recorded_passes_and_announces_the_frame_when_the_queue_drains', async () => {
   const r = rig();
   r.executor.execute(stream(

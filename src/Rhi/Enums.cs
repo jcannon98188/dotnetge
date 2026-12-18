@@ -113,6 +113,19 @@ public static class TextureFormats
     };
 }
 
+/// <summary>What a sampled-texture binding promises to read, as in WebGPU's bind group layout: the texture bound to it must be of a format this sample type allows.</summary>
+public enum TextureSampleType : uint
+{
+    /// <summary>Filterable floating-point color: any color format, not a depth format. The default, as in WebGPU. A 32-bit float format bound with this type needs the <c>float32-filterable</c> Feature in a browser.</summary>
+    Float = 0,
+
+    /// <summary>Floating-point color or depth read without filtering (texel fetches or a non-filtering sampler): any color format or a depth format. A 32-bit float format needs no Feature this way.</summary>
+    UnfilterableFloat = 1,
+
+    /// <summary>Depth: the texture bound must be a depth format.</summary>
+    Depth = 2,
+}
+
 /// <summary>The shader stages a binding is visible to.</summary>
 [Flags]
 public enum ShaderStage : uint

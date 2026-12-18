@@ -6,6 +6,8 @@ import { PipelineKind, deviceLost, error as errorRecord, frameDone, pipelineFail
 
 const TEXTURE_FORMATS = [undefined, 'r8unorm', 'rg8unorm', 'rgba8unorm', 'rgba8unorm-srgb', 'bgra8unorm', 'bgra8unorm-srgb', 'r16float', 'rgba16float', 'r32float', 'rgba32float', 'depth24plus', 'depth32float'];
 const BYTES_PER_TEXEL = [0, 1, 2, 4, 4, 4, 4, 2, 8, 4, 16, 4, 4];
+// The TextureSampleType of a sampled-texture binding as WebGPU's: a depth texture needs 'depth' or 'unfilterable-float', and r32float needs 'unfilterable-float' without the float32-filterable feature.
+const SAMPLE_TYPES = ['float', 'unfilterable-float', 'depth'];
 const ADDRESS_MODES = [undefined, 'clamp-to-edge', 'repeat', 'mirror-repeat'];
 const FILTERS = [undefined, 'nearest', 'linear'];
 const TOPOLOGIES = [undefined, 'triangle-list', 'triangle-strip', 'line-list', 'line-strip', 'point-list'];
@@ -44,7 +46,7 @@ const textureUsage = (bits) => bits;
 const shaderStages = (bits) => bits;
 
 function bindingLayout(entry) {
-  const [binding, visibility, kind, dynamic, minSize] = entry;
+  const [binding, visibility, kind, dynamic, minSize, sampleType] = entry;
   const base = { binding, visibility: shaderStages(visibility) };
   const buffer = (type) => ({ ...base, buffer: { type, hasDynamicOffset: dynamic !== 0, minBindingSize: minSize } });
   switch (kind) {
@@ -52,7 +54,7 @@ function bindingLayout(entry) {
     case 2: return buffer('storage');
     case 3: return buffer('read-only-storage');
     case 4: return { ...base, sampler: {} };
-    case 5: return { ...base, texture: {} };
+    case 5: return { ...base, texture: { sampleType: SAMPLE_TYPES[sampleType] ?? 'float' } };
     case 6: return { ...base, storageTexture: { access: 'write-only', format: 'rgba8unorm' } };
     default: throw new Error(`Unknown binding kind ${kind}.`);
   }
@@ -177,7 +179,7 @@ export function createExecutor({ device, post, onIdle = () => {}, canvas = null 
     DestroyShaderModule(slot) { modules[slot] = undefined; },
     CreateBindGroupLayout(slot, entries, name) {
       const layouts = [];
-      for (let i = 0; i < entries.length; i += 5) layouts.push(bindingLayout(entries.slice(i, i + 5)));
+      for (let i = 0; i < entries.length; i += 6) layouts.push(bindingLayout(entries.slice(i, i + 6)));
       bindGroupLayouts[slot] = device.createBindGroupLayout({ entries: layouts, label: label(name) });
     },
     DestroyBindGroupLayout(slot) { bindGroupLayouts[slot] = undefined; },

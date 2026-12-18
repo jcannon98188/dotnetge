@@ -185,7 +185,7 @@ async function run(name, fn) {
 const timeoutAfter = Number(process.env.DOTNETGE_BROWSER_TIMEOUT_MS ?? 600000);
 const timeout = setTimeout(() => { console.error('timed out waiting for the page'); emit({ event: 'error', message: 'timed out waiting for the page' }); failed++; finished(); }, timeoutAfter);
 
-const TOTAL = 9;
+const TOTAL = 10;
 emit({ event: 'run-start', registered: TOTAL });
 
 let cdp;
@@ -315,6 +315,22 @@ if (page) {
       }
       const verdict = compareToGolden(bytes);
       if (!verdict.ok) throw new Error(`the presented frame does not match the golden (${saveCapture(bytes, 'frame')}): ${verdict.reason}`);
+    });
+
+    await run('The_directional_light_casts_a_shadow_of_the_cubes_on_the_ground', async () => {
+      // Worked by hand, not from the golden: the ground is a flat grey-green (100, 114, 100) where the directional light reaches it (the Ground's albedo times the light, here the whole of it), and where
+      // a cube stands between it and the light the ground gets the ambient light alone, a quarter of that colour (about 25, 28, 25). The probes are pixels of the 640x360 frame at the right of each cube,
+      // where the light (travelling to +x, -y, +z) puts the shadow; the lit ones are open ground in front of them. A Backend that cannot sample the shadow map draws all of them lit.
+      const frame = decodePng(await captureCanvas());
+      const at = (x, y) => { const i = ((y * frame.width) + x) * 4; return [frame.data[i], frame.data[i + 1], frame.data[i + 2]]; };
+      for (const [x, y] of [[310, 203], [315, 206], [385, 232], [400, 233]]) {
+        const [r, g, b] = at(x, y);
+        if (Math.max(r, g, b) > 40) throw new Error(`the ground at (${x}, ${y}) is (${r}, ${g}, ${b}), expected the ambient light alone (about 25, 28, 25): the cube casts no shadow`);
+      }
+      for (const [x, y] of [[330, 260], [450, 300], [300, 250]]) {
+        const [r, g, b] = at(x, y);
+        if (Math.min(r, g, b) < 90) throw new Error(`the ground at (${x}, ${y}) is (${r}, ${g}, ${b}), expected it lit (about 100, 114, 100)`);
+      }
     });
 
     await run('The_golden_comparison_fails_a_frame_that_differs', async () => {

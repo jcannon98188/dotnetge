@@ -14,7 +14,6 @@ using DotNetGE.Systems;
 // canvas, and the Audio Service over the WebAudio Backend plays a tone through the page's AudioContext. The Requirements are the same as the Smoke Launcher's.
 [assembly: SupportedOSPlatform("browser")]
 [assembly: RequireFeature(Feature.DepthClipControl, Optional = true)]
-[assembly: RequireFeature(Feature.Float32Filterable)]
 [assembly: RequireLimit(Limit.MaxBindGroups, 4)]
 
 namespace DotNetGE.Launcher.Browser.Canvas;

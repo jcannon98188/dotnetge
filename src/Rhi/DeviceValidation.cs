@@ -190,6 +190,12 @@ public sealed partial class Device
                 Report(ValidationError.InvalidBindGroupLayout, $"createBindGroupLayout: binding {entry.Binding} is a {entry.Kind}; only buffer bindings take a dynamic offset.");
                 return false;
             }
+
+            if (!Enum.IsDefined(entry.SampleType) || (entry.SampleType != TextureSampleType.Float && entry.Kind != BindingKind.SampledTexture))
+            {
+                Report(ValidationError.InvalidBindGroupLayout, $"createBindGroupLayout: binding {entry.Binding} is a {entry.Kind} with sample type {entry.SampleType}; only a sampled texture takes a sample type other than Float, and it must be a defined one.");
+                return false;
+            }
         }
 
         return true;
@@ -319,6 +325,16 @@ public sealed partial class Device
             {
                 Report(ValidationError.TextureUsageMismatch, $"{role} is a {slot.Kind}, so its texture needs usage {needed}, but it has {texture.Usage}.");
                 return false;
+            }
+
+            if (slot.Kind == BindingKind.SampledTexture)
+            {
+                var depth = TextureFormats.IsDepth(texture.Format);
+                if ((slot.SampleType == TextureSampleType.Float && depth) || (slot.SampleType == TextureSampleType.Depth && !depth))
+                {
+                    Report(ValidationError.BindGroupLayoutMismatch, $"{role} has sample type {slot.SampleType}, which a {texture.Format} texture does not satisfy (a depth texture needs UnfilterableFloat or Depth, and Depth needs a depth texture).");
+                    return false;
+                }
             }
 
             return true;
