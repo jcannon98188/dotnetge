@@ -305,6 +305,31 @@ public static class MeshRendererCases
     }
 
     [Case]
+    public static void A_mirrored_instance_is_drawn_with_a_pipeline_whose_front_face_is_clockwise_and_is_not_merged_with_an_unmirrored_instance_of_the_same_mesh()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        var plain = Middle(stage.Models, "Copper", "Copper", "Steel", "Steel");
+        var mirrored = new[]
+        {
+            plain[0],
+            plain[1] with { World = Matrix4x4.CreateScale(-1, 1, 1) * plain[1].World },
+            plain[2],
+            plain[3] with { World = Matrix4x4.CreateScale(1, -1, 1) * plain[3].World },
+        };
+
+        var (single, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], [plain[0]]);
+        var (frame, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], mirrored);
+
+        var unmirroredPipeline = stage.MeshPipelines(single).Single().U64("pipeline");
+        Assert.Equal(0u, stage.PipelineCreated(unmirroredPipeline).U32("frontFace"));
+        var draws = frame.Of(Opcode.DrawIndexed);
+        Assert.SequenceEqual(new uint[] { 1, 1, 1, 1 }, draws.Select(d => d.U32("instanceCount")), "a mirrored instance is a draw of its own: it is drawn with another winding, so it cannot be one instance of the unmirrored mesh's draw");
+        var pipelines = stage.MeshPipelines(frame).Select(c => stage.PipelineCreated(c.U64("pipeline"))).ToArray();
+        Assert.SequenceEqual(new uint[] { 0, 1, 0, 1 }, pipelines.Select(p => p.U32("frontFace")), "an instance whose transform reverses the winding is drawn with the clockwise front face, so its outside is still the front");
+        Assert.SequenceEqual(new uint[] { 2, 2, 2, 2 }, pipelines.Select(p => p.U32("cullMode")), "and back faces are still culled");
+    }
+
+    [Case]
     public static void The_shadow_map_the_depth_buffer_and_the_floating_point_target_are_rented_from_the_pool_and_given_back_each_frame()
     {
         var stage = Stage.Create(Fixtures.Scene());

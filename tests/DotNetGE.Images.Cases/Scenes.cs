@@ -170,6 +170,9 @@ internal static class Scenes
     /// <summary>Three identical instances of the masked wall, which the renderer batches into one instanced draw in the lit pass and in the shadow pass (ADR 0037): a control for the Cases, with no golden.</summary>
     public static readonly MaskedShadowScene MaskedShadowInstances = new("masked-shadow-instances", masked: true, copies: 3);
 
+    /// <summary>A quad drawn as it is and mirrored about its middle, the winding-reversing transform of the 3D Renderer: a control for the Cases, with no golden: see <see cref="MirroredScene"/>.</summary>
+    public static readonly MirroredScene Mirrored = new();
+
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
     /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>

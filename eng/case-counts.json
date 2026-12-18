@@ -54,9 +54,9 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 145,
+      "expectedCount": 146,
       "hardware": true,
-      "requiredExecuted": { "windows": 46, "linux": 109, "hardware": 145 }
+      "requiredExecuted": { "windows": 46, "linux": 110, "hardware": 146 }
     },
     {
       "name": "FrameBench",
@@ -132,7 +132,7 @@
       "name": "Renderer3D",
       "host": "tests/DotNetGE.Renderer3D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
-      "expectedCount": 86
+      "expectedCount": 87
     },
     {
       "name": "GuiLayout",

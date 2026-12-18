@@ -78,6 +78,9 @@ public sealed class MeshRenderer : IDisposable
     private readonly RenderPipelineHandle _blendPipeline;
     private RenderPipelineHandle _opaqueTwoSidedPipeline;
     private RenderPipelineHandle _blendTwoSidedPipeline;
+
+    // The variants for instances whose transform reverses the winding (a negative determinant), by (blended ? 1 : 0) | (two sided ? 2 : 0); made the first time one is drawn.
+    private readonly RenderPipelineHandle[] _mirroredPipelines = new RenderPipelineHandle[4];
     private readonly RenderPipelineHandle _shadowPipeline;
     private RenderPipelineHandle _shadowMaskedPipeline;
     private PipelineLayoutHandle _shadowMaskedLayout;
@@ -99,6 +102,7 @@ public sealed class MeshRenderer : IDisposable
     private readonly byte[] _lightBytes = new byte[LightBufferSize];
     private ObjectData[] _objects = new ObjectData[64];
     private CachedSkin?[] _deformed = new CachedSkin?[64];
+    private bool[] _mirrored = new bool[64];
     private int[] _blocks = new int[64];
     private Vector4[] _skinFrame = new Vector4[64];
     private int _skinFrameCount;
@@ -426,7 +430,8 @@ public sealed class MeshRenderer : IDisposable
                     var draw = _draws[pass.FirstDraw + d];
                     var skin = _deformed[draw.Candidate];
                     var twoSided = draw.Material.DoubleSided;
-                    var wanted = skin is null ? LitPipeline(draw.Blended, twoSided) : SkinnedLitPipeline(draw.Blended, twoSided);
+                    var mirrored = _mirrored[draw.Candidate];
+                    var wanted = skin is null ? LitPipeline(draw.Blended, twoSided, mirrored) : SkinnedLitPipeline(draw.Blended, twoSided, mirrored);
                     if (wanted != bound)
                     {
                         // The skinned pipelines have a layout of their own (the skin's group after the frame's and the material's), so crossing between them and the plain ones binds everything again.
@@ -511,13 +516,17 @@ public sealed class MeshRenderer : IDisposable
         return new MeshRenderStats(passes, drawn, shadowDraws, instances, shadowInstances);
     }
 
-    /// <summary>Whether <paramref name="next"/> is one more instance of <paramref name="first"/>'s draw: the same submesh of the same mesh with the same material, not deformed, and in slot <paramref name="slot"/>.</summary>
+    /// <summary>
+    /// Whether <paramref name="next"/> is one more instance of <paramref name="first"/>'s draw: the same submesh of the same mesh with the same material, not deformed, mirrored or not as <paramref name="first"/> is
+    /// (a mirrored instance is drawn with the other front face, so it is a draw of its own), and in slot <paramref name="slot"/>.
+    /// </summary>
     private bool Continues(in MeshDraw first, in MeshDraw next, int slot, ReadOnlySpan<MeshCandidate> meshes) =>
         next.Submesh == first.Submesh
         && _slots.SlotOf(next.Candidate) == slot
         && ReferenceEquals(next.Material, first.Material)
         && ReferenceEquals(meshes[next.Candidate].Mesh, meshes[first.Candidate].Mesh)
-        && _deformed[next.Candidate] is null;
+        && _deformed[next.Candidate] is null
+        && _mirrored[next.Candidate] == _mirrored[first.Candidate];
 
     /// <summary>
     /// Orders the opaque draws of one camera, <paramref name="count"/> of them from <paramref name="first"/> in the draw list, so identical instances are next to each other: the batcher grouped them by material
@@ -585,6 +594,11 @@ public sealed class MeshRenderer : IDisposable
         Device.Destroy(_blendPipeline);
         DestroyIfSet(ref _opaqueTwoSidedPipeline);
         DestroyIfSet(ref _blendTwoSidedPipeline);
+        for (var i = 0; i < _mirroredPipelines.Length; i++)
+        {
+            DestroyIfSet(ref _mirroredPipelines[i]);
+        }
+
         Device.Destroy(_shadowPipeline);
         if (_shadowMaskedPipeline.Value != 0)
         {
@@ -626,11 +640,19 @@ public sealed class MeshRenderer : IDisposable
             Array.Resize(ref _blocks, Math.Max(meshes.Length, _blocks.Length * 2));
         }
 
+        if (_mirrored.Length < meshes.Length)
+        {
+            Array.Resize(ref _mirrored, Math.Max(meshes.Length, _mirrored.Length * 2));
+        }
+
         _skinFrameCount = 0;
         for (var i = 0; i < meshes.Length; i++)
         {
             _blocks[i] = PrepareDeformation(meshes[i], out var skin);
             _deformed[i] = skin;
+
+            // A transform with a negative determinant (a scale of -1 along one axis, say) turns a mesh inside out: its triangles wind the other way round on the screen.
+            _mirrored[i] = meshes[i].World.GetDeterminant() < 0;
         }
 
         // An object's slot is where its data sits, and the draw's first instance is the slot of the draw's first object: identical instances share consecutive slots so one draw can take them (ADR 0037).
@@ -834,8 +856,11 @@ public sealed class MeshRenderer : IDisposable
             ShadowPipeline(shadowLayout, shadowShader, "mesh shadows skinned"));
     }
 
-    /// <summary>A lit pipeline over <paramref name="layout"/> and <paramref name="shader"/> that blends as <paramref name="blend"/> and culls the faces <paramref name="cull"/> names; the front face is counterclockwise, as in glTF.</summary>
-    private RenderPipelineHandle LitPipeline(PipelineLayoutHandle layout, ShaderModuleHandle shader, BlendMode blend, CullMode cull, string label) =>
+    /// <summary>
+    /// A lit pipeline over <paramref name="layout"/> and <paramref name="shader"/> that blends as <paramref name="blend"/> and culls the faces <paramref name="cull"/> names; the front face is counterclockwise,
+    /// as in glTF, unless <paramref name="mirrored"/> says the instances drawn with it have a transform that reverses the winding, which makes the clockwise triangles their front.
+    /// </summary>
+    private RenderPipelineHandle LitPipeline(PipelineLayoutHandle layout, ShaderModuleHandle shader, BlendMode blend, CullMode cull, string label, bool mirrored = false) =>
         Device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(shader, PbrShader.VertexEntry))
         {
             Fragment = new ProgrammableStage(shader, PbrShader.FragmentEntry),
@@ -843,6 +868,7 @@ public sealed class MeshRenderer : IDisposable
             DepthFormat = DepthFormat,
             Blend = blend,
             CullMode = cull,
+            FrontFace = mirrored ? FrontFace.Clockwise : FrontFace.CounterClockwise,
             VertexBuffers = _litVertices,
             Label = label,
         });
@@ -903,9 +929,23 @@ public sealed class MeshRenderer : IDisposable
         return skin.ShadowMasked;
     }
 
-    /// <summary>The pipeline of a plain (not deformed) draw. A double-sided material has one that does not cull, made the first time one is drawn.</summary>
-    private RenderPipelineHandle LitPipeline(bool blended, bool twoSided)
+    /// <summary>
+    /// The pipeline of a plain (not deformed) draw. A double-sided material has one that does not cull, made the first time one is drawn; a mirrored instance has the same four with the clockwise front face,
+    /// so that its outside is still the front.
+    /// </summary>
+    private RenderPipelineHandle LitPipeline(bool blended, bool twoSided, bool mirrored)
     {
+        if (mirrored)
+        {
+            ref var variant = ref _mirroredPipelines[(blended ? 1 : 0) | (twoSided ? 2 : 0)];
+            if (variant.Value == 0)
+            {
+                variant = LitPipeline(_litPipelineLayout, _litShader, blended ? BlendMode.Alpha : BlendMode.Opaque, twoSided ? CullMode.None : CullMode.Back, $"meshes {(blended ? "blend" : "opaque")}{(twoSided ? " two sided" : string.Empty)} mirrored", mirrored: true);
+            }
+
+            return variant;
+        }
+
         if (!twoSided)
         {
             return blended ? _blendPipeline : _opaquePipeline;
@@ -920,10 +960,21 @@ public sealed class MeshRenderer : IDisposable
         return slot;
     }
 
-    /// <summary>The pipeline of a deformed draw, with the same two sided variants as <see cref="LitPipeline(bool, bool)"/>.</summary>
-    private RenderPipelineHandle SkinnedLitPipeline(bool blended, bool twoSided)
+    /// <summary>The pipeline of a deformed draw, with the same two sided and mirrored variants as <see cref="LitPipeline(bool, bool, bool)"/>.</summary>
+    private RenderPipelineHandle SkinnedLitPipeline(bool blended, bool twoSided, bool mirrored)
     {
         var skin = _skinPipelines!;
+        if (mirrored)
+        {
+            ref var variant = ref skin.Mirrored[(blended ? 1 : 0) | (twoSided ? 2 : 0)];
+            if (variant.Value == 0)
+            {
+                variant = LitPipeline(skin.LitLayout, skin.LitShader, blended ? BlendMode.Alpha : BlendMode.Opaque, twoSided ? CullMode.None : CullMode.Back, $"meshes skinned {(blended ? "blend" : "opaque")}{(twoSided ? " two sided" : string.Empty)} mirrored", mirrored: true);
+            }
+
+            return variant;
+        }
+
         if (!twoSided)
         {
             return blended ? skin.Blend : skin.Opaque;
@@ -1333,8 +1384,19 @@ public sealed class MeshRenderer : IDisposable
 
         public RenderPipelineHandle BlendTwoSided;
 
+        /// <summary>The variants for mirrored instances, by (blended ? 1 : 0) | (two sided ? 2 : 0), made the first time one is drawn; a handle's value is 0 until then.</summary>
+        public readonly RenderPipelineHandle[] Mirrored = new RenderPipelineHandle[4];
+
         public void Destroy(Device device)
         {
+            for (var i = 0; i < Mirrored.Length; i++)
+            {
+                if (Mirrored[i].Value != 0)
+                {
+                    device.Destroy(Mirrored[i]);
+                }
+            }
+
             device.Destroy(Opaque);
             device.Destroy(Blend);
             if (OpaqueTwoSided.Value != 0)
