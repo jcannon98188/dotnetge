@@ -279,8 +279,8 @@ internal sealed partial class PhysicsWorld2D
         _contactEndEvents[_endEventArrayIndex].Clear();
     }
 
-    /// <summary>Collects the events (begin contacts, end contacts, sensor begins, sensor ends) and the touching contacts of the step that just ran.</summary>
-    private void RebuildOutputs()
+    /// <summary>Collects the events (begin contacts, end contacts, sensor begins, sensor ends) and, when asked, the touching contacts of the step that just ran.</summary>
+    private void RebuildOutputs(bool collectContacts)
     {
         _events.Clear();
 
@@ -312,6 +312,11 @@ internal sealed partial class PhysicsWorld2D
         }
 
         _contactInfos.Clear();
+        if (!collectContacts)
+        {
+            return;
+        }
+
         int capacity = _contactIdPool.NextIndex;
         for (int contactId = 0; contactId < capacity; ++contactId)
         {
