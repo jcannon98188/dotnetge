@@ -196,6 +196,22 @@
       "value": 0.015,
       "reason": "The edges of the shape pbr-edge-fraction covers, and the edge of the shadow on the ground, whose texels depend on how the adapter rasterizes the shadow map's triangles and rounds the depth it stores; 0.015 of the 19200 texels is 288 texels, a few hundred more than the edges alone, and a lost shadow, a shadow moved by a texel of the map or acne on a lit surface would change thousands."
     },
+    "instancing-channel": {
+      "value": 3,
+      "reason": "The picture is lit in single precision by the PBR shader (GGX and Schlick terms with pow and divisions) and encoded to 8 bits by the sRGB target, so adapters round a lit texel by a step or two; the shadow of the grid on the wall is a 3 by 3 filtered comparison of a float depth with a bias. Three steps cover the rounding as in pbr-channel and reject a changed light, a lost instance or a wrong colour."
+    },
+    "instancing-edge-fraction": {
+      "value": 0.003,
+      "reason": "The 10000 quads (2.7 texels across) and the wall they shadow have thousands of edge texels, where rasterizers may disagree on coverage, and the shadow map's texels sit on the border of the filter's steps. Measured: the golden recorded on Mesa llvmpipe and the same scene drawn on an NVIDIA RTX 2060 SUPER differ in 247 of 160000 texels (0.15 percent) by more than the channel tolerance, the largest difference being 47 steps; 0.003 is 480 texels, about twice that, and a lost or misplaced instance or a shadow moved by a texel of the map changes thousands."
+    },
+    "instancing-unbatched-channel": {
+      "value": 1,
+      "reason": "The unbatched picture is drawn on the same adapter with the same geometry, shaders and lights as the batched one and differs only in how the draws are grouped; opaque draws are resolved by the depth test, which does not depend on their order, so every texel should be identical. One step is the smallest tolerance the file can name. Measured: the two pictures are identical on llvmpipe and on an NVIDIA RTX 2060 SUPER."
+    },
+    "instancing-unbatched-edge-fraction": {
+      "value": 0.0001,
+      "reason": "The fraction of texels that may differ by more than instancing-unbatched-channel: 0.0001 of the 160000 texels is 16, which allows an adapter a handful of texels where two quads of nearly the same depth swap in front of one another and rejects a batching that moves, loses or mixes up instances, which changes hundreds. Measured: 0 texels differ on llvmpipe and on an NVIDIA RTX 2060 SUPER."
+    },
     "pbr-probe": {
       "value": 2,
       "reason": "The expected texels are worked out by hand in linear light (the ambient light times the surface's colour) and stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both."

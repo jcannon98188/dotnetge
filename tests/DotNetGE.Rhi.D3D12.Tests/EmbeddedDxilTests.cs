@@ -18,6 +18,7 @@ public sealed class EmbeddedDxilTests
     [DataRow("Basic")]
     [DataRow("Compute")]
     [DataRow("State")]
+    [DataRow("Instance")]
     public void The_embedded_DXIL_is_what_the_DXIL_backend_emits_for_the_WGSL(string module)
     {
         var folder = ShadersFolder();

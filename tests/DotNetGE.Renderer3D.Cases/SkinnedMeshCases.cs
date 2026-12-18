@@ -145,12 +145,32 @@ public static class SkinnedMeshCases
         var (plain, _) = stage.Draw(cameras, [Fixtures.Candidate(stage.Models, "Copper", 1, Middle.X, Middle.Y, Middle.Z)]);
         var (frame, stats) = stage.Draw(cameras, [Skinned(stage.Models, "Copper", 1, FarZ, Fixtures.Palette())]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0, Instances: 1), stats);
         var pipeline = frame.Of(Opcode.SetPipeline).Single();
         Assert.True(pipeline.U64("pipeline") != plain.Of(Opcode.SetPipeline).Single().U64("pipeline"), "a skinned mesh does not use the plain pipeline");
         var groups = frame.Of(Opcode.SetBindGroup).Select(c => c.U32("index")).ToArray();
         Assert.SequenceEqual(new uint[] { 0, 1, 2 }, groups, "the frame, the material and the skin");
         Assert.Equal(0u, frame.Of(Opcode.DrawIndexed).Single().U32("firstInstance"), "the object index is the mesh's, as for a plain mesh");
+    }
+
+    [Case]
+    public static void Deformed_instances_of_one_mesh_are_never_batched_because_each_has_its_own_palette_block()
+    {
+        var stage = Stage.Create(Fixtures.SkinnedScene(), skinned: true);
+        var meshes = new[]
+        {
+            Skinned(stage.Models, "Copper", 1, FarZ, Fixtures.Palette()),
+            Skinned(stage.Models, "Copper", 2, FarZ - 1, Fixtures.Palette()),
+            Fixtures.Candidate(stage.Models, "Copper", 3, Middle.X, Middle.Y, Middle.Z),
+            Fixtures.Candidate(stage.Models, "Copper", 4, Middle.X, Middle.Y, Middle.Z - 1),
+        };
+
+        var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
+
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 3, ShadowDraws: 3, Instances: 4, ShadowInstances: 4), stats);
+        var draws = frame.Of(Opcode.DrawIndexed).Select(d => (d.U32("instanceCount"), d.U32("firstInstance"))).ToArray();
+        Assert.SequenceEqual(new[] { (1u, 0u), (1u, 1u), (2u, 2u) }, draws.Take(3), "the shadow pass: the two deformed ones singly, then the two plain ones together");
+        Assert.SequenceEqual(new[] { (1u, 0u), (1u, 1u), (2u, 2u) }, draws.Skip(3), "the lit pass: the same");
     }
 
     [Case]
@@ -248,7 +268,7 @@ public static class SkinnedMeshCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 2), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 2, Instances: 2, ShadowInstances: 2), stats);
         var pipelines = frame.Of(Opcode.SetPipeline);
         var shadowSkin = frame.Of(Opcode.SetBindGroup).First(c => c.U32("index") == 1 && c.U32Array("dynamicOffsets").Length == 0);
         var litSkin = frame.Of(Opcode.SetBindGroup).Last(c => c.U32("index") == 2);

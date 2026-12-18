@@ -37,7 +37,7 @@ public static class MeshRendererCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper"));
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0, Instances: 1), stats);
         var encoded = Stage.Encoded(frame);
         Assert.SequenceEqual(
             new[] { "BeginRenderPass", "SetPipeline", "SetBindGroup", "SetVertexBuffer", "SetIndexBuffer", "SetBindGroup", "DrawIndexed", "EndRenderPass" },
@@ -84,7 +84,8 @@ public static class MeshRendererCases
         var binds = frame.Of(Opcode.SetBindGroup).Where(c => c.U32("index") == 1).ToArray();
         Assert.Equal(2, binds.Length);
         Assert.True(binds[0].U64("group") != binds[1].U64("group"), "copper and steel have bind groups of their own");
-        Assert.Equal(3, frame.Of(Opcode.DrawIndexed).Count);
+        Assert.Equal(2, frame.Of(Opcode.DrawIndexed).Count, "the two copper quads are one instanced draw (ADR 0037) and the steel one is another");
+        Assert.SequenceEqual(new uint[] { 2, 1 }, frame.Of(Opcode.DrawIndexed).Select(d => d.U32("instanceCount")));
         Assert.Equal(2, frame.Of(Opcode.SetVertexBuffer).Count, "the second copper quad shares the first's vertex buffer, so the buffer is set once for copper and once for steel");
     }
 
@@ -143,7 +144,7 @@ public static class MeshRendererCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 3, ShadowDraws: 3), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 3, ShadowDraws: 3, Instances: 3, ShadowInstances: 3), stats);
         var passes = frame.Of(Opcode.BeginRenderPass);
         Assert.Equal(2, passes.Count);
         Assert.Equal(0, passes[0].U64Array("colorTextures").Length, "the shadow pass has no colour attachment: the shadow map is a depth texture");
@@ -255,7 +256,7 @@ public static class MeshRendererCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(late, entity: 1), Fixtures.Input(early, entity: 2)], Middle(stage.Models, "Copper"), [Fixtures.Sun(new Vector3(0, -1, 0))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 2, ShadowDraws: 1), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 2, ShadowDraws: 1, Instances: 2, ShadowInstances: 1), stats);
         var passes = frame.Of(Opcode.BeginRenderPass);
         Assert.SequenceEqual(new[] { 0.25f, 0.75f }, passes.Skip(1).Select(p => p.F32Array("clearColors")[0]), "the lower order draws first, after the shadow pass");
         var offsets = frame.Of(Opcode.SetBindGroup).Where(c => c.U32("index") == 0).Select(c => c.U32Array("dynamicOffsets")[0]);
