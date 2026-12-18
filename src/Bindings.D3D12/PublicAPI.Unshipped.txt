@@ -261,6 +261,14 @@
 [unstable] DotNetGE.Bindings.D3D12.Format.R32G32B32Float = 6 -> DotNetGE.Bindings.D3D12.Format
 [unstable] DotNetGE.Bindings.D3D12.Format.R32G32Float = 16 -> DotNetGE.Bindings.D3D12.Format
 [unstable] DotNetGE.Bindings.D3D12.Format.R32Typeless = 39 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc1Unorm = 71 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc1UnormSrgb = 72 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc3Unorm = 77 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc3UnormSrgb = 78 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc4Unorm = 80 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc5Unorm = 83 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc7Unorm = 98 -> DotNetGE.Bindings.D3D12.Format
+[unstable] DotNetGE.Bindings.D3D12.Format.Bc7UnormSrgb = 99 -> DotNetGE.Bindings.D3D12.Format
 [unstable] DotNetGE.Bindings.D3D12.Format.R32Uint = 42 -> DotNetGE.Bindings.D3D12.Format
 [unstable] DotNetGE.Bindings.D3D12.Format.R8G8B8A8Unorm = 28 -> DotNetGE.Bindings.D3D12.Format
 [unstable] DotNetGE.Bindings.D3D12.Format.R8G8B8A8UnormSrgb = 29 -> DotNetGE.Bindings.D3D12.Format

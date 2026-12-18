@@ -57,7 +57,8 @@ public sealed unsafe partial class VulkanBackend : IBackend, IPresentingBackend,
             throw;
         }
 
-        Capabilities = new BackendCapabilities(options.Limits, [], ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.SpirV };
+        // The only optional Feature the Backend offers is texture-compression-bc, which the device has on whenever the adapter has it (ADR 0037).
+        Capabilities = new BackendCapabilities(options.Limits, _cx.Adapter.TextureCompressionBc ? [FeatureNames.ToName(Feature.TextureCompressionBc)] : [], ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.SpirV };
         InitializeFrames();
         InitializePresentation();
     }

@@ -32,8 +32,6 @@ internal sealed class TextureEntry
 
     /// <summary>False for a swapchain image, which the swapchain owns.</summary>
     public bool Owned = true;
-
-    public uint BytesPerTexel => TextureFormats.BytesPerTexel(Format);
 }
 
 internal sealed class SamplerEntry

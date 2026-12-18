@@ -61,8 +61,10 @@ public sealed unsafe partial class VulkanBackend
     {
         _cx.ThrowIfLost();
         var destination = Get(_textures, texture.Value, "Texture");
-        var rowBytes = (int)(region.Width * destination.BytesPerTexel);
-        var total = rowBytes * (int)region.Height;
+        // A row is a row of texels, or of 4x4 blocks for a BC format (the Device has checked the region is whole blocks or reaches the mip edge, where the last block is partial but stored whole).
+        var rowBytes = (int)TextureFormats.RowBytes(destination.Format, region.Width);
+        var rows = (int)TextureFormats.BlockRows(destination.Format, region.Height);
+        var total = rowBytes * rows;
         if (total == 0)
         {
             return;
@@ -73,7 +75,7 @@ public sealed unsafe partial class VulkanBackend
             // The Game's rows may be padded; the copy takes them tightly packed.
             var chunk = Stage((ulong)total, out var at);
             var target = new Span<byte>(chunk.Mapped + at, total);
-            for (var row = 0; row < region.Height; row++)
+            for (var row = 0; row < rows; row++)
             {
                 data.Slice(row * (int)region.BytesPerRow, rowBytes).CopyTo(target.Slice(row * rowBytes, rowBytes));
             }
@@ -108,7 +110,7 @@ public sealed unsafe partial class VulkanBackend
         var source = Get(_textures, texture.Value, "Texture");
         var width = VulkanMapping.MipSize(source.Width, mipLevel);
         var height = VulkanMapping.MipSize(source.Height, mipLevel);
-        var pending = NewReadback((ulong)width * height * source.BytesPerTexel * source.Layers, readback);
+        var pending = NewReadback(TextureFormats.RowBytes(source.Format, width) * TextureFormats.BlockRows(source.Format, height) * source.Layers, readback);
         lock (_sync)
         {
             _frameReadbacks.Add(pending);

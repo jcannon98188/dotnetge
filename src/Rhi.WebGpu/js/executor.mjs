@@ -6,6 +6,14 @@ import { PipelineKind, deviceLost, error as errorRecord, frameDone, pipelineFail
 
 const TEXTURE_FORMATS = [undefined, 'r8unorm', 'rg8unorm', 'rgba8unorm', 'rgba8unorm-srgb', 'bgra8unorm', 'bgra8unorm-srgb', 'r16float', 'rgba16float', 'r32float', 'rgba32float', 'depth24plus', 'depth32float'];
 const BYTES_PER_TEXEL = [0, 1, 2, 4, 4, 4, 4, 2, 8, 4, 16, 4, 4];
+// The BC formats (the texture-compression-bc Feature, ADR 0037) follow the Baseline ones: the RHI's enum values 13 to 20. A BC texel has no size of its own: the unit is a 4x4 block of 8 or 16 bytes.
+TEXTURE_FORMATS.push('bc1-rgba-unorm', 'bc1-rgba-unorm-srgb', 'bc3-rgba-unorm', 'bc3-rgba-unorm-srgb', 'bc4-r-unorm', 'bc5-rg-unorm', 'bc7-rgba-unorm', 'bc7-rgba-unorm-srgb');
+const FIRST_BC_FORMAT = 13;
+const BC_BLOCK_BYTES = [8, 8, 16, 16, 8, 16, 16, 16];
+const BC_BLOCK = 4;
+/** The block geometry of an RHI format: the block's width and height in texels (1 for an uncompressed format) and its size in bytes (a texel's size for an uncompressed format). */
+const blockOf = (format) => (format >= FIRST_BC_FORMAT ? { size: BC_BLOCK, bytes: BC_BLOCK_BYTES[format - FIRST_BC_FORMAT] } : { size: 1, bytes: BYTES_PER_TEXEL[format] });
+const alignTo = (value, multiple) => Math.ceil(value / multiple) * multiple;
 // The TextureSampleType of a sampled-texture binding as WebGPU's: a depth texture needs 'depth' or 'unfilterable-float', and r32float needs 'unfilterable-float' without the float32-filterable feature.
 const SAMPLE_TYPES = ['float', 'unfilterable-float', 'depth'];
 const ADDRESS_MODES = [undefined, 'clamp-to-edge', 'repeat', 'mirror-repeat'];
@@ -161,7 +169,8 @@ export function createExecutor({ device, post, onIdle = () => {}, canvas = null 
     DestroyBuffer(slot) { buffers[slot]?.destroy(); buffers[slot] = undefined; },
     CreateTexture(slot, width, height, depthOrLayers, mips, format, usage, name) {
       const texture = device.createTexture({ size: [width, height, depthOrLayers], mipLevelCount: mips, format: TEXTURE_FORMATS[format], usage: textureUsage(usage), label: label(name) });
-      textures[slot] = Object.assign(texture, { rhiWidth: width, rhiHeight: height, rhiLayers: depthOrLayers, rhiTexel: BYTES_PER_TEXEL[format] });
+      const block = blockOf(format);
+      textures[slot] = Object.assign(texture, { rhiWidth: width, rhiHeight: height, rhiLayers: depthOrLayers, rhiBlock: block.size, rhiTexel: block.bytes });
     },
     // A backbuffer belongs to the canvas, which makes the next one itself: its handle is dropped, the texture is not destroyed.
     DestroyTexture(slot) { if (!textures[slot]?.rhiBackbuffer) textures[slot]?.destroy(); textures[slot] = undefined; },
@@ -223,7 +232,10 @@ export function createExecutor({ device, post, onIdle = () => {}, canvas = null 
     DestroyComputePipeline(slot) { computePipelines[slot] = undefined; },
     WriteBuffer(slot, offset, data) { queue.writeBuffer(need(buffers, slot, 'Buffer'), offset, data); },
     WriteTexture(slot, mip, x, y, width, height, bytesPerRow, data) {
-      queue.writeTexture({ texture: need(textures, slot, 'Texture'), mipLevel: mip, origin: [x, y, 0] }, data, { bytesPerRow, rowsPerImage: height }, [width, height, 1]);
+      const texture = need(textures, slot, 'Texture');
+      // A block-compressed copy is in whole blocks: the size is the level's physical size (a 2x2 level of a BC texture is one 4x4 block) and the rows of an image are block rows.
+      const block = texture.rhiBlock;
+      queue.writeTexture({ texture, mipLevel: mip, origin: [x, y, 0] }, data, { bytesPerRow, rowsPerImage: Math.ceil(height / block) }, [alignTo(width, block), alignTo(height, block), 1]);
     },
     WriteBufferArena(slot, offset, arenaOffset, size) { queue.writeBuffer(need(buffers, slot, 'Buffer'), offset, arena, arenaOffset, size); },
     // The Device has validated the range (multiples of 4, inside the buffer) and the mip level, so the record carries exactly what the copy needs.
@@ -236,16 +248,19 @@ export function createExecutor({ device, post, onIdle = () => {}, canvas = null 
       const width = Math.max(1, texture.rhiWidth >> mipLevel);
       const height = Math.max(1, texture.rhiHeight >> mipLevel);
       const layers = texture.rhiLayers;
-      const rowBytes = width * texture.rhiTexel;
-      const pitch = Math.ceil(rowBytes / 256) * 256;
-      if (rowBytes * height * layers !== size) throw new Error(`ReadTexture: the request wants ${size} bytes but mip level ${mipLevel} holds ${rowBytes * height * layers}.`);
+      // The rows of a block-compressed texture are rows of 4x4 blocks, and the copy covers the level's physical size.
+      const block = texture.rhiBlock;
+      const rows = Math.ceil(height / block);
+      const rowBytes = Math.ceil(width / block) * texture.rhiTexel;
+      const pitch = alignTo(rowBytes, 256);
+      if (rowBytes * rows * layers !== size) throw new Error(`ReadTexture: the request wants ${size} bytes but mip level ${mipLevel} holds ${rowBytes * rows * layers}.`);
       readBack(
         requestId,
-        pitch * height * layers,
-        (commands, staging) => commands.copyTextureToBuffer({ texture, mipLevel }, { buffer: staging, bytesPerRow: pitch, rowsPerImage: height }, [width, height, layers]),
+        pitch * rows * layers,
+        (commands, staging) => commands.copyTextureToBuffer({ texture, mipLevel }, { buffer: staging, bytesPerRow: pitch, rowsPerImage: rows }, [alignTo(width, block), alignTo(height, block), layers]),
         (mapped) => {
-          const result = new Uint8Array(rowBytes * height * layers);
-          for (let row = 0; row < height * layers; row++) result.set(mapped.subarray(row * pitch, row * pitch + rowBytes), row * rowBytes);
+          const result = new Uint8Array(rowBytes * rows * layers);
+          for (let row = 0; row < rows * layers; row++) result.set(mapped.subarray(row * pitch, row * pitch + rowBytes), row * rowBytes);
           return result;
         },
       );
@@ -268,7 +283,7 @@ export function createExecutor({ device, post, onIdle = () => {}, canvas = null 
     BindBackbuffer(slot) {
       if (!configured) throw new Error('BindBackbuffer: no surface is configured, so there is no backbuffer.');
       const texture = context.getCurrentTexture();
-      textures[slot] = Object.assign(texture, { rhiWidth: texture.width, rhiHeight: texture.height, rhiLayers: 1, rhiTexel: 4, rhiBackbuffer: true });
+      textures[slot] = Object.assign(texture, { rhiWidth: texture.width, rhiHeight: texture.height, rhiLayers: 1, rhiBlock: 1, rhiTexel: 4, rhiBackbuffer: true });
     },
     EndFrame(frame) {
       flushEncoder();

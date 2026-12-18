@@ -53,7 +53,23 @@ public sealed class WebGpuBackend : IBackend, IPresentingBackend
         ArgumentNullException.ThrowIfNull(executor);
         _executor = executor;
         _options = options ?? new WebGpuBackendOptions();
-        Capabilities = new BackendCapabilities(_options.Limits, _options.Features, ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.Wgsl };
+        Capabilities = new BackendCapabilities(_options.Limits, AdvertisedFeatures(_options, executor), ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.Wgsl };
+    }
+
+    // What the options name, then what the executor's device was created with that the engine has a Feature for: a browser device lists every WebGPU feature it has, and the Feature enum is the
+    // closed set a Backend may advertise (ADR 0022).
+    private static List<string> AdvertisedFeatures(WebGpuBackendOptions options, IGpuExecutor executor)
+    {
+        var features = new List<string>(options.Features);
+        foreach (var name in executor.Features)
+        {
+            if (FeatureNames.TryParse(name, out _) && !features.Contains(name))
+            {
+                features.Add(name);
+            }
+        }
+
+        return features;
     }
 
     /// <inheritdoc />

@@ -4,5 +4,5 @@ using DotNetGE.Rhi;
 // The D3D12 Backend implements the Unstable Backend SPI (ADR 0030).
 [assembly: UnstableApi]
 
-// The D3D12 Backend is Baseline-only in V1, like the Vulkan Backend: it publishes no optional Feature (ADR 0022).
-[assembly: BackendFeatures()]
+// The one optional Feature the D3D12 Backend offers is texture-compression-bc (ADR 0037); a Requirement that names any other fails at build time against it (ADR 0022).
+[assembly: BackendFeatures(Feature.TextureCompressionBc)]

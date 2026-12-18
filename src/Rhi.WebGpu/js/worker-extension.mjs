@@ -18,5 +18,7 @@ export function createWebGpuImports({ device, canvas, makeExecutor = createExecu
     execute: (stream, arena) => bridge.execute(stream, arena),
     drain: (destination) => bridge.drain(destination),
     waitIdle: () => bridge.waitIdle(),
+    // The Features the device was created with, comma separated: the Backend advertises these (a GPUDevice has only what was asked for and the adapter had, ADR 0037).
+    features: () => [...(device.features ?? [])].join(','),
   };
 }

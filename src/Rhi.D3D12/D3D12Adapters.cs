@@ -231,8 +231,8 @@ public sealed class D3D12AdapterSource : IAdapterSource
         var infos = new List<AdapterInfo>();
         foreach (var adapter in D3D12Adapters.Enumerate(library!))
         {
-            // The Backend is Baseline-only in V1, so it publishes no optional Feature and an adapter has none to offer.
-            infos.Add(new AdapterInfo(adapter.Name, adapter.Kind, new FeatureSet([]), adapter.Limits));
+            // The one optional Feature the Backend offers is texture-compression-bc (ADR 0037), which every adapter has.
+            infos.Add(new AdapterInfo(adapter.Name, adapter.Kind, new FeatureSet([Feature.TextureCompressionBc]), adapter.Limits));
         }
 
         return infos;

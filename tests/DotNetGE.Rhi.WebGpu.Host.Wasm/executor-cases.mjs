@@ -197,10 +197,58 @@ add('A_texture_readback_copies_the_named_mip_level_across_every_array_layer', as
   // 8x4 with two mip levels and two layers: mip 1 is 4x2 per layer (four 4-byte texels a row), so 2 rows * 2 layers * 16 bytes = 64 bytes.
   r.executor.execute(stream(record('CreateTexture', handle(1), 8, 4, 2, 2, 3, 1 | 16, ''), record('ReadTexture', handle(1), 1, 64, 9)), new Uint8Array(0));
   await settle();
-  equal(r.device.entries('copyTextureToBuffer'), [['copyTextureToBuffer', 256, 4, 2, 2, 1]], 'the copy of mip 1 across both layers');
+  equal(r.device.entries('copyTextureToBuffer'), [['copyTextureToBuffer', 256, 4, 2, 2, 1, 2]], 'the copy of mip 1 across both layers');
   const expected = [];
   for (let row = 0; row < 4; row++) for (let column = 0; column < 16; column++) expected.push((row * 16 + column) & 255);
   equal(hex(r.posted[0]), hex(readback(9, Uint8Array.from(expected))), 'the layers are packed one after another');
+});
+
+// The BC formats are the RHI's 13 to 20 (ADR 0037): 13 is Bc1RgbaUnorm (8-byte blocks), 19 is Bc7RgbaUnorm (16-byte blocks). The browser names are the WebGPU spec's.
+const BC1 = 13;
+const BC7 = 19;
+
+add('A_BC_texture_is_created_with_the_WebGPU_name_of_its_format', () => {
+  const r = rig();
+  r.executor.execute(stream(
+    record('CreateTexture', handle(1), 8, 8, 1, 1, BC1, 1 | 2, ''),
+    record('CreateTexture', handle(2), 8, 8, 1, 1, BC7 + 1, 1 | 2, ''),
+    record('CreateTexture', handle(3), 8, 8, 1, 1, 18, 1 | 2, ''),
+  ), new Uint8Array(0));
+  equal(r.device.entries('createTexture').map((entry) => entry[2]), ['bc1-rgba-unorm', 'bc7-rgba-unorm-srgb', 'bc5-rg-unorm'], 'the formats the browser was asked for');
+});
+
+add('A_BC_texture_write_is_in_block_rows_and_covers_whole_blocks', () => {
+  const r = rig();
+  r.executor.execute(stream(
+    record('CreateTexture', handle(1), 8, 8, 1, 3, BC1, 1 | 2, ''),
+    record('WriteTexture', handle(1), 0, 0, 0, 8, 8, 16, new Uint8Array(32)),
+    record('WriteTexture', handle(1), 2, 0, 0, 2, 2, 8, new Uint8Array(8)),
+    record('WriteTexture', handle(1), 0, 4, 4, 4, 4, 8, new Uint8Array(8)),
+  ), new Uint8Array(0));
+  // The rows of an image are rows of blocks (two for the 8x8 level), and a 2x2 level (which the RHI lets a write cover whole) is copied as the one 4x4 block that holds it.
+  equal(r.device.entries('writeTexture'), [
+    ['writeTexture', 0, [0, 0, 0], 16, 2, [8, 8, 1]],
+    ['writeTexture', 2, [0, 0, 0], 8, 1, [4, 4, 1]],
+    ['writeTexture', 0, [4, 4, 0], 8, 1, [4, 4, 1]],
+  ], 'the browser copies');
+});
+
+add('A_BC_texture_readback_is_in_block_rows_at_a_padded_pitch_and_comes_back_tightly_packed', async () => {
+  const r = rig();
+  // 8x8 BC1 with three mip levels. Mip 0 is 2x2 blocks: a 16-byte block row, copied at a 256-byte pitch, two block rows. Mip 2 is 2x2 texels, which the browser copies as one 4x4 block.
+  r.executor.execute(stream(
+    record('CreateTexture', handle(1), 8, 8, 1, 3, BC1, 1 | 16, ''),
+    record('ReadTexture', handle(1), 0, 32, 5),
+    record('ReadTexture', handle(1), 2, 8, 6),
+  ), new Uint8Array(0));
+  await settle();
+  equal(r.device.entries('copyTextureToBuffer'), [
+    ['copyTextureToBuffer', 256, 8, 8, 1, 0, 2],
+    ['copyTextureToBuffer', 256, 4, 4, 1, 2, 1],
+  ], 'the copies');
+  // The fake device fills row r with bytes r * 16 + column, so block row 0 is 0..15 and block row 1 is 16..31; the 8-byte block of mip 2 is 0..7.
+  equal(hex(r.posted[0]), hex(readback(5, Uint8Array.from(Array.from({ length: 32 }, (_, i) => i)))), 'mip 0');
+  equal(hex(r.posted[1]), hex(readback(6, Uint8Array.from(Array.from({ length: 8 }, (_, i) => i)))), 'mip 2');
 });
 
 add('A_render_pipeline_is_announced_when_the_browser_finishes_creating_it', async () => {
@@ -631,7 +679,7 @@ add('A_backbuffer_can_be_read_back_like_any_texture', async () => {
   const r = rig(undefined, { canvas: true });
   r.executor.execute(stream(record('ConfigureSurface', 3, 2, BGRA8, 1), record('BindBackbuffer', handle(1)), record('ReadTexture', handle(1), 0, 24, 7)), new Uint8Array(0));
   await settle();
-  equal(r.device.entries('copyTextureToBuffer'), [['copyTextureToBuffer', 256, 3, 2, 1, 0]], 'the copy of the backbuffer');
+  equal(r.device.entries('copyTextureToBuffer'), [['copyTextureToBuffer', 256, 3, 2, 1, 0, 2]], 'the copy of the backbuffer');
   equal(r.kinds(), [CompletionKind.Readback], 'records');
 });
 
@@ -681,7 +729,7 @@ add('A_Game_with_a_canvas_gets_a_device_for_the_Boot_Manifest_and_a_webgpu_modul
     { graphics: { canvas, module: webgpuModule } },
     { manifest: manifest(['depth-clip-control'], [], { maxBindGroups: 4 }), log: () => {}, onDeviceLost: () => {}, gpu: fakeGpu(device, ['depth-clip-control'], asked) });
   equal(Object.keys(result.modules), ['dotnetge-webgpu'], 'modules');
-  equal(Object.keys(result.modules['dotnetge-webgpu']).sort(), ['drain', 'execute', 'reset', 'waitIdle'], 'the functions the Backend imports');
+  equal(Object.keys(result.modules['dotnetge-webgpu']).sort(), ['drain', 'execute', 'features', 'reset', 'waitIdle'], 'the functions the Backend imports');
   equal(asked, [{ requiredFeatures: ['depth-clip-control'], requiredLimits: { maxBindGroups: 4 } }], 'the device request');
 
   const gpuModule = result.modules['dotnetge-webgpu'];
@@ -689,6 +737,15 @@ add('A_Game_with_a_canvas_gets_a_device_for_the_Boot_Manifest_and_a_webgpu_modul
   equal([canvas.width, canvas.height], [64, 32], 'the executor sized the canvas from the surface the Game configured');
   equal(canvas.state.configured?.device === device, true, 'the context is configured for the device');
   equal(device.entries('getCurrentTexture'), [['getCurrentTexture', 64, 32]], 'the Frame got its backbuffer from the canvas');
+});
+
+add('The_webgpu_module_tells_the_Backend_which_Features_the_device_was_created_with', async () => {
+  const device = createFakeDevice(['texture-compression-bc', 'depth-clip-control']);
+  const result = await loadExtensions(
+    { graphics: { canvas: createFakeCanvas(device), module: webgpuModule } },
+    { manifest: manifest([], ['texture-compression-bc', 'timestamp-query'], {}), log: () => {}, onDeviceLost: () => {}, gpu: fakeGpu(device, ['texture-compression-bc']) });
+  // The browser learns the device's Features, not the manifest's wishes: a Feature the adapter lacked was never asked for, so the Backend must not advertise it.
+  equal(result.modules['dotnetge-webgpu'].features(), 'texture-compression-bc,depth-clip-control', 'the Features of the device, comma separated');
 });
 
 add('A_Game_with_no_canvas_and_no_audio_gets_no_modules_and_no_device_request', async () => {

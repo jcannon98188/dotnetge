@@ -23,4 +23,10 @@ public interface IGpuExecutor
     /// <see cref="Drain"/> sees all their records. False when the host cannot block (the same-thread and worker placements of a real Game): callers then poll across Frames.
     /// </summary>
     bool TryWaitIdle();
+
+    /// <summary>
+    /// The optional Features (by their WebGPU names, for example <c>texture-compression-bc</c>) the executor's device was created with, which the Backend advertises beside those its options name (ADR 0037).
+    /// Empty when the executor cannot tell, which is every executor that predates this member.
+    /// </summary>
+    System.Collections.Generic.IReadOnlyList<string> Features => [];
 }
