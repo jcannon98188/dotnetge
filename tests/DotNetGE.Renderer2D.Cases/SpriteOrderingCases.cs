@@ -208,14 +208,21 @@ public static class SpriteOrderingCases
             batcher.Build(view, candidates);
         }
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
+        var allocated = 0L;
+        var lumps = new List<string>();
         for (var i = 0; i < 50; i++)
         {
+            var before = GC.GetAllocatedBytesForCurrentThread();
             batcher.Build(view, candidates);
+            var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            allocated += bytes;
+            if (bytes > 0 && lumps.Count < 12)
+            {
+                lumps.Add($"{i}:{bytes}");
+            }
         }
 
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        Assert.Equal(0L, allocated, "Bytes allocated by 50 builds of 5,000 sprites after warm-up.");
+        Assert.Equal(0L, allocated, $"Bytes allocated by 50 builds of 5,000 sprites after warm-up (build:bytes) {string.Join(' ', lumps)}.");
     }
 
     private static List<float> Draw(SpriteBatcher batcher, SpriteCameraView view, Spec[] specs, Func<Spec, SpriteAsset> asset)

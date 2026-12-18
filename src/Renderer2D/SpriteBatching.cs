@@ -101,7 +101,6 @@ public sealed class SpriteBatcher
     private readonly List<SpriteBatch> _batches = [];
     private readonly List<MapState> _maps = [];
     private readonly List<LayerRef> _layers = [];
-    private readonly Dictionary<PageKey, int> _pageIds = new();
     private readonly List<PageKey> _pageTable = [];
     private readonly QuadMemo[] _quads = new QuadMemo[QuadMemoSize];
     private ISampledPages? _openPages;
@@ -205,7 +204,6 @@ public sealed class SpriteBatcher
     {
         _maps.Clear();
         _layers.Clear();
-        _pageIds.Clear();
         _pageTable.Clear();
         var first = _count;
         TilesConsidered = 0;
@@ -408,15 +406,18 @@ public sealed class SpriteBatcher
     /// <summary>The number the page of a sprite goes by in this build, so the quads of a run are told apart by comparing two integers.</summary>
     private int PageId(ISampledPages pages, int page)
     {
-        var key = new PageKey(pages, page);
-        if (!_pageIds.TryGetValue(key, out var id))
+        // A build samples a handful of pages, and this runs once per distinct image (the quad cache), so a scan of the numbers given so far is cheaper than a hash and allocates nothing (a Dictionary keyed on this struct boxed it on WebAssembly).
+        for (var id = 0; id < _pageTable.Count; id++)
         {
-            id = _pageTable.Count;
-            _pageIds.Add(key, id);
-            _pageTable.Add(key);
+            var known = _pageTable[id];
+            if (ReferenceEquals(known.Pages, pages) && known.Page == page)
+            {
+                return id;
+            }
         }
 
-        return id;
+        _pageTable.Add(new PageKey(pages, page));
+        return _pageTable.Count - 1;
     }
 
     private void EnsureInstances(int count)
