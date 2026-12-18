@@ -27,7 +27,7 @@ This is what the code does today. The per-package READMEs under `src/` and `tool
 | Optional packages | Physics 2D (a Box2D v3.1.1 port) and Physics 3D (Jolt-parity solver), Animation (sprite clips, skeletons, IK), Audio (Voices, Buses, WAV, FLAC and Vorbis), Net (server-authoritative replication, Prediction, lag compensation), a retained GUI with flexbox layout, an immediate-mode Debug UI, Text (Latin, Hebrew, Arabic, Syriac, Thai and Lao shaping). |
 | Platform Layers | Desktop (SDL3), browser (Mono AOT, WebGPU, WebAudio), headless. |
 | Tooling | A content baker, a dev launcher with Reload, the `eng/Build` program with every CI lane, repo checks. |
-| Sample | Crate Dash, a 2D platformer with a dedicated Server, drawn live on Vulkan, Direct3D 12 and in the browser. |
+| Sample | Crate Dash, a 2D platformer with a dedicated Server, drawn live on Vulkan, Direct3D 12 and in the browser. The 2D stress demo (`samples/Stress2D`) pushes the 2D renderer to its limit and reports its frame time against a stated target. |
 
 ## Platforms and Backends
 
@@ -60,6 +60,8 @@ dotnet run --project samples/CrateDash/CrateDash.Launcher.Windows
 dotnet run --project samples/CrateDash/CrateDash.Launcher.Windows -- --backend d3d12
 dotnet run --project samples/CrateDash/CrateDash.Server -- --self-test
 .\build.cmd crate-dash                  # publish and run everything, archive it
+dotnet run --project samples/Stress2D/Stress2D.Launcher.Windows -c Release -- --report   # the 2D stress demo, measured offscreen against its target
+dotnet run --project samples/Stress2D/Stress2D.Launcher.Windows -c Release -- --backend d3d12
 ```
 
 Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](docs/engine/writing-a-game.md) page walks through the code.
@@ -77,12 +79,13 @@ Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](doc
 - `release-gates`: fail unless every workflow in `eng/release-gates.json` has a successful run on `--sha`.
 - `sample`: build `samples/PlatformLayer.Stub`, an out-of-tree Platform Layer, from the packed packages only and run the Platform Layer Conformance Suite on it.
 - `crate-dash`: publish and run Crate Dash (desktop Launcher and Server with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
+- `stress2d`: publish and run the 2D stress demo (desktop Launcher with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
 - `browser`: publish the browser test Launchers with Mono AOT, run them in headless Chromium and check the bundle size and linear memory against `eng/browser-budget.json`.
 - `hardware`: the Hardware Lane, for the self-hosted GPU runner.
 - `nightly`: fresh-seed Cases on every suite, then the Oracle drift check. Never a merge gate.
 - `benchmarks`: the wall-clock benchmarks in Release, compared with stored history when `--history` is given.
 - `frame-bench`: the frame-time harness on the real GPU (frame time, allocation and collections of five fixed scenes at three counts, with the hardware identity), judged against `eng/frame-bench.json` and compared with the stored baseline; the nightly run adds `--history`.
-- `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, a dry-run `release`, then the `sample`.
+- `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, `stress2d`, a dry-run `release`, then the `sample`.
 
 `build oracles fetch|record|drift|check-tolerances` is the Oracle tooling (see `eng/oracles/README.md`). [Build and test](docs/engine/build-and-test.md) explains how the lanes, Cases, goldens and the release pipeline fit together.
 
@@ -91,7 +94,7 @@ Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](doc
 ```
 src/        runtime packages, one assembly each, packed at one lockstep Engine Version
 tools/      build-time and development tools (baker, Shader Compiler, dev launcher, binding generator)
-samples/    Crate Dash (the sample game and release candidate) and PlatformLayer.Stub
+samples/    Crate Dash (the sample game and release candidate), the 2D stress demo and PlatformLayer.Stub
 tests/      Case suites, their CoreCLR, NativeAOT and Mono WASM hosts, MSTest projects, goldens, Recordings
 eng/        the build program (eng/Build), the dependency allow-list, Oracle manifest, budgets, API analyzers
 docs/       adr/ (33 architecture decision records), engine/ (this documentation), agents/ (workflow notes)

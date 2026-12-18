@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Cases of the 2D stress demo (ADR 0020, ADR 0044): its ladder, its frame-time meter, its counter, its Game on the headless layer, the scripted Recording that replays with matching
+    World-hash checkpoints, and the steady-state allocation of the Game's hot path, on CoreCLR, NativeAOT and Mono WASM. The assembly is named Stress2D.Cases so the generated registries live
+    in the namespace of the Game's own code.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Stress2D.Cases</AssemblyName>
+    <RootNamespace>Stress2D.Cases</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\samples\Stress2D\Stress2D.Game\Stress2D.Game.csproj" />
+  </ItemGroup>
+</Project>

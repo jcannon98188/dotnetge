@@ -300,7 +300,7 @@ public static partial class CrateDashLane
     }
 
     /// <summary>Archives a published directory (and, beside it, a second one under <c>server/</c>) without its debug symbols.</summary>
-    private static void Archive(string directory, string archive, string? serverDirectory, TextWriter output)
+    internal static void Archive(string directory, string archive, string? serverDirectory, TextWriter output)
     {
         var staging = archive + ".staging";
         if (Directory.Exists(staging))

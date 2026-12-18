@@ -54,9 +54,9 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 126,
+      "expectedCount": 134,
       "hardware": true,
-      "requiredExecuted": { "windows": 40, "linux": 93, "hardware": 126 }
+      "requiredExecuted": { "windows": 41, "linux": 100, "hardware": 134 }
     },
     {
       "name": "FrameBench",
@@ -282,11 +282,18 @@
       "host": "tests/DotNetGE.CrateDash.Cases.Host",
       "wasmHost": "tests/DotNetGE.CrateDash.Cases.Host.Wasm",
       "expectedCount": 24
+    },
+    {
+      "name": "Stress2D",
+      "host": "tests/DotNetGE.Stress2D.Cases.Host",
+      "wasmHost": "tests/DotNetGE.Stress2D.Cases.Host.Wasm",
+      "expectedCount": 58
     }
   ],
   "browserSuites": [
     { "name": "Launcher.Browser.Smoke", "project": "tests/DotNetGE.Launcher.Browser.Smoke", "expectedCount": 4 },
     { "name": "Launcher.Browser.Canvas", "project": "tests/DotNetGE.Launcher.Browser.Canvas", "expectedCount": 11 },
-    { "name": "CrateDash.Launcher.Browser", "project": "samples/CrateDash/CrateDash.Launcher.Browser", "expectedCount": 10 }
+    { "name": "CrateDash.Launcher.Browser", "project": "samples/CrateDash/CrateDash.Launcher.Browser", "expectedCount": 10 },
+    { "name": "Stress2D.Launcher.Browser", "project": "samples/Stress2D/Stress2D.Launcher.Browser", "expectedCount": 6 }
   ]
 }

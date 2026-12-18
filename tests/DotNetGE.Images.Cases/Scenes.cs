@@ -193,6 +193,9 @@ internal static class Scenes
     /// <summary>The sample game Crate Dash, played by the bot of its Recording and drawn offline, on a 440 by 280 target: see <see cref="CrateDashScene"/>.</summary>
     public static readonly CrateDashScene CrateDash = new();
 
+    /// <summary>The 2D stress demo, played on the Cases' small ladder and drawn offline, on a 640 by 360 target: see <see cref="Stress2DScene"/>.</summary>
+    public static readonly Stress2DScene Stress2D = new();
+
     /// <summary>The Debug UI's three panels on a 568 by 304 target: see <see cref="DebugUiScene"/>.</summary>
     public static readonly DebugUiScene DebugUi = new();
 
@@ -200,7 +203,7 @@ internal static class Scenes
     public static readonly BlockTextureScene BlockTextures = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, BlockTextures, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, BlockTextures, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash, Stress2D];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }
