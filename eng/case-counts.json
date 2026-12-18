@@ -11,7 +11,7 @@
       "name": "Core",
       "host": "tests/DotNetGE.Core.Cases.Host",
       "wasmHost": "tests/DotNetGE.Core.Cases.Host.Wasm",
-      "expectedCount": 156
+      "expectedCount": 157
     },
     {
       "name": "Content",
@@ -61,9 +61,9 @@
     {
       "name": "FrameBench",
       "host": "tests/DotNetGE.FrameBench.Cases.Host",
-      "expectedCount": 49,
+      "expectedCount": 50,
       "hardware": true,
-      "requiredExecuted": { "windows": 46, "linux": 47, "hardware": 49 }
+      "requiredExecuted": { "windows": 47, "linux": 48, "hardware": 50 }
     },
     {
       "name": "Rhi.WebGpu",

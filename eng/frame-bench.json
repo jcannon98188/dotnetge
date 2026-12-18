@@ -4,13 +4,6 @@
   "defaultAllocationReason": "A warm frame on the hot path allocates nothing: an allocation per frame is what turns into a collection pause at the worst moment. A scene that is allowed to allocate has a budget below, with the reason, so every allocation the engine makes on its frame path is either zero or written down.",
   "budgets": [
     {
-      "scene": "ecs",
-      "backend": "cpu",
-      "bytesPerFrame": 4096,
-      "bytesPerEntity": 2.5,
-      "reason": "Measured 240 bytes for each Entity the scene retires and replaces (one in a hundred each frame, so 2.4 bytes for each Entity), and exactly zero when nothing is replaced. Cause found by reading World: a replacement runs Create, three Adds and a Destroy, each moving the Entity through the archetypes {}, {Position}, {Position, Velocity} where it is alone, and World.RemoveRow returns a chunk's block and drops its Chunk object when the chunk empties, so World.AppendRow allocates a new Chunk object three times for each replacement. Removing it means keeping the empty chunk of an archetype for reuse, a change to the World's memory behaviour that belongs in its own ticket. Measured at 10,000 to 400,000 Entities on 2026-12-17; the budget is 4 KiB of slack plus 2.5 bytes for each Entity."
-    },
-    {
       "scene": "physics2d",
       "backend": "cpu",
       "bytesPerFrame": 4096,

@@ -51,7 +51,7 @@ Median frame time (ms), with p99 in brackets:
 
 | Scene | Backend | Count 1 | Count 2 | Count 3 |
 | --- | --- | ---: | ---: | ---: |
-| ecs | cpu | 0.105 (0.178) | 1.306 (3.137) | 5.441 (9.446) |
+| ecs (re-recorded, see below) | cpu | 0.046 (0.054) | 0.480 (1.067) | 2.484 (5.558) |
 | physics2d | cpu | 0.315 (0.508) | 1.252 (1.972) | 9.238 (22.824) |
 | sprites | Vulkan | 0.327 (0.834) | 1.630 (3.259) | 9.834 (19.879) |
 | sprites | D3D12 | 0.294 (4.703) | 2.135 (15.540) | 9.234 (14.267) |
@@ -64,7 +64,7 @@ Allocation per frame and collections (generation 0 / 1 / 2 over the 300 frames o
 
 | Scene | Backend | Count 1 | Count 2 | Count 3 |
 | --- | --- | --- | --- | --- |
-| ecs | cpu | 24 KB, 0/0/0 | 240 KB, 8/0/0 | 960 KB, 34/0/0 |
+| ecs (re-recorded, see below) | cpu | 0 B, 0/0/0 | 0 B, 0/0/0 | 0 B, 0/0/0 |
 | physics2d | cpu | 0 B, 0/0/0 | 0 B, 0/0/0 | 43 KB mean (largest frame 2.4 MiB), 1/1/1 |
 | sprites | Vulkan | 2.0 KB, 0/0/0 | 2.0 KB, 0/0/0 | 2.0 KB, 0/0/0 |
 | sprites | D3D12 | 4.2 KB, 0/0/0 | 4.2 KB, 0/0/0 | 4.2 KB, 0/0/0 |
@@ -79,11 +79,45 @@ The full table (p95, max, spread) for every result is in `eng/frame-baseline.jso
 
 These are things the first baseline shows that are not fixed by this ticket. Each is recorded as a budget with its reason, and each should be its own ticket.
 
-- **ECS chunk churn.** `World.AppendRow` allocates a new Chunk object each time a transient archetype's only chunk empties and fills again. A replacement (Create, three Adds and a Destroy) does this three times, about 240 bytes for each replaced Entity. A frame that replaces nothing allocates exactly zero. Keeping an emptied chunk of an archetype for reuse would remove it.
 - **Physics 2D lumps.** The step allocates in lumps, not every frame: nothing at 250 and 1,000 bodies after a long warm-up, and at 4,000 bodies a few frames of up to 2.4 MiB. The performance pass (showcase-demos/12) found these are the amortised growth of the engine's pools (contacts, constraints, pairs) to their high-water marks while the pile settles, not garbage: after the warm-up a step allocates not one byte, in the engine and in the Scene, and a Case in the Physics2D suite holds it there. The lumps remain because the pools grow on demand; the Scene no longer builds the engine's contact list, which took a part of them (about 4 KB each frame of the 30 to 40 KB mean at 4,000 bodies) but not the largest frame. The largest frame is what causes a collection, so the budget is on it.
+- **ECS chunk churn (fixed by showcase-demos/10, see "The ECS performance pass").** `World.AppendRow` allocated a new Chunk object each time a transient archetype's only chunk emptied and filled again. A replacement (Create, three Adds and a Destroy) did this three times, about 240 bytes for each replaced Entity.
 - **Per-frame constants.** Every GPU frame allocates 2 to 3 KB on Vulkan and 4 to 8 KB on Direct3D 12 whatever the count: the frame request, the Command Encoder, per-pass lists, and on Direct3D 12 descriptor and barrier bookkeeping.
 - **Direct3D 12 mesh draws allocate per draw.** About 215 bytes for each mesh draw each frame, which at 8,000 instances forces about 100 collections of every generation in 300 frames. The Vulkan Backend does not. This is a defect in the Direct3D 12 Backend's per-draw path and its budget is meant to go to Vulkan's when it is fixed.
 - **Direct3D 12 particles have a long tail.** The median is 0.11 to 0.16 ms but p95 and p99 are 14 to 16 ms at all three counts on Direct3D 12, so more than one frame in twenty takes about 15 ms; Vulkan does not. The cause is not isolated and the size of the stall at about one 60 Hz period is only a hint.
+
+## The ECS performance pass
+
+showcase-demos/10 profiled `src/Core` against the `ecs` scene and a few micro-scenes of its own (a Move System over 10,000 to 400,000 Entities, a System that replaces Entities through a Command Buffer, and a bare Create / Add x3 / Destroy loop). All timings below were taken under load on the shared development machine described above, in Release, with the before and after builds run back to back and alternated (before, after, after, before, ...) so a drifting load does not favour one side.
+
+**What the profile showed.**
+
+- Query iteration is linear and bandwidth-bound: the Move System costs about 0.73 ns per Entity and a System over no Entities costs about 0.2 microseconds, so there is no fixed per-System or per-archetype overhead worth removing. Nothing in the generated System loop or the scheduler was changed.
+- All of the frame time that the replacements cost, and all of the allocation, was structural churn. A transient archetype's only chunk empties and refills three times per replacement, and each time the World allocated a Chunk object (a versions array and the object itself) and cleared a whole 16 KB block that was already zero.
+- Two enumerators were allocated per System per frame by `SystemBatch.BumpWrites` and `Matches` (`foreach` over a read-only list) in an unoptimised build. A tier-1 JIT elides them, so the first baseline did not see them, but they are real in Debug and AOT-style builds and the allocation Case would fail on them.
+
+**What changed.** An archetype keeps the one chunk it emptied last as a spare (its block is all zero and its Change Versions are stamped again on reuse), so a refill takes the spare instead of allocating; a block returned to the World's free list is already zero, so renting it does not clear it again (a new block from the allocator is still cleared). An archetype caches the one Component it last added and the one it last removed together with where that led. The Systems' read and write Component lists are plain arrays walked by index. Snapshots, hashes and queries see only `Archetype.Chunks`, and the spare is not in it, so no Snapshot, World hash or Recording changes (ADR 0041).
+
+**Before and after** (median frame time of the `ecs` scene, the harness' own repeat medians; six alternating runs of each build, each run five repeats of 300 frames):
+
+| Count | Before median (range of the six runs) | After median (range of the six runs) | After / before | Allocation per frame |
+| --- | --- | --- | ---: | --- |
+| 10,000 | 0.108 ms (0.105 to 0.108) | 0.046 ms (0.043 to 0.049) | 0.43 | 24 KB to 0 B |
+| 100,000 | 1.20 ms (1.08 to 1.86) | 0.480 ms (0.443 to 0.782) | 0.40 | 240 KB to 0 B |
+| 400,000 | 4.97 ms (4.82 to 5.17) | 2.48 ms (2.32 to 3.16) | 0.50 | 960 KB to 0 B |
+
+At every count the slowest run of the new build is faster than the fastest run of the old one, so the change is well outside the measured noise (the spread of six runs was 3 to 64 percent before and 13 to 71 percent after, the large values being single runs disturbed by other work on the machine, which is why the median of the runs is reported and not a mean). The harness' own state hash cannot be compared between builds: it is taken after a number of frames that depends on the warm-up time, so it differs between two runs of the same build. Determinism is shown by the Cases instead (Snapshots, World hashes, Recordings and the Equivalence Harness all pass without re-recording).
+
+Micro-scenes (same method, median of nine repeats, alternated): a bare Create / Add x3 / Destroy loop went from 3.22 ms (spread 1.4 percent) to 0.76 ms (spread 4.1 percent) per 4,000 Entities, which is what the replacement scene gained.
+
+**Re-recorded.** Only the `ecs` scene of `eng/frame-baseline.json` was re-recorded (for each count, the run whose median was the median of six runs of the new build), because its numbers are the ones this change moved; the other scenes, the top-level commit and the load note are untouched, so the baseline's header still describes the other scenes' run. The `ecs` budget in `eng/frame-bench.json` was removed with the allocation it excused, so the default budget of zero bytes now applies, and `The_ECS_scene_allocates_nothing_in_a_frame_that_replaces_entities` asserts it in an unoptimised build too.
+
+**Tried and reverted, because they did not help beyond the noise.**
+
+- A reference scan in the Command Buffer's descriptor-slot lookup in front of the dictionary: after / before 0.98 to 0.99, inside the spread.
+- A manual loop in place of `Array.Fill` when a chunk's Change Versions are stamped: about 3 percent faster on the median with spreads of 2.7 and 5.5 percent, which the harness cannot tell from noise.
+- Kept although marginal: the one-entry cache of the last Component added or removed. Measured alone against the same build without it, the bare structural-change loop was about 8 percent faster (0.80 to 0.735 ms per 4,000 Entities, repeated), just outside that loop's own 3 to 5 percent spread, and the frame-level scenes showed nothing beyond their noise. It costs four fields and is on every structural change; if it is judged not worth that, it can be removed without touching the gain above, which is the spare chunk and the skipped clear.
+
+**Not attempted.** What remains of a replacement, about 185 ns, is five row appends and removals plus recording and applying the commands. Applying a Create followed by its Adds as one move would save most of it, but it changes how many Change Versions a replacement consumes, which changes the numbers a Recording of a `Changed` filter sees, so it needs its own decision and is a follow-up. A bounds-check-free generated loop (`MemoryMarshal` and `Unsafe.Add`) was not tried: the loop is bandwidth-bound at about 0.7 ns per Entity, which leaves no room that the harness could resolve on a shared machine. Snapshot and World-hash cost were not profiled, because the baseline has no scene that takes them.
 
 ## Noise
 

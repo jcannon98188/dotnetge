@@ -289,6 +289,64 @@ public static class ComponentCases
     }
 
     [Case]
+    public static void A_chunk_an_archetype_emptied_is_reused_zeroed_and_the_spare_one_is_invisible()
+    {
+        using var world = new World();
+        var list = new System.Collections.Generic.List<Entity>();
+        var first = world.Create();
+        world.Add(first, new Position { X = 1, Y = 1 });
+        var archetype = world.GetArchetype(world.ArchetypeCount - 1);
+        world.Destroy(first);
+        for (var round = 0; round < 3; round++)
+        {
+            // Fill past two chunks with non-zero values, then retire all of them, so the chunks empty one by one and the last one emptied is kept as a spare.
+            for (var i = 0; i < (archetype.Capacity * 2) + 3; i++)
+            {
+                var e = world.Create();
+                world.Add(e, new Position { X = -1 - i, Y = -7 });
+                list.Add(e);
+            }
+
+            Assert.Equal(3, archetype.ChunkCount);
+            foreach (var e in list)
+            {
+                world.Destroy(e);
+            }
+
+            list.Clear();
+            Assert.Equal(0, archetype.EntityCount);
+            Assert.Equal(0, archetype.ChunkCount);
+
+            // Refill a few rows with all-zero values: whatever the reused chunk holds past the Entity column was left by the last round, and must be zero.
+            for (var i = 0; i < 5; i++)
+            {
+                var e = world.Create();
+                world.Add(e, default(Position));
+                list.Add(e);
+            }
+
+            Assert.Equal(5, archetype.EntityCount);
+            Assert.Equal(1, archetype.ChunkCount);
+            var chunk = archetype.GetChunk(0);
+            Assert.Equal(5, chunk.Count);
+            foreach (var b in chunk.Memory[(5 * sizeof(ulong))..])
+            {
+                if (b != 0)
+                {
+                    throw new InvalidOperationException($"round {round}: a byte past the used rows of a reused chunk is not zero");
+                }
+            }
+
+            foreach (var e in list)
+            {
+                world.Destroy(e);
+            }
+
+            list.Clear();
+        }
+    }
+
+    [Case]
     public static void Identical_operations_give_identical_chunk_bytes()
     {
         using var first = Build();

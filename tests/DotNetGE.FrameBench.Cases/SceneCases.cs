@@ -104,6 +104,35 @@ public static class SceneCases
         }
     }
 
+    /// <summary>
+    /// A frame of the ECS scene allocates nothing, structural changes included: it retires and replaces an Entity in a hundred each frame through a Command Buffer, and runs two generated Queries over the rest. The
+    /// zero is asserted here and not read from <c>eng/frame-bench.json</c>, so a budget entry cannot loosen it (showcase-demos/10). The scene is warmed for 400 frames, which is more than one full lifetime of its Entities, so
+    /// every archetype and chunk the replacements pass through already exists and every Command Buffer has reached its full size.
+    /// </summary>
+    [Case]
+    public static void The_ECS_scene_allocates_nothing_in_a_frame_that_replaces_entities()
+    {
+        var scene = BenchScenes.Find("ecs")!;
+        foreach (var count in new[] { 1_000, 20_000 })
+        {
+            using var built = scene.Build(null, count);
+            for (var i = 0; i < 400; i++)
+            {
+                built.Frame();
+            }
+
+            var worst = 0L;
+            for (var i = 0; i < 200; i++)
+            {
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                built.Frame();
+                worst = Math.Max(worst, GC.GetAllocatedBytesForCurrentThread() - before);
+            }
+
+            Assert.Equal(0L, worst, $"bytes the worst of 200 frames allocated with {count} Entities (one in a hundred replaced each frame)");
+        }
+    }
+
     private static (ulong Hash, int Processed, int Count) Run(BenchScene scene, int count, int frames)
     {
         using var built = scene.Build(null, count);
