@@ -146,6 +146,9 @@ internal static class Scenes
     /// <summary>The same scene with the sun's shadow.</summary>
     public static readonly PbrScene PbrShadow = new("pbr-shadow", shadows: true);
 
+    /// <summary>The 3D Renderer's ten thousand instances of three meshes, batched by the renderer, on a 400 by 400 target: see <see cref="InstancingScene"/>.</summary>
+    public static readonly InstancingScene Instancing = new();
+
     /// <summary>The 3D Renderer's skinned and morphed ribbons seen from the front, on a 160 by 120 target: see <see cref="SkinnedScene"/>.</summary>
     public static readonly SkinnedScene Skinned = new("skinned", shadows: false);
 
@@ -154,6 +157,15 @@ internal static class Scenes
 
     /// <summary>A skinned and animated glTF model imported, loaded and posed the way a Game does it, drawn three times at three times of its clip: see <see cref="SkinnedGltfScene"/>.</summary>
     public static readonly SkinnedGltfScene SkinnedGltf = new();
+
+    /// <summary>The 3D Renderer's wall of two opaque and two cut-out cells in a low sun, with the alpha-masked shadow of the opaque cells, on a 160 by 120 target: see <see cref="MaskedShadowScene"/>.</summary>
+    public static readonly MaskedShadowScene MaskedShadow = new("masked-shadow", masked: true);
+
+    /// <summary>The same wall with its material in opaque mode, whose shadow is the whole wall's: a control for the Cases, with no golden.</summary>
+    public static readonly MaskedShadowScene MaskedShadowOpaque = new("masked-shadow-opaque", masked: false);
+
+    /// <summary>Three identical instances of the masked wall, which the renderer batches into one instanced draw in the lit pass and in the shadow pass (ADR 0037): a control for the Cases, with no golden.</summary>
+    public static readonly MaskedShadowScene MaskedShadowInstances = new("masked-shadow-instances", masked: true, copies: 3);
 
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
@@ -182,7 +194,7 @@ internal static class Scenes
     public static readonly DebugUiScene DebugUi = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrMaterials, Skinned, SkinnedShadow, SkinnedGltf, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

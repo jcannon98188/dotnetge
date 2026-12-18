@@ -305,6 +305,21 @@ add('Ending_a_frame_submits_the_recorded_passes_and_announces_the_frame_when_the
   equal(hex(r.posted[r.posted.length - 1]), hex(frameDone(7)), 'the last record');
 });
 
+add('An_instanced_indexed_draw_reaches_the_device_with_its_instance_count_and_first_instance', () => {
+  const r = rig();
+  r.executor.execute(stream(
+    record('CreateTexture', handle(1), 4, 4, 1, 1, 3, 16, ''),
+    record('BeginRenderPass', '', [handle(1)], [2, 1], [0, 0, 1, 1], 0, 0, 0, 1),
+    record('DrawIndexed', 6, 10000, 3, 0xFFFFFFFE, 7),
+    record('DrawIndexed', 36, 1, 0, 0, 0),
+    record('EndRenderPass'),
+    record('EndFrame', 7),
+  ), new Uint8Array(0));
+  // The counts and the first instance pass through as written, and a base vertex that is negative on the C# side (two's complement in the stream) is signed again for the device.
+  const drawn = r.device.entries('submitCalls')[0][1].filter((call) => call[0] === 'render.drawIndexed');
+  equal(drawn, [['render.drawIndexed', 6, 10000, 3, -2, 7], ['render.drawIndexed', 36, 1, 0, 0, 0]], 'the indexed draws as the device received them');
+});
+
 add('Passes_recorded_across_encoders_in_one_frame_are_submitted_once_in_order', () => {
   const r = rig();
   r.executor.execute(stream(

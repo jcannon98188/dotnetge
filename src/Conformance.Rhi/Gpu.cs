@@ -55,6 +55,19 @@ internal static class Gpu
         }
         """;
 
+    // The WGSL twin of Shaders/Instance.spvasm: vs places the vertex buffer's vec2 corner in the cell of a 4 by 4 grid that instance_index names, fs writes magenta.
+    private const string InstanceWgsl = """
+        @vertex fn vs(@location(0) corner : vec2<f32>, @builtin(instance_index) instance : u32) -> @builtin(position) vec4<f32> {
+          let cell = vec2<f32>(f32(instance & 3u), f32((instance >> 2u) & 3u));
+          let at = (cell + corner) * 0.5 - vec2<f32>(1.0, 1.0);
+          return vec4<f32>(at.x, at.y, 0.0, 1.0);
+        }
+
+        @fragment fn fs() -> @location(0) vec4<f32> {
+          return vec4<f32>(1.0, 0.0, 1.0, 1.0);
+        }
+        """;
+
     public static BufferHandle Buffer(Device device, ulong size = 256, BufferUsage usage = BufferUsage.CopyDst | BufferUsage.Vertex, string? label = null) =>
         device.CreateBuffer(new BufferDescriptor(size, usage, label));
 
@@ -117,6 +130,47 @@ internal static class Gpu
         encoder.Finish();
         device.Queue.Submit(encoder);
         return (color, depth);
+    }
+
+    /// <summary>
+    /// The instancing shader module <c>Shaders/Instance.spvasm</c>: <c>vs</c> places the vec2 at vertex location 0 (a corner, 0 to 1) in the cell of a 4 by 4 grid that the instance index names, and
+    /// <c>fs</c> writes <see cref="Magenta"/> to attachment 0.
+    /// </summary>
+    public static ShaderModuleHandle InstanceShader(Device device) =>
+        device.CreateShaderModule(new ShaderModuleDescriptor(device.ShaderFormat, Code(device.ShaderFormat, SpirvModules.Instance, DxilModules.Instance, InstanceWgsl)));
+
+    /// <summary>
+    /// Draws the quad of <see cref="InstanceShader"/> (four corners and six indices, indexed) once per entry of <paramref name="draws"/>, each with its instance count and first instance, into one
+    /// 16 by 16 Rgba8Unorm target cleared to black, and returns the target. Cell (column, row) of the 4 by 4 grid covers the 4 by 4 texels that start at x = 4 * column and y = 4 * (3 - row).
+    /// </summary>
+    public static TextureHandle DrawInstances(Device device, params (uint InstanceCount, uint FirstInstance)[] draws)
+    {
+        var shader = InstanceShader(device);
+        var pipeline = device.CreateRenderPipeline(new RenderPipelineDescriptor(PipelineLayout(device), new ProgrammableStage(shader, "vs"))
+        {
+            Fragment = new ProgrammableStage(shader, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+            VertexBuffers = [new VertexBufferLayout(8, [new VertexAttribute(VertexFormat.Float32x2, 0, 0)])],
+        });
+        var color = Texture(device, TextureUsage.RenderAttachment | TextureUsage.CopySrc, TextureFormat.Rgba8Unorm, 16);
+        var vertices = Buffer(device, 32, BufferUsage.CopyDst | BufferUsage.Vertex);
+        device.Queue.WriteBuffer(vertices, 0, System.Runtime.InteropServices.MemoryMarshal.AsBytes<float>([0, 0, 1, 0, 1, 1, 0, 1]));
+        var indices = Buffer(device, 12, BufferUsage.CopyDst | BufferUsage.Index);
+        device.Queue.WriteBuffer(indices, 0, System.Runtime.InteropServices.MemoryMarshal.AsBytes<ushort>([0, 1, 2, 0, 2, 3]));
+        var encoder = device.CreateCommandEncoder();
+        var pass = encoder.BeginRenderPass(PassTo(color));
+        pass.SetPipeline(pipeline);
+        pass.SetVertexBuffer(0, vertices);
+        pass.SetIndexBuffer(indices, IndexFormat.Uint16);
+        foreach (var (instanceCount, firstInstance) in draws)
+        {
+            pass.DrawIndexed(6, instanceCount, 0, 0, firstInstance);
+        }
+
+        pass.End();
+        encoder.Finish();
+        device.Queue.Submit(encoder);
+        return color;
     }
 
     /// <summary>The module in the format a Backend consumes: SPIR-V and DXIL are precompiled, anything else gets the WGSL.</summary>

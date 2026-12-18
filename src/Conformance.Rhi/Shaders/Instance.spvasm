@@ -1,0 +1,61 @@
+; The shader module the instancing Cases of the RHI Conformance Suite give a Backend that consumes SPIR-V (see Gpu.InstanceShader). Assemble with
+;   spirv-as --target-env vulkan1.3 Instance.spvasm -o Instance.spv       (and check with: spirv-val --target-env vulkan1.3 Instance.spv)
+; Two entry points, no resources:
+;   "vs"   (vertex)    places the vec2 at vertex input location 0 (a corner, 0 to 1) in the cell of a 4 by 4 grid that the instance index names: column instance & 3, row (instance >> 2) & 3,
+;                      rows counted up from the bottom of the target, so a Case sees which instance indices a draw produced;
+;   "fs"   (fragment)  writes magenta (1, 0, 1, 1) to color attachment 0.
+               OpCapability Shader
+               OpMemoryModel Logical GLSL450
+               OpEntryPoint Vertex %vs "vs" %in_corner %in_instance %gl_Position
+               OpEntryPoint Fragment %fs "fs" %out_color
+               OpExecutionMode %fs OriginUpperLeft
+               OpDecorate %in_corner Location 0
+               OpDecorate %in_instance BuiltIn InstanceIndex
+               OpDecorate %gl_Position BuiltIn Position
+               OpDecorate %out_color Location 0
+       %void = OpTypeVoid
+         %fn = OpTypeFunction %void
+      %float = OpTypeFloat 32
+    %v2float = OpTypeVector %float 2
+    %v4float = OpTypeVector %float 4
+       %uint = OpTypeInt 32 0
+  %ptr_in_v2 = OpTypePointer Input %v2float
+%ptr_in_uint = OpTypePointer Input %uint
+ %ptr_out_v4 = OpTypePointer Output %v4float
+  %in_corner = OpVariable %ptr_in_v2 Input
+%in_instance = OpVariable %ptr_in_uint Input
+%gl_Position = OpVariable %ptr_out_v4 Output
+  %out_color = OpVariable %ptr_out_v4 Output
+     %uint_2 = OpConstant %uint 2
+     %uint_3 = OpConstant %uint 3
+    %float_0 = OpConstant %float 0
+    %float_1 = OpConstant %float 1
+  %float_two = OpConstant %float 0.5
+ %float_neg1 = OpConstant %float -1
+       %half = OpConstantComposite %v2float %float_two %float_two
+       %neg1 = OpConstantComposite %v2float %float_neg1 %float_neg1
+    %magenta = OpConstantComposite %v4float %float_1 %float_0 %float_1 %float_1
+         %vs = OpFunction %void None %fn
+   %vs_entry = OpLabel
+     %corner = OpLoad %v2float %in_corner
+   %instance = OpLoad %uint %in_instance
+    %col_bits = OpBitwiseAnd %uint %instance %uint_3
+    %row_shift = OpShiftRightLogical %uint %instance %uint_2
+    %row_bits = OpBitwiseAnd %uint %row_shift %uint_3
+        %col = OpConvertUToF %float %col_bits
+        %row = OpConvertUToF %float %row_bits
+       %cell = OpCompositeConstruct %v2float %col %row
+        %sum = OpFAdd %v2float %cell %corner
+     %scaled = OpFMul %v2float %sum %half
+         %at = OpFAdd %v2float %scaled %neg1
+          %x = OpCompositeExtract %float %at 0
+          %y = OpCompositeExtract %float %at 1
+        %pos = OpCompositeConstruct %v4float %x %y %float_0 %float_1
+               OpStore %gl_Position %pos
+               OpReturn
+               OpFunctionEnd
+         %fs = OpFunction %void None %fn
+   %fs_entry = OpLabel
+               OpStore %out_color %magenta
+               OpReturn
+               OpFunctionEnd

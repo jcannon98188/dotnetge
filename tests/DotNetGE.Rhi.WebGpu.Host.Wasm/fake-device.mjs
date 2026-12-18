@@ -119,7 +119,11 @@ export function createFakeDevice() {
         log.push(['writeBuffer', offset, count]);
       },
       writeTexture(destination, data, layout, size) { log.push(['writeTexture', layout.bytesPerRow, size]); },
-      submit(commandBuffers) { log.push(['submit', commandBuffers.flatMap((c) => c.ops.map((o) => o[0]))]); },
+      submit(commandBuffers) {
+        log.push(['submit', commandBuffers.flatMap((c) => c.ops.map((o) => o[0]))]);
+        // The same commands with their arguments, for a Case that checks what a draw was given.
+        log.push(['submitCalls', commandBuffers.flatMap((c) => c.ops)]);
+      },
       onSubmittedWorkDone: () => Promise.resolve(),
     },
   };
