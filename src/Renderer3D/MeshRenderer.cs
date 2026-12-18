@@ -18,8 +18,10 @@ public readonly record struct MeshRenderTarget(TextureHandle Texture, uint Width
 /// <param name="Passes">The render passes: the shadow pass if there was one, and one per camera that had something to draw or clear.</param>
 /// <param name="Draws">The draw calls made for cameras, over all cameras.</param>
 /// <param name="ShadowDraws">The draw calls of the shadow pass.</param>
+/// <param name="Instances">The submesh instances the camera draw calls drew, over all cameras: at least <paramref name="Draws"/>, and more by as much as identical instances were batched into one draw (ADR 0036).</param>
+/// <param name="ShadowInstances">The submesh instances the shadow pass drew.</param>
 [UnstableApi]
-public readonly record struct MeshRenderStats(int Passes, int Draws, int ShadowDraws);
+public readonly record struct MeshRenderStats(int Passes, int Draws, int ShadowDraws, int Instances = 0, int ShadowInstances = 0);
 
 /// <summary>
 /// The 3D Renderer (ADR 0010): it draws the mesh instances of a frame through the RHI with a forward metallic-roughness PBR shader. When the frame has a directional light that casts shadows, it
@@ -28,8 +30,9 @@ public readonly record struct MeshRenderStats(int Passes, int Draws, int ShadowD
 /// (otherwise it keeps what is there), clears depth, and draws the camera's opaque and alpha-masked draws grouped by material and then its blended draws far to near. All the objects of a frame
 /// go through one storage buffer and each camera's constants through one uniform buffer at its own dynamic offset; materials are bound by bind groups kept between frames. Back faces are culled by
 /// the pipeline's cull mode: a surface that is not double sided is drawn with back-face culling and one that is double sided with none (that variant is made the first time one is drawn). The shadow
-/// map is a depth texture drawn by a depth-only pipeline with a hardware depth bias, which the lit shader reads back. The renderer owns its GPU objects and frees them in
-/// <see cref="Dispose"/>.
+/// map is a depth texture drawn by a depth-only pipeline with a hardware depth bias, which the lit shader reads back. Identical instances (the same mesh and the same override material) are given
+/// consecutive slots of the object buffer and drawn together, one instanced draw per run of them in the lit pass and in the shadow pass (ADR 0036); blended draws and deformed meshes are drawn singly.
+/// The renderer owns its GPU objects and frees them in <see cref="Dispose"/>.
 /// </summary>
 [UnstableApi]
 public sealed class MeshRenderer : IDisposable
@@ -58,6 +61,7 @@ public sealed class MeshRenderer : IDisposable
 
     private readonly TransientTexturePool _pool;
     private readonly MeshBatcher _batcher = new();
+    private readonly InstanceSlots _slots = new();
     private readonly BindGroupLayoutHandle _frameLayout;
     private readonly BindGroupLayoutHandle _materialLayout;
     private readonly BindGroupLayoutHandle _shadowLayout;
@@ -87,6 +91,7 @@ public sealed class MeshRenderer : IDisposable
     private readonly byte[] _lightBytes = new byte[LightBufferSize];
     private ObjectData[] _objects = new ObjectData[64];
     private CachedSkin?[] _deformed = new CachedSkin?[64];
+    private int[] _blocks = new int[64];
     private Vector4[] _skinFrame = new Vector4[64];
     private int _skinFrameCount;
     private int _skinFrameCapacity;
@@ -202,6 +207,12 @@ public sealed class MeshRenderer : IDisposable
     public uint ShadowMapSize { get; }
 
     /// <summary>
+    /// Whether identical mesh instances (the same mesh and the same override material) are drawn together, one instanced draw per run of them (ADR 0036). It is on by default. Off, every instance of every submesh
+    /// is a draw of its own in the order the batcher gives, which is what the renderer did before instancing: a Case or a golden compares the two, and a Backend whose instance index is suspect can fall back to it.
+    /// </summary>
+    public bool InstancingEnabled { get; set; } = true;
+
+    /// <summary>
     /// Records the draw of <paramref name="meshes"/> lit by <paramref name="lights"/> as seen by <paramref name="cameras"/> into <paramref name="encoder"/>, and the Queue writes that feed it. The
     /// caller finishes and submits the encoder. A camera with an empty viewport is skipped; a camera with a part of the target as its viewport draws only there, but does not clear (the RHI has no
     /// scissor, so a partial clear cannot be made).
@@ -224,6 +235,8 @@ public sealed class MeshRenderer : IDisposable
         TextureHandle shadowMap = default;
         var passes = 0;
         var shadowDraws = 0;
+        var shadowInstances = 0;
+        var instances = 0;
         if (shadow)
         {
             shadowMap = _pool.Rent(ShadowMapSize, ShadowMapSize, ShadowFormat, TextureUsage.RenderAttachment | TextureUsage.TextureBinding, "mesh shadow map");
@@ -238,8 +251,9 @@ public sealed class MeshRenderer : IDisposable
             BufferHandle lastVertices = default;
             var skinnedBound = false;
             CachedSkin? lastSkin = null;
-            for (var i = 0; i < meshes.Length; i++)
+            for (var slot = 0; slot < meshes.Length; slot++)
             {
+                var i = _slots.CandidateAt(slot);
                 ref readonly var candidate = ref meshes[i];
                 if ((candidate.Flags & MeshInstanceFlags.NoCastShadows) != 0)
                 {
@@ -270,14 +284,27 @@ public sealed class MeshRenderer : IDisposable
                     lastVertices = mesh.VertexBuffer;
                 }
 
+                // The casters after this one that share its mesh, sit in the slots that follow and are not deformed are drawn with it: the shadow shader reads the object by its instance index and nothing else.
+                var run = 1;
+                if (skin is null && _slots.Grouped)
+                {
+                    while (slot + run < meshes.Length && CastsInRun(meshes, slot + run, mesh))
+                    {
+                        run++;
+                    }
+                }
+
                 foreach (var submesh in mesh.Submeshes)
                 {
                     if (submesh.IndexCount > 0)
                     {
-                        pass.DrawIndexed((uint)submesh.IndexCount, 1, (uint)submesh.FirstIndex, 0, (uint)i);
+                        pass.DrawIndexed((uint)submesh.IndexCount, (uint)run, (uint)submesh.FirstIndex, 0, (uint)slot);
                         shadowDraws++;
+                        shadowInstances += run;
                     }
                 }
+
+                slot += run - 1;
             }
 
             pass.End();
@@ -297,6 +324,11 @@ public sealed class MeshRenderer : IDisposable
             foreach (var draw in _batcher.Draws)
             {
                 _draws.Add(draw);
+            }
+
+            if (_slots.Grouped)
+            {
+                GroupOpaqueDraws(first, _batcher.OpaqueCount);
             }
 
             _passes.Add(new Pass(c, view, first, _batcher.OpaqueCount, _draws.Count - first - _batcher.OpaqueCount));
@@ -343,7 +375,7 @@ public sealed class MeshRenderer : IDisposable
                 CachedSkin? lastSkin = null;
                 RenderPipelineHandle bound = default;
                 var skinnedBound = false;
-                for (var d = 0; d < count; d++)
+                for (var d = 0; d < count;)
                 {
                     var draw = _draws[pass.FirstDraw + d];
                     var skin = _deformed[draw.Candidate];
@@ -384,9 +416,23 @@ public sealed class MeshRenderer : IDisposable
                         lastSkin = skin;
                     }
 
+                    // The opaque draws after this one that are the same submesh of the same mesh and material, are not deformed and sit in the slots that follow are made with it as one instanced draw. Culling leaves a gap in
+                    // the slots, which ends a run; the blended draws are in far-to-near order, so they stay single.
+                    var slot = _slots.SlotOf(draw.Candidate);
+                    var run = 1;
+                    if (skin is null && d < pass.OpaqueCount && _slots.Grouped)
+                    {
+                        while (d + run < pass.OpaqueCount && Continues(draw, _draws[pass.FirstDraw + d + run], slot + run, meshes))
+                        {
+                            run++;
+                        }
+                    }
+
                     var submesh = mesh.Submeshes[draw.Submesh];
-                    encoderPass.DrawIndexed((uint)submesh.IndexCount, 1, (uint)submesh.FirstIndex, 0, (uint)draw.Candidate);
+                    encoderPass.DrawIndexed((uint)submesh.IndexCount, (uint)run, (uint)submesh.FirstIndex, 0, (uint)slot);
                     drawn++;
+                    instances += run;
+                    d += run;
                 }
             }
 
@@ -405,7 +451,48 @@ public sealed class MeshRenderer : IDisposable
 
         EvictUnusedMaterialGroups();
         EvictUnusedSkins();
-        return new MeshRenderStats(passes, drawn, shadowDraws);
+        return new MeshRenderStats(passes, drawn, shadowDraws, instances, shadowInstances);
+    }
+
+    /// <summary>Whether <paramref name="next"/> is one more instance of <paramref name="first"/>'s draw: the same submesh of the same mesh with the same material, not deformed, and in slot <paramref name="slot"/>.</summary>
+    private bool Continues(in MeshDraw first, in MeshDraw next, int slot, ReadOnlySpan<MeshCandidate> meshes) =>
+        next.Submesh == first.Submesh
+        && _slots.SlotOf(next.Candidate) == slot
+        && ReferenceEquals(next.Material, first.Material)
+        && ReferenceEquals(meshes[next.Candidate].Mesh, meshes[first.Candidate].Mesh)
+        && _deformed[next.Candidate] is null;
+
+    /// <summary>
+    /// Orders the opaque draws of one camera, <paramref name="count"/> of them from <paramref name="first"/> in the draw list, so identical instances are next to each other: the batcher grouped them by material
+    /// and put each material's draws in input order, and this puts each material's draws in the order of <see cref="InstanceOrder"/>. The materials keep their order.
+    /// </summary>
+    private void GroupOpaqueDraws(int first, int count)
+    {
+        var draws = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_draws).Slice(first, count);
+        var order = new InstanceOrder(_slots);
+        var start = 0;
+        while (start < draws.Length)
+        {
+            var end = start + 1;
+            while (end < draws.Length && ReferenceEquals(draws[end].Material, draws[start].Material))
+            {
+                end++;
+            }
+
+            if (end - start > 1)
+            {
+                draws.Slice(start, end - start).Sort(order);
+            }
+
+            start = end;
+        }
+    }
+
+    /// <summary>Whether the candidate in <paramref name="slot"/> casts a shadow, is not deformed and has <paramref name="mesh"/>, so the shadow draw of the slot before it can take it as one more instance.</summary>
+    private bool CastsInRun(ReadOnlySpan<MeshCandidate> meshes, int slot, MeshAsset mesh)
+    {
+        var i = _slots.CandidateAt(slot);
+        return (meshes[i].Flags & MeshInstanceFlags.NoCastShadows) == 0 && _deformed[i] is null && ReferenceEquals(meshes[i].Mesh, mesh);
     }
 
     /// <summary>Destroys the renderer's GPU objects. The Device frees them once the frames in flight are done with them.</summary>
@@ -465,17 +552,29 @@ public sealed class MeshRenderer : IDisposable
             Array.Resize(ref _deformed, Math.Max(meshes.Length, _deformed.Length * 2));
         }
 
+        if (_blocks.Length < meshes.Length)
+        {
+            Array.Resize(ref _blocks, Math.Max(meshes.Length, _blocks.Length * 2));
+        }
+
         _skinFrameCount = 0;
         for (var i = 0; i < meshes.Length; i++)
         {
-            var model = meshes[i].World;
-            var block = PrepareDeformation(meshes[i], out var skin);
+            _blocks[i] = PrepareDeformation(meshes[i], out var skin);
             _deformed[i] = skin;
-            _objects[i] = new ObjectData
+        }
+
+        // An object's slot is where its data sits, and the draw's first instance is the slot of the draw's first object: identical instances share consecutive slots so one draw can take them (ADR 0036).
+        _slots.Assign(meshes, InstancingEnabled);
+        for (var slot = 0; slot < meshes.Length; slot++)
+        {
+            var i = _slots.CandidateAt(slot);
+            var model = meshes[i].World;
+            _objects[slot] = new ObjectData
             {
                 Model = model,
                 Normal = Matrix4x4.Invert(model, out var inverse) ? Matrix4x4.Transpose(inverse) : model,
-                Flags = new Vector4((meshes[i].Flags & MeshInstanceFlags.NoReceiveShadows) == 0 ? 1 : 0, block, 0, 0),
+                Flags = new Vector4((meshes[i].Flags & MeshInstanceFlags.NoReceiveShadows) == 0 ? 1 : 0, _blocks[i], 0, 0),
             };
         }
 

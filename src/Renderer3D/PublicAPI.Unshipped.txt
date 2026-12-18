@@ -75,12 +75,16 @@
 [unstable] DotNetGE.Renderer3D.MeshRenderStats
 [unstable] DotNetGE.Renderer3D.MeshRenderStats.Draws.get -> int
 [unstable] DotNetGE.Renderer3D.MeshRenderStats.Draws.init -> void
+[unstable] DotNetGE.Renderer3D.MeshRenderStats.Instances.get -> int
+[unstable] DotNetGE.Renderer3D.MeshRenderStats.Instances.init -> void
 [unstable] DotNetGE.Renderer3D.MeshRenderStats.MeshRenderStats() -> void
-[unstable] DotNetGE.Renderer3D.MeshRenderStats.MeshRenderStats(int, int, int) -> void
+[unstable] DotNetGE.Renderer3D.MeshRenderStats.MeshRenderStats(int, int, int, int, int) -> void
 [unstable] DotNetGE.Renderer3D.MeshRenderStats.Passes.get -> int
 [unstable] DotNetGE.Renderer3D.MeshRenderStats.Passes.init -> void
 [unstable] DotNetGE.Renderer3D.MeshRenderStats.ShadowDraws.get -> int
 [unstable] DotNetGE.Renderer3D.MeshRenderStats.ShadowDraws.init -> void
+[unstable] DotNetGE.Renderer3D.MeshRenderStats.ShadowInstances.get -> int
+[unstable] DotNetGE.Renderer3D.MeshRenderStats.ShadowInstances.init -> void
 [unstable] DotNetGE.Renderer3D.MeshRenderTarget
 [unstable] DotNetGE.Renderer3D.MeshRenderTarget.Height.get -> uint
 [unstable] DotNetGE.Renderer3D.MeshRenderTarget.Height.init -> void
@@ -92,6 +96,8 @@
 [unstable] DotNetGE.Renderer3D.MeshRenderTarget.Width.init -> void
 [unstable] DotNetGE.Renderer3D.MeshRenderer
 [unstable] DotNetGE.Renderer3D.MeshRenderer.Device.get -> DotNetGE.Rhi.Device
+[unstable] DotNetGE.Renderer3D.MeshRenderer.InstancingEnabled.get -> bool
+[unstable] DotNetGE.Renderer3D.MeshRenderer.InstancingEnabled.set -> void
 [unstable] DotNetGE.Renderer3D.MeshRenderer.Dispose() -> void
 [unstable] DotNetGE.Renderer3D.MeshRenderer.MaxPointLights = 8 -> int
 [unstable] DotNetGE.Renderer3D.MeshRenderer.Record(DotNetGE.Rhi.CommandEncoder, in DotNetGE.Renderer3D.MeshRenderTarget, System.ReadOnlySpan<DotNetGE.Renderer3D.MeshCameraInput>, System.ReadOnlySpan<DotNetGE.Renderer3D.MeshCandidate>, System.ReadOnlySpan<DotNetGE.Renderer3D.MeshLight>) -> DotNetGE.Renderer3D.MeshRenderStats

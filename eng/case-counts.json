@@ -54,9 +54,9 @@
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 93,
+      "expectedCount": 96,
       "hardware": true,
-      "requiredExecuted": { "windows": 29, "linux": 67, "hardware": 93 }
+      "requiredExecuted": { "windows": 29, "linux": 70, "hardware": 96 }
     },
     {
       "name": "Rhi.WebGpu",
@@ -125,7 +125,7 @@
       "name": "Renderer3D",
       "host": "tests/DotNetGE.Renderer3D.Cases.Host",
       "wasmHost": "tests/DotNetGE.Renderer3D.Cases.Host.Wasm",
-      "expectedCount": 58
+      "expectedCount": 70
     },
     {
       "name": "GuiLayout",
