@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: HDR and tone mapping
-status: open
+status: claimed
+claimed_by: implementer-05
 tags: [ready-for-agent, gap]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18T00:13:15Z
 ---
 
 ## Question
