@@ -1,0 +1,5 @@
+---
+kind: fix
+packages: DotNetGE.Renderer2D
+---
+The sprite batcher does the same drawing in about half the time: it sorts one packed 64-bit key per sprite with a stable radix sort (an already-sorted input is detected and left alone), stages each quad once in cull order and copies it once in drawing order, keeps batches as an open run over page ids, and culls from a cache of each image's quad with a `Vector128` test of the six planes. The frame of 10,000 sprites went from about 1.19 to 0.55 ms and of 50,000 from about 7.4 to 3.5 ms on both Backends (taken on a loaded machine); the 10,000-sprite aim of 0.6 ms was met and the 50,000-sprite aim of 3 ms was not. The drawing order (sort layer, then depth far to near, then Entity, then input order, with a depth that is not a number last), the culling and the pixels are unchanged: no Image golden or Recording was re-recorded, and new Cases hold the order over ties, one layer, sorted and reversed inputs and every size the sort has a path for, and the cull against a corner-by-corner test. A steady-state build allocates nothing, held by a Case. No public API changes.
