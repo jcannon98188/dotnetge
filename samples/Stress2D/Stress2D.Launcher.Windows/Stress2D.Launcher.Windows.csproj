@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The Windows Launcher of the 2D stress demo (ADR 0045): the Game on the SDL3 desktop Platform Layer, drawn live, published with NativeAOT for the Windows runtime identifier by the stress2d lane of eng/Build
+    The Windows Launcher of the 2D stress demo (ADR 0045): the Game on the SDL3 desktop Platform Layer, drawn live, published with NativeAOT for the Windows runtime identifier by the stress-2d lane of eng/Build
     (`dotnet publish -p:PublishNativeAot=true -r win-x64`). The NativeAOT switch is conditional so a plain build and restore never need the ILCompiler packs.
   -->
   <PropertyGroup>

@@ -234,10 +234,10 @@ public static class FrameBudgetCases
         var report = meter.Report(StressLadder.Target, steps);
 
         Assert.Equal(steps.Count + 2, report.Count);
-        Assert.Equal("stress2d: step 1 of 10: 2000 sprites, 2048 particles, 100 bodies: median 12.00 ms, p95 12.00 ms over 20 frames: held", report[0]);
-        Assert.Equal("stress2d: step 7 of 10: 75000 sprites, 49152 particles, 1500 bodies: median 22.00 ms, p95 22.00 ms over 20 frames: over budget", report[6]);
-        Assert.Equal("stress2d: the 16.7 ms budget broke at step 7 (75000 sprites, 49152 particles, 1500 bodies)", report[^2]);
-        Assert.Equal("stress2d: target 50000 sprites, 32768 particles, 1000 bodies at 16.7 ms: MET (median 12.00 ms at step 6)", report[^1]);
+        Assert.Equal("stress-2d: step 1 of 10: 2000 sprites, 2048 particles, 100 bodies: median 12.00 ms, p95 12.00 ms over 20 frames: held", report[0]);
+        Assert.Equal("stress-2d: step 7 of 10: 75000 sprites, 49152 particles, 1500 bodies: median 22.00 ms, p95 22.00 ms over 20 frames: over budget", report[6]);
+        Assert.Equal("stress-2d: the 16.7 ms budget broke at step 7 (75000 sprites, 49152 particles, 1500 bodies)", report[^2]);
+        Assert.Equal("stress-2d: target 50000 sprites, 32768 particles, 1000 bodies at 16.7 ms: MET (median 12.00 ms at step 6)", report[^1]);
     }
 
     [Case]
@@ -251,14 +251,14 @@ public static class FrameBudgetCases
         }
 
         var notMet = over.Report(StressLadder.Target, steps);
-        Assert.Equal("stress2d: the 16.7 ms budget broke at step 1 (2000 sprites, 2048 particles, 100 bodies)", notMet[^2]);
-        Assert.Equal("stress2d: target 50000 sprites, 32768 particles, 1000 bodies at 16.7 ms: NOT MET (median 30.00 ms at step 6)", notMet[^1]);
+        Assert.Equal("stress-2d: the 16.7 ms budget broke at step 1 (2000 sprites, 2048 particles, 100 bodies)", notMet[^2]);
+        Assert.Equal("stress-2d: target 50000 sprites, 32768 particles, 1000 bodies at 16.7 ms: NOT MET (median 30.00 ms at step 6)", notMet[^1]);
 
         var short_ = new FrameBudget(steps.Count, Budget, warmupFrames: 0);
         Feed(short_, 0, 20, 3.0);
         var notReached = short_.Report(StressLadder.Target, steps);
         Assert.Equal(1 + 2, notReached.Count);
         Assert.True(notReached[^1].EndsWith("not reached (the run ended before the step that carries it)", System.StringComparison.Ordinal), notReached[^1]);
-        Assert.Equal("stress2d: the 16.7 ms budget held at every step that was run", notReached[^2]);
+        Assert.Equal("stress-2d: the 16.7 ms budget held at every step that was run", notReached[^2]);
     }
 }

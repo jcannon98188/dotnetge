@@ -6,7 +6,7 @@ namespace DotNetGE.Build.Tests;
 [TestClass]
 public sealed class Stress2DLaneTests
 {
-    private const string Good = "stress2d: ran 120 Frames, step 1 of 10, 2000 sprites, 311 particles, 100 bodies, 2121 Entities\r\n";
+    private const string Good = "stress-2d: ran 120 Frames, step 1 of 10, 2000 sprites, 311 particles, 100 bodies, 2121 Entities\r\n";
 
     [TestMethod]
     public void The_Windows_Launcher_is_built_for_Windows_and_the_Linux_one_for_Linux()
@@ -26,12 +26,12 @@ public sealed class Stress2DLaneTests
 
     [TestMethod]
     [DataRow("", "did not print")]
-    [DataRow("stress2d: ran 90 Frames, step 1 of 10, 2000 sprites, 311 particles, 100 bodies, 2121 Entities", "ran 90 Frames")]
-    [DataRow("stress2d: ran 120 Frames, step 1 of 1, 2000 sprites, 311 particles, 100 bodies, 2121 Entities", "fewer than two steps")]
-    [DataRow("stress2d: ran 120 Frames, step 1 of 10, 0 sprites, 311 particles, 100 bodies, 2121 Entities", "no sprites")]
-    [DataRow("stress2d: ran 120 Frames, step 1 of 10, 2000 sprites, 0 particles, 100 bodies, 2121 Entities", "Emitters did not run")]
-    [DataRow("stress2d: ran 120 Frames, step 1 of 10, 2000 sprites, 311 particles, 0 bodies, 2121 Entities", "no bodies")]
-    [DataRow("stress2d: ran 120 Frames, step 1 of 10, 2000 sprites, 311 particles, 100 bodies, 0 Entities", "no Entities")]
+    [DataRow("stress-2d: ran 90 Frames, step 1 of 10, 2000 sprites, 311 particles, 100 bodies, 2121 Entities", "ran 90 Frames")]
+    [DataRow("stress-2d: ran 120 Frames, step 1 of 1, 2000 sprites, 311 particles, 100 bodies, 2121 Entities", "fewer than two steps")]
+    [DataRow("stress-2d: ran 120 Frames, step 1 of 10, 0 sprites, 311 particles, 100 bodies, 2121 Entities", "no sprites")]
+    [DataRow("stress-2d: ran 120 Frames, step 1 of 10, 2000 sprites, 0 particles, 100 bodies, 2121 Entities", "Emitters did not run")]
+    [DataRow("stress-2d: ran 120 Frames, step 1 of 10, 2000 sprites, 311 particles, 0 bodies, 2121 Entities", "no bodies")]
+    [DataRow("stress-2d: ran 120 Frames, step 1 of 10, 2000 sprites, 311 particles, 100 bodies, 0 Entities", "no Entities")]
     public void A_Launcher_run_that_did_not_play_is_a_problem(string stdout, string fragment)
     {
         var problem = Stress2DLane.CheckLauncherOutput(stdout, 120);
@@ -51,7 +51,7 @@ public sealed class Stress2DLaneTests
     [TestMethod]
     public void The_lane_is_registered_and_the_Case_count_of_its_browser_Launcher_is_declared()
     {
-        Assert.IsTrue(BuildProgram.IsLane("stress2d"));
+        Assert.IsTrue(BuildProgram.IsLane("stress-2d"));
         Assert.AreEqual(6, CasesLane.BrowserExpectedCount(RepoPaths.Root, Stress2DLane.BrowserProject));
     }
 }

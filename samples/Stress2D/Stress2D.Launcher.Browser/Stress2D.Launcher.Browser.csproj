@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
   <!--
-    The browser Launcher of the 2D stress demo (ADR 0006, ADR 0045; showcase-demos/13): the Game started through BrowserHost and published with Mono AOT by the stress2d lane of eng/Build, which runs the
+    The browser Launcher of the 2D stress demo (ADR 0006, ADR 0045; showcase-demos/13): the Game started through BrowserHost and published with Mono AOT by the stress-2d lane of eng/Build, which runs the
     published build in headless Chromium. It draws to the page's canvas (the Graphics Service over the WebGPU Backend, the Stress2D.Presentation Screen over it), so it gets a Boot Manifest and the boot module
     checks the GPU. The art is baked in memory at start by the Content Build, so there is no content folder. Not in DotNetGE.slnx: a plain build never needs the browser-wasm runtime pack, and publishing needs the
     wasm-tools workload. The launcher props and targets of the browser Platform Layer are imported from source here; a package consumer gets the same files from the DotNetGE.Platform.Browser package.

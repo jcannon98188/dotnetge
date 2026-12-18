@@ -114,19 +114,19 @@ internal static class Program
         if (maxFrames != long.MaxValue || untilDone)
         {
             var counts = host.Counts();
-            Console.WriteLine($"stress2d: ran {frames.ToString(CultureInfo.InvariantCulture)} Frames, step {(counts.Step + 1).ToString(CultureInfo.InvariantCulture)} of {host.Steps.Count.ToString(CultureInfo.InvariantCulture)}, {counts.Sprites.ToString(CultureInfo.InvariantCulture)} sprites, {counts.Particles.ToString(CultureInfo.InvariantCulture)} particles, {counts.Bodies.ToString(CultureInfo.InvariantCulture)} bodies, {host.Game.World.EntityCount.ToString(CultureInfo.InvariantCulture)} Entities");
+            Console.WriteLine($"stress-2d: ran {frames.ToString(CultureInfo.InvariantCulture)} Frames, step {(counts.Step + 1).ToString(CultureInfo.InvariantCulture)} of {host.Steps.Count.ToString(CultureInfo.InvariantCulture)}, {counts.Sprites.ToString(CultureInfo.InvariantCulture)} sprites, {counts.Particles.ToString(CultureInfo.InvariantCulture)} particles, {counts.Bodies.ToString(CultureInfo.InvariantCulture)} bodies, {host.Game.World.EntityCount.ToString(CultureInfo.InvariantCulture)} Entities");
             if (rendering is null)
             {
-                Console.WriteLine("stress2d: drew 0 Frames (no rendering)");
+                Console.WriteLine("stress-2d: drew 0 Frames (no rendering)");
             }
             else
             {
                 var draw = rendering.Screen.LastDraw;
-                Console.WriteLine($"stress2d: drew {rendering.Screen.FramesDrawn.ToString(CultureInfo.InvariantCulture)} Frames on {rendering.Name}, last frame {draw.Sprites.ToString(CultureInfo.InvariantCulture)} sprites, {draw.ParticleDraws.ToString(CultureInfo.InvariantCulture)} particle draws, {draw.Glyphs.ToString(CultureInfo.InvariantCulture)} counter glyphs");
+                Console.WriteLine($"stress-2d: drew {rendering.Screen.FramesDrawn.ToString(CultureInfo.InvariantCulture)} Frames on {rendering.Name}, last frame {draw.Sprites.ToString(CultureInfo.InvariantCulture)} sprites, {draw.ParticleDraws.ToString(CultureInfo.InvariantCulture)} particle draws, {draw.Glyphs.ToString(CultureInfo.InvariantCulture)} counter glyphs");
                 if (rendering.Screen.Meter is { } meter)
                 {
                     meter.Finish();
-                    Console.WriteLine($"stress2d: window run, the presentation paces each Frame to the display, so the budget is judged with a tolerance of {tolerance.ToString("0.##", CultureInfo.InvariantCulture)}; the step table of a measurement is `--report`");
+                    Console.WriteLine($"stress-2d: window run, the presentation paces each Frame to the display, so the budget is judged with a tolerance of {tolerance.ToString("0.##", CultureInfo.InvariantCulture)}; the step table of a measurement is `--report`");
                     foreach (var line in meter.Report(StressLadder.Target, host.Steps))
                     {
                         Console.WriteLine(line);
@@ -146,7 +146,7 @@ internal static class Program
         using var rendering = Rendering.TryCreate(d3d12, offscreen: true, 0.0, message => Console.Error.WriteLine(message));
         if (rendering is null)
         {
-            Console.Error.WriteLine("stress2d: no rendering, so there is nothing to measure.");
+            Console.Error.WriteLine("stress-2d: no rendering, so there is nothing to measure.");
             return 3;
         }
 
@@ -165,10 +165,10 @@ internal static class Program
         host.Game.Shutdown();
         var meter = rendering.Screen.Meter!;
         meter.Finish();
-        Console.WriteLine($"stress2d: report on {rendering.Name}, adapter {rendering.Adapter}");
-        Console.WriteLine($"stress2d: machine {RuntimeInformation.OSDescription} {RuntimeInformation.OSArchitecture}, {Environment.ProcessorCount.ToString(CultureInfo.InvariantCulture)} logical processors, {RuntimeInformation.FrameworkDescription}");
-        Console.WriteLine($"stress2d: offscreen {ReportWidth.ToString(CultureInfo.InvariantCulture)}x{ReportHeight.ToString(CultureInfo.InvariantCulture)}, not paced by a display, {frames.ToString(CultureInfo.InvariantCulture)} Frames, one Fixed Update each");
-        Console.WriteLine("stress2d: load is not measured by this program: state what else the machine was running when these times are quoted");
+        Console.WriteLine($"stress-2d: report on {rendering.Name}, adapter {rendering.Adapter}");
+        Console.WriteLine($"stress-2d: machine {RuntimeInformation.OSDescription} {RuntimeInformation.OSArchitecture}, {Environment.ProcessorCount.ToString(CultureInfo.InvariantCulture)} logical processors, {RuntimeInformation.FrameworkDescription}");
+        Console.WriteLine($"stress-2d: offscreen {ReportWidth.ToString(CultureInfo.InvariantCulture)}x{ReportHeight.ToString(CultureInfo.InvariantCulture)}, not paced by a display, {frames.ToString(CultureInfo.InvariantCulture)} Frames, one Fixed Update each");
+        Console.WriteLine("stress-2d: load is not measured by this program: state what else the machine was running when these times are quoted");
         foreach (var line in meter.Report(StressLadder.Target, host.Steps))
         {
             Console.WriteLine(line);

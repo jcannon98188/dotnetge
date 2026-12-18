@@ -181,17 +181,17 @@ public sealed class FrameBudget
             }
 
             var step = steps[i];
-            lines.Add(string.Create(CultureInfo.InvariantCulture, $"stress2d: step {i + 1} of {steps.Count}: {step.Sprites} sprites, {step.Particles} particles, {step.Bodies} bodies: median {result.MedianMs:F2} ms, p95 {result.P95Ms:F2} ms over {result.Frames} frames: {(result.Held ? "held" : "over budget")}"));
+            lines.Add(string.Create(CultureInfo.InvariantCulture, $"stress-2d: step {i + 1} of {steps.Count}: {step.Sprites} sprites, {step.Particles} particles, {step.Bodies} bodies: median {result.MedianMs:F2} ms, p95 {result.P95Ms:F2} ms over {result.Frames} frames: {(result.Held ? "held" : "over budget")}"));
         }
 
         var broke = BrokeAtStep;
         lines.Add(broke < 0
-            ? string.Create(CultureInfo.InvariantCulture, $"stress2d: the {BudgetMs:F1} ms budget held at every step that was run")
-            : string.Create(CultureInfo.InvariantCulture, $"stress2d: the {BudgetMs:F1} ms budget broke at step {broke + 1} ({steps[broke].Sprites} sprites, {steps[broke].Particles} particles, {steps[broke].Bodies} bodies)"));
+            ? string.Create(CultureInfo.InvariantCulture, $"stress-2d: the {BudgetMs:F1} ms budget held at every step that was run")
+            : string.Create(CultureInfo.InvariantCulture, $"stress-2d: the {BudgetMs:F1} ms budget broke at step {broke + 1} ({steps[broke].Sprites} sprites, {steps[broke].Particles} particles, {steps[broke].Bodies} bodies)"));
         var outcome = Evaluate(target, steps);
         lines.Add(!outcome.Reached
-            ? string.Create(CultureInfo.InvariantCulture, $"stress2d: target {target.Sprites} sprites, {target.Particles} particles, {target.Bodies} bodies at {target.BudgetMs:F1} ms: not reached (the run ended before the step that carries it)")
-            : string.Create(CultureInfo.InvariantCulture, $"stress2d: target {target.Sprites} sprites, {target.Particles} particles, {target.Bodies} bodies at {target.BudgetMs:F1} ms: {(outcome.Met ? "MET" : "NOT MET")} (median {outcome.MedianMs:F2} ms at step {outcome.Step + 1})"));
+            ? string.Create(CultureInfo.InvariantCulture, $"stress-2d: target {target.Sprites} sprites, {target.Particles} particles, {target.Bodies} bodies at {target.BudgetMs:F1} ms: not reached (the run ended before the step that carries it)")
+            : string.Create(CultureInfo.InvariantCulture, $"stress-2d: target {target.Sprites} sprites, {target.Particles} particles, {target.Bodies} bodies at {target.BudgetMs:F1} ms: {(outcome.Met ? "MET" : "NOT MET")} (median {outcome.MedianMs:F2} ms at step {outcome.Step + 1})"));
         return lines;
     }
 

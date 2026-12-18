@@ -86,7 +86,7 @@ const server = createServer((request, response) => {
 
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const profile = mkdtempSync(join(tmpdir(), 'stress2d-browser-'));
+const profile = mkdtempSync(join(tmpdir(), 'stress-2d-browser-'));
 // No --disable-gpu: WebGPU needs the GPU process, and on a machine with no GPU (CI) SwiftShader, Chromium's software Vulkan, is the adapter (ADR 0027). The autoplay policy is set explicitly so the page's
 // AudioContext stays suspended until a real click whatever the browser's default is.
 const browser = spawn(browserPath, [
@@ -231,7 +231,7 @@ const until = async (what, read, accept, ms = 120000) => {
   throw new Error(`timed out waiting for ${what}; the last value was ${JSON.stringify(last)}${consoleErrors.length ? `; console errors: ${brief(consoleErrors)}` : ''}`);
 };
 
-const titleFacts = /^stress2d:frame:(\d+);step=(\d+)\/(\d+);load=(\d+)\/(\d+)\/(\d+);bb=(\d+)x(\d+);scale=([\d.]+);draw=(\d+)\/(\d+)\/(\d+);ms=([\d.]+);over=(\d);done=(\d);errors=(\d+)$/;
+const titleFacts = /^stress-2d:frame:(\d+);step=(\d+)\/(\d+);load=(\d+)\/(\d+)\/(\d+);bb=(\d+)x(\d+);scale=([\d.]+);draw=(\d+)\/(\d+)\/(\d+);ms=([\d.]+);over=(\d);done=(\d);errors=(\d+)$/;
 
 /** What the Game says about itself in the window title (Program.Facts), or null before its first report. */
 const readTitle = async () => {
@@ -256,7 +256,7 @@ async function captureCanvas() {
 function saveCapture(bytes, name) {
   const directory = join(repo, 'artifacts', 'browser');
   mkdirSync(directory, { recursive: true });
-  const file = join(directory, `stress2d-${placement}-${name}.png`);
+  const file = join(directory, `stress-2d-${placement}-${name}.png`);
   writeFileSync(file, bytes);
   return file;
 }

@@ -41,7 +41,7 @@ internal static class Program
         return 0;
     }
 
-    /// <summary>What the title says: <c>stress2d:frame:N</c>, then the facts the lane checks, each as <c>name=value</c> after a semicolon.</summary>
+    /// <summary>What the title says: <c>stress-2d:frame:N</c>, then the facts the lane checks, each as <c>name=value</c> after a semicolon.</summary>
     internal static string Facts(int frame, StressHost host, StressScreen screen, int backendErrors, int width, int height, float scale)
     {
         var counts = host.Counts();
@@ -49,7 +49,7 @@ internal static class Program
         var ms = screen.Meter?.SmoothedMs ?? 0.0;
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"stress2d:frame:{frame};step={counts.Step + 1}/{counts.StepCount};load={counts.Sprites}/{counts.Particles}/{counts.Bodies};bb={width}x{height};scale={scale:0.##};draw={draw.Sprites}/{draw.ParticleDraws}/{draw.Glyphs};ms={ms:0.0};over={(screen.Readout.FrameOver ? 1 : 0)};done={(counts.Finished ? 1 : 0)};errors={backendErrors}");
+            $"stress-2d:frame:{frame};step={counts.Step + 1}/{counts.StepCount};load={counts.Sprites}/{counts.Particles}/{counts.Bodies};bb={width}x{height};scale={scale:0.##};draw={draw.Sprites}/{draw.ParticleDraws}/{draw.Glyphs};ms={ms:0.0};over={(screen.Readout.FrameOver ? 1 : 0)};done={(counts.Finished ? 1 : 0)};errors={backendErrors}");
     }
 
     private static void Title(PlatformService platform)

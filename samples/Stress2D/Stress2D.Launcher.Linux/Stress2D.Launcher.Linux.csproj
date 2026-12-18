@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     The Linux Launcher of the 2D stress demo (ADR 0045): the same program as the Windows Launcher (its Program.cs is linked, not copied), published with NativeAOT for the Linux runtime
-    identifier by the stress2d lane of eng/Build (`dotnet publish -p:PublishNativeAot=true -r linux-x64`).
+    identifier by the stress-2d lane of eng/Build (`dotnet publish -p:PublishNativeAot=true -r linux-x64`).
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

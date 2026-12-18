@@ -11,7 +11,7 @@ namespace DotNetGE.Build;
 /// The 2D stress demo lane (ADR 0045, showcase-demos/13): <c>samples/Stress2D</c>, built the way a player gets it and shipped through the same release pipeline as Crate Dash.
 /// For the host's OS it publishes the desktop Launcher with NativeAOT and runs it on SDL's dummy video driver for a fixed number of Frames, checking that the swarm, the Particles and the
 /// physics section ran. Then it publishes the browser Launcher with Mono AOT, runs it in headless Chromium in both Game placements and applies the browser budget of
-/// <c>eng/browser-budget.json</c>. Every published build is archived under <c>artifacts/stress2d/archives</c> for the release candidate. A missing prerequisite is a loud skip on a developer
+/// <c>eng/browser-budget.json</c>. Every published build is archived under <c>artifacts/stress-2d/archives</c> for the release candidate. A missing prerequisite is a loud skip on a developer
 /// machine and a failure in CI, as in the browser lane (ADR 0020). The lane proves the demo boots, runs and ships; the frame-time numbers come from the Launcher's own <c>--report</c> mode on a
 /// real adapter (<c>docs/engine/performance.md</c>), which a software renderer cannot stand in for.
 /// </summary>
@@ -24,7 +24,7 @@ public static partial class Stress2DLane
 
     public static string BrowserProject => SampleDirectory + "/Stress2D.Launcher.Browser";
 
-    [GeneratedRegex(@"^stress2d: ran (\d+) Frames, step (\d+) of (\d+), (\d+) sprites, (\d+) particles, (\d+) bodies, (\d+) Entities\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^stress-2d: ran (\d+) Frames, step (\d+) of (\d+), (\d+) sprites, (\d+) particles, (\d+) bodies, (\d+) Entities\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
     private static partial Regex LauncherLine();
 
     /// <summary>The desktop Launcher project of a runtime identifier, relative to the repo root.</summary>
@@ -41,7 +41,7 @@ public static partial class Stress2DLane
         var match = LauncherLine().Match(stdout);
         if (!match.Success)
         {
-            return "the Launcher did not print its 'stress2d: ran N Frames' line";
+            return "the Launcher did not print its 'stress-2d: ran N Frames' line";
         }
 
         int Number(int group) => int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);
@@ -88,7 +88,7 @@ public static partial class Stress2DLane
         }
 
         var version = CrateDashLane.ResolveVersion(options, engineVersion, environment);
-        var work = Path.Combine(repo, "artifacts", "stress2d");
+        var work = Path.Combine(repo, "artifacts", "stress-2d");
         var archives = Path.GetFullPath(options.Out ?? Path.Combine(work, "archives"));
         if (Directory.Exists(work))
         {

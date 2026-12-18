@@ -79,7 +79,7 @@ Run the 2D stress demo, tens of thousands of animated sprites, Particles and phy
 ```
 dotnet run --project samples/Stress2D/Stress2D.Launcher.Windows -c Release -- --report   # measured offscreen against its target
 dotnet run --project samples/Stress2D/Stress2D.Launcher.Windows -c Release -- --backend d3d12
-.\build.cmd stress2d                    # publish and run everything, archive it
+.\build.cmd stress-2d                    # publish and run everything, archive it
 ```
 
 ## Build lanes
@@ -96,13 +96,13 @@ dotnet run --project samples/Stress2D/Stress2D.Launcher.Windows -c Release -- --
 - `sample`: build `samples/PlatformLayer.Stub`, an out-of-tree Platform Layer, from the packed packages only and run the Platform Layer Conformance Suite on it.
 - `crate-dash`: publish and run Crate Dash (desktop Launcher and Server with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
 - `stress-3d`: publish and run the 3D stress demo (desktop Launcher with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
-- `stress2d`: publish and run the 2D stress demo (desktop Launcher with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
+- `stress-2d`: publish and run the 2D stress demo (desktop Launcher with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
 - `browser`: publish the browser test Launchers with Mono AOT, run them in headless Chromium and check the bundle size and linear memory against `eng/browser-budget.json`.
 - `hardware`: the Hardware Lane, for the self-hosted GPU runner.
 - `nightly`: fresh-seed Cases on every suite, then the Oracle drift check. Never a merge gate.
 - `benchmarks`: the wall-clock benchmarks in Release, compared with stored history when `--history` is given.
 - `frame-bench`: the frame-time harness on the real GPU (frame time, allocation and collections of five fixed scenes at three counts, with the hardware identity), judged against `eng/frame-bench.json` and compared with the stored baseline; the nightly run adds `--history`.
-- `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, `stress-3d`, `stress2d`, a dry-run `release`, then the `sample`.
+- `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, `stress-3d`, `stress-2d`, a dry-run `release`, then the `sample`.
 
 `build oracles fetch|record|drift|check-tolerances` is the Oracle tooling (see `eng/oracles/README.md`). [Build and test](docs/engine/build-and-test.md) explains how the lanes, Cases, goldens and the release pipeline fit together.
 

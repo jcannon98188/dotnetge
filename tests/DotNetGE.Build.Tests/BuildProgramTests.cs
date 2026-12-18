@@ -76,7 +76,7 @@ public sealed class BuildProgramTests
         var readme = File.ReadAllText(Path.Combine(RepoPaths.Root, "README.md"));
         var ci = Regex.Match(readme, "^- `ci`:.*$", RegexOptions.Multiline).Value;
 
-        foreach (var stage in new[] { "test", "cases", "browser", "crate-dash", "stress-3d", "stress2d", "release", "sample", "check-tolerances" })
+        foreach (var stage in new[] { "test", "cases", "browser", "crate-dash", "stress-3d", "stress-2d", "release", "sample", "check-tolerances" })
         {
             StringAssert.Contains(ci, stage);
         }
