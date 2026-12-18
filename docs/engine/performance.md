@@ -34,6 +34,8 @@ The lane selects the hardware adapter (`DOTNETGE_IMAGE_ADAPTER=hardware`) and re
 
 The lane exits non-zero for a failure (diagnostic `DNGE0424`: a warm frame that allocates more than its budget, a missing result, a software adapter) and with a separate code for a regression alert (`DNGE0425`: the median frame time of a scene is more than 25 percent over the stored baseline or the previous run of the same machine, and over the spread the earlier run measured for itself). Only a baseline or previous run of a comparable machine (same build configuration, CPU, OS and GPUs) is compared; anything else is reported as a note and never alerts. The Cases in `tests/DotNetGE.FrameBench.Cases` run the same judgement on the stored baseline, so a baseline that exceeds its own budgets fails the merge gate while a slow frame never does.
 
+With `DOTNETGE_FRAME_SPLIT=1` set, the `physics2d` scene prints, when each count's scene is disposed, the median and mean time of each phase of the last 300 frames of a step (and the bytes each phase allocated, mean and largest), with the engine's phase timers on (`tests/DotNetGE.FrameBench` sees them through `StepProfile2D`, an internal opt-in profile that costs one flag test a phase when off). The GPU scenes print the split described under "The renderer performance pass". The split is a profiling aid and not a result: the timers add about 25 clock reads to a step, and nothing in it is compared or stored.
+
 ## Hot-path allocation is a failure
 
 A warm frame on the hot path should allocate nothing. The default budget in `eng/frame-bench.json` is zero bytes; a scene that allocates has a budget of `bytesPerFrame + bytesPerEntity * count`, and a budget without a written reason is refused when the file is read. The Cases measure each scene at two counts and fail, naming the scene, the count, the bytes and the reason, when a frame goes over. The budgets today record what the engine does, so they cannot get worse unnoticed; they are not endorsements.
@@ -79,7 +81,7 @@ The full table (p95, max, spread) for every result is in `eng/frame-baseline.jso
 
 These are things the first baseline shows that are not fixed by this ticket. Each is recorded as a budget with its reason, and each should be its own ticket.
 
-- **Physics 2D lumps.** The step allocates in lumps, not every frame: nothing at 250 and 1,000 bodies after a long warm-up, and at 4,000 bodies a few frames of up to 2.4 MiB. The performance pass (showcase-demos/12) found these are the amortised growth of the engine's pools (contacts, constraints, pairs) to their high-water marks while the pile settles, not garbage: after the warm-up a step allocates not one byte, in the engine and in the Scene, and a Case in the Physics2D suite holds it there. The lumps remain because the pools grow on demand; the Scene no longer builds the engine's contact list, which took a part of them (about 4 KB each frame of the 30 to 40 KB mean at 4,000 bodies) but not the largest frame. The largest frame is what causes a collection, so the budget is on it.
+- **Physics 2D lumps (fixed by showcase-demos/17, see "The Physics 2D profile and pool pre-sizing"; what follows is what the first baseline and ticket 12 found).** The step allocates in lumps, not every frame: nothing at 250 and 1,000 bodies after a long warm-up, and at 4,000 bodies a few frames of up to 2.4 MiB. The performance pass (showcase-demos/12) found these are the amortised growth of the engine's pools (contacts, constraints, pairs) to their high-water marks while the pile settles, not garbage: after the warm-up a step allocates not one byte, in the engine and in the Scene, and a Case in the Physics2D suite holds it there. The lumps remain because the pools grow on demand; the Scene no longer builds the engine's contact list, which took a part of them (about 4 KB each frame of the 30 to 40 KB mean at 4,000 bodies) but not the largest frame. The largest frame is what causes a collection, so the budget is on it.
 - **ECS chunk churn (fixed by showcase-demos/10, see "The ECS performance pass").** `World.AppendRow` allocated a new Chunk object each time a transient archetype's only chunk emptied and filled again. A replacement (Create, three Adds and a Destroy) did this three times, about 240 bytes for each replaced Entity.
 - **Per-frame constants.** Every GPU frame allocates 2 to 3 KB on Vulkan and 4 to 8 KB on Direct3D 12 whatever the count: the frame request, the Command Encoder, per-pass lists, and on Direct3D 12 descriptor and barrier bookkeeping.
 - **Direct3D 12 mesh draws allocate per draw.** About 215 bytes for each mesh draw each frame, which at 8,000 instances forces about 100 collections of every generation in 300 frames. The Vulkan Backend does not. This is a defect in the Direct3D 12 Backend's per-draw path and its budget is meant to go to Vulkan's when it is fixed.
@@ -149,6 +151,70 @@ showcase-demos/11 profiled the sprite, particle and mesh renderers and the Direc
 - The mesh object-buffer write and normal matrices, and the instance-slot lookups: they appear in the split of the 8,000-mesh scene and are the next CPU cost there; not done.
 - GPU time, for the reason in "Not measured" below.
 
+## The Physics 2D profile and pool pre-sizing
+
+showcase-demos/17 split one Physics Scene step into its phases at 1,000 and 4,000 bodies, then sized the engine's pools so that a step after warm-up grows none, which removed the 2.4 MiB frame and the generation 2 collection the baseline recorded at 4,000 bodies. Every timing below was **taken under load**: the shared development machine (an i9-9900KF, 16 logical processors) was building and testing for other implementers throughout, so the absolute times are higher and noisier than a quiet machine's, and a figure is meant to be compared only with another taken in the same sitting.
+
+**Where a step goes.** The engine's step is cut into 25 phases (`StepPhase2D`), timed with `Stopwatch` while `DOTNETGE_FRAME_SPLIT=1` is set (see "Reproducing it"). The load is the `physics2d` scene: a box of mixed bodies dropped in a grid onto a floor between two walls, sleeping off, a single thread. The window is the last 300 frames of the run. At 4,000 bodies the pile is still falling and spreading in that window, so the broad phase has work; at 1,000 bodies it has landed, so the broad phase has almost nothing to do and the rest is the same contacts solved again every step. Means over those frames, in milliseconds, one run each; the sum of the phases matched the frame's median to within 1.3 percent (7.560 against 7.471 at 4,000), so the timers do not distort the frame much.
+
+| Phase | 1,000 bodies | share | 4,000 bodies | share |
+| --- | --- | --- | --- | --- |
+| Narrowphase (every awake contact's manifold) | 0.346 | 29 percent | 2.015 | 27 percent |
+| SolveConstraints (biased solve, all sub-steps) | 0.264 | 22 percent | 1.098 | 15 percent |
+| Relax (solve without bias) | 0.262 | 22 percent | 1.082 | 14 percent |
+| BroadPhasePairs (moves query the trees, contacts created) | 0.000 | 0 percent | 0.940 | 12 percent |
+| Reconcile (the Scene's Entities against the engine's bodies) | 0.079 | 7 percent | 0.450 | 6 percent |
+| PrepareContacts | 0.049 | 4 percent | 0.318 | 4 percent |
+| WarmStart | 0.048 | 4 percent | 0.295 | 4 percent |
+| TreeRebuild | 0.000 | 0 percent | 0.253 | 3 percent |
+| Finalize (transforms, bounds, enlarged flags) | 0.037 | 3 percent | 0.247 | 3 percent |
+| PullState (poses back to the Components) | 0.034 | 3 percent | 0.212 | 3 percent |
+| EnlargeProxies | 0.000 | 0 percent | 0.187 | 2 percent |
+| RestitutionAndStore | 0.012 | 1 percent | 0.126 | 2 percent |
+| IntegrateVelocities | 0.021 | 2 percent | 0.107 | 1 percent |
+| PushState (Components to the engine) | 0.022 | 2 percent | 0.101 | 1 percent |
+| ContactStateChanges, IntegratePositions, Gather, and the phases under 0.01 ms | 0.019 | 2 percent | 0.130 | 2 percent |
+| Sum of the phases | 1.193 | | 7.560 | |
+
+At 250 bodies the sum is 0.349 ms, with the same order (Narrowphase 0.081, PrepareContacts 0.066, SolveConstraints 0.067, Relax 0.066). The constraint solver (PrepareContacts, WarmStart, SolveConstraints, Relax and RestitutionAndStore together) is 61, 53 and 39 percent of a step at 250, 1,000 and 4,000 bodies, the narrow phase 23, 29 and 27 percent, the broad phase with its tree work and proxy enlarging 18 percent at 4,000 bodies while the pile forms (nothing at 1,000), and the Scene's own work (Gather, Reconcile, PushState, PullState) 12 and 10 percent at 1,000 and 4,000. With the pools sized, every phase allocated 0 B, on average and in its largest frame, at all three counts.
+
+**Pre-sizing the pools.** The lumps were not garbage: they were the engine's pools (`StructList`, `IdPool`, the broad phase's trees, move and pair sets, the bit sets, the constraint graph's colours, and the wide and overflow constraint arrays that `Solve` re-created by doubling) growing to their high-water marks while the pile formed, which at 4,000 bodies went on for the whole run. `PhysicsWorld2D.Reserve(bodies, shapes, joints)` now sizes them from a stated hint, and `PhysicsScene2D` calls it from `Reconcile` with the number of Bodies, Colliders and Joints it holds, so a Scene needs no setting for it (and no field was added to `PhysicsSettings2D`, so no Recording hash moved). The hint is a ratio, not a measurement of the pile:
+
+| Pool | Hint | Peak measured at 4,000 bodies |
+| --- | --- | --- |
+| contacts, broad-phase pairs, the pair and move arrays | 4 per body (`PhysicsWorld2D.ContactsPerBody`) | 3.18 contacts and 3.17 pairs per body |
+| awake solver set's non-touching contacts | 2 per body | 1.13 per body |
+| dynamic tree nodes | 2 per shape and one more (a tree with a leaf per shape) | 2.0 per shape |
+| constraint-graph colours 0 to 8, contacts per 100 bodies | 60, 60, 50, 45, 40, 25, 12, 5, 2 | 45, 46, 35, 33, 28, 18, 7, 1, 0 |
+| the wide-constraint array | 12 plus the sum over colours of the colour's contacts over the SIMD width, rounded up | |
+
+A world that goes over a ratio grows that pool once, as before, and then stays there. `Reserve` never shrinks a pool, never changes a count, and keeps the free lists and the tree's free chain in the order they had, so sizing changes no step, bit for bit (a Case runs seven recorded scenes unsized, sized before the bodies are created and sized after, and compares every step). It was not applied to the event lists and the contact list, which are sized by what the step produces (the Scene collects no contact list), to the overflow constraints (used only when more than 12 colours are needed), to the bullet list, to the static and kinematic trees, or to the solver sets of sleeping islands, which are made when an island falls asleep. A scene that creates and destroys bodies beyond its first `Reconcile`'s count, and a scene that sleeps and wakes a lot, can still grow a pool once; the Scene asks for a fresh `Reserve` in every `Reconcile`, so it grows only when the count of Bodies grows.
+
+**Before and after.** The unsized and sized builds of the same code (the sizing switched by an environment variable, since removed) were run alternately for six rounds of three repeats of 300 frames, so both saw the same load drift. A figure is the median of the rounds' medians with the range of the rounds in brackets, in milliseconds; a change is claimed only where the ranges do not overlap.
+
+| 4,000 bodies | Unsized | Sized | |
+| --- | --- | --- | --- |
+| median | 6.683 [6.195..7.122] | 6.691 [6.360..7.390] | overlap |
+| p95 | 7.903 [7.226..8.324] | 7.880 [7.584..8.803] | overlap |
+| p99 | 8.377 [7.389..8.920] | 8.719 [8.253..9.930] | overlap |
+| max | 12.575 [8.665..27.962] | 13.361 [9.496..15.671] | overlap |
+| bytes allocated a frame | 27,019 [23,944..29,805] | 0 | removed |
+| largest frame allocated | 2,555,952 B | 0 | removed |
+
+At 1,000 bodies the median was 1.166 [1.138..1.181] unsized and 1.163 [1.144..1.194] sized, and at 250 bodies 0.284 [0.278..0.289] and 0.281 [0.277..0.283]; the p99 at 1,000 bodies was 1.328 [1.206..1.540] and 1.317 [1.204..1.606]. All of these overlap. **The honest result is that the sizing did not make the step faster or its p99 lower than the noise of this machine can show: it removed the allocation and the occasional largest frame, nothing else.** In the unsized runs the worst single frame in a repeat was up to 28 ms against 15.7 ms sized, which may be the 2.5 MiB frame costing a collection's worth of time, but the sized maximum's range overlaps the unsized one and it is not claimed. Neither build collected a generation 0, 1 or 2 within these 300-frame runs (the allocation was a few lumps, not a stream); the recorded baseline before this change had seen one of each at 4,000 bodies. The unsized builds also show 24 B a frame at 250 and 1,000 bodies: that is the switch's own string read, not the engine.
+
+**The 4,000-body p99.** The ticket names no numeric target, so none is claimed as met or missed. The p99 before and after is 8.377 ms and 8.719 ms in the table above, ranges overlapping. The stored baseline's physics2d rows were re-recorded in a busier sitting than the rounds above (medians at 250 / 1,000 / 4,000 bodies 0.280 / 1.181 / 7.858 ms, p99s 0.374 / 1.450 / 9.619 ms, the spread of the five medians 21 / 1 / 3 percent), which is why its 4,000-body median is higher than any round's here.
+
+**Allocation is now zero.** After the warm-up every frame at every count allocates 0 B, mean and largest, in every phase, with no collection. `eng/frame-bench.json` no longer has a `physics2d` entry, so the default budget of 0 B applies to it, and a Case in the frame bench suite asserts the zero directly for the worst of 200 frames at 250, 1,000 and 4,000 bodies, after 60 frames of warm-up, so a budget entry cannot loosen it. The Physics 2D suite holds the same for a Scene step of a mixed pile of 1,500 bodies and for the engine alone (a sized world grows no pool after its first step; an unsized world does, as the control). The red check: with the Scene's call to `Reserve` disabled, the Scene Case fails with 705,752 B allocated at step 110.
+
+**The next optimisation was not made.** The profile above is flat. The two biggest costs, the narrow phase and the solver, are the ones ticket 12 already optimised (the SIMD-wide contact solver, the manifold functions), the next, the pair queries of the broad phase at 12 percent, only exist while the pile forms, and the Scene's own four phases are 10 to 12 percent together, of which Reconcile, the largest, is 6 percent. The rounds' medians at 4,000 bodies range from 6.2 to 7.4 ms, 18 percent of the median, so a change would have to take more than about a fifth of the frame to show against this noise; removing the whole of Reconcile would take 6 percent. Candidates for a later ticket, in the order the profile puts them: skip the unchanged Components in `Reconcile` and `PushState` with a per-Entity version (Scene work, up to 0.5 ms at 4,000), a manifold cache that skips the narrow phase for a pair of resting bodies that moved less than a tolerance (changes the result, so it needs an ADR and new Recordings), and a parallel narrow phase (which needs its own determinism design). None of these was tried, because none can be shown to beat the noise from this profile, and a change that cannot be shown to beat the noise is not kept.
+
+**Not measured.**
+- Box2D: the managed port follows Box2D 3.1.1 and is bit-exact against recordings made from it, but no Box2D build is available to this repository (the oracle harness produces recordings, not timings), so the ratio of this engine's step to Box2D's on the same pile is **not measured**. Nothing here says how close the port is to the native engine.
+- Quiet-machine timings: every number here was taken under load.
+- Pools under churn (bodies created and destroyed every step) and under mass sleeping and waking: the scene never does either, so a pool that grows with them is not seen.
+- Windows arm64, Linux, macOS and the browser, for the reasons in "Not measured" below.
+
 ## Noise
 
 The harness repeats each result five times on a fresh scene and reports the spread of the five medians, `(max - min) / median`, and of the five p99s. On this baseline the median spread had a median of 34 percent, ran from 0.5 percent (particles on Vulkan at 65,536) to 444 percent (meshes on Vulkan at 500), and only 5 of the 24 results were inside the 25 percent threshold. An earlier full run the same day, with less going on, had a median spread of 17 percent with 17 of 24 inside it. So the spread follows the load of the machine more than the scenes: on a busy shared machine a change smaller than about a third cannot be told from noise, and p99 and max are dominated by whatever else was scheduled. The harness lists a result over the threshold as noisy, and a regression alert needs the change to exceed the earlier run's own spread, so a noisy baseline hides small regressions rather than raising false alarms. The 25 percent threshold is expected to tighten once the nightly runner's history shows how quiet that machine is.
@@ -162,3 +228,4 @@ The harness lists these in every result, and they stay open until someone runs i
 - Presentation: the scenes draw into an offscreen target and never present, so swapchain, compositor and vertical-sync time is not in any number.
 - The browser (WebGPU, Command Stream replay cost and the browser's frame pacing) and Mono WebAssembly: the browser hosts run the portable Cases only, and the harness has no WebGPU frame-time path.
 - NativeAOT: the harness runs on CoreCLR because it compiles WGSL at run time; NativeAOT timings of the ECS and Physics 2D scenes are not measured.
+- Box2D: the ratio of the Physics 2D step to the native Box2D 3.1.1 it is ported from, on the same pile, is not measured; no Box2D build is available to this repository (see "The Physics 2D profile and pool pre-sizing").
