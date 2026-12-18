@@ -206,6 +206,79 @@ public static class MeshRendererCases
     }
 
     [Case]
+    public static void An_alpha_masked_caster_is_drawn_by_a_shadow_pipeline_that_reads_its_material_and_the_uv_and_still_writes_depth_only()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+
+        var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Leaf"), [Fixtures.Sun(new Vector3(-1, -1, -1))]);
+
+        Assert.Equal(1, stats.ShadowDraws);
+        var created = stage.PipelineCreated(frame.Of(Opcode.SetPipeline).First().U64("pipeline"));
+        Assert.True(created.U64("fragmentModule") != 0UL, "the masked shadow pipeline has a fragment stage to discard in");
+        Assert.Equal(0, created.U32Array("colorFormats").Length, "and still no colour target");
+        Assert.Equal((uint)TextureFormat.Depth32Float, created.U32("depthFormat"));
+        Assert.True(created.U32("depthBias") != 0 || created.F32("depthBiasSlopeScale") != 0f, "and the same depth bias as the opaque pipeline");
+        Assert.Equal(0u, created.U32("cullMode"), "and no culling, as the opaque one");
+        var attributes = created.U32Array("vertexAttributes");
+        var locations = new List<uint>();
+        for (var i = 0; i < attributes.Length; i += 4)
+        {
+            locations.Add(attributes[i + 3]);
+        }
+
+        Assert.SequenceEqual(new uint[] { 0, 1 }, locations, "it reads the position and the uv, where the alpha texture is sampled");
+
+        // The shadow pass binds the material the lit pass binds, in the slot after the light's group.
+        var shadowMaterial = frame.Of(Opcode.SetBindGroup).First(c => c.U32("index") == 1);
+        var litMaterial = frame.Of(Opcode.SetBindGroup).Last(c => c.U32("index") == 1);
+        Assert.Equal(litMaterial.U64("group"), shadowMaterial.U64("group"), "one material bind group serves both passes");
+    }
+
+    [Case]
+    public static void An_opaque_caster_keeps_the_depth_only_pipeline_and_the_masked_one_is_made_the_first_time_a_masked_caster_is_drawn()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        var sun = new[] { Fixtures.Sun(new Vector3(-1, -1, -1)) };
+        var cameras = new[] { Fixtures.Input(Fixtures.Looking()) };
+
+        var (opaque, _) = stage.Draw(cameras, Middle(stage.Models, "Copper", "Steel"), sun);
+        var withoutMasked = stage.CountSinceStart(Opcode.CreateRenderPipeline);
+        var (mixed, stats) = stage.Draw(cameras, Middle(stage.Models, "Copper", "Leaf", "Steel"), sun);
+        var (again, _) = stage.Draw(cameras, Middle(stage.Models, "Copper", "Leaf", "Steel"), sun);
+
+        var opaqueShadow = stage.PipelineCreated(opaque.Of(Opcode.SetPipeline).First().U64("pipeline"));
+        Assert.Equal(0UL, opaqueShadow.U64("fragmentModule"), "opaque casters are drawn with no fragment stage, so nothing is sampled for them");
+        Assert.Equal(3, withoutMasked, "the opaque, blending and shadow pipelines and no masked one while no masked caster has been drawn");
+        Assert.Equal(1, mixed.Of(Opcode.CreateRenderPipeline).Count, "the masked shadow pipeline is made once, on first use");
+        Assert.Equal(0, again.Of(Opcode.CreateRenderPipeline).Count);
+        Assert.Equal(3, stats.ShadowDraws);
+
+        // The shadow pass runs copper (opaque), leaf (masked), steel (opaque): three pipeline switches, the light's group bound after each.
+        var shadowPipelines = mixed.Of(Opcode.SetPipeline).Take(3).Select(c => c.U64("pipeline")).ToArray();
+        Assert.Equal(shadowPipelines[0], shadowPipelines[2], "the two opaque casters share the depth-only pipeline");
+        Assert.True(shadowPipelines[0] != shadowPipelines[1], "the masked caster has its own");
+        Assert.Equal(0UL, stage.PipelineCreated(shadowPipelines[0]).U64("fragmentModule"));
+        Assert.True(stage.PipelineCreated(shadowPipelines[1]).U64("fragmentModule") != 0UL);
+        Assert.SequenceEqual(new uint[] { 0, 1, 2 }, mixed.Of(Opcode.DrawIndexed).Take(3).Select(d => d.U32("firstInstance")), "the casters are still drawn in order, by object index");
+    }
+
+    [Case]
+    public static void A_material_override_decides_whether_a_caster_is_masked_not_the_mesh_the_override_replaces()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        var sun = new[] { Fixtures.Sun(new Vector3(-1, -1, -1)) };
+        var cameras = new[] { Fixtures.Input(Fixtures.Looking()) };
+        var leaf = stage.Models.GetMaterial("Leaf");
+        var copper = stage.Models.GetMaterial("Copper");
+
+        var (masked, _) = stage.Draw(cameras, [Fixtures.Candidate(stage.Models, "Copper", 1, -0.5f, -0.5f, -5, material: leaf)], sun);
+        var (opaque, _) = stage.Draw(cameras, [Fixtures.Candidate(stage.Models, "Leaf", 1, -0.5f, -0.5f, -5, material: copper)], sun);
+
+        Assert.True(stage.PipelineCreated(masked.Of(Opcode.SetPipeline).First().U64("pipeline")).U64("fragmentModule") != 0UL, "an opaque mesh drawn with a masked material casts a masked shadow");
+        Assert.Equal(0UL, stage.PipelineCreated(opaque.Of(Opcode.SetPipeline).First().U64("pipeline")).U64("fragmentModule"), "a masked mesh drawn with an opaque material casts an opaque one");
+    }
+
+    [Case]
     public static void The_lit_pipelines_cull_back_faces_and_a_double_sided_material_draws_with_a_pipeline_that_does_not()
     {
         var stage = Stage.Create(Fixtures.Scene());

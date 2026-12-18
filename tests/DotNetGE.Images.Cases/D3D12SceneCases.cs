@@ -43,6 +43,9 @@ public static class D3D12SceneCases
     public static void The_skinned_ribbon_with_its_shadow_matches_the_Vulkan_golden() => Matches(Scenes.SkinnedShadow);
 
     [Case(ImageCapabilities.D3D12)]
+    public static void The_wall_with_its_alpha_masked_shadow_matches_the_Vulkan_golden() => Matches(Scenes.MaskedShadow);
+
+    [Case(ImageCapabilities.D3D12)]
     public static void The_orthogonal_tilemap_matches_the_Vulkan_golden() => Matches(TilemapScene.Orthogonal);
 
     [Case(ImageCapabilities.D3D12)]

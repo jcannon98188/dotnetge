@@ -30,8 +30,9 @@ public readonly record struct MeshRenderStats(int Passes, int Draws, int ShadowD
 /// (otherwise it keeps what is there), clears depth, and draws the camera's opaque and alpha-masked draws grouped by material and then its blended draws far to near. All the objects of a frame
 /// go through one storage buffer and each camera's constants through one uniform buffer at its own dynamic offset; materials are bound by bind groups kept between frames. Back faces are culled by
 /// the pipeline's cull mode: a surface that is not double sided is drawn with back-face culling and one that is double sided with none (that variant is made the first time one is drawn). The shadow
-/// map is a depth texture drawn by a depth-only pipeline with a hardware depth bias, which the lit shader reads back. Identical instances (the same mesh and the same override material) are given
-/// consecutive slots of the object buffer and drawn together, one instanced draw per run of them in the lit pass and in the shadow pass (ADR 0037); blended draws and deformed meshes are drawn singly.
+/// map is a depth texture drawn by a depth-only pipeline with a hardware depth bias, which the lit shader reads back; a submesh whose Material is in alpha mask mode is drawn by a masked pipeline instead, whose
+/// fragment stage samples the Material and discards what the lit shader discards (ADR 0038), made the first time one is drawn. Identical instances (the same mesh and the same override material) are given
+/// consecutive slots of the object buffer and drawn together, one instanced draw per run of them in the lit pass and in the shadow pass, masked or not (ADR 0037); blended draws and deformed meshes are drawn singly.
 /// The renderer owns its GPU objects and frees them in <see cref="Dispose"/>.
 /// </summary>
 [UnstableApi]
@@ -74,11 +75,14 @@ public sealed class MeshRenderer : IDisposable
     private RenderPipelineHandle _opaqueTwoSidedPipeline;
     private RenderPipelineHandle _blendTwoSidedPipeline;
     private readonly RenderPipelineHandle _shadowPipeline;
+    private RenderPipelineHandle _shadowMaskedPipeline;
+    private PipelineLayoutHandle _shadowMaskedLayout;
     private readonly TextureHandle _whiteTexture;
     private readonly TextureHandle _noShadowTexture;
     private readonly Dictionary<TextureWrap, SamplerHandle> _samplers = [];
     private readonly VertexBufferLayout[] _litVertices;
     private readonly VertexBufferLayout[] _shadowVertices;
+    private readonly VertexBufferLayout[] _shadowMaskedVertices;
     private readonly ShaderModuleDescriptor? _skinnedPbrShader;
     private readonly ShaderModuleDescriptor? _skinnedShadowShader;
     private readonly Dictionary<SkinAsset, CachedSkin> _skins = new(ReferenceEqualityComparer.Instance);
@@ -183,6 +187,15 @@ public sealed class MeshRenderer : IDisposable
                 ]),
         ];
         _shadowVertices = [new VertexBufferLayout(MeshAsset.VertexStride, [new VertexAttribute(VertexFormat.Float32x3, MeshAsset.PositionOffset, 0)])];
+        _shadowMaskedVertices =
+        [
+            new VertexBufferLayout(
+                MeshAsset.VertexStride,
+                [
+                    new VertexAttribute(VertexFormat.Float32x3, MeshAsset.PositionOffset, 0),
+                    new VertexAttribute(VertexFormat.Float32x2, MeshAsset.UvOffset, 1),
+                ]),
+        ];
         _opaquePipeline = LitPipeline(_litPipelineLayout, _litShader, BlendMode.Opaque, CullMode.Back, "meshes opaque");
         _blendPipeline = LitPipeline(_litPipelineLayout, _litShader, BlendMode.Alpha, CullMode.Back, "meshes blend");
         _shadowPipeline = ShadowPipeline(_shadowPipelineLayout, _shadowShader, "mesh shadows");
@@ -243,11 +256,11 @@ public sealed class MeshRenderer : IDisposable
                 new RenderPassDepthAttachment(shadowMap, LoadOp.Clear, StoreOp.Store),
                 "mesh shadows"));
             passes++;
-            pass.SetPipeline(_shadowPipeline);
-            pass.SetBindGroup(0, ShadowGroup(), [(uint)(_sortedCameras.Count * FrameStride)]);
+            ReadOnlySpan<uint> lightOffset = [(uint)(_sortedCameras.Count * FrameStride)];
             BufferHandle lastVertices = default;
-            var skinnedBound = false;
+            var bound = -1;
             CachedSkin? lastSkin = null;
+            MaterialAsset? lastMaterial = null;
             for (var slot = 0; slot < meshes.Length; slot++)
             {
                 var i = _slots.CandidateAt(slot);
@@ -257,35 +270,14 @@ public sealed class MeshRenderer : IDisposable
                     continue;
                 }
 
-                // A deformed caster has a pipeline of its own, whose layout adds the skin's group, so the light's group is bound again after each switch.
                 var skin = _deformed[i];
-                if ((skin is not null) != skinnedBound)
-                {
-                    skinnedBound = skin is not null;
-                    pass.SetPipeline(skinnedBound ? _skinPipelines!.Shadow : _shadowPipeline);
-                    pass.SetBindGroup(0, ShadowGroup(), [(uint)(_sortedCameras.Count * FrameStride)]);
-                    lastSkin = null;
-                }
-
-                if (skin is not null && !ReferenceEquals(skin, lastSkin))
-                {
-                    pass.SetBindGroup(1, skin.Group);
-                    lastSkin = skin;
-                }
-
                 var mesh = candidate.Mesh;
-                if (mesh.VertexBuffer != lastVertices)
-                {
-                    pass.SetVertexBuffer(0, mesh.VertexBuffer);
-                    pass.SetIndexBuffer(mesh.IndexBuffer, mesh.IndexFormat);
-                    lastVertices = mesh.VertexBuffer;
-                }
-
-                // The casters after this one that share its mesh, sit in the slots that follow and are not deformed are drawn with it: the shadow shader reads the object by its instance index and nothing else.
+                // The casters after this one that share its mesh and its override material (so its Material, which a masked caster samples), sit in the slots that follow and are not deformed are drawn with it:
+                // the shadow shader reads the object by its instance index and a masked one reads the Material, bound once for the run.
                 var run = 1;
                 if (skin is null && _slots.Grouped)
                 {
-                    while (slot + run < meshes.Length && CastsInRun(meshes, slot + run, mesh))
+                    while (slot + run < meshes.Length && CastsInRun(meshes, slot + run, in candidate))
                     {
                         run++;
                     }
@@ -293,12 +285,47 @@ public sealed class MeshRenderer : IDisposable
 
                 foreach (var submesh in mesh.Submeshes)
                 {
-                    if (submesh.IndexCount > 0)
+                    if (submesh.IndexCount <= 0)
                     {
-                        pass.DrawIndexed((uint)submesh.IndexCount, (uint)run, (uint)submesh.FirstIndex, 0, (uint)slot);
-                        shadowDraws++;
-                        shadowInstances += run;
+                        continue;
                     }
+
+                    // An alpha-masked caster is drawn by a pipeline that samples its material, any other by the depth-only one (ADR 0038); a deformed caster has pipelines of its own too, whose layouts add the skin's group.
+                    // A pipeline with another layout may drop the groups bound before it, so the light's group is bound again after each switch, and the skin's and the material's with it.
+                    var material = candidate.MaterialOverride ?? submesh.Material;
+                    var masked = material.AlphaMode == MaterialAlphaMode.Mask;
+                    var variant = (skin is not null ? 1 : 0) | (masked ? 2 : 0);
+                    if (variant != bound)
+                    {
+                        bound = variant;
+                        pass.SetPipeline(ShadowCasterPipeline(skin is not null, masked));
+                        pass.SetBindGroup(0, ShadowGroup(), lightOffset);
+                        lastSkin = null;
+                        lastMaterial = null;
+                    }
+
+                    if (skin is not null && !ReferenceEquals(skin, lastSkin))
+                    {
+                        pass.SetBindGroup(1, skin.Group);
+                        lastSkin = skin;
+                    }
+
+                    if (masked && !ReferenceEquals(material, lastMaterial))
+                    {
+                        pass.SetBindGroup(skin is not null ? 2u : 1u, MaterialGroup(material));
+                        lastMaterial = material;
+                    }
+
+                    if (mesh.VertexBuffer != lastVertices)
+                    {
+                        pass.SetVertexBuffer(0, mesh.VertexBuffer);
+                        pass.SetIndexBuffer(mesh.IndexBuffer, mesh.IndexFormat);
+                        lastVertices = mesh.VertexBuffer;
+                    }
+
+                    pass.DrawIndexed((uint)submesh.IndexCount, (uint)run, (uint)submesh.FirstIndex, 0, (uint)slot);
+                    shadowDraws++;
+                    shadowInstances += run;
                 }
 
                 slot += run - 1;
@@ -485,11 +512,11 @@ public sealed class MeshRenderer : IDisposable
         }
     }
 
-    /// <summary>Whether the candidate in <paramref name="slot"/> casts a shadow, is not deformed and has <paramref name="mesh"/>, so the shadow draw of the slot before it can take it as one more instance.</summary>
-    private bool CastsInRun(ReadOnlySpan<MeshCandidate> meshes, int slot, MeshAsset mesh)
+    /// <summary>Whether the candidate in <paramref name="slot"/> casts a shadow, is not deformed and has the mesh and the override material of <paramref name="first"/>, so the shadow draw of the slot before it can take it as one more instance (a masked caster samples its Material, so the override has to be the same).</summary>
+    private bool CastsInRun(ReadOnlySpan<MeshCandidate> meshes, int slot, in MeshCandidate first)
     {
         var i = _slots.CandidateAt(slot);
-        return (meshes[i].Flags & MeshInstanceFlags.NoCastShadows) == 0 && _deformed[i] is null && ReferenceEquals(meshes[i].Mesh, mesh);
+        return (meshes[i].Flags & MeshInstanceFlags.NoCastShadows) == 0 && _deformed[i] is null && ReferenceEquals(meshes[i].Mesh, first.Mesh) && ReferenceEquals(meshes[i].MaterialOverride, first.MaterialOverride);
     }
 
     /// <summary>Destroys the renderer's GPU objects. The Device frees them once the frames in flight are done with them.</summary>
@@ -525,6 +552,12 @@ public sealed class MeshRenderer : IDisposable
         DestroyIfSet(ref _opaqueTwoSidedPipeline);
         DestroyIfSet(ref _blendTwoSidedPipeline);
         Device.Destroy(_shadowPipeline);
+        if (_shadowMaskedPipeline.Value != 0)
+        {
+            Device.Destroy(_shadowMaskedPipeline);
+            Device.Destroy(_shadowMaskedLayout);
+        }
+
         Device.Destroy(_litShader);
         Device.Destroy(_shadowShader);
         Device.Destroy(_litPipelineLayout);
@@ -789,6 +822,52 @@ public sealed class MeshRenderer : IDisposable
             VertexBuffers = _shadowVertices,
             Label = label,
         });
+
+    /// <summary>
+    /// A depth-only pipeline for the shadow pass with the fragment stage of an alpha-masked caster (ADR 0038): still no colour target and the same depth bias, but it reads the uv beside the position and runs
+    /// <see cref="ShadowShader.MaskedFragmentEntry"/> to discard the fragments the lit shader discards.
+    /// </summary>
+    private RenderPipelineHandle MaskedShadowPipeline(PipelineLayoutHandle layout, ShaderModuleHandle shader, string label) =>
+        Device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(shader, ShadowShader.MaskedVertexEntry))
+        {
+            Fragment = new ProgrammableStage(shader, ShadowShader.MaskedFragmentEntry),
+            DepthFormat = ShadowFormat,
+            DepthBias = ShadowDepthBias,
+            VertexBuffers = _shadowMaskedVertices,
+            Label = label,
+        });
+
+    /// <summary>
+    /// The shadow pipeline of a caster: the depth-only one for an opaque caster, and for an alpha-masked one a variant that samples the material, made the first time one is drawn (plain and deformed each have theirs, so a frame
+    /// with no masked caster makes none).
+    /// </summary>
+    private RenderPipelineHandle ShadowCasterPipeline(bool deformed, bool masked)
+    {
+        if (!masked)
+        {
+            return deformed ? _skinPipelines!.Shadow : _shadowPipeline;
+        }
+
+        if (!deformed)
+        {
+            if (_shadowMaskedPipeline.Value == 0)
+            {
+                _shadowMaskedLayout = Device.CreatePipelineLayout(new PipelineLayoutDescriptor([_shadowLayout, _materialLayout], "mesh shadows masked"));
+                _shadowMaskedPipeline = MaskedShadowPipeline(_shadowMaskedLayout, _shadowShader, "mesh shadows masked");
+            }
+
+            return _shadowMaskedPipeline;
+        }
+
+        var skin = _skinPipelines!;
+        if (skin.ShadowMasked.Value == 0)
+        {
+            skin.ShadowMaskedLayout = Device.CreatePipelineLayout(new PipelineLayoutDescriptor([_shadowLayout, skin.Layout, _materialLayout], "mesh shadows skinned masked"));
+            skin.ShadowMasked = MaskedShadowPipeline(skin.ShadowMaskedLayout, skin.ShadowShader, "mesh shadows skinned masked");
+        }
+
+        return skin.ShadowMasked;
+    }
 
     /// <summary>The pipeline of a plain (not deformed) draw. A double-sided material has one that does not cull, made the first time one is drawn.</summary>
     private RenderPipelineHandle LitPipeline(bool blended, bool twoSided)
@@ -1208,6 +1287,13 @@ public sealed class MeshRenderer : IDisposable
 
         public ShaderModuleHandle LitShader => litShader;
 
+        public ShaderModuleHandle ShadowShader => shadowShader;
+
+        /// <summary>The shadow pipeline of an alpha-masked deformed caster and its layout, made the first time one is drawn; the handle's value is 0 until then.</summary>
+        public RenderPipelineHandle ShadowMasked;
+
+        public PipelineLayoutHandle ShadowMaskedLayout;
+
         /// <summary>The variants for double-sided materials, made the first time one is drawn; the handle's value is 0 until then.</summary>
         public RenderPipelineHandle OpaqueTwoSided;
 
@@ -1228,6 +1314,12 @@ public sealed class MeshRenderer : IDisposable
             }
 
             device.Destroy(Shadow);
+            if (ShadowMasked.Value != 0)
+            {
+                device.Destroy(ShadowMasked);
+                device.Destroy(ShadowMaskedLayout);
+            }
+
             device.Destroy(litShader);
             device.Destroy(shadowShader);
             device.Destroy(litLayout);
