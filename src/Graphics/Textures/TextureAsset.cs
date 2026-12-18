@@ -52,17 +52,9 @@ public sealed class TextureAsset
             return;
         }
 
-        var format = data.IsSrgb ? TextureFormat.Rgba8UnormSrgb : TextureFormat.Rgba8Unorm;
-        var texture = _device.CreateTexture(new TextureDescriptor((uint)data.Width, (uint)data.Height, format, TextureUsage.TextureBinding | TextureUsage.CopyDst, 1, (uint)data.Mips.Count, "texture"));
+        var texture = BakedTextureUpload.Create(_device, data, "texture");
         try
         {
-            for (var level = 0; level < data.Mips.Count; level++)
-            {
-                var width = Math.Max(1, data.Width >> level);
-                var height = Math.Max(1, data.Height >> level);
-                _device.Queue.WriteTexture(texture, new TextureWriteRegion((uint)level, 0, 0, (uint)width, (uint)height, (uint)width * 4), data.Mips[level]);
-            }
-
             _sampler = _device.CreateSampler(new SamplerDescriptor
             {
                 MagFilter = FilterMode.Linear,
@@ -98,8 +90,8 @@ public sealed class TextureAsset
 }
 
 /// <summary>
-/// Loads the <c>texture</c> Asset kind (ADR 0023). The RHI has no block-compressed texture formats yet, so a texture baked for BC fails to load with a message that names the format; bake with
-/// texture compression off until it does.
+/// Loads the <c>texture</c> Asset kind (ADR 0023). A texture baked for BC reaches a Device with <c>texture-compression-bc</c> as blocks and any other as the plain format its blocks decode to (ADR 0037);
+/// BC6H has no format on the Device yet, so a texture baked as BC6H fails to load with a message that names it.
 /// </summary>
 [UnstableApi]
 public sealed class TextureLoader(Device device) : AssetLoader<TextureAsset>
@@ -111,20 +103,7 @@ public sealed class TextureLoader(Device device) : AssetLoader<TextureAsset>
     public override TextureAsset Decode(AssetDecodeContext context)
     {
         var data = BakedTextureReader.Read(context.Data);
-        if (data.Format != BakedPixelFormat.Rgba8)
-        {
-            throw new InvalidDataException($"The texture is baked as {FormatName(data.Format)}, and the RHI has no block-compressed texture formats yet: bake the content with texture compression off.");
-        }
-
-        for (var level = 0; level < data.Mips.Count; level++)
-        {
-            var expected = (long)Math.Max(1, data.Width >> level) * Math.Max(1, data.Height >> level) * 4;
-            if (data.Mips[level].Length != expected)
-            {
-                throw new InvalidDataException($"The texture's mip {level} has {data.Mips[level].Length} bytes where {expected} were expected.");
-            }
-        }
-
+        BakedTextureUpload.Validate(data, "The texture");
         return new TextureAsset(device, data);
     }
 
@@ -133,13 +112,4 @@ public sealed class TextureLoader(Device device) : AssetLoader<TextureAsset>
 
     /// <inheritdoc />
     public override void Release(TextureAsset asset) => asset.Release();
-
-    private static string FormatName(BakedPixelFormat format) => format switch
-    {
-        BakedPixelFormat.Bc4 => "BC4",
-        BakedPixelFormat.Bc5 => "BC5",
-        BakedPixelFormat.Bc6HUnsigned => "BC6H",
-        BakedPixelFormat.Bc7 => "BC7",
-        _ => format.ToString(),
-    };
 }
