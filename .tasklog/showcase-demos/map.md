@@ -33,6 +33,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [Make the D3D12 fence pacing test deterministic](tickets/19-make-the-d3d12-fence-pacing-test-deterministic.md): FencePacingTests made deterministic through an internal SpinsBeforeBlocking seam; passes 30 of 30 under load where the old Case failed 10 of 10; fails when the sleep returns
 - [3D stress demo](tickets/14-3d-stress-demo.md): 3D stress demo: level 5 (16,000 instances, 192 characters) holds 60 Hz on Vulkan and D3D12; breaks at 24,000 (Vulkan) and 32,000 (D3D12); browser verified on SwiftShader only
 - [Vulkan tests crash natively under load](tickets/20-vulkan-tests-crash-natively-under-load.md): Vulkan native crash fixed: the first Vulkan instance is kept alive for the process (ADR 0046); crash was 12-13 of 30 under load, now 0 of 30; present on main; driver cause inferred, not shown
+- [2D stress demo](tickets/13-2d-stress-demo.md): 2D stress demo: ladder of 10 steps (2,000 to 200,000 sprites) with a budget counter; target 50,000 sprites, 32,768 particles, 1,000 bodies at 16.7 ms; browser and Linux unverified on real hardware (ADR 0045)
 
 ## Not yet specified
 
