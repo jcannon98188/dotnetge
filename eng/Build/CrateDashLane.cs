@@ -157,10 +157,10 @@ public static partial class CrateDashLane
         }
         else
         {
-            Desktop(repo, rid, work, archives, version, output, failures);
+            Desktop(repo, rid, work, archives, version, inCi, output, failures);
         }
 
-        Browser(repo, work, archives, version, inCi, output, failures);
+        DemoLane.Browser(Spec, repo, work, archives, version, inCi, output, failures);
 
         foreach (var failure in failures)
         {
@@ -173,7 +173,25 @@ public static partial class CrateDashLane
         return failures.Count == 0 ? 0 : 1;
     }
 
-    private static void Desktop(string repo, string rid, string work, string archives, string version, TextWriter output, List<string> failures)
+    /// <summary>What the browser half of the lane needs of this demo (<see cref="DemoLane.Browser"/>); its desktop half also runs the Server, so it has its own.</summary>
+    private static DemoLaneSpec Spec { get; } = new(
+        Heading: "== Crate Dash: the sample game, published and run as a player gets it",
+        Title: "Crate Dash",
+        Name: "CrateDash",
+        WorkName: "crate-dash",
+        BrowserProject: BrowserProject,
+        DesktopProject: DesktopProject,
+        ExecutableName: rid => "CrateDash.Launcher." + (rid.StartsWith("win", StringComparison.Ordinal) ? "Windows.exe" : "Linux"),
+        LauncherArguments: ["--driver", "dummy", "--frames", LauncherFrames.ToString(CultureInfo.InvariantCulture)],
+        CheckLauncherOutput: stdout => CheckLauncherOutput(stdout, LauncherFrames),
+        ArchiveName: ArchiveName,
+        PublishCode: 430,
+        LauncherCode: 431,
+        BrowserPublishCode: 433,
+        BrowserRunCode: 434,
+        UnavailableCode: 435);
+
+    private static void Desktop(string repo, string rid, string work, string archives, string version, bool inCi, TextWriter output, List<string> failures)
     {
         var launcherDirectory = Path.Combine(work, rid, "launcher");
         var serverDirectory = Path.Combine(work, rid, "server");
@@ -195,12 +213,7 @@ public static partial class CrateDashLane
         var server = Path.Combine(serverDirectory, "CrateDash.Server" + (rid.StartsWith("win", StringComparison.Ordinal) ? ".exe" : string.Empty));
 
         // The build copies an SDL3 library next to the Launcher only where one exists for the host (win-x64, and linux-x64 where it is built from source).
-        var sdl = SdlLibrary(rid);
-        if (sdl is null || !File.Exists(Path.Combine(launcherDirectory, sdl)))
-        {
-            output.WriteLine($"   Not run: there is no SDL3 library for {rid} next to the published Launcher (ADR 0007), so it cannot start here. It is published and archived.");
-        }
-        else
+        if (DemoLane.SdlPresent(inCi, rid, launcherDirectory, 431, output, failures))
         {
             var (exit, stdout) = Proc.Capture(repo, executable, ["--driver", "dummy", "--frames", LauncherFrames.ToString(CultureInfo.InvariantCulture)], output);
             output.Write(stdout);
@@ -231,72 +244,6 @@ public static partial class CrateDashLane
         }
 
         Archive(launcherDirectory, Path.Combine(archives, ArchiveName(version, rid)), serverDirectory, output);
-    }
-
-    private static void Browser(string repo, string work, string archives, string version, bool inCi, TextWriter output, List<string> failures)
-    {
-        BrowserBudget budget;
-        int expectedCases;
-        try
-        {
-            // The Crate Dash browser Launcher carries the same Renderers, shaders, Content Build and audio engine as the Canvas Launcher, so it takes the Canvas bundle ceiling.
-            budget = BrowserBudget.Load(repo).ForCanvas();
-            expectedCases = CasesLane.BrowserExpectedCount(repo, BrowserProject);
-        }
-        catch (Exception e) when (e is FormatException or IOException or System.Text.Json.JsonException)
-        {
-            output.WriteLine("error DNGE0412: " + e.Message);
-            failures.Add("error DNGE0412: " + e.Message);
-            return;
-        }
-
-        var publish = Path.Combine(work, "browser", "publish");
-        output.WriteLine("-- browser: Mono AOT publish of the browser Launcher, run in headless Chromium");
-        var (publishExit, publishOutput) = Proc.Capture(repo, "dotnet", ["publish", BrowserProject, "-c", "Release", "-o", publish, "-nologo"], output, echoStdout: true);
-        if (publishExit != 0)
-        {
-            if (BrowserLane.IsMissingWorkload(publishOutput))
-            {
-                Unavailable(inCi, "the Mono AOT publish needs the wasm-tools workload (dotnet workload install wasm-tools)", output, failures);
-                return;
-            }
-
-            failures.Add("error DNGE0433: The Mono AOT publish of the browser Launcher failed.");
-            return;
-        }
-
-        var wwwroot = Path.Combine(publish, "wwwroot");
-        var bundle = BrowserBudget.BundleSize(wwwroot);
-        output.WriteLine($"   published bundle: {bundle} bytes (budget {budget.MaxBundleBytes})");
-        foreach (var placement in new[] { "worker", "same-thread" })
-        {
-            var (exit, stdout) = Proc.Capture(repo, "node", [Path.Combine(repo, BrowserProject.Replace('/', Path.DirectorySeparatorChar), "main.mjs"), wwwroot, "--placement", placement], output);
-            File.WriteAllText(Path.Combine(work, $"CrateDash.Launcher.Browser.{placement}.ndjson"), stdout);
-            if (exit == 2)
-            {
-                Unavailable(inCi, "no Chromium: run `build oracles fetch` for the pinned chrome-headless-shell, or set DOTNETGE_CHROME", output, failures);
-                return;
-            }
-
-            var run = BrowserRun.Parse(stdout, expectedCases);
-            failures.AddRange(BrowserLane.PlacementFailures($"{placement} placement", run, budget, placement == "worker" ? bundle : null));
-            if (exit != 0)
-            {
-                failures.Add($"error DNGE0434: The browser run in the {placement} placement exited with code {exit}.");
-            }
-
-            output.WriteLine($"   {placement} placement: linear memory {run.LinearMemoryBytes} bytes (budget {budget.MaxLinearMemoryBytes})");
-        }
-
-        Archive(wwwroot, Path.Combine(archives, ArchiveName(version, "browser")), null, output);
-    }
-
-    private static void Unavailable(bool inCi, string what, TextWriter output, List<string> failures)
-    {
-        if (BrowserLane.Unavailable(inCi, what, output) != 0)
-        {
-            failures.Add("error DNGE0435: The browser half of the Crate Dash lane could not run (see above).");
-        }
     }
 
     /// <summary>Archives a published directory (and, beside it, a second one under <c>server/</c>) without its debug symbols.</summary>

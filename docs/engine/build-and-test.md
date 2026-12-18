@@ -31,7 +31,7 @@ Every lane runs the repo checks first (the `check` lane), so a dependency or REA
 | `nightly` | Fresh random seeds on every Case suite on CoreCLR, then the Oracle drift check. Never a merge gate. |
 | `benchmarks` | Wall-clock benchmarks in Release; with `--history` it compares each scene with the median of stored history and fails on a regression (time for every scene, allocated bytes for the text layout scenes, which need `oracles fetch font-lato-regular` first). |
 | `frame-bench` | The frame-time harness in Release on the real GPU: median, p95, p99, max, allocation and collections of five fixed scenes at three counts, with the hardware identity, in `artifacts/frame-bench`. Fails when a warm frame allocates over its budget in `eng/frame-bench.json`; with the stored baseline (and `--history`) it alerts on a median over the threshold. `--record` renews `eng/frame-baseline.json`. See [Performance](performance.md). |
-| `ci` | The Merge Gate lane: the tolerance gate (`oracles check-tolerances` against the base), fetch the pinned Oracles, test, cases, the browser lane, the sample game, a dry-run release, then the Platform Layer sample. |
+| `ci` | The Merge Gate lane: the tolerance gate (`oracles check-tolerances` against the base), fetch the pinned Oracles, test, cases, the browser lane, the sample game (`crate-dash`), the 3D stress demo (`stress-3d`), the 2D stress demo (`stress-2d`), a dry-run release, then the Platform Layer sample. |
 
 Other commands: `build convert-cases <ndjson>` turns a Case run's NDJSON into TRX or JUnit, and `build oracles fetch|record|drift|check-tolerances` manages Oracles. `--case <name>` reruns one Case, and `--seed <n>` forces a random Case's seed (a failing random Case prints the one-line rerun).
 
