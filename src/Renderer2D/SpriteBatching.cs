@@ -91,13 +91,19 @@ public readonly record struct SpriteCameraView(Matrix4x4 View, Matrix4x4 ViewPro
 public sealed class SpriteBatcher
 {
     private SpriteInstance[] _instances = new SpriteInstance[64];
-    private Item[] _items = new Item[64];
-    private SpriteCandidate[] _kept = new SpriteCandidate[64];
-    private Vector4[] _rects = new Vector4[64];
-    private int _firstBatch;
+    private SpriteInstance[] _staged = new SpriteInstance[64];
+    private SpriteSortEntry[] _entries = new SpriteSortEntry[64];
+    private SpriteSortEntry[] _scratch = new SpriteSortEntry[64];
+    private int[] _histograms = [];
     private readonly List<SpriteBatch> _batches = [];
     private readonly List<MapState> _maps = [];
     private readonly List<LayerRef> _layers = [];
+    private readonly Dictionary<PageKey, int> _pageIds = new();
+    private readonly List<PageKey> _pageTable = [];
+    private ISampledPages? _openPages;
+    private int _openPage;
+    private int _openStart;
+    private int _openCount;
     private int _count;
     private long _cullTicks;
     private long _sortTicks;
@@ -183,6 +189,7 @@ public sealed class SpriteBatcher
     {
         _batches.Clear();
         _count = 0;
+        _openCount = 0;
         _cullTicks = _sortTicks = _emitTicks = 0;
     }
 
@@ -194,8 +201,9 @@ public sealed class SpriteBatcher
     {
         _maps.Clear();
         _layers.Clear();
+        _pageIds.Clear();
+        _pageTable.Clear();
         var first = _count;
-        _firstBatch = _batches.Count;
         TilesConsidered = 0;
 
         var layerCapacity = 0;
@@ -206,20 +214,29 @@ public sealed class SpriteBatcher
 
         EnsureCapacity(sprites.Length, sprites.Length + layerCapacity);
 
+        // Cull: a sprite that is shown makes its quad (staged in the order they are found, which is the order of the sprites) and one sort entry.
         var t0 = Stopwatch.GetTimestamp();
+        var staged = _staged;
+        var entries = _entries;
+        var viewProjection = camera.ViewProjection;
+        SpriteAtlas? lastAtlas = null;
+        var lastPage = -1;
+        var lastId = 0;
         var kept = 0;
-        foreach (var sprite in sprites)
+        for (var n = 0; n < sprites.Length; n++)
         {
-            if (sprite.Asset is null || sprite.Tint.W <= 0f || (uint)sprite.RenderLayer >= 32 || ((camera.LayerMask >> sprite.RenderLayer) & 1) == 0)
+            ref readonly var sprite = ref sprites[n];
+            var asset = sprite.Asset;
+            if (asset is null || sprite.Tint.W <= 0f || (uint)sprite.RenderLayer >= 32 || ((camera.LayerMask >> sprite.RenderLayer) & 1) == 0)
             {
                 continue;
             }
 
-            var rect = QuadRect(sprite.Asset.Frame, sprite.PixelsPerUnit, sprite.Flags);
+            var frame = asset.Frame;
+            var rect = QuadRect(frame, sprite.PixelsPerUnit, sprite.Flags);
 
             // The quad lies in z = 0 of the sprite's own space, so only the rows of the sprite-to-clip matrix that x, y and the translation pick are needed: three row transforms instead of a matrix product.
             var world = sprite.World;
-            var viewProjection = camera.ViewProjection;
             if (IsOutside(
                 rect,
                 Vector4.Transform(new Vector4(world.M11, world.M12, world.M13, world.M14), viewProjection),
@@ -230,9 +247,23 @@ public sealed class SpriteBatcher
             }
 
             var viewZ = Vector4.Transform(new Vector4(world.Translation, 1), camera.View).Z;
-            _items[kept] = new Item(sprite.SortLayer, -viewZ, sprite.Entity, kept);
-            _kept[kept] = sprite;
-            _rects[kept] = rect;
+            ref var instance = ref staged[kept];
+            instance.Model = world;
+            instance.Rect = rect;
+            instance.Uv = QuadUv(frame, sprite.Flags);
+            instance.Tint = sprite.Tint;
+            if (!ReferenceEquals(asset.Atlas, lastAtlas) || frame.Page != lastPage)
+            {
+                lastAtlas = asset.Atlas;
+                lastPage = frame.Page;
+                lastId = PageId(lastAtlas, lastPage);
+            }
+
+            ref var entry = ref entries[kept];
+            entry.Key = SpriteSort.Key(sprite.SortLayer, -viewZ);
+            entry.Entity = sprite.Entity;
+            entry.Source = kept;
+            entry.PageId = lastId;
             kept++;
         }
 
@@ -253,36 +284,46 @@ public sealed class SpriteBatcher
                 if (layers[layer].Visible && layers[layer].Opacity > 0f)
                 {
                     // The layers of one map are sorted by their position in the map: they tie on everything else, and the order of a tie is the order they were added in.
-                    _items[items++] = new Item(candidate.SortLayer, -viewZ, candidate.Entity, kept + _layers.Count);
+                    ref var entry = ref entries[items++];
+                    entry.Key = SpriteSort.Key(candidate.SortLayer, -viewZ);
+                    entry.Entity = candidate.Entity;
+                    entry.Source = kept + _layers.Count;
+                    entry.PageId = 0;
                     _layers.Add(new LayerRef(mapIndex, layer));
                 }
             }
         }
 
         var t1 = Stopwatch.GetTimestamp();
-        Array.Sort(_items, 0, items);
+        var sorted = SpriteSort.Sort(entries, _scratch, items, ref _histograms);
         var t2 = Stopwatch.GetTimestamp();
 
+        // Emit: the staged quads in drawing order, batched by the page they sample; a tile layer emits its own cells where it falls.
+        EnsureInstances(_count + kept);
+        var runId = -1;
         for (var i = 0; i < items; i++)
         {
-            var source = _items[i].Source;
+            ref var entry = ref sorted[i];
+            var source = entry.Source;
             if (source >= kept)
             {
                 var layer = _layers[source - kept];
                 EmitLayer(camera, _maps[layer.Map], layer.Layer);
+                runId = -1;
                 continue;
             }
 
-            var sprite = _kept[source];
-            var frame = sprite.Asset.Frame;
-            ref var instance = ref Next(sprite.Asset.Atlas, frame.Page);
-            instance.Model = sprite.World;
-            instance.Rect = _rects[source];
-            instance.Uv = QuadUv(frame, sprite.Flags);
-            instance.Tint = sprite.Tint;
+            if (entry.PageId != runId)
+            {
+                runId = entry.PageId;
+                ContinueRun(_pageTable[runId]);
+            }
+
+            _instances[_count++] = staged[source];
+            _openCount++;
         }
 
-        Array.Clear(_kept, 0, kept);
+        CloseRun();
         var t3 = Stopwatch.GetTimestamp();
         _cullTicks += t1 - t0;
         _sortTicks += t2 - t1;
@@ -297,23 +338,68 @@ public sealed class SpriteBatcher
     /// <summary>Takes the next quad of the drawing order, counting it into the batch it belongs to, and returns where to write it.</summary>
     private ref SpriteInstance Next(ISampledPages pages, int page)
     {
-        if (_count == _instances.Length)
-        {
-            Array.Resize(ref _instances, _instances.Length * 2);
-        }
-
+        EnsureInstances(_count + 1);
         var index = _count++;
-        var last = _batches.Count - 1;
-        if (last >= _firstBatch && ReferenceEquals(_batches[last].Pages, pages) && _batches[last].Page == page)
+        if (_openCount > 0 && ReferenceEquals(_openPages, pages) && _openPage == page)
         {
-            _batches[last] = _batches[last] with { InstanceCount = _batches[last].InstanceCount + 1 };
+            _openCount++;
         }
         else
         {
-            _batches.Add(new SpriteBatch(pages, page, index, 1));
+            CloseRun();
+            _openPages = pages;
+            _openPage = page;
+            _openStart = index;
+            _openCount = 1;
         }
 
         return ref _instances[index];
+    }
+
+    /// <summary>Makes the open run the one that the next quad, written at <see cref="_count"/>, is counted into: the open run when it samples the same page, otherwise a new one.</summary>
+    private void ContinueRun(PageKey key)
+    {
+        if (_openCount > 0 && ReferenceEquals(_openPages, key.Pages) && _openPage == key.Page)
+        {
+            return;
+        }
+
+        CloseRun();
+        _openPages = key.Pages;
+        _openPage = key.Page;
+        _openStart = _count;
+    }
+
+    /// <summary>Ends the open run: it becomes a batch.</summary>
+    private void CloseRun()
+    {
+        if (_openCount > 0)
+        {
+            _batches.Add(new SpriteBatch(_openPages!, _openPage, _openStart, _openCount));
+            _openCount = 0;
+        }
+    }
+
+    /// <summary>The number the page of a sprite goes by in this build, so the quads of a run are told apart by comparing two integers.</summary>
+    private int PageId(ISampledPages pages, int page)
+    {
+        var key = new PageKey(pages, page);
+        if (!_pageIds.TryGetValue(key, out var id))
+        {
+            id = _pageTable.Count;
+            _pageIds.Add(key, id);
+            _pageTable.Add(key);
+        }
+
+        return id;
+    }
+
+    private void EnsureInstances(int count)
+    {
+        if (_instances.Length < count)
+        {
+            Array.Resize(ref _instances, Math.Max(count, _instances.Length * 2));
+        }
     }
 
     private void EmitLayer(in SpriteCameraView camera, in MapState state, int layerIndex)
@@ -433,17 +519,31 @@ public sealed class SpriteBatcher
 
     private void EnsureCapacity(int sprites, int items)
     {
-        if (_kept.Length < sprites)
+        if (_staged.Length < sprites)
         {
-            var length = Math.Max(sprites, _kept.Length * 2);
-            _kept = new SpriteCandidate[length];
-            _rects = new Vector4[length];
+            _staged = new SpriteInstance[Math.Max(sprites, _staged.Length * 2)];
         }
 
-        if (_items.Length < items)
+        if (_entries.Length < items)
         {
-            _items = new Item[Math.Max(items, _items.Length * 2)];
+            var length = Math.Max(items, _entries.Length * 2);
+            _entries = new SpriteSortEntry[length];
+            _scratch = new SpriteSortEntry[length];
         }
+    }
+
+    /// <summary>A page of an atlas or a tileset of a map, compared by reference, as a key for the numbers a build gives pages.</summary>
+    private readonly struct PageKey(ISampledPages pages, int page) : IEquatable<PageKey>
+    {
+        public ISampledPages Pages { get; } = pages;
+
+        public int Page { get; } = page;
+
+        public bool Equals(PageKey other) => ReferenceEquals(Pages, other.Pages) && Page == other.Page;
+
+        public override bool Equals(object? obj) => obj is PageKey other && Equals(other);
+
+        public override int GetHashCode() => HashCode.Combine(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Pages), Page);
     }
 
     private readonly record struct LayerRef(int Map, int Layer);
@@ -515,31 +615,6 @@ public sealed class SpriteBatcher
             }
 
             return new Vector4(min.X, min.Y, max.X, max.Y);
-        }
-    }
-
-    /// <summary>
-    /// One thing to draw in the order it sorts to. It compares itself (rather than through an <see cref="IComparer{T}"/>), which lets the sort call the comparison directly instead of through an interface on every step.
-    /// </summary>
-    private readonly record struct Item(int SortLayer, float Distance, ulong Entity, int Source) : IComparable<Item>
-    {
-        public int CompareTo(Item other)
-        {
-            var layer = SortLayer.CompareTo(other.SortLayer);
-            if (layer != 0)
-            {
-                return layer;
-            }
-
-            // Farther first: a larger distance sorts earlier.
-            var distance = other.Distance.CompareTo(Distance);
-            if (distance != 0)
-            {
-                return distance;
-            }
-
-            var entity = Entity.CompareTo(other.Entity);
-            return entity != 0 ? entity : Source.CompareTo(other.Source);
         }
     }
 }
