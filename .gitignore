@@ -1,5 +1,8 @@
 .claude/worktrees/
 
+# The tasklog tool's temporary write files
+.tasklog/**/.*.tasklog-tmp
+
 # Build output
 bin/
 obj/
