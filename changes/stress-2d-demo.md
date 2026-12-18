@@ -1,0 +1,5 @@
+---
+kind: fix
+packages: DotNetGE.Renderer2D
+---
+The sample set gains a 2D stress demo, `samples/Stress2D`, beside Crate Dash: tens of thousands of animated sprites, large Particle systems and a pile of physics bodies, on a desktop window over Vulkan and Direct3D 12 and in the browser, with an on-screen counter of sprites, Particles, bodies and frame time. It climbs a ladder of ten loads against a target of 50,000 sprites, 32,768 Particles and 1,000 bodies at 16.7 ms and reports whether the target was met and where the budget broke. On the baseline machine (an RTX 2060 SUPER, taken on a loaded machine) the target was met on Vulkan and Direct3D 12 at about 4.6 and 5.1 ms and the budget broke at 200,000 sprites (about 18.5 ms on both). A scripted Recording replays deterministically, the Game's hot path allocates nothing in steady state (both held by Cases), the frame is held to a golden, and the `stress2d` lane of the build ships it through the release pipeline with the Launcher. No engine API changes; the engine's documentation notes that a Sprite Renderer records once per encoder.

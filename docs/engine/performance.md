@@ -366,6 +366,35 @@ Direct3D 12:
 
 **Not measured.** The GPU's own time (no timestamp queries); any other GPU or CPU; the Linux Launcher in a window; the browser on a real GPU (the browser build was run on SwiftShader, a software rasteriser, and shows only that it draws and steps); the stress goldens on lavapipe.
 
+## The 2D stress demo
+
+The stress demo of showcase-demos/13 (`samples/Stress2D`, ADR 0045) puts the numbers of this document on one screen: animated sprites, Particles and a pile of physics bodies at once, climbing a ladder of ten steps and judged against a target set from the baseline.
+
+**The target.** 50,000 sprites, 32,768 live Particles and 1,000 bodies at a median frame of 16.7 ms. It is set from this document: the 50,000-sprite frame on Vulkan is 9.8 ms in the baseline, the Particle scene 0.1 ms and the 1,000-body Physics 2D step 1.25 ms, 11.2 ms together, which leaves the demo's own Systems and its counter a third of the budget. The ladder goes from 2,000 sprites, 2,048 Particles and 100 bodies to 200,000 sprites, 65,536 Particles and 2,000 bodies; the first eight steps climb in every load and the last two in sprites alone, because the first ladder, which ended at 100,000, never broke the budget on this machine and a counter that cannot show the break is not a stress test. Each step is held 240 Fixed Updates and judged by the median of its settled frames.
+
+**The result, measured.** Intel Core i9-9900KF (16 logical processors), NVIDIA GeForce RTX 2060 SUPER, Windows 11 (10.0.26200) x64, .NET 11, with `--report` of the Windows Launcher: no window, a headless clock stepped as fast as the machine goes, drawn into an offscreen 1280 by 720 target, 200 settled frames a step, one Fixed Update a frame. **Taken under load**: the machine is shared with other builds and test runs (eighteen `dotnet` and `node` processes were running), and the program cannot tell the load, so every figure here is an upper estimate of a quiet machine's by an amount that is not known.
+
+| Step | Sprites | Particles | Bodies | Vulkan median [p95] ms | Direct3D 12 median [p95] ms |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2,000 | 2,048 | 100 | 0.95 [1.67] | 1.61 [1.74] |
+| 2 | 5,000 | 4,096 | 200 | 0.83 [1.19] | 0.73 [0.96] |
+| 3 | 10,000 | 8,192 | 400 | 1.24 [1.44] | 1.18 [1.33] |
+| 4 | 20,000 | 16,384 | 600 | 1.69 [1.88] | 1.74 [2.08] |
+| 5 | 35,000 | 24,576 | 800 | 3.12 [3.99] | 3.38 [5.52] |
+| **6 (the target)** | **50,000** | **32,768** | **1,000** | **4.61 [6.09]** | **5.07 [6.28]** |
+| 7 | 75,000 | 49,152 | 1,500 | 6.41 [6.98] | 7.63 [9.73] |
+| 8 | 100,000 | 65,536 | 2,000 | 8.92 [10.32] | 9.70 [13.96] |
+| 9 | 150,000 | 65,536 | 2,000 | 13.42 [16.49] | 15.55 [22.89] |
+| 10 | 200,000 | 65,536 | 2,000 | 18.54 [30.94] | 18.58 [20.47] |
+
+**The target was met on both Backends** (median 4.61 ms on Vulkan and 5.07 ms on Direct3D 12 at step 6, against 16.7 ms), **and the 16.7 ms budget broke at step 10, 200,000 sprites, on both** (18.54 and 18.58 ms). This is the frame as the demo's own Render System times it (`StressScreen`, into `FrameBudget`): the CPU's work and its wait on the GPU, not GPU time (there are no timestamp queries). Step 1's median is above step 2's on both Backends, which was not investigated; no claim is made about it.
+
+**A window.** The same ladder was run on a real window on this machine, over Vulkan and over Direct3D 12 (`--until-done`), each for about a minute: 3,505 Frames drawn on Vulkan and 3,442 on Direct3D 12, the last Frame with 202,121 and 202,110 sprites. A window presents on the display's refresh (60 Hz here), so every step that fits in a frame shows a median of 16.4 to 16.7 ms and the step table says only that the budget held; the break was at step 9 on Vulkan (150,000 sprites, median 19.53 ms, 21.50 ms at p95) and at step 10 on Direct3D 12 (median 27.00 ms), with the demo's default tolerance of 10 percent over the budget. The windowed runs show that the demo runs and draws on both Backends there; they are not a measurement of speed, and `--report` is. They did not look at the picture: the pixels are held by the Cases of `tests/DotNetGE.Images.Cases`, on Vulkan and on Direct3D 12 (the latter on WARP, not on the RTX), against a golden recorded on Mesa lavapipe. The browser build ran only on headless Chromium over SwiftShader (software) in the `stress2d` lane; its frame time on a real GPU was not measured.
+
+**Allocation.** After warm-up the Game's Fixed Updates (its Systems and the physics step), the gathering of what to draw, the counter's text and the frame meter add no allocation to the engine's own frame, asserted by Cases in `tests/DotNetGE.Stress2D.Cases`. The Game runs on the serial executor, because the parallel executor allocates for each batch it schedules. The GPU frame's allocation is not asserted here: it is the renderers' (the frame bench holds them).
+
+**Not measured.** A quiet machine; the browser on a GPU; Linux (the Launcher builds, nothing was run on a Linux machine); a display faster than 60 Hz; the GPU's own time.
+
 ## Noise
 
 The harness repeats each result five times on a fresh scene and reports the spread of the five medians, `(max - min) / median`, and of the five p99s. On this baseline the median spread had a median of 34 percent, ran from 0.5 percent (particles on Vulkan at 65,536) to 444 percent (meshes on Vulkan at 500), and only 5 of the 24 results were inside the 25 percent threshold. An earlier full run the same day, with less going on, had a median spread of 17 percent with 17 of 24 inside it. So the spread follows the load of the machine more than the scenes: on a busy shared machine a change smaller than about a third cannot be told from noise, and p99 and max are dominated by whatever else was scheduled. The harness lists a result over the threshold as noisy, and a regression alert needs the change to exceed the earlier run's own spread, so a noisy baseline hides small regressions rather than raising false alarms. The 25 percent threshold is expected to tighten once the nightly runner's history shows how quiet that machine is.

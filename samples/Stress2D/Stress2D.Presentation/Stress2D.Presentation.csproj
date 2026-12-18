@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    What puts the 2D stress demo on a screen (ADR 0045), shared by every Launcher that draws it: the demo's images baked into a pixel-art atlas by the Content Build at start (so there is no content folder to ship),
+    the Particle Emitters of the ladder, the font of the on-screen counter, and the Presenter that draws the Game's sprites, the Particles and the counter into a Graphics Service's backbuffer with the engine's own 2D and
+    Particle Renderers. It links no Platform Layer and no Backend: the Launcher makes the Device and the Graphics Service, so the same code runs over Vulkan, Direct3D 12 and WebGPU. The Game module stays free of all of it.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Stress2D.Presentation</AssemblyName>
+    <RootNamespace>Stress2D.Presentation</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Stress2D.Game\Stress2D.Game.csproj" />
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\EngineShaders\DotNetGE.EngineShaders.csproj" />
+    <ProjectReference Include="..\..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\..\src\Particles\DotNetGE.Particles.csproj" />
+    <ProjectReference Include="..\..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
+  </ItemGroup>
+</Project>

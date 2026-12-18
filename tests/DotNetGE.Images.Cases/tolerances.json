@@ -467,6 +467,26 @@
     "d3d12-stress-3d-late-edge-fraction": {
       "value": 0.015,
       "reason": "The Vulkan golden's fraction (stress-3d-late-edge-fraction) for the same scene on the D3D12 Backend: 660 (early) and 1034 (late) of the 144000 texels measured beyond four steps on WARP, mostly the edges of thin props and shadows."
+    },
+    "stress-2d-channel": {
+      "value": 2,
+      "reason": "The swarm, the balls and the counter's glyphs are sprites sampled with nearest filtering from exact 8-bit texels and drawn with straight alpha over a cleared sky, so they match except where a blend is encoded to sRGB and rounded by the implementation, a step or two. Measured: the golden recorded on Mesa lavapipe (llvmpipe, WSL Ubuntu) and the same scene on an NVIDIA RTX 2060 SUPER differ in 1071 of 230400 texels, all but four by at most two levels, so two steps are the least that pass. The four are texels on the edge of a swarmer or a Particle quad, which stand at fractional positions (the glyphs and the pile's rest do not) and whose edge a rasterizer may place a pixel apart; they are the reason for the fraction below and not for the channel."
+    },
+    "stress-2d-edge-fraction": {
+      "value": 0.0005,
+      "reason": "The swarmers and the Particles are small quads at fractional positions whose edge a rasterizer may place a pixel apart, and the counter is on whole pixels. Measured between lavapipe and the NVIDIA RTX 2060 SUPER: 4 of 230400 texels (0.0017 %) differ by more than the channel tolerance, the largest by 186 levels. A fraction of 0.05 % (115 texels) leaves room for a few more Particles to round the other way and still rejects a lost Particle pass, a lost swarm or a moved counter, each of which changes thousands of texels."
+    },
+    "stress-2d-probe": {
+      "value": 2,
+      "reason": "The expected texels are the art's exact 8-bit colours (the swarm's blue and gold) and the clear colour, the counter's backing and its inks, linear floats worked out by hand through the sRGB transfer function and rounded to 8 bits (38.7, 38.7 and 69.3 for the sky, 20.0, 20.0 and 39.8 for the backing and so on); two steps cover the Backend's rounding of the encode and the hand calculation's own."
+    },
+    "d3d12-stress-2d-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (stress-2d-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on WARP (the D3D12 adapter of this machine, Microsoft Basic Render Driver): 995 of 230400 texels differ, all but five by at most two levels."
+    },
+    "d3d12-stress-2d-edge-fraction": {
+      "value": 0.0005,
+      "reason": "The Vulkan golden's fraction (stress-2d-edge-fraction) for the same scene on the D3D12 Backend; measured on WARP at 5 of 230400 texels (0.0022 %) beyond the channel tolerance, the largest by 216 levels, which are texels on the edge of a swarmer or a Particle quad that fell on the other side of a pixel centre; 0.05 % leaves the same room as the Vulkan run and a lost draw would still exceed it."
     }
   }
 }

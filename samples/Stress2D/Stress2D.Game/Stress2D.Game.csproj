@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Stress 2D Game Module (ADR 0045): a sample that pushes the 2D renderer to the extreme. Its Components and Systems are plain [Component] structs and [System] methods, so the
+    generators give it GeneratedComponents and GeneratedSystems. The assembly is named Stress2D so the generated registries live in the namespace of the game's own code. It references
+    no Platform Layer, no Rhi Backend and no renderer: each Launcher brings its own, and Stress2D.Presentation draws what the Game reports.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Stress2D</AssemblyName>
+    <RootNamespace>Stress2D</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\src\Physics2D\DotNetGE.Physics2D.csproj" />
+  </ItemGroup>
+</Project>

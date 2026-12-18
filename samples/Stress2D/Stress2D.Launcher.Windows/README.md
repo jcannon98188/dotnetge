@@ -1,0 +1,13 @@
+# Stress2D.Launcher.Windows
+
+The desktop Launcher of the 2D stress demo for Windows (ADR 0045, showcase-demos/13): the Game on the SDL3 desktop Platform Layer, drawn live, published with NativeAOT.
+
+- Role: `<Name>.Launcher.Windows`. `Program` opens the layer's window, makes the Backend and the Graphics Service that present to it (Vulkan, or Direct3D 12 with `--backend d3d12`), hands the Game the `StressScreen` of `Stress2D.Presentation` (the swarm, the pile of balls, the Particles and the on-screen counter, drawn every Frame) and steps at 16 ms until the window is closed. `--tolerance <fraction>` is how far over the 16.7 ms budget a step's median may be and still hold in a window that presents on the display's refresh (0.10 by default); `--until-done` ends the run when the ladder has been climbed; `--driver <sdl video driver>`, `--title <text>` and `--frames <n>` are as in the sample before it (with `--frames` or `--until-done` it prints `stress2d: ran N Frames, step S of 10, ...`, then how many Frames were drawn on which Backend, the step table and whether the target was met, and exits). On a machine with no adapter for the Backend the Game runs without drawing and says so.
+- `--report` is the measurement run: no window, a headless clock stepped as fast as the machine goes, the picture drawn into an offscreen 1280 by 720 target on the chosen Backend, and the whole ladder climbed. It prints the Backend and the adapter, the machine, the step table, the step at which the budget first broke and whether the target was met. It cannot tell the load the machine was under, so a number from it is quoted with that stated. It exits 3 when there is no adapter for the Backend.
+- `--driver dummy` has no window to present to, so it runs without drawing: that is how the `stress2d` lane smoke-tests the published program, on a machine with no display. The picture itself is proved by the Cases of `tests/DotNetGE.Images.Cases` (Vulkan and Direct3D 12, against goldens) and by looking at a window; CI cannot open a real one.
+- The `stress2d` lane of `eng/Build` publishes it with `-p:PublishNativeAot=true -r win-x64` and runs it with `--driver dummy --frames 120`. The SDL3 library is copied next to it by `eng/Sdl3Native.targets`.
+- `Stress2D.Launcher.Linux` compiles this project's `Program.cs`.
+- Ships: no, repo-only. Its published build goes into the sample's release-candidate archive.
+- Adding a project edge means editing `eng/dependencies.json` in the same change.
+
+Allowed references: `Stress2D.Game`, `Stress2D.Presentation`, `DotNetGE.Core`, `DotNetGE.Graphics`, `DotNetGE.Platform.Desktop`, `DotNetGE.Platform.Headless`, `DotNetGE.Rhi`, `DotNetGE.Rhi.D3D12`, `DotNetGE.Rhi.Vulkan`

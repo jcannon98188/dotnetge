@@ -3,7 +3,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Images.Cases;
 
 /// <summary>
-/// The Renderers' scenes on the Direct3D 12 Backend (ADR 0008, ADR 0020, ADR 0033): the 2D, 3D, GUI, tilemap, Debug UI and Crate Dash pictures the Vulkan Backend made the goldens of, drawn through the Graphics
+/// The Renderers' scenes on the Direct3D 12 Backend (ADR 0008, ADR 0020, ADR 0033): the 2D, 3D, GUI, tilemap, Debug UI, Crate Dash and 2D stress demo pictures the Vulkan Backend made the goldens of, drawn through the Graphics
 /// Service on the D3D12 Backend with the engine's own shaders lowered to DXIL, and read back. Each picture must match its golden within the <c>d3d12-</c> tolerances of <c>tolerances.json</c>; the sprite scene
 /// draws a translucent image over others, so it also holds the Backend's blend state to the Vulkan result, and the scenes draw their batches with a first instance, which the DXIL lowering of
 /// <c>instance_index</c> must honour. The Vulkan Cases keep the texels worked out by hand: a Backend cannot pass here by agreeing with a wrong golden, because the golden is held to those.
@@ -59,6 +59,9 @@ public static class D3D12SceneCases
 
     [Case(ImageCapabilities.D3D12)]
     public static void Crate_Dash_matches_the_Vulkan_golden() => Matches(Scenes.CrateDash);
+
+    [Case(ImageCapabilities.D3D12)]
+    public static void The_2D_stress_demo_matches_the_Vulkan_golden() => Matches(Scenes.Stress2D);
 
     private static void Matches(Scene scene)
     {

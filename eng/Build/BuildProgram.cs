@@ -61,6 +61,11 @@ public static class BuildProgram
             "eng/browser-budget.json, and archive every build under artifacts/stress-3d/archives (--out picks another directory) for the release candidate.",
             "A missing wasm-tools workload or Chromium is a loud skip on a developer machine and a failure in CI. It times nothing: the Launcher's --bench does, on a GPU.",
         ]),
+        new("stress2d", [
+            "The 2D stress demo (samples/Stress2D, ADR 0045): NativeAOT-publish its desktop Launcher for this OS and run it for a fixed number of Frames on SDL's dummy driver,",
+            "Mono-AOT-publish its browser Launcher and run it in headless Chromium in both placements within eng/browser-budget.json, and archive every build under",
+            "artifacts/stress2d/archives (--out picks another directory) for the release candidate. A missing wasm-tools workload or Chromium is a loud skip on a developer machine and a failure in CI.",
+        ]),
         new("browser", [
             "Publish the browser Launcher (tests/DotNetGE.Launcher.Browser.Smoke) with Mono AOT, run it in headless Chromium in both Game",
             "placements and check the bundle size and the linear-memory high-water mark against eng/browser-budget.json, then check that",
@@ -88,7 +93,7 @@ public static class BuildProgram
             "eng/frame-bench.json; alerts on a median over the stored baseline (eng/frame-baseline.json) or over the last run in --history <dir>. --record renews the baseline.",
         ]),
         new("ci", [
-            "The Merge Gate lane: the tolerance gate (oracles check-tolerances against the base), fetch the pinned Oracles, test, then cases, then the browser lane, then the sample game (crate-dash), then the 3D stress demo (stress-3d), then a dry-run release, then the platform-layer sample.",
+            "The Merge Gate lane: the tolerance gate (oracles check-tolerances against the base), fetch the pinned Oracles, test, then cases, then the browser lane, then the sample game (crate-dash), then the 3D stress demo (stress-3d), then the 2D stress demo (stress2d), then a dry-run release, then the platform-layer sample.",
         ]),
     ];
 
@@ -260,6 +265,11 @@ public static class BuildProgram
             return Stress3DLane.Run(repo, release, output, Environment.GetEnvironmentVariable);
         }
 
+        if (lane == "stress2d")
+        {
+            return Stress2DLane.Run(repo, release, output, Environment.GetEnvironmentVariable);
+        }
+
         if (lane == "browser")
         {
             return BrowserLane.Run(repo, output, Environment.GetEnvironmentVariable);
@@ -354,6 +364,11 @@ public static class BuildProgram
         }
 
         if (Stress3DLane.Run(repo, release, output, Environment.GetEnvironmentVariable) != 0)
+        {
+            return 1;
+        }
+
+        if (Stress2DLane.Run(repo, release, output, Environment.GetEnvironmentVariable) != 0)
         {
             return 1;
         }

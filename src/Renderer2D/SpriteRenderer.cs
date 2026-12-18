@@ -153,7 +153,8 @@ public sealed class SpriteRenderer : IDisposable
 
     /// <summary>
     /// Records the draw of <paramref name="sprites"/> as seen by <paramref name="cameras"/> into <paramref name="encoder"/>, and the Queue writes that feed it. The caller finishes and submits the
-    /// encoder. A camera with an empty viewport is skipped; a camera with a part of the target as its viewport draws only there, but does not clear (the RHI has no scissor, so a partial
+    /// encoder. A renderer records once into an encoder: the Queue writes of every call land before the encoder runs and each call writes its instances and camera from the start of the same buffers, so a second call into
+    /// the same encoder would have the first call's draws read the second's data (put all the cameras of the frame in one call, or use a renderer for each). A camera with an empty viewport is skipped; a camera with a part of the target as its viewport draws only there, but does not clear (the RHI has no scissor, so a partial
     /// clear cannot be made).
     /// </summary>
     public SpriteRenderStats Record(CommandEncoder encoder, in SpriteRenderTarget target, ReadOnlySpan<SpriteCameraInput> cameras, ReadOnlySpan<SpriteCandidate> sprites) =>

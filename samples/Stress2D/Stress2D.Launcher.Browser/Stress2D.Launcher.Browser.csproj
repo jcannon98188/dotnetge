@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    The browser Launcher of the 2D stress demo (ADR 0006, ADR 0045; showcase-demos/13): the Game started through BrowserHost and published with Mono AOT by the stress2d lane of eng/Build, which runs the
+    published build in headless Chromium. It draws to the page's canvas (the Graphics Service over the WebGPU Backend, the Stress2D.Presentation Screen over it), so it gets a Boot Manifest and the boot module
+    checks the GPU. The art is baked in memory at start by the Content Build, so there is no content folder. Not in DotNetGE.slnx: a plain build never needs the browser-wasm runtime pack, and publishing needs the
+    wasm-tools workload. The launcher props and targets of the browser Platform Layer are imported from source here; a package consumer gets the same files from the DotNetGE.Platform.Browser package.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Stress2D.Launcher.Browser</AssemblyName>
+    <RootNamespace>Stress2D.BrowserLauncher</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>
+    <TextureCompression>None</TextureCompression>
+  </PropertyGroup>
+  <Import Project="..\..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.props" />
+  <ItemGroup>
+    <CompilerVisibleProperty Include="TextureCompression" />
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi.WebGpu\DotNetGE.Rhi.WebGpu.csproj" />
+    <ProjectReference Include="..\Stress2D.Game\Stress2D.Game.csproj" />
+    <ProjectReference Include="..\Stress2D.Presentation\Stress2D.Presentation.csproj" />
+    <ProjectReference Include="..\..\..\src\Launcher.Generators\DotNetGE.Launcher.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Import Project="..\..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.targets" />
+</Project>

@@ -70,6 +70,10 @@
     <Project Path="samples/Stress3D/Stress3D.Presentation/Stress3D.Presentation.csproj" />
     <Project Path="samples/Stress3D/Stress3D.Launcher.Windows/Stress3D.Launcher.Windows.csproj" />
     <Project Path="samples/Stress3D/Stress3D.Launcher.Linux/Stress3D.Launcher.Linux.csproj" />
+    <Project Path="samples/Stress2D/Stress2D.Game/Stress2D.Game.csproj" />
+    <Project Path="samples/Stress2D/Stress2D.Presentation/Stress2D.Presentation.csproj" />
+    <Project Path="samples/Stress2D/Stress2D.Launcher.Windows/Stress2D.Launcher.Windows.csproj" />
+    <Project Path="samples/Stress2D/Stress2D.Launcher.Linux/Stress2D.Launcher.Linux.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.CrateDash.Cases/DotNetGE.CrateDash.Cases.csproj" />
@@ -78,6 +82,8 @@
     <Project Path="tests/DotNetGE.Stress3D.Cases/DotNetGE.Stress3D.Cases.csproj" />
     <Project Path="tests/DotNetGE.Stress3D.Cases.Host/DotNetGE.Stress3D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Stress3D.Tests/DotNetGE.Stress3D.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Stress2D.Cases/DotNetGE.Stress2D.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Stress2D.Cases.Host/DotNetGE.Stress2D.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
     <Project Path="tests/DotNetGE.Benchmarks/DotNetGE.Benchmarks.csproj" />
     <Project Path="tests/DotNetGE.Animation.Cases/DotNetGE.Animation.Cases.csproj" />

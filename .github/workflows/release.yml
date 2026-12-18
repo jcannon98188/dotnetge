@@ -6,7 +6,8 @@
 # There is no long-lived NuGet API key in this repository's secrets, and only the publish job may request the OIDC token.
 #
 # A tag with a prerelease suffix (vX.Y.Z-rc.N) is a release candidate (ADR 0030): the same gates must be green on its exact commit, then the sample game
-# (samples/CrateDash, ADR 0029) and the 3D stress demo (samples/Stress3D, ADR 0044) are built for every host by the crate-dash and stress-3d lanes, the packages are packed as a dry run, and both become a GitHub prerelease.
+# (samples/CrateDash, ADR 0029), the 3D stress demo (samples/Stress3D, ADR 0044) and the 2D stress demo (samples/Stress2D, ADR 0045) are built for every host by the crate-dash,
+# stress-3d and stress2d lanes, the packages are packed as a dry run, and all of it becomes a GitHub prerelease.
 # Nothing is pushed to nuget.org: a prerelease never is. Only a stable tag reaches the publish job.
 # One-time setup on nuget.org (not verifiable from the repo): a trusted-publishing policy for this repository, workflow
 # release.yml, and the repository variable NUGET_USER set to the nuget.org user that owns the packages.
@@ -90,6 +91,8 @@ jobs:
         run: ${{ matrix.command }} crate-dash --tag "${{ github.ref_name }}" --out "${{ github.workspace }}/candidate"
       - name: Build, run and archive the 3D stress demo
         run: ${{ matrix.command }} stress-3d --tag "${{ github.ref_name }}" --out "${{ github.workspace }}/candidate"
+      - name: Build, run and archive the 2D stress demo
+        run: ${{ matrix.command }} stress2d --tag "${{ github.ref_name }}" --out "${{ github.workspace }}/candidate"
       - uses: actions/upload-artifact@v4
         with:
           name: sample-games-${{ matrix.name }}

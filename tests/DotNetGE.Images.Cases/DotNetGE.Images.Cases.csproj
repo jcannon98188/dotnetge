@@ -41,6 +41,9 @@
     <ProjectReference Include="..\..\samples\Stress3D\Stress3D.Game\Stress3D.Game.csproj" />
     <ProjectReference Include="..\..\samples\Stress3D\Stress3D.Presentation\Stress3D.Presentation.csproj" />
     <ProjectReference Include="..\DotNetGE.Stress3D.Cases\DotNetGE.Stress3D.Cases.csproj" />
+    <ProjectReference Include="..\..\samples\Stress2D\Stress2D.Game\Stress2D.Game.csproj" />
+    <ProjectReference Include="..\..\samples\Stress2D\Stress2D.Presentation\Stress2D.Presentation.csproj" />
+    <ProjectReference Include="..\DotNetGE.Stress2D.Cases\DotNetGE.Stress2D.Cases.csproj" />
     <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
     <ProjectReference Include="..\DotNetGE.Particles.Cases\DotNetGE.Particles.Cases.csproj" />
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
