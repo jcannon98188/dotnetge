@@ -295,41 +295,28 @@ public sealed class SpriteBatcher
         // Emit: the staged quads in drawing order, batched by the page they sample; a tile layer emits its own cells where it falls.
         EnsureInstances(_count + kept);
         var runId = -1;
-        var instances = _instances;
-        var written = _count;
-        var run = 0;
         for (var i = 0; i < items; i++)
         {
             ref var entry = ref sorted[i];
             var source = entry.Source;
             if (source >= kept)
             {
-                _count = written;
-                _openCount += run;
-                run = 0;
                 var layer = _layers[source - kept];
                 EmitLayer(camera, _maps[layer.Map], layer.Layer);
                 runId = -1;
-                instances = _instances;
-                written = _count;
                 continue;
             }
 
             if (entry.PageId != runId)
             {
                 runId = entry.PageId;
-                _count = written;
-                _openCount += run;
-                run = 0;
                 ContinueRun(_pageTable[runId]);
             }
 
-            instances[written++] = staged[source];
-            run++;
+            _instances[_count++] = staged[source];
+            _openCount++;
         }
 
-        _count = written;
-        _openCount += run;
         CloseRun();
         var t3 = Stopwatch.GetTimestamp();
         _cullTicks += t1 - t0;
