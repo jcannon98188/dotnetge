@@ -32,6 +32,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [Sprite batcher CPU cost](tickets/18-sprite-batcher-cpu-cost.md): Sprite batcher about 2.1x faster (50,000 sprites 7.4 to 3.4 ms, 10,000 1.19 to 0.55 ms); 10,000 aim met, 50,000 aim (3 ms) narrowly missed; radix sort, one-copy staging, cached vectorised cull (ADR 0043)
 - [Make the D3D12 fence pacing test deterministic](tickets/19-make-the-d3d12-fence-pacing-test-deterministic.md): FencePacingTests made deterministic through an internal SpinsBeforeBlocking seam; passes 30 of 30 under load where the old Case failed 10 of 10; fails when the sleep returns
 - [3D stress demo](tickets/14-3d-stress-demo.md): 3D stress demo: level 5 (16,000 instances, 192 characters) holds 60 Hz on Vulkan and D3D12; breaks at 24,000 (Vulkan) and 32,000 (D3D12); browser verified on SwiftShader only
+- [Vulkan tests crash natively under load](tickets/20-vulkan-tests-crash-natively-under-load.md): Vulkan native crash fixed: the first Vulkan instance is kept alive for the process (ADR 0046); crash was 12-13 of 30 under load, now 0 of 30; present on main; driver cause inferred, not shown
 
 ## Not yet specified
 
