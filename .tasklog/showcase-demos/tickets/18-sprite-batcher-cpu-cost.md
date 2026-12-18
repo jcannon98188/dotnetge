@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Sprite batcher CPU cost
-status: open
+status: claimed
+claimed_by: implementer-18
 blocked_by: [11]
 tags: [ready-for-agent, perf]
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-18T04:54:56Z
 ---
 
 ## Question
