@@ -30,6 +30,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [Physics 2D profile and pool pre-sizing](tickets/17-physics-2d-profile-and-pool-pre-sizing.md): Physics 2D: per-phase profile recorded; pools pre-sized so a step allocates 0 B at 250/1,000/4,000 bodies; no measurable speed-up, Box2D comparison unmeasured
 - [D3D12 per-draw allocation](tickets/16-d3d12-per-draw-allocation.md): D3D12 Backend per-Frame allocation cut by about 3.9x (meshes 7.5 KB to 1.9 KB, below Vulkan); pooled command storage (ADR 0042); no frame-time change claimed
 - [Sprite batcher CPU cost](tickets/18-sprite-batcher-cpu-cost.md): Sprite batcher about 2.1x faster (50,000 sprites 7.4 to 3.4 ms, 10,000 1.19 to 0.55 ms); 10,000 aim met, 50,000 aim (3 ms) narrowly missed; radix sort, one-copy staging, cached vectorised cull (ADR 0043)
+- [Make the D3D12 fence pacing test deterministic](tickets/19-make-the-d3d12-fence-pacing-test-deterministic.md): FencePacingTests made deterministic through an internal SpinsBeforeBlocking seam; passes 30 of 30 under load where the old Case failed 10 of 10; fails when the sleep returns
 
 ## Not yet specified
 
