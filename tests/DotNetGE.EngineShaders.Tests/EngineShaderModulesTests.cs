@@ -33,6 +33,7 @@ public sealed class EngineShaderModulesTests
         (EngineShader.Gui, GuiShader.Wgsl, [GuiShader.VertexEntry, GuiShader.FragmentEntry]),
         (EngineShader.ParticleKernel, ParticleKernel.Wgsl, [ParticleKernel.Entry]),
         (EngineShader.ParticleDraw, ParticleDrawShader.Wgsl, [ParticleDrawShader.VertexEntry, ParticleDrawShader.FragmentEntry]),
+        (EngineShader.ToneMap, ToneMapShader.Wgsl, [ToneMapShader.VertexEntry, ToneMapShader.FragmentEntry]),
     ];
 
     public static IEnumerable<object[]> AllShaders => Shaders.Select(s => new object[] { s.Shader });

@@ -10,7 +10,7 @@ What the lane checks, in both Game placements (the Web Worker and the same-threa
 - Audio plays through the Audio Service: the Audio Lock holds the output until a real click (a trusted DevTools mouse event), after which the page's audio engine reports a running context with peak and RMS above silence.
 - Surface loss and restore (the canvas hidden and shown) is recovered, with the same golden frame after it, and the whole run puts no console error out.
 
-The golden was recorded on SwiftShader, the software adapter the lane runs on. To record it again after an intended change to the picture: `node tests/DotNetGE.Launcher.Browser.Canvas/main.mjs <publish>/wwwroot --update-golden`, then look at it.
+The 3D Renderer's meshes are lit into a half-float target and tone mapped on resolve (ADR 0039), so the frame holds the tone-mapped scene and the 3D pass count of the title is two per camera. The golden was recorded on SwiftShader, the software adapter the lane runs on. To record it again after an intended change to the picture: `node tests/DotNetGE.Launcher.Browser.Canvas/main.mjs <publish>/wwwroot --update-golden`, then look at it.
 
 - Role: the browser Launcher under test; ADR 0006, ADR 0021, ADR 0025 and ADR 0033 for what it exercises, ADR 0027 for the browser.
 - Ships: no, repo-only. Not in `DotNetGE.slnx`: the lane publishes it, so a plain build never needs the `wasm-tools` workload.

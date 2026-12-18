@@ -68,7 +68,7 @@ public static class SkinnedCases
 
     /// <summary>
     /// The bent ribbon covers the centres of its four triangles as the CPU worked them out, which are far from where the bind pose has them, and not the bind pose's own upper half, which is the sky. A ribbon the
-    /// vertex stage did not skin, or skinned by the wrong joints, or bent before the morph, would cover other texels. The ambient light is 1, so a surface is its colour, stored through the sRGB transfer function.
+    /// vertex stage did not skin, or skinned by the wrong joints, or bent before the morph, would cover other texels. The ambient light is 1, so a surface is its colour, tone mapped by the resolve and stored through the sRGB transfer function.
     /// </summary>
     [Case(ImageCapabilities.Vulkan)]
     public static void Joints_bend_the_ribbon_where_the_blend_of_their_matrices_puts_it_after_the_morph_has_lifted_it()
@@ -112,7 +112,7 @@ public static class SkinnedCases
 
     /// <summary>
     /// The sun's light falls along its direction onto the ground a metre below the flat ribbon, so the shadow of each triangle's centre is the centre moved along that direction to the ground, where the ground has only the
-    /// ambient light: 0.2 of grey 0.5, which is (89, 89, 89) stored. The bind pose's own shadow, of a ribbon that the shadow pass did not skin, falls where the bent ribbon's does not, and there the ground is in the sun.
+    /// ambient light: 0.2 of grey 0.5, which is 0.1 in linear light, tone mapped and stored (ToneMapOracle). The bind pose's own shadow, of a ribbon that the shadow pass did not skin, falls where the bent ribbon's does not, and there the ground is in the sun.
     /// </summary>
     [Case(ImageCapabilities.Vulkan)]
     public static void The_shadow_pass_deforms_the_caster_so_the_shadow_is_the_bent_ribbons()
@@ -125,7 +125,7 @@ public static class SkinnedCases
         for (var t = 0; t < SkinnedScene.Triangles.Length; t++)
         {
             var centre = SkinnedScene.Centre(t, scene.BentModel, default, SkinnedScene.Palette());
-            Near(pixels, scene, ShadowOf(centre), new Rgba(89, 89, 89, 255), tolerance, $"the ground in the shadow of the ribbon's triangle {t}, bent");
+            Near(pixels, scene, ShadowOf(centre), ToneMapOracle.StoredGrey(0.1), tolerance, $"the ground in the shadow of the ribbon's triangle {t}, bent");
         }
 
         var bindCentre = (SkinnedScene.Bind(2) + SkinnedScene.Bind(3) + SkinnedScene.Bind(5) + SkinnedScene.Bind(4)) / 4;

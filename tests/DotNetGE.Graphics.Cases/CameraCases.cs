@@ -189,4 +189,12 @@ public static class CameraCases
         Assert.False(CameraMath.Sees(camera, 0), "layer 0");
         Assert.False(CameraMath.Sees(camera, 4), "layer 4");
     }
+
+    [Case]
+    public static void A_new_camera_has_an_exposure_of_zero_stops_which_leaves_the_light_as_it_is()
+    {
+        Assert.Equal(0f, Camera.Perspective(1f).ExposureStops);
+        Assert.Equal(0f, Camera.Orthographic(5).ExposureStops);
+        Assert.Equal(0f, default(Camera).ExposureStops, "a default camera needs no exposure to be set");
+    }
 }

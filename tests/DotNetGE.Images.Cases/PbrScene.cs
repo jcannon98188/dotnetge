@@ -26,7 +26,8 @@ namespace DotNetGE.Images.Cases;
 /// a point of the scene with the same camera, not read from the picture.
 /// </para>
 /// <para>
-/// Two scenes share it: <c>pbr</c> with a sun that casts no shadow and <c>pbr-shadow</c> with one that does.
+/// Three scenes share it: <c>pbr</c> with a sun that casts no shadow, <c>pbr-shadow</c> with one that does, and <c>pbr-exposure</c>, the first with its camera's exposure raised by a stop. The renderer
+/// draws the lit scene into a floating-point target and tone maps it into the sRGB target (ADR 0039), so what a surface is stored as is the tone-mapped light, worked out by <see cref="ToneMapOracle"/>.
 /// </para>
 /// </remarks>
 internal sealed class PbrScene : Scene
@@ -48,20 +49,25 @@ internal sealed class PbrScene : Scene
     private static readonly Vector3 s_eye = new(0, 4, 8);
     private static readonly Vector3 s_target = new(0, 0.5f, 0);
 
-    public PbrScene(string name, bool shadows)
+    public PbrScene(string name, bool shadows, float exposureStops = 0)
         : base(name, "(the PBR shader)", TargetWidth, TargetHeight, new Rgba(0, 0, 255, 255))
     {
         Shadows = shadows;
+        ExposureStops = exposureStops;
     }
 
     /// <summary>True when the sun casts shadows.</summary>
     public bool Shadows { get; }
 
-    /// <summary>The camera the scene is looked at with.</summary>
-    public static Camera Camera()
+    /// <summary>The exposure of the scene's camera in stops.</summary>
+    public float ExposureStops { get; }
+
+    /// <summary>The camera the scene is looked at with, at an exposure of <paramref name="exposureStops"/> stops.</summary>
+    public static Camera Camera(float exposureStops = 0)
     {
         var camera = DotNetGE.Graphics.Camera.Perspective(MathF.PI / 3);
         camera.ClearColor = new Vector4(0, 0, 1, 1);
+        camera.ExposureStops = exposureStops;
         return camera;
     }
 
@@ -90,7 +96,8 @@ internal sealed class PbrScene : Scene
         var pbr = Shaders.Descriptor(device, "pbr", PbrShader.Wgsl, "pbr");
         var shadow = Shaders.Descriptor(device, "pbr-shadow", ShadowShader.Wgsl, "pbr shadow");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024);
+        var toneMap = Shaders.Descriptor(device, "tone-map", ToneMapShader.Wgsl, "tone map");
+        using var renderer = new MeshRenderer(device, pbr, shadow, toneMap, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024);
         var target = graphics.Backbuffer;
 
         MeshCandidate Place(ulong entity, string mesh, Matrix4x4 world, MeshInstanceFlags flags = MeshInstanceFlags.None) =>
@@ -115,9 +122,10 @@ internal sealed class PbrScene : Scene
         ];
 
         var encoder = graphics.CreateCommandEncoder("pbr scene");
-        var stats = renderer.Record(encoder, new MeshRenderTarget(target, (uint)Width, (uint)Height), [new MeshCameraInput(Camera(), CameraTransform(), 1)], meshes, lights);
+        var stats = renderer.Record(encoder, new MeshRenderTarget(target, (uint)Width, (uint)Height), [new MeshCameraInput(Camera(ExposureStops), CameraTransform(), 1)], meshes, lights);
         encoder.Finish();
-        Assert.True(stats.Passes == (Shadows ? 2 : 1), $"{Name}: the renderer made {stats.Passes} passes but should have made {(Shadows ? 2 : 1)}");
+        var expectedPasses = Shadows ? 3 : 2;
+        Assert.True(stats.Passes == expectedPasses, $"{Name}: the renderer made {stats.Passes} passes but should have made {expectedPasses}: the shadow map, the meshes into the floating-point target and the resolve");
         return ReadBack(graphics);
     }
 

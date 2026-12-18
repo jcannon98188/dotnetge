@@ -30,4 +30,7 @@ public enum EngineShader
 
     /// <summary>The Particle Renderer's draw shader.</summary>
     ParticleDraw,
+
+    /// <summary>The 3D Renderer's tone-mapping resolve, which draws the floating-point target its meshes were drawn into onto the presentation target.</summary>
+    ToneMap,
 }

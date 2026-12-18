@@ -29,18 +29,16 @@ public static class MaterialCases
         return folded > 1 ? 2 - folded : folded;
     }
 
-    /// <summary>The colour of the picture's flat quadrant that holds the point <paramref name="u"/> across and <paramref name="v"/> down once both are wrapped.</summary>
+    /// <summary>
+    /// The texel the picture's flat quadrant that holds the point <paramref name="u"/> across and <paramref name="v"/> down ends up as once both are wrapped: the quadrant's colour is 0 or 1 on each channel
+    /// in linear light, the ambient light is white, and the tone-mapping resolve (ADR 0039) stores a channel of 1 as <see cref="ToneMapOracle.Stored"/> says.
+    /// </summary>
     private static Rgba Expected(double u, double v, int wrapS, int wrapT)
     {
         var across = Wrapped(u, wrapS) < 0.5 ? 0 : 1;
         var down = Wrapped(v, wrapT) < 0.5 ? 0 : 1;
-        return MaterialScene.Quadrants[(down * 2) + across];
-    }
-
-    private static byte Srgb(double linear)
-    {
-        var encoded = linear <= 0.0031308 ? 12.92 * linear : (1.055 * Math.Pow(linear, 1 / 2.4)) - 0.055;
-        return (byte)Math.Round(Math.Clamp(encoded, 0, 1) * 255);
+        var color = MaterialScene.Quadrants[(down * 2) + across];
+        return ToneMapOracle.Stored(new Vector3(color.R / 255f, color.G / 255f, color.B / 255f));
     }
 
     [Case(ImageCapabilities.Vulkan)]
@@ -85,7 +83,8 @@ public static class MaterialCases
 
     /// <summary>
     /// The occlusion image is white on its left half and a half grey (128 of 255) on its right, and the ambient light is white on a white surface, so a texel is the occlusion factor, which glTF defines as
-    /// 1 + strength * (occlusion - 1) and the sRGB target stores encoded: the left half is white whatever the strength, and the right half is 128 / 255 at strength 1, three quarters at a half, and white at 0.
+    /// 1 + strength * (occlusion - 1), which the tone-mapping resolve (ADR 0039) maps through ACES and the sRGB target stores encoded: the left half is a light of 1 whatever the strength, and the right half is a light of
+    /// 128 / 255 at strength 1, three quarters at a half, and 1 at 0.
     /// </summary>
     [Case(ImageCapabilities.Vulkan)]
     public static void The_occlusion_texture_darkens_the_ambient_light_by_the_strength_the_material_names()
@@ -102,9 +101,8 @@ public static class MaterialCases
             var dark = 1 + (strength * ((MaterialScene.DarkOcclusion / 255.0) - 1));
             var (lx, ly) = MaterialScene.Project(origin + new Vector3(0.25f, 0.5f, 0));
             var (rx, ry) = MaterialScene.Project(origin + new Vector3(0.75f, 0.5f, 0));
-            Probe.Near(pixels, scene, lx, ly, new Rgba(255, 255, 255, 255), tolerance, $"the {name} quad where the occlusion image is white");
-            var expected = Srgb(dark);
-            Probe.Near(pixels, scene, rx, ry, new Rgba(expected, expected, expected, 255), tolerance, $"the {name} quad where the occlusion image is a half grey, at strength {strength}");
+            Probe.Near(pixels, scene, lx, ly, ToneMapOracle.StoredGrey(1), tolerance, $"the {name} quad where the occlusion image is white");
+            Probe.Near(pixels, scene, rx, ry, ToneMapOracle.StoredGrey(dark), tolerance, $"the {name} quad where the occlusion image is a half grey, at strength {strength}");
         }
     }
 
@@ -119,6 +117,6 @@ public static class MaterialCases
         var (nx, ny) = MaterialScene.Project(MaterialScene.OcclusionOrigin(2) + new Vector3(0.75f, 0.5f, 0));
         var full = Probe.At(pixels, scene, fx, fy);
         var none = Probe.At(pixels, scene, nx, ny);
-        Assert.True(none.R - full.R > 50, $"the strength decides: {full} against {none}");
+        Assert.True(none.R - full.R > 20, $"the strength decides: {full} against {none}");
     }
 }

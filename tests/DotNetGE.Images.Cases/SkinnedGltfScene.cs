@@ -170,7 +170,8 @@ internal sealed class SkinnedGltfScene : Scene
         var skinnedPbr = Shaders.Descriptor(device, "pbr-skinned", PbrShader.SkinnedWgsl, "pbr skinned");
         var skinnedShadow = Shaders.Descriptor(device, "pbr-shadow-skinned", ShadowShader.SkinnedWgsl, "pbr shadow skinned");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 64, skinnedPbr, skinnedShadow);
+        var toneMap = Shaders.Descriptor(device, "tone-map", ToneMapShader.Wgsl, "tone map");
+        using var renderer = new MeshRenderer(device, pbr, shadow, toneMap, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 64, skinnedPbr, skinnedShadow);
         var target = graphics.Backbuffer;
 
         var meshes = new MeshCandidate[Times.Length];

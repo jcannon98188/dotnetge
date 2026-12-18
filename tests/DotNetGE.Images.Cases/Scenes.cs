@@ -149,6 +149,9 @@ internal static class Scenes
     /// <summary>The 3D Renderer's ten thousand instances of three meshes, batched by the renderer, on a 400 by 400 target: see <see cref="InstancingScene"/>.</summary>
     public static readonly InstancingScene Instancing = new();
 
+    /// <summary>The scene with no shadow and its camera's exposure raised by one stop (ADR 0039).</summary>
+    public static readonly PbrScene PbrExposed = new("pbr-exposure", shadows: false, exposureStops: 1);
+
     /// <summary>The 3D Renderer's skinned and morphed ribbons seen from the front, on a 160 by 120 target: see <see cref="SkinnedScene"/>.</summary>
     public static readonly SkinnedScene Skinned = new("skinned", shadows: false);
 
@@ -194,7 +197,7 @@ internal static class Scenes
     public static readonly DebugUiScene DebugUi = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }
