@@ -35,28 +35,28 @@
       "name": "Rhi.Null",
       "host": "tests/DotNetGE.Rhi.Null.Host",
       "wasmHost": "tests/DotNetGE.Rhi.Null.Host.Wasm",
-      "expectedCount": 78,
-      "requiredExecuted": { "windows": 48, "linux": 48, "wasm": 48 }
+      "expectedCount": 84,
+      "requiredExecuted": { "windows": 52, "linux": 52, "wasm": 52 }
     },
     {
       "name": "Rhi.Vulkan",
       "host": "tests/DotNetGE.Rhi.Vulkan.Host",
-      "expectedCount": 78,
+      "expectedCount": 84,
       "hardware": true,
-      "requiredExecuted": { "windows": 0, "linux": 78, "hardware": 78 }
+      "requiredExecuted": { "windows": 0, "linux": 84, "hardware": 84 }
     },
     {
       "name": "Rhi.D3D12",
       "host": "tests/DotNetGE.Rhi.D3D12.Host",
-      "expectedCount": 78,
-      "requiredExecuted": { "windows": 78, "linux": 0, "hardware": 78 }
+      "expectedCount": 84,
+      "requiredExecuted": { "windows": 84, "linux": 0, "hardware": 84 }
     },
     {
       "name": "Images.Vulkan",
       "host": "tests/DotNetGE.Images.Cases.Host",
-      "expectedCount": 103,
+      "expectedCount": 113,
       "hardware": true,
-      "requiredExecuted": { "windows": 32, "linux": 75, "hardware": 103 }
+      "requiredExecuted": { "windows": 37, "linux": 80, "hardware": 113 }
     },
     {
       "name": "FrameBench",
@@ -69,14 +69,14 @@
       "name": "Rhi.WebGpu",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 78,
+      "expectedCount": 84,
       "hosts": ["wasm"]
     },
     {
       "name": "Rhi.WebGpu.Triangle",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 78,
+      "expectedCount": 84,
       "requiredExecuted": { "wasm": 1 },
       "hosts": ["wasm"],
       "wasmArgs": ["--case", "DotNetGE.Conformance.Rhi.ResultCases.A_draw_covers_the_viewport_with_the_fragment_color"]
@@ -85,7 +85,7 @@
       "name": "Rhi.WebGpu.Executor",
       "host": "",
       "wasmHost": "tests/DotNetGE.Rhi.WebGpu.Host.Wasm",
-      "expectedCount": 57,
+      "expectedCount": 62,
       "hosts": ["wasm"],
       "wasmArgs": ["--executor"]
     },
@@ -114,7 +114,7 @@
       "name": "Graphics.Startup",
       "host": "tests/DotNetGE.Graphics.Cases.Host",
       "wasmHost": "tests/DotNetGE.Graphics.Cases.Host.Wasm",
-      "expectedCount": 81
+      "expectedCount": 95
     },
     {
       "name": "Renderer2D",
