@@ -1,11 +1,10 @@
 ---
 kind: ticket
 title: Vulkan tests crash natively under load
-status: claimed
-claimed_by: implementer-20
+status: resolved
 tags: [ready-for-agent, bug]
 created: 2026-12-18
-updated: 2026-12-18T09:21:24Z
+updated: 2026-12-18T13:04:16Z
 ---
 
 ## Question
@@ -24,3 +23,20 @@ Parent spec: `showcase-demos/spec`.
 - [ ] After the fix the project passes 30 of 30 runs under the same load.
 - [ ] The bisect result is recorded: present on `main` or introduced by which commit.
 - [ ] No test is skipped, retried or loosened to hide the crash.
+
+## Follow-ups
+
+Keep the resident instance until a driver release fixes this; retest then and remove it and the ADR if it is no longer needed.
+
+## Answer
+
+Done on branch `worktree-agent-a74a2370f086f185a` (head 57d4a58), merged into `integration/showcase-demos` with a merge commit (the branch was based before ticket 14) and the ADR renumbered from 0044 to 0046 (comment, fragment and doc references only). Full CI exit 0 on 57d4a58; the merge result was not re-run in full CI.
+
+- Cause: on the NVIDIA driver, a process that makes and drops many Vulkan backends crashes under CPU load. Each drop destroys the process's last `VkInstance`, and the next one faults inside the driver in `vkCreateDevice`, `vkDestroyDevice` or `vkDestroyInstance`. The cause inside the driver is inferred from A/B runs, not shown directly; the driver has no symbols. Fix: in `src/Rhi.Vulkan/VulkanInstance.cs` the first `VulkanInstance.Create` makes one bare instance and keeps it for the life of the process. The public API does not change.
+- Failure rate before the fix, under 10 concurrent copies of the Vulkan test exe plus 16 CPU burner threads on top of the other implementers' work: the full suite crashed in 12 of 30 runs plus 1 hang killed after more than 30 minutes (13 of 30 failed); earlier runs under the same load 51 of 100, 10 of 32 and 3 of 24 at 4 processes; ambient load alone 0 of 12.
+- Evidence: a loop of only `vkCreateInstance`, adapter enumeration and `vkDestroyInstance` did not crash (0 of 40); adding `vkCreateDevice` and `vkDestroyDevice` crashed in 35 of 40; backend create and drop alone, no frames, 36 of 40. With the anchor instance held, the 100-backend loop went from 16 of 20 failing to 0 of 20; the fixed engine 0 of 20 against 15 of 20 unfixed. The driver library stays loaded after the drop, so it is not an unload race. Ruled out: window destroy order, the presentation tests alone, the device-loss tests alone, finalizers in the Rhi code, validation or frames being needed, the implicit Vulkan layers (disabling them lowered the rate but did not remove it).
+- After the fix: the suite passed 30 of 30 under the same load while the unfixed suite, run at the same time, failed 13 of 30.
+- Bisect: `main` (31f101e), built in a detached worktree, failed 18 of 20 on the bare-backend loop and the tip 19 of 20 in the same run, so the crash predates every candidate ticket (02, 03, 04, 05, 08, 11, 16, 18). It is not a regression from this effort.
+- No test skipped, retried or loosened. `BackendChurnTests` is new: one test checks that the resident instance exists and outlives a backend, the other makes and drops 40 backends. The driver fault cannot be provoked on demand, so there is no deterministic red test; the churn test catches a regression only probabilistically.
+
+Not verified: the root cause in the driver; other GPUs and drivers (only this NVIDIA machine); the A/B ran under synthetic load; the bisect was one point on `main` and one on the tip, not per ticket.
