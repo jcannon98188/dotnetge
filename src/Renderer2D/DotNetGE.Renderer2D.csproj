@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Graphics\DotNetGE.Graphics.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.FrameBench" />
+  </ItemGroup>
 </Project>

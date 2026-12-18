@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using DotNetGE.Graphics;
@@ -137,6 +138,10 @@ public sealed class SpriteRenderer : IDisposable
         }
     }
 
+    internal long UploadTicks { get; private set; }
+
+    internal (long Cull, long Sort, long Emit) BatchTicks => _batcher.Ticks;
+
     /// <summary>The Device the renderer draws with.</summary>
     public Device Device { get; }
 
@@ -192,10 +197,13 @@ public sealed class SpriteRenderer : IDisposable
 
         EnsureCameraStorage(_sortedCameras.Count);
         EnsureInstanceBuffer(total);
+        var u0 = Stopwatch.GetTimestamp();
         if (total > 0)
         {
             Device.Queue.WriteBuffer(_instanceBuffer, 0, MemoryMarshal.AsBytes(_batcher.Instances));
         }
+
+        UploadTicks = Stopwatch.GetTimestamp() - u0;
 
         var lit = lighting is not null;
         if (lighting is not null)

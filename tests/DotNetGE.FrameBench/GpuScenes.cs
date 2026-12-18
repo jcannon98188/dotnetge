@@ -30,7 +30,7 @@ internal abstract class GpuScene : IFrameScene
     // Backend that translates at the end of the Frame includes the translation, and the wait for the GPU when it is behind). It prints the medians of the last SplitWindow frames to the error stream when the scene
     // is disposed, so the CPU side and the GPU's pacing can be told apart without a timestamp query. The timers allocate nothing.
     private const int SplitWindow = 300;
-    private static readonly bool Split = Environment.GetEnvironmentVariable("DOTNETGE_FRAME_SPLIT") == "1";
+    protected static readonly bool Split = Environment.GetEnvironmentVariable("DOTNETGE_FRAME_SPLIT") == "1";
     private readonly long[] _recordTicks = new long[Split ? SplitWindow : 0];
     private readonly long[] _submitTicks = new long[Split ? SplitWindow : 0];
     private readonly long[] _endTicks = new long[Split ? SplitWindow : 0];
@@ -96,9 +96,11 @@ internal abstract class GpuScene : IFrameScene
     /// <summary>Records one frame's draws into <paramref name="encoder"/> and sets <see cref="Processed"/>.</summary>
     protected abstract void Record(CommandEncoder encoder);
 
+    protected static double ToMs(long ticks) => ticks * 1000.0 / Stopwatch.Frequency;
+
     protected static ulong Mix(ulong hash, double value) => (hash * 1_099_511_628_211UL) ^ (ulong)BitConverter.DoubleToInt64Bits(value);
 
-    private static double MedianMs(long[] ticks, int window)
+    protected static double MedianMs(long[] ticks, int window)
     {
         var sorted = ticks.AsSpan(0, window).ToArray();
         Array.Sort(sorted);
@@ -123,10 +125,20 @@ internal sealed class SpriteScene : GpuScene
     private readonly Vector2[] _positions;
     private readonly Vector2[] _velocities;
     private readonly SpriteCameraInput[] _cameras;
+    private readonly long[][] _parts = new long[7][];
+    private int _partCount;
+    private readonly DotNetGE.Ecs.World? _world;
+    private readonly List<SpriteCameraInput> _gatherCameras = [];
+    private readonly List<SpriteCandidate> _gatherSprites = [];
 
     public SpriteScene(GpuContext gpu, int count)
         : base(gpu, count, null)
     {
+        for (var i = 0; i < _parts.Length; i++)
+        {
+            _parts[i] = new long[Split ? 300 : 0];
+        }
+
         var device = gpu.Device;
         _assets = LoadAtlas(device);
         _renderer = new SpriteRenderer(device, ShaderCache.Descriptor(device, "sprites", SpriteShader.Wgsl, "sprites"), Format);
@@ -145,6 +157,22 @@ internal sealed class SpriteScene : GpuScene
             _velocities[i] = new Vector2(random.NextSingle(-0.05f, 0.05f), random.NextSingle(-0.05f, 0.05f));
             _sprites[i] = new SpriteCandidate((ulong)(i + 1), Place(_positions[i]), assets[i & 3], Vector4.One, i & 3, 0, SpriteFlags.None, PixelsPerUnit);
         }
+
+        if (Split)
+        {
+            // Only to time SpriteSystems.Gather over the same sprites (the part a Game pays that this scene, which holds ready-made candidates, does not); nothing here is drawn.
+            _world = new DotNetGE.Ecs.World();
+            var names = new[] { "sprites/red", "sprites/green", "sprites/blue", "sprites/white" };
+            for (var i = 0; i < count; i++)
+            {
+                var entity = _world.Create();
+                var sprite = Sprite.Create(BakedSprites.Sprite(names[i & 3]));
+                sprite.SortLayer = i & 3;
+                sprite.PixelsPerUnit = PixelsPerUnit;
+                _world.Add(entity, sprite);
+                _world.Add(entity, new WorldTransform { Matrix = Place(_positions[i]) });
+            }
+        }
     }
 
     public override ulong StateHash()
@@ -161,12 +189,19 @@ internal sealed class SpriteScene : GpuScene
 
     public override void Dispose()
     {
+        if (Split && _partCount > 0)
+        {
+            var window = Math.Min(_partCount, 300);
+            Console.Error.WriteLine($"sprite parts {Count}: scene update {MedianMs(_parts[0], window):F3} ms, cull {MedianMs(_parts[1], window):F3} ms, sort {MedianMs(_parts[2], window):F3} ms, emit {MedianMs(_parts[3], window):F3} ms, upload {MedianMs(_parts[4], window):F3} ms, Record call {MedianMs(_parts[5], window):F3} ms, Gather over a World {MedianMs(_parts[6], window):F3} ms (medians)");
+        }
+
         _renderer.Dispose();
         base.Dispose();
     }
 
     protected override void Record(CommandEncoder encoder)
     {
+        var t0 = Split ? Stopwatch.GetTimestamp() : 0;
         for (var i = 0; i < _sprites.Length; i++)
         {
             var at = _positions[i] + _velocities[i];
@@ -192,8 +227,29 @@ internal sealed class SpriteScene : GpuScene
             _sprites[i] = _sprites[i] with { World = Place(at) };
         }
 
+        var tg = Split ? Stopwatch.GetTimestamp() : 0;
+        if (_world is not null)
+        {
+            SpriteSystems.Gather(_world, _assets, 0.5f, _gatherCameras, _gatherSprites);
+        }
+
+        var t1 = Split ? Stopwatch.GetTimestamp() : 0;
+        var gather = t1 - tg;
         var stats = _renderer.Record(encoder, new SpriteRenderTarget(Graphics.Backbuffer, Width, Height), _cameras, _sprites);
         Processed = stats.Sprites;
+        if (Split)
+        {
+            var t2 = Stopwatch.GetTimestamp();
+            var slot = _partCount++ % 300;
+            var batch = _renderer.BatchTicks;
+            _parts[0][slot] = tg - t0;
+            _parts[1][slot] = batch.Cull;
+            _parts[2][slot] = batch.Sort;
+            _parts[3][slot] = batch.Emit;
+            _parts[4][slot] = _renderer.UploadTicks;
+            _parts[5][slot] = t2 - t1;
+            _parts[6][slot] = gather;
+        }
     }
 
     private static Matrix4x4 Place(Vector2 at) => Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateTranslation(at.X, at.Y, 0);

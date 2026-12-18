@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using DotNetGE.Graphics;
@@ -98,6 +99,11 @@ public sealed class SpriteBatcher
     private readonly List<MapState> _maps = [];
     private readonly List<LayerRef> _layers = [];
     private int _count;
+    private long _cullTicks;
+    private long _sortTicks;
+    private long _emitTicks;
+
+    internal (long Cull, long Sort, long Emit) Ticks => (_cullTicks, _sortTicks, _emitTicks);
 
     /// <summary>The quads of the last <see cref="Build(in SpriteCameraView, ReadOnlySpan{SpriteCandidate}, ReadOnlySpan{TilemapCandidate})"/> in drawing order.</summary>
     public ReadOnlySpan<SpriteInstance> Instances => _instances.AsSpan(0, _count);
@@ -177,6 +183,7 @@ public sealed class SpriteBatcher
     {
         _batches.Clear();
         _count = 0;
+        _cullTicks = _sortTicks = _emitTicks = 0;
     }
 
     /// <summary>
@@ -199,6 +206,7 @@ public sealed class SpriteBatcher
 
         EnsureCapacity(sprites.Length, sprites.Length + layerCapacity);
 
+        var t0 = Stopwatch.GetTimestamp();
         var kept = 0;
         foreach (var sprite in sprites)
         {
@@ -251,7 +259,9 @@ public sealed class SpriteBatcher
             }
         }
 
+        var t1 = Stopwatch.GetTimestamp();
         Array.Sort(_items, 0, items);
+        var t2 = Stopwatch.GetTimestamp();
 
         for (var i = 0; i < items; i++)
         {
@@ -273,6 +283,10 @@ public sealed class SpriteBatcher
         }
 
         Array.Clear(_kept, 0, kept);
+        var t3 = Stopwatch.GetTimestamp();
+        _cullTicks += t1 - t0;
+        _sortTicks += t2 - t1;
+        _emitTicks += t3 - t2;
         _maps.Clear();
         _layers.Clear();
         return _count - first;

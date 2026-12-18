@@ -149,6 +149,24 @@ showcase-demos/11 profiled the sprite, particle and mesh renderers and the Direc
 - The mesh object-buffer write and normal matrices, and the instance-slot lookups: they appear in the split of the 8,000-mesh scene and are the next CPU cost there; not done.
 - GPU time, for the reason in "Not measured" below.
 
+## The sprite batcher CPU pass
+
+showcase-demos/18 took the sprite renderer's CPU cost to 50,000 and 10,000 sprites. The aim was 50,000 sprites at or under 3 ms and 10,000 at or under 0.6 ms, median, on both Backends; the sections below say which was met. Every timing was **taken under load**: the machine is shared by up to four implementers building, testing and running benchmarks at once, on the real GPU, in Release. A figure is the median of five rounds' medians with the range of the rounds in brackets, and a change is claimed only where the ranges of two builds, run alternately in the same sitting, do not overlap.
+
+**Where the time goes, before any change.** `DOTNETGE_FRAME_SPLIT=1` makes the sprite scene time the parts of a frame (a profiling aid: in this mode the scene also runs the Gather below each frame, so the split run's frame medians are higher than a normal run's): the scene's own motion, then the three phases of `SpriteBatcher.BuildAppending` (cull: the visibility test and the quad of each shown sprite; sort: the drawing order; emit: the quads copied in that order and counted into batches), then the upload of the quads, with `Record call` the whole of `SpriteRenderer.Record` (these four plus the recording of the Command Encoder). `Gather over a World` is `SpriteSystems.Gather` over a World of the same sprites, which the `sprites` scene does not run (it hands the renderer ready candidates), so it is measured beside the frame and is not in the `Record call`. The wait for the previous frame and the submit are the harness's `end frame` and `submit` rows: 0.07 to 0.15 ms and 0.001 ms at 50,000, so the sprite scene is CPU-bound and the GPU wait is not a part worth working on. Five rounds, both Backends, milliseconds, medians of the rounds' medians:
+
+| Part | 2,000 Vulkan | 10,000 Vulkan | 50,000 Vulkan | 10,000 D3D12 | 50,000 D3D12 |
+| --- | --- | --- | --- | --- | --- |
+| Scene update (harness) | 0.017 | 0.106 [0.094..0.152] | 0.828 [0.581..2.127] | 0.109 [0.090..0.359] | 0.806 [0.614..0.967] |
+| Gather over a World | 0.039 | 0.231 [0.209..0.296] | 1.681 [1.376..3.642] | 0.243 [0.204..0.591] | 1.650 [1.391..1.916] |
+| Cull | 0.057 | 0.292 [0.286..0.309] | 1.653 [1.525..3.725] | 0.297 [0.288..0.595] | 1.643 [1.537..1.805] |
+| Sort | 0.096 | 0.546 [0.536..0.554] | 3.168 [3.086..5.920] | 0.547 [0.540..0.824] | 3.164 [3.128..3.209] |
+| Emit | 0.032 | 0.182 [0.167..0.218] | 2.141 [1.692..7.487] | 0.178 [0.165..0.864] | 2.130 [1.682..2.422] |
+| Upload | 0.014 | 0.072 [0.063..0.096] | 0.588 [0.467..1.201] | 0.069 [0.048..0.210] | 0.586 [0.466..0.691] |
+| Record call (whole) | 0.211 | 1.115 [1.071..1.215] | 7.631 [6.884..18.959] | 1.096 [1.056..2.626] | 7.545 [6.860..8.228] |
+
+At 50,000 the sort is 42 percent of the record call, the cull 22, the emit 28 and the upload 8 (the recording of the Command Encoder is the few hundredths of a millisecond left). The split run's own frame medians (they include the Gather this section adds) were 1.526 and 1.503 ms at 10,000 and 10.558 and 10.451 ms at 50,000. The record of one frame is the whole of the cost the aim is about, so reaching 3 ms at 50,000 means taking about 7.6 ms down to under about 2.3 ms (the scene update is 0.8 ms of the 3 ms), a factor of 3.4, and 0.6 ms at 10,000 means a factor of 1.9 off 1.1 ms.
+
 ## Noise
 
 The harness repeats each result five times on a fresh scene and reports the spread of the five medians, `(max - min) / median`, and of the five p99s. On this baseline the median spread had a median of 34 percent, ran from 0.5 percent (particles on Vulkan at 65,536) to 444 percent (meshes on Vulkan at 500), and only 5 of the 24 results were inside the 25 percent threshold. An earlier full run the same day, with less going on, had a median spread of 17 percent with 17 of 24 inside it. So the spread follows the load of the machine more than the scenes: on a busy shared machine a change smaller than about a third cannot be told from noise, and p99 and max are dominated by whatever else was scheduled. The harness lists a result over the threshold as noisy, and a regression alert needs the change to exceed the earlier run's own spread, so a noisy baseline hides small regressions rather than raising false alarms. The 25 percent threshold is expected to tighten once the nightly runner's history shows how quiet that machine is.
