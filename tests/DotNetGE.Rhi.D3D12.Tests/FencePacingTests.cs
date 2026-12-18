@@ -29,6 +29,8 @@ public sealed class FencePacingTests
     public void Waiting_for_a_Frame_the_GPU_has_not_finished_blocks_on_the_fence_instead_of_sleeping_in_timer_ticks()
     {
         using var backend = D3D12BackendSetup.CreateBackend();
+        // No spin: the wait goes straight to the fence, so the Case does not race a 200-poll spin against the GPU (on a loaded machine each poll yields for a long time, the GPU finishes first, the wait never blocks and the counter stays 0).
+        backend.SpinsBeforeBlocking = 0;
         var device = DeviceFactory.Create(backend);
         var source = device.CreateBuffer(new BufferDescriptor(CopySize, BufferUsage.CopySrc | BufferUsage.CopyDst, "pacing source"));
         var destination = device.CreateBuffer(new BufferDescriptor(CopySize, BufferUsage.CopySrc | BufferUsage.CopyDst, "pacing destination"));
@@ -40,7 +42,7 @@ public sealed class FencePacingTests
         }
 
         Assert.AreEqual(backend.CompletedFrameCount, device.FrameIndex, "every Frame finished");
-        Assert.IsTrue(backend.FenceBlockedWaits > 0, "a wait the spin did not satisfy blocked on the fence; it polled with sleeps instead");
+        Assert.IsTrue(backend.FenceBlockedWaits > 0, "a wait for an unfinished Frame blocked on the fence; it polled with sleeps instead");
         Assert.AreEqual(0, device.TakeDiagnostics().Count);
     }
 }
