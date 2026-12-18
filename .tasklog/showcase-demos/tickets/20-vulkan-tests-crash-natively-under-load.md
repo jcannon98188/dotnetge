@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: Vulkan tests crash natively under load
-status: open
+status: claimed
+claimed_by: implementer-20
 tags: [ready-for-agent, bug]
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-18T09:21:24Z
 ---
 
 ## Question
