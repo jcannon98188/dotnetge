@@ -14,5 +14,8 @@
     <ProjectReference Include="..\..\src\Audio\DotNetGE.Audio.csproj" />
     <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
     <ProjectReference Include="..\..\src\Physics2D\DotNetGE.Physics2D.csproj" />
+    <ProjectReference Include="..\..\src\Text\DotNetGE.Text.csproj" />
+    <!-- OracleCache finds the fetched Lato Regular the text layout scenes lay out; it needs nothing else of the Case framework. -->
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
   </ItemGroup>
 </Project>

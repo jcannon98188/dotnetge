@@ -27,7 +27,7 @@ Every lane runs the repo checks first (the `check` lane), so a dependency or REA
 | `browser` | Publishes the browser test Launchers with Mono AOT, runs them in headless Chromium in both Game placements, and checks bundle size and linear memory against `eng/browser-budget.json`. |
 | `hardware` | The Hardware Lane: runs the suites marked `hardware` in `eng/case-counts.json` on a real GPU and fails if a host used a software adapter. |
 | `nightly` | Fresh random seeds on every Case suite on CoreCLR, then the Oracle drift check. Never a merge gate. |
-| `benchmarks` | Wall-clock benchmarks in Release; with `--history` it compares each scene with the median of stored history and fails on a regression. |
+| `benchmarks` | Wall-clock benchmarks in Release; with `--history` it compares each scene with the median of stored history and fails on a regression (time for every scene, allocated bytes for the text layout scenes, which need `oracles fetch font-lato-regular` first). |
 | `frame-bench` | The frame-time harness in Release on the real GPU: median, p95, p99, max, allocation and collections of five fixed scenes at three counts, with the hardware identity, in `artifacts/frame-bench`. Fails when a warm frame allocates over its budget in `eng/frame-bench.json`; with the stored baseline (and `--history`) it alerts on a median over the threshold. `--record` renews `eng/frame-baseline.json`. See [Performance](performance.md). |
 | `ci` | The Merge Gate lane: the tolerance gate (`oracles check-tolerances` against the base), fetch the pinned Oracles, test, cases, the browser lane, the sample game, a dry-run release, then the Platform Layer sample. |
 

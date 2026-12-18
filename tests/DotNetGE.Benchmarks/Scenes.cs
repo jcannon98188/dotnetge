@@ -26,8 +26,12 @@ public partial struct BenchVelocity
     public float Dy;
 }
 
-/// <summary>One timed scene. <see cref="Prepare"/> builds the scene (untimed) and returns the work that is timed; <see cref="Dispose"/> of the result frees it.</summary>
-internal sealed record Scene(string Name, Func<TimedWork> Prepare);
+/// <summary>
+/// One timed scene. <see cref="Prepare"/> builds the scene (untimed) and returns the work that is timed; <see cref="TimedWork.Dispose"/> of the result frees it. <paramref name="Operations"/> is how many
+/// of the thing the scene is named for one run does (layouts, for the text scenes), so the runner can report time and allocation for one. <paramref name="Unavailable"/> says why the scene cannot run
+/// on this machine (a missing fetched font), or null when it can; the runner then leaves it out and the benchmarks lane reports the scene missing.
+/// </summary>
+internal sealed record Scene(string Name, Func<TimedWork> Prepare, int Operations = 1, string Description = "", Func<string?>? Unavailable = null);
 
 /// <summary>The work of one timed run, and what to free afterwards.</summary>
 internal sealed class TimedWork : IDisposable
@@ -55,6 +59,7 @@ internal static class Scenes
         new("mixer", Mixer),
         new("physics2d-step", Physics2DStep),
         new("gui-layout", GuiLayout),
+        .. TextScenes.All,
     ];
 
     /// <summary>50,000 entities with a position and a velocity, every chunk of that archetype visited ten times, each position advanced by its velocity.</summary>

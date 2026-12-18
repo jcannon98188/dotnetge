@@ -4,8 +4,9 @@
 #
 # nightly     Every Case suite on CoreCLR with fresh random seeds (DOTNETGE_SEED_SALT, printed first so a night can be replayed), then the Oracle drift
 #             check: each live native Oracle is rerun over its recorded input and a drifted Recorded Oracle Output fails the run. Hosted runners.
-# benchmarks  The wall-clock scenes (ECS iteration, mixer, physics, GUI layout) on the one self-hosted Windows GPU runner, compared with the stored
-#             history on the orphan `benchmarks` branch; a scene more than eng/benchmarks.json's percentage over its recent median fails the job.
+# benchmarks  The wall-clock scenes (ECS iteration, mixer, physics, GUI layout, text layout) on the one self-hosted Windows GPU runner, compared with the stored
+#             history on the orphan `benchmarks` branch; a scene more than eng/benchmarks.json's percentage over its recent median fails the job, and so does a
+#             text layout scene allocating more than its allocation percentage over its recent median.
 #             The same job then runs the frame-time harness (build.cmd frame-bench --history <directory>): whole frames of ECS, Physics 2D, sprites, particles and
 #             meshes at three counts on the real GPU, with allocation and collections, compared with the last run of the same machine in `frame-history.ndjson` on
 #             that branch and with eng/frame-baseline.json; a warm frame over its allocation budget fails the job, and so does a median over eng/frame-bench.json's percentage.
@@ -96,6 +97,8 @@ jobs:
             # The first night: the history branch starts empty and orphaned, so it shares no history with the code.
             git worktree add --orphan -b benchmarks benchmark-history
           }
+      - name: Fetch the font the text layout benchmarks lay out
+        run: build.cmd oracles fetch font-lato-regular
       - name: Run the benchmarks and compare with the history
         run: build.cmd benchmarks --history benchmark-history
       - name: Run the frame-time harness and compare with its history
