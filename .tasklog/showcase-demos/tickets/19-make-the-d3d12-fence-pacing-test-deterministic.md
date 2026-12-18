@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Make the D3D12 fence pacing test deterministic
-status: open
+status: claimed
+claimed_by: implementer-19
 blocked_by: [11]
 tags: [ready-for-agent, tests]
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-18T09:09:37Z
 ---
 
 ## Question
