@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: Text layout benchmark
-status: open
+status: claimed
+claimed_by: implementer-09
 tags: [ready-for-agent, perf]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18T00:38:32Z
 ---
 
 ## Question
