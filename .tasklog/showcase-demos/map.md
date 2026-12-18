@@ -17,6 +17,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [Service, Resource and Event injection into Systems](tickets/15-service-resource-and-event-injection-into-systems.md): Systems take Services, Resources and Events by generated injection (ADR 0034).
 - [RHI render state: cull mode, depth bias, depth write](tickets/03-rhi-render-state-cull-mode-depth-bias-depth-write.md): Pipelines carry cull mode, front face, depth bias and depth write on all Backends; Mesh Renderer culls back faces and uses a hardware-biased depth-only shadow pass (ADR 0035).
 - [Particles and Debug UI through the Launcher](tickets/02-particles-and-debug-ui-through-the-launcher.md): Particles and the Debug UI render through the Launcher on desktop and browser with pixel/golden checks; ParticleSystems still loses its first spawn on WebGPU (follow-up).
+- [Performance baseline and frame-time harness](tickets/01-performance-baseline-and-frame-time-harness.md): Frame-time harness and stored baseline for five scenes at three entity counts with hardware identity, allocation budgets that fail Cases, and quantified noise; baseline was taken on a loaded machine.
 
 ## Not yet specified
 
