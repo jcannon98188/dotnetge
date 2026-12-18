@@ -26,6 +26,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [BC textures and browser WebGPU 3D rendering](tickets/08-bc-textures-and-browser-webgpu-3d-rendering.md): BC1/3/5/7 textures with decode fallback and per-binding sample types make browser 3D rendering work (ADR 0040); no WebGPU image lane for the 3D scenes yet.
 - [Physics 2D performance pass](tickets/12-physics-2d-performance-pass.md): Physics 2D step no longer builds an unused contact list and skips sorting already-sorted lists, bit-exact; speed-up not resolvable above machine noise, allocation lumps are pool growth and remain.
 - [ECS core performance pass](tickets/10-ecs-core-performance-pass.md): ECS structural churn no longer allocates or clears chunks (spare chunk plus zero free list, ADR 0041): the replace-entities scene runs 2 to 2.5 times faster with 0 B per frame; iteration left alone.
+- [Renderer performance pass](tickets/11-renderer-performance-pass.md): Renderer pass: batchers 13% (2D) and 14-19% (3D) faster, D3D12 fence-wait tail gone (p99 23 ms to 0.18 ms); WebGPU replay cost unmeasured
 
 ## Not yet specified
 
