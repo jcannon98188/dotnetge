@@ -1,12 +1,11 @@
 ---
 kind: ticket
 title: Physics 2D profile and pool pre-sizing
-status: claimed
-claimed_by: implementer-17
+status: resolved
 blocked_by: [11]
 tags: [ready-for-agent, perf]
 created: 2026-12-18
-updated: 2026-12-18T04:42:36Z
+updated: 2026-12-18T06:01:21Z
 ---
 
 ## Question
@@ -24,3 +23,19 @@ Parent spec: `showcase-demos/spec`; follows ticket 12 (Physics 2D performance pa
 - [ ] The 4,000-body p99 is reported before and after, and the ticket states honestly whether a target was met.
 - [ ] Behaviour is unchanged: the existing Physics 2D Cases, Recordings and determinism checks pass, or each change has a recorded reason.
 - [ ] The Box2D comparison is reported or listed as unmeasured.
+
+## Follow-ups
+
+Find the cause of the one-off NativeAOT allocation. Candidates for a future speed-up are listed in the Physics 2D section of `docs/engine/performance.md`.
+
+## Answer
+
+Done on branch `worktree-agent-a98c86bb5d7824ef9` (7c272e0), merged to `integration/showcase-demos`. Full CI exit 0 on that commit. All timings taken under load on the shared i9-9900KF machine.
+
+- Profile: `docs/engine/performance.md` has the per-phase split at 1,000 and 4,000 bodies (`DOTNETGE_FRAME_SPLIT=1`, new internal opt-in `StepProfile2D`). At 4,000 bodies the phases sum to 7.56 ms: narrowphase 27 percent, solver 39, broad phase 18, the Scene's own phases 10.
+- Allocation: `PhysicsWorld2D.Reserve` sizes the pools from the Scene's Body, Collider and Joint counts (`PhysicsScene2D.Reconcile` calls it). Every frame allocates 0 B at 250, 1,000 and 4,000 bodies after warm-up, no collections; the 2.4 MiB frame is gone. The `physics2d` entry is removed from `eng/frame-bench.json` so the default 0 B applies, and a new FrameBench Case asserts it. Red check: with the Scene's `Reserve` call disabled the Scene Case fails with 705,752 B at step 110.
+- Speed: no further optimisation was made because the profile is flat (largest remaining Scene phase, Reconcile, is 6 percent). The 4,000-body p99 was 8.377 ms [7.389..8.920] unsized and 8.719 ms [8.253..9.930] sized: the ranges overlap, as do median, p95 and max. No speed claim.
+- Behaviour: seven recorded scenes compared bit for bit unsized, sized before and sized after creating bodies; all 119 Physics2D Cases pass on CoreCLR, WebAssembly and NativeAOT; Recordings unchanged, no new `PhysicsSettings2D` field.
+- Box2D comparison: unmeasured, no Box2D build is available to the repo.
+
+Not verified: an unexplained one-off NativeAOT allocation of 2 to 7 KB in an early step of the Scene pool Case, only in the full suite and not on CoreCLR or WebAssembly (the Case now warms 30 steps before counting; 5 of 5 AOT runs and CI passed); growth from bodies created and destroyed every step or from islands that sleep and wake was not measured; not run in a browser, on Linux or on arm64.

@@ -536,7 +536,9 @@ internal sealed partial class PhysicsWorld2D
     /// <summary>b2Solve: the island merge, the constraint solver stages, finalize, proxy enlargement, bullets and island sleep.</summary>
     private void Solve()
     {
+        long lap = StepProfile2D.Start();
         MergeAwakeIslands();
+        lap = StepProfile2D.Lap(StepPhase2D.IslandMerge, lap);
 
         SolverSet awakeSet = _solverSets[SetType.Awake];
         int awakeBodyCount = awakeSet.BodySims.Count;
@@ -608,8 +610,11 @@ internal sealed partial class PhysicsWorld2D
                 SplitIsland(_splitIslandId);
             }
 
+            lap = StepProfile2D.Lap(StepPhase2D.SolverSetup, lap);
+
             // stage: prepare joints, prepare contacts
             PrepareJoints();
+            lap = StepProfile2D.Lap(StepPhase2D.PrepareJoints, lap);
             PrepareWideContacts();
 
             int subStepCount = _stepSubCount;
@@ -617,12 +622,14 @@ internal sealed partial class PhysicsWorld2D
             // b2PrepareOverflowJoints and b2PrepareOverflowContacts
             PrepareOverflowJoints();
             PrepareOverflowContacts();
+            lap = StepProfile2D.Lap(StepPhase2D.PrepareContacts, lap);
 
             for (int i = 0; i < subStepCount; ++i)
             {
                 // stage index restarted each iteration
                 // syncBits still increases monotonically because the upper bits increase each sub-step
                 IntegrateVelocities();
+                lap = StepProfile2D.Lap(StepPhase2D.IntegrateVelocities, lap);
 
                 // warm start constraints
                 WarmStartOverflowJoints();
@@ -634,6 +641,8 @@ internal sealed partial class PhysicsWorld2D
                     WarmStartJointsColor(colorIndex);
                     WarmStartWideContacts(colorIndex);
                 }
+
+                lap = StepProfile2D.Lap(StepPhase2D.WarmStart, lap);
 
                 // solve constraints
                 bool useBias = true;
@@ -650,8 +659,11 @@ internal sealed partial class PhysicsWorld2D
                     }
                 }
 
+                lap = StepProfile2D.Lap(StepPhase2D.SolveConstraints, lap);
+
                 // integrate positions
                 IntegratePositions();
+                lap = StepProfile2D.Lap(StepPhase2D.IntegratePositions, lap);
 
                 // relax constraints
                 useBias = false;
@@ -667,6 +679,8 @@ internal sealed partial class PhysicsWorld2D
                         SolveWideContacts(colorIndex, useBias);
                     }
                 }
+
+                lap = StepProfile2D.Lap(StepPhase2D.Relax, lap);
             }
 
             // advance the stage according to the sub-stepping
@@ -682,6 +696,7 @@ internal sealed partial class PhysicsWorld2D
 
             StoreOverflowImpulses();
             StoreWideImpulses();
+            lap = StepProfile2D.Lap(StepPhase2D.RestitutionAndStore, lap);
 
             _splitIslandId = Constants.NullIndex;
 
@@ -694,6 +709,7 @@ internal sealed partial class PhysicsWorld2D
 
             // Finalize bodies. Must happen after the constraint solver and after island splitting.
             FinalizeBodies();
+            lap = StepProfile2D.Lap(StepPhase2D.Finalize, lap);
         }
 
         // Hit events are not reported by this engine.
@@ -766,6 +782,8 @@ internal sealed partial class PhysicsWorld2D
             }
         }
 
+        lap = StepProfile2D.Lap(StepPhase2D.EnlargeProxies, lap);
+
         // Continuous collision
         int bulletBodyCount = _bulletBodies.Count;
         if (bulletBodyCount > 0)
@@ -828,6 +846,7 @@ internal sealed partial class PhysicsWorld2D
         }
 
         _bulletBodies.Clear();
+        lap = StepProfile2D.Lap(StepPhase2D.Continuous, lap);
 
         // Island sleeping
         // This must be done last because putting islands to sleep invalidates the enlarged body bits.
@@ -860,5 +879,7 @@ internal sealed partial class PhysicsWorld2D
                 TrySleepIsland(islandId);
             }
         }
+
+        StepProfile2D.Lap(StepPhase2D.Sleep, lap);
     }
 }

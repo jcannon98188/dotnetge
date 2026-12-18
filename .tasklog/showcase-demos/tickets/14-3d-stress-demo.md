@@ -2,7 +2,7 @@
 kind: ticket
 title: 3D stress demo
 status: open
-blocked_by: [1, 4, 5, 6, 7, 8, 11]
+blocked_by: [1, 4, 5, 6, 7, 8, 11, 16]
 tags: [ready-for-agent, demo]
 created: 2026-12-16
 updated: 2026-12-16

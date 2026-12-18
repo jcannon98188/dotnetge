@@ -133,6 +133,41 @@ public static class SceneCases
         }
     }
 
+    /// <summary>
+    /// A frame of the physics scene allocates nothing once the scene is warm, at each of its three counts, while the pile is still forming (sleeping is off, so at 4,000 bodies the pile is still falling and spreading for
+    /// the whole run). The zero is asserted here and not read from <c>eng/frame-bench.json</c>, so a budget entry cannot loosen it (showcase-demos/17: the Scene sizes the engine's pools from its Components). Every frame is
+    /// measured on its own, because a lump of 2 MiB in one frame is a few bytes a frame on average.
+    /// </summary>
+    [Case]
+    public static void The_physics_scene_allocates_nothing_in_any_warm_frame_at_any_count()
+    {
+        var scene = BenchScenes.Find("physics2d")!;
+        foreach (var count in scene.Counts)
+        {
+            using var built = scene.Build(null, count);
+            for (var i = 0; i < 60; i++)
+            {
+                built.Frame();
+            }
+
+            var worst = 0L;
+            var worstFrame = 0;
+            for (var i = 0; i < 200; i++)
+            {
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                built.Frame();
+                var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                if (allocated > worst)
+                {
+                    worst = allocated;
+                    worstFrame = i;
+                }
+            }
+
+            Assert.Equal(0L, worst, $"bytes the worst of 200 frames allocated with {count} bodies (frame {worstFrame} after a 60 frame warm-up)");
+        }
+    }
+
     private static (ulong Hash, int Processed, int Count) Run(BenchScene scene, int count, int frames)
     {
         using var built = scene.Build(null, count);

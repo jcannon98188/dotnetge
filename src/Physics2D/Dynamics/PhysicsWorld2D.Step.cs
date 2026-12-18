@@ -97,7 +97,9 @@ internal sealed partial class PhysicsWorld2D
     private void Collide()
     {
         // Task that can be done in parallel with the narrow-phase.
+        long lap = StepProfile2D.Start();
         _broadPhase.RebuildTrees();
+        lap = StepProfile2D.Lap(StepPhase2D.TreeRebuild, lap);
 
         // gather contacts into a single array for easier parallel-for
         int contactCount = 0;
@@ -140,6 +142,8 @@ internal sealed partial class PhysicsWorld2D
                 CollideContact(ref sims[i], shapes, bodies);
             }
         }
+
+        lap = StepProfile2D.Lap(StepPhase2D.Narrowphase, lap);
 
         // Process contact state changes. Iterate over set bits
         BitSet bitSet = _contactStateBitSet;
@@ -213,6 +217,8 @@ internal sealed partial class PhysicsWorld2D
                 bits &= bits - 1;
             }
         }
+
+        StepProfile2D.Lap(StepPhase2D.ContactStateChanges, lap);
     }
 
     /// <summary>b2World_Step with the sub step count of the settings, then rebuilds the event and contact lists.</summary>
@@ -235,7 +241,9 @@ internal sealed partial class PhysicsWorld2D
         }
 
         // Update contacts
+        long lap = StepProfile2D.Start();
         UpdateBroadPhasePairs();
+        StepProfile2D.Lap(StepPhase2D.BroadPhasePairs, lap);
 
         // Update contacts
         _dt = timeStep;
@@ -271,7 +279,9 @@ internal sealed partial class PhysicsWorld2D
         }
 
         // Update sensors
+        lap = StepProfile2D.Start();
         OverlapSensors();
+        StepProfile2D.Lap(StepPhase2D.Sensors, lap);
 
         // Swap end event array buffers
         _endEventArrayIndex = 1 - _endEventArrayIndex;
@@ -281,6 +291,13 @@ internal sealed partial class PhysicsWorld2D
 
     /// <summary>Collects the events (begin contacts, end contacts, sensor begins, sensor ends) and, when asked, the touching contacts of the step that just ran.</summary>
     private void RebuildOutputs(bool collectContacts)
+    {
+        long lap = StepProfile2D.Start();
+        RebuildOutputsCore(collectContacts);
+        StepProfile2D.Lap(StepPhase2D.Outputs, lap);
+    }
+
+    private void RebuildOutputsCore(bool collectContacts)
     {
         _events.Clear();
 
