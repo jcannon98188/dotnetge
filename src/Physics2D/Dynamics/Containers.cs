@@ -126,6 +126,8 @@ internal sealed class IntList
         Count += 1;
     }
 
+    public int Capacity => Data.Length;
+
     public void Reserve(int newCapacity)
     {
         if (newCapacity > Data.Length)
@@ -175,6 +177,11 @@ internal sealed class IdPool
 
     public int FreeCount => _free.Count;
 
+    public int FreeCapacity => _free.Capacity;
+
+    /// <summary>Makes room for <paramref name="count"/> freed ids, so freeing them does not grow the list.</summary>
+    public void Reserve(int count) => _free.Reserve(count);
+
     public int Alloc()
     {
         if (_free.Count > 0)
@@ -219,6 +226,19 @@ internal sealed class BitSet
 
         BlockCount = blockCount;
         Array.Clear(Bits, 0, BlockCount);
+    }
+
+    /// <summary>The number of bits the set holds without growing.</summary>
+    public int Capacity => Bits.Length * 64;
+
+    /// <summary>Makes room for <paramref name="bitCapacity"/> bits without changing the set: the block count and the bits stay as they are, so only a later growth is avoided.</summary>
+    public void Reserve(int bitCapacity)
+    {
+        int blocks = (bitCapacity + 63) / 64;
+        if (blocks > Bits.Length)
+        {
+            Array.Resize(ref Bits, blocks);
+        }
     }
 
     public void Grow(int blockCount)
@@ -340,12 +360,27 @@ internal sealed class U64Set
         Count += 1;
     }
 
-    private void GrowTable()
+    /// <summary>The size of the table; it doubles when half full.</summary>
+    public int Capacity => _capacity;
+
+    /// <summary>Sizes the table so that <paramref name="count"/> keys fit without a rehash. Membership does not depend on the table size, so this changes nothing the set answers.</summary>
+    public void Reserve(int count)
+    {
+        int target = (int)BitOperations.RoundUpToPowerOf2((uint)((2 * count) + 1));
+        if (target > _capacity)
+        {
+            Rehash(target);
+        }
+    }
+
+    private void GrowTable() => Rehash(2 * _capacity);
+
+    private void Rehash(int newCapacity)
     {
         int oldCapacity = _capacity;
         Item[] oldItems = _items;
         Count = 0;
-        _capacity = 2 * oldCapacity;
+        _capacity = newCapacity;
         _items = new Item[_capacity];
         for (int i = 0; i < oldCapacity; ++i)
         {

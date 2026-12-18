@@ -92,9 +92,12 @@ internal sealed class PhysicsScene2D
     {
         var reRun = SystemContext.IsReRun;
         var tick = SystemContext.Time.Tick;
+        StepProfile2D.BeginStep();
+        var lap = StepProfile2D.Start();
         Gather(world);
         var settings = ReadSettings(world);
         var simd = settings.DisableSimd == 0;
+        lap = StepProfile2D.Lap(StepPhase2D.Gather, lap);
 
         var rebuild = _engine is null
             || _reRunMode != reRun
@@ -115,7 +118,9 @@ internal sealed class PhysicsScene2D
             Reconcile(world, reRun);
         }
 
+        lap = StepProfile2D.Lap(StepPhase2D.Reconcile, lap);
         PushState(world);
+        lap = StepProfile2D.Lap(StepPhase2D.PushState, lap);
         var step = settings.TimeStep;
         if (!(step > 0f))
         {
@@ -130,10 +135,13 @@ internal sealed class PhysicsScene2D
         // Nothing in the ECS layer reads the engine's contact list (queries and events come from the engine itself), so the Scene does not ask for it.
         _engine!.Step(step, collectContacts: false);
         _lastTick = reRun ? tick : long.MinValue;
+        lap = StepProfile2D.Start();
         PullState(world, reRun);
+        lap = StepProfile2D.Lap(StepPhase2D.PullState, lap);
         if (!reRun)
         {
             PublishEvents();
+            StepProfile2D.Lap(StepPhase2D.PublishEvents, lap);
         }
     }
 
@@ -253,6 +261,9 @@ internal sealed class PhysicsScene2D
     {
         var engine = _engine!;
         _stamp++;
+
+        // The Scene knows how many Bodies, Shapes and joints it is about to keep, so the engine's pools are sized for them before the first is created, and a step after warm-up grows none.
+        engine.Reserve(_bodyEntities.Count, _colliderEntities.Count, _jointEntities.Count);
 
         foreach (var entity in _bodyEntities)
         {

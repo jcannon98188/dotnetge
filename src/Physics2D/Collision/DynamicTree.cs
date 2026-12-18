@@ -143,6 +143,56 @@ internal sealed class DynamicTree
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ushort MaxUInt16(ushort a, ushort b) => a > b ? a : b;
 
+    /// <summary>The size of the rebuild scratch space, in proxies.</summary>
+    public int RebuildCapacity => _rebuildCapacity;
+
+    /// <summary>
+    /// Sizes the node pool and the rebuild scratch space for <paramref name="proxyCount"/> proxies, so inserting them and rebuilding never reallocate. The new nodes join the free list after the ones
+    /// already on it, which is the order an incremental growth would have handed them out in: node indices, and so proxy ids, come out the same.
+    /// </summary>
+    public void Reserve(int proxyCount)
+    {
+        int wanted = (2 * proxyCount) + 1;
+        if (wanted > _nodeCapacity)
+        {
+            var newNodes = new TreeNode[wanted];
+            Array.Copy(_nodes, newNodes, _nodeCapacity);
+            _nodes = newNodes;
+
+            // The new range goes on the end of the free chain.
+            if (_freeList == Constants.NullIndex)
+            {
+                _freeList = _nodeCapacity;
+            }
+            else
+            {
+                int tail = _freeList;
+                while (_nodes[tail].Parent != Constants.NullIndex)
+                {
+                    tail = _nodes[tail].Parent;
+                }
+
+                _nodes[tail].Parent = _nodeCapacity;
+            }
+
+            for (int i = _nodeCapacity; i < wanted - 1; ++i)
+            {
+                _nodes[i].Parent = i + 1;
+            }
+
+            _nodes[wanted - 1].Parent = Constants.NullIndex;
+            _nodeCapacity = wanted;
+        }
+
+        int rebuild = proxyCount + (proxyCount / 2);
+        if (rebuild > _rebuildCapacity)
+        {
+            _leafIndices = new int[rebuild];
+            _leafCenters = new Vec2[rebuild];
+            _rebuildCapacity = rebuild;
+        }
+    }
+
     // Allocate a node from the pool. Grow the pool if necessary.
     private int AllocateNode()
     {

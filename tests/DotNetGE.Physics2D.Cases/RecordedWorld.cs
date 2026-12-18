@@ -9,11 +9,23 @@ namespace DotNetGE.Physics2D.Cases;
 /// <summary>A <see cref="PhysicsWorld2D"/> built from a recorded scene. Ids are creation indices in Box2D and in the engine, so the id of body, shape and joint <c>i</c> is <c>i</c>.</summary>
 internal sealed class RecordedWorld
 {
-    public RecordedWorld(StepRecording recording, bool useSimd)
+    /// <summary>When, if at all, the world's pools are sized with <see cref="PhysicsWorld2D.Reserve"/>: never, before anything is created (what the Scene does) or after everything has been.</summary>
+    public enum ReserveMode
+    {
+        None,
+        Before,
+        After,
+    }
+
+    public RecordedWorld(StepRecording recording, bool useSimd, ReserveMode reserve = ReserveMode.None)
     {
         Recording = recording;
         var settings = recording.Settings;
         World = new PhysicsWorld2D(in settings, useSimd);
+        if (reserve == ReserveMode.Before)
+        {
+            World.Reserve(recording.Bodies.Count, recording.Shapes.Count, recording.Joints.Count);
+        }
         for (var i = 0; i < recording.Bodies.Count; i++)
         {
             var body = recording.Bodies[i];
@@ -33,6 +45,11 @@ internal sealed class RecordedWorld
             var joint = recording.Joints[i];
             var id = World.CreateJoint(in joint.Joint, joint.BodyA, joint.BodyB, userData: 3000 + i);
             Assert.Equal(i, id, recording.Name + ": joint ids are creation indices.");
+        }
+
+        if (reserve == ReserveMode.After)
+        {
+            World.Reserve(recording.Bodies.Count, recording.Shapes.Count, recording.Joints.Count);
         }
     }
 

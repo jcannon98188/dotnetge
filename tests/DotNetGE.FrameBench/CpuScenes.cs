@@ -137,9 +137,25 @@ internal sealed class Physics2DScene : IFrameScene
     private readonly Schedule _schedule = new(PhysicsSystems2D.All, [PhysicsSystemSets.Step2D]);
     private readonly SerialExecutor _executor = new();
 
+    // DOTNETGE_FRAME_SPLIT=1 turns on the engine's step profile (StepProfile2D) and prints, when the scene is disposed, the median and mean time of each phase of a step and the bytes allocated in it,
+    // over the last SplitWindow frames. It is a profiling aid and not a result: the timers cost a few tens of nanoseconds a phase, so a run with the split on is not a frame-time measurement.
+    private const int SplitWindow = 300;
+    private static readonly bool Split = Environment.GetEnvironmentVariable("DOTNETGE_FRAME_SPLIT") == "1";
+    private readonly long[][] _splitTicks = Split ? NewWindows() : [];
+    private readonly long[][] _splitBytes = Split ? NewWindows() : [];
+    private readonly long[] _beforeTicks = new long[StepProfile2D.PhaseCount];
+    private readonly long[] _beforeBytes = new long[StepProfile2D.PhaseCount];
+    private int _splitCount;
+
     public Physics2DScene(int count)
     {
         Count = count;
+        if (Split)
+        {
+            StepProfile2D.Enabled = true;
+            StepProfile2D.Reset();
+        }
+
         var settings = PhysicsSettings2D.Default();
         settings.EnableSleep = 0;
         _world.Add(_world.Create(), settings);
@@ -171,8 +187,69 @@ internal sealed class Physics2DScene : IFrameScene
 
     public void Frame()
     {
-        _schedule.Run(Phase.FixedUpdate, _world, _executor);
+        if (Split)
+        {
+            Array.Copy(StepProfile2D.Ticks, _beforeTicks, _beforeTicks.Length);
+            Array.Copy(StepProfile2D.Bytes, _beforeBytes, _beforeBytes.Length);
+            _schedule.Run(Phase.FixedUpdate, _world, _executor);
+            var slot = _splitCount++ % SplitWindow;
+            for (var p = 0; p < StepProfile2D.PhaseCount; p++)
+            {
+                _splitTicks[p][slot] = StepProfile2D.Ticks[p] - _beforeTicks[p];
+                _splitBytes[p][slot] = StepProfile2D.Bytes[p] - _beforeBytes[p];
+            }
+        }
+        else
+        {
+            _schedule.Run(Phase.FixedUpdate, _world, _executor);
+        }
+
         Processed = Count;
+    }
+
+    private static long[][] NewWindows()
+    {
+        var windows = new long[StepProfile2D.PhaseCount][];
+        for (var p = 0; p < windows.Length; p++)
+        {
+            windows[p] = new long[SplitWindow];
+        }
+
+        return windows;
+    }
+
+    private void PrintSplit()
+    {
+        var window = Math.Min(_splitCount, SplitWindow);
+        var toMs = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        var sum = 0.0;
+        var lines = new System.Text.StringBuilder();
+        for (var p = 0; p < StepProfile2D.PhaseCount; p++)
+        {
+            var ticks = _splitTicks[p].AsSpan(0, window).ToArray();
+            double mean = 0;
+            foreach (var t in ticks)
+            {
+                mean += t;
+            }
+
+            mean = mean / window * toMs;
+            sum += mean;
+            Array.Sort(ticks);
+            var median = ticks[window / 2] * toMs;
+            var bytes = 0.0;
+            long maxBytes = 0;
+            foreach (var b in _splitBytes[p].AsSpan(0, window))
+            {
+                bytes += b;
+                maxBytes = Math.Max(maxBytes, b);
+            }
+
+            lines.AppendLine($"  {(StepPhase2D)p,-22} median {median,8:F4} ms  mean {mean,8:F4} ms  alloc mean {bytes / window,10:F0} B  max {maxBytes,9} B");
+        }
+
+        Console.Error.WriteLine($"split Physics2DScene {Count}: sum of phase means {sum:F3} ms over the last {window} frames (timers on)");
+        Console.Error.Write(lines.ToString());
     }
 
     public ulong StateHash()
@@ -202,7 +279,20 @@ internal sealed class Physics2DScene : IFrameScene
         return (ulong)BitConverter.DoubleToInt64Bits(x) ^ ((ulong)BitConverter.DoubleToInt64Bits(y) * 31);
     }
 
-    public void Dispose() => _world.Dispose();
+    public void Dispose()
+    {
+        if (Split)
+        {
+            if (_splitCount > 0)
+            {
+                PrintSplit();
+            }
+
+            StepProfile2D.Enabled = false;
+        }
+
+        _world.Dispose();
+    }
 
     private void Static(Vector2 at, float halfWidth, float halfHeight)
     {

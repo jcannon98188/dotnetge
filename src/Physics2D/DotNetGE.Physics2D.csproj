@@ -12,5 +12,7 @@
   <!-- The collision and solver code is internal: the portable suite tests the exact functions against Box2D v3's recorded outputs (ADR 0020). -->
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Physics2D.Cases" />
+    <!-- The frame-time harness reads the step profile (StepProfile2D) when DOTNETGE_FRAME_SPLIT is set. -->
+    <InternalsVisibleTo Include="DotNetGE.FrameBench" />
   </ItemGroup>
 </Project>
