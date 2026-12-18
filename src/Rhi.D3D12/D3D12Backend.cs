@@ -305,7 +305,13 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
     public void CreateBindGroupLayout(BindGroupLayoutHandle handle, BindGroupLayoutDescriptor descriptor)
     {
         _cx.ThrowIfLost();
-        var sorted = descriptor.Entries.OrderBy(e => e.Binding).ToArray();
+        var sorted = new BindGroupLayoutEntry[descriptor.Entries.Count];
+        for (var i = 0; i < sorted.Length; i++)
+        {
+            sorted[i] = descriptor.Entries[i];
+        }
+
+        Array.Sort(sorted, static (a, b) => a.Binding.CompareTo(b.Binding));
         var record = new BindGroupLayoutRecord { Slots = new LayoutSlot[sorted.Length] };
         for (var i = 0; i < sorted.Length; i++)
         {
@@ -455,7 +461,16 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
         {
             foreach (var slot in layout.Slots)
             {
-                var entry = descriptor.Entries.FirstOrDefault(e => e.Binding == slot.Entry.Binding);
+                var entry = default(BindGroupEntry);
+                for (var i = 0; i < descriptor.Entries.Count; i++)
+                {
+                    if (descriptor.Entries[i].Binding == slot.Entry.Binding)
+                    {
+                        entry = descriptor.Entries[i];
+                        break;
+                    }
+                }
+
                 if (slot.IsSampler)
                 {
                     var desc = Get(_samplers, entry.Sampler.Value, "Sampler").Desc;

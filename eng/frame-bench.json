@@ -34,23 +34,23 @@
     {
       "scene": "sprites",
       "backend": "D3D12",
-      "bytesPerFrame": 6144,
+      "bytesPerFrame": 2048,
       "bytesPerEntity": 0,
-      "reason": "About 4.2 KiB for each frame whatever the sprite count (measured on an RTX 2060 SUPER, 2026-12-17), twice the Vulkan Backend's: the Direct3D 12 Backend allocates about 2 KiB a frame more than Vulkan for the same recording (descriptor and barrier bookkeeping in the Backend). 6 KiB leaves room for a different adapter."
+      "reason": "About 1.2 KiB for each frame whatever the sprite count (2,000 to 50,000 measured the same on an RTX 2060 SUPER, 2026-12-18), below the Vulkan Backend's 2.1 KiB: the Direct3D 12 Backend used to allocate 4.2 KiB (a translator, a Frame record, bind-group bookkeeping and barrier lists made new for every Frame) and keeps them from one Frame to the next now (ADR 0042); what is left is the Graphics Service's per-frame objects and the renderer's per-pass lists, which the RHI layer above the Backend allocates on every Backend. 2 KiB leaves room for a different adapter."
     },
     {
       "scene": "particles",
       "backend": "D3D12",
-      "bytesPerFrame": 10240,
+      "bytesPerFrame": 3072,
       "bytesPerEntity": 0,
-      "reason": "About 8.1 KiB for each frame whatever the pool size (measured on an RTX 2060 SUPER, 2026-12-17): the Direct3D 12 Backend's per-frame bookkeeping for the kernel and draw passes, which is about 5 KiB more than Vulkan's for the same two passes. 10 KiB leaves room for a different adapter."
+      "reason": "About 2.1 KiB for each frame whatever the pool size (4,096 to 65,536 Particles measured the same on an RTX 2060 SUPER, 2026-12-18), below the Vulkan Backend's 3.2 KiB: the Direct3D 12 Backend used to allocate 8.1 KiB for the kernel and draw passes and keeps its per-frame bookkeeping from one Frame to the next now (ADR 0042); what is left is the Graphics Service's per-frame objects plus the Emitter frame descriptions and the kernel's dispatch records. 3 KiB leaves room for a different adapter."
     },
     {
       "scene": "meshes",
       "backend": "D3D12",
-      "bytesPerFrame": 8192,
-      "bytesPerEntity": 225,
-      "reason": "A real hot-path defect in the engine: the Direct3D 12 Backend allocates about 215 bytes for each mesh draw each frame (110 KB at 500 instances, 430 KB at 2,000, 1.7 MB at 8,000, measured on an RTX 2060 SUPER on 2026-12-17) where the Vulkan Backend allocates nothing that grows with the count, and at 8,000 instances it forces about 100 collections of every generation in 300 frames. The same MeshRenderer records the same draws on both, so the allocation is in the D3D12 Backend's per-draw path. The budget records what it does today (225 bytes for each instance plus 8 KiB) so that it cannot get worse unnoticed; it is to be fixed, not accepted, and the budget goes to Vulkan's when it is."
+      "bytesPerFrame": 3072,
+      "bytesPerEntity": 0,
+      "reason": "About 1.9 KiB for each frame whatever the number of mesh instances (500 to 8,000 measured the same on an RTX 2060 SUPER, 2026-12-18), the same as the Vulkan Backend's 2.0 to 2.9 KiB. The Direct3D 12 Backend used to allocate about 215 bytes for each mesh draw each frame (110 KB at 500 instances, 1.7 MB at 8,000, 100 collections of every generation in 300 frames) because every Command Encoder recorded into a new list that grew by doubling; the lists are rented from a pool now and reused (ADR 0042), so the cost no longer grows with the draws, and a test in the Direct3D 12 suite holds 6,000 commands to the cost of 8. What is left is the Graphics Service's per-frame objects and the renderer's per-pass lists. 3 KiB leaves room for a different adapter."
     }
   ],
   "maxMedianSpreadPercent": 25,

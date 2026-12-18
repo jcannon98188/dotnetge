@@ -81,8 +81,8 @@ These are things the first baseline shows that are not fixed by this ticket. Eac
 
 - **Physics 2D lumps.** The step allocates in lumps, not every frame: nothing at 250 and 1,000 bodies after a long warm-up, and at 4,000 bodies a few frames of up to 2.4 MiB. The performance pass (showcase-demos/12) found these are the amortised growth of the engine's pools (contacts, constraints, pairs) to their high-water marks while the pile settles, not garbage: after the warm-up a step allocates not one byte, in the engine and in the Scene, and a Case in the Physics2D suite holds it there. The lumps remain because the pools grow on demand; the Scene no longer builds the engine's contact list, which took a part of them (about 4 KB each frame of the 30 to 40 KB mean at 4,000 bodies) but not the largest frame. The largest frame is what causes a collection, so the budget is on it.
 - **ECS chunk churn (fixed by showcase-demos/10, see "The ECS performance pass").** `World.AppendRow` allocated a new Chunk object each time a transient archetype's only chunk emptied and filled again. A replacement (Create, three Adds and a Destroy) did this three times, about 240 bytes for each replaced Entity.
-- **Per-frame constants.** Every GPU frame allocates 2 to 3 KB on Vulkan and 4 to 8 KB on Direct3D 12 whatever the count: the frame request, the Command Encoder, per-pass lists, and on Direct3D 12 descriptor and barrier bookkeeping.
-- **Direct3D 12 mesh draws allocate per draw.** About 215 bytes for each mesh draw each frame, which at 8,000 instances forces about 100 collections of every generation in 300 frames. The Vulkan Backend does not. This is a defect in the Direct3D 12 Backend's per-draw path and its budget is meant to go to Vulkan's when it is fixed.
+- **Per-frame constants.** Every GPU frame allocates 2 to 3 KB on Vulkan whatever the count: the frame request, the Command Encoder, per-pass lists. On Direct3D 12 the first baseline had 4 to 8 KB, with descriptor and barrier bookkeeping made new every frame (fixed by showcase-demos/16, see "The Direct3D 12 allocation pass": now 1.1 to 2.1 KB, at or below Vulkan's). What is left is allocated above the Backend, on both.
+- **Direct3D 12 mesh draws allocate per draw (fixed by showcase-demos/16).** About 215 bytes for each mesh draw each frame, which at 8,000 instances forced about 100 collections of every generation in 300 frames, because every Command Encoder recorded into a new list that grew by doubling. The Command Encoders now record into pooled storage and the cost does not grow with the draws.
 - **Direct3D 12 particles have a long tail (fixed by showcase-demos/11, see "The renderer performance pass").** The median is 0.11 to 0.16 ms but p95 and p99 were 14 to 16 ms at all three counts on Direct3D 12, so more than one frame in twenty took about 15 ms; Vulkan did not. The cause was the Backend's wait for the fence, which slept one timer tick; it now blocks on the fence and the tail is gone.
 
 ## The ECS performance pass
@@ -148,6 +148,50 @@ showcase-demos/11 profiled the sprite, particle and mesh renderers and the Direc
 - Particle upload skipping (not re-uploading an unchanged buffer): the particle scenes are GPU-bound, so the harness cannot resolve a CPU gain, and it was not made.
 - The mesh object-buffer write and normal matrices, and the instance-slot lookups: they appear in the split of the 8,000-mesh scene and are the next CPU cost there; not done.
 - GPU time, for the reason in "Not measured" below.
+
+## The Direct3D 12 allocation pass
+
+showcase-demos/16 took the Direct3D 12 Backend's per-frame allocation, which the first baseline had found as 215 bytes for each mesh draw and 4 to 8 KB for every frame. Every timing below was **taken under load**: the machine was shared with up to four other implementers, who were building, testing and, for part of the sitting, running their own frame benches on the same GPU. The numbers are for the same RTX 2060 SUPER, in Release.
+
+**The cause, named before any change.** `DOTNETGE_FRAME_ALLOC=1` (see `tests/DotNetGE.FrameBench/README.md`) prints the types the runtime's allocation-tick events name. On the tip the largest by far was `Cmd[]`, the array behind each Command Encoder's `List<Cmd>`: an encoder made a new list for every Frame and filled it by doubling, and a command is a struct of about 112 bytes, so recording N commands allocated about 2 x 112 x N bytes in arrays that the large object heap holds from 85,000 bytes on. Next in the profile were the translator and its per-pass and per-bind objects, the Frame record and its lists, the queued writes (a class each), the bind group bookkeeping (an object and an array for each `SetBindGroup`), the array for a pass's clear colours and the LINQ in bind group and bind group layout creation. The mesh scene's 7.5 KB a frame was these, and not per-draw growth: since the instanced draws of ADR 0037 the scene records a handful of commands, which is why its allocation was flat from 500 to 8,000 instances on the tip. The per-draw growth was still in the Backend for any frame of many draws, and is what the new test records.
+
+**What changed** is ADR 0042: command storage rented from a pool and handed back after the Frame is translated, a translator, Frame record, bind group objects and barrier lists kept from one Frame to the next, queued writes as structs, and no LINQ on the creation path. No command, barrier or pixel changed.
+
+**Allocation per frame** (D3D12, 6,000 frames, profile off; the same before and after at every count of a scene):
+
+| Scene | Before | After | Vulkan, same sitting |
+| --- | ---: | ---: | ---: |
+| meshes | 7,497 B | 1,920 B | 2,984 to 3,002 B |
+| sprites | 4,304 B | 1,160 B | not run this sitting (2.0 KB in the first baseline) |
+| particles | 8,321 B | 2,080 B | 3,264 B |
+
+The lane's own 300-frame runs of the new build read 2,018, 1,098 and 2,082 B, and `eng/frame-baseline.json` carries those. The sampled profile of the new build names only `List<BindGroupLayoutEntry>` (built by the RHI's binding state on every Backend) and `List<IBackendEncoder>` (the Graphics Service), at about 50 to 140 B a frame each; no Direct3D 12 type is left in it. What is left is allocated above the Backend and is not Direct3D 12's.
+
+**Collections.** In the lane's runs (300 frames, five repeats) every D3D12 scene at every count has zero gen0, gen1 and gen2 collections. In the 6,000-frame runs gen2 is zero before and after, and the new build has at most one gen0-or-gen1 collection a run (meshes at 500 and 8,000 counted a gen1 in at least one of four runs; the sampled profile shows it is a small-object-heap collection after about 11 MB of the 1.9 KB a frame, not a large-object one), which is what the 2 KB a frame left over costs on any Backend: the Vulkan Backend's 6,000-frame runs counted two gen0 and one gen1 collection for meshes. The old build counted three to five gen0 collections and up to one gen1 in the same runs (meshes 5/1/0, sprites 3/1/0, particles 5/0/0); the gen1 and gen2 storm of the old per-draw cost does not show in them, because the instanced scene does not record enough commands to cause it. **The exception to "zero", stated:** a 6,000-frame run can see one gen1 collection from the 2 KB a frame that the layers above the Backend allocate.
+
+**The test that fails without the change.** `FrameAllocationTests` in `tests/DotNetGE.Rhi.D3D12.Tests` records 8 and then 6,000 buffer-copy commands in a Frame on the real Backend, 40 Frames to warm up and 200 measured, and asserts that 6,000 commands allocate no more than 8 plus 4 KiB and cost no gen1 or gen2 collection. On the old Backend it failed with 1,704,921 B a Frame against 2,448 B, and 100 gen1 and 100 gen2 collections in 200 Frames (about 284 B for each command); on the new one it passes. It needs the real device, like the fence test, and is skipped where there is none.
+
+**Before and after frame times** (`DOTNETGE_IMAGE_ADAPTER=hardware`, 3 repeats of 6,000 frames per run, four runs of each build alternated before, after, after, before, ...; the median of the runs' medians with their range, ms):
+
+| Scene | Count | Before | After |
+| --- | ---: | --- | --- |
+| meshes | 500 | 0.144 (0.139 to 0.248) | 0.150 (0.139 to 0.164) |
+| meshes | 2,000 | 0.424 (0.414 to 0.806) | 0.422 (0.413 to 0.450) |
+| meshes | 8,000 | 1.714 (1.599 to 2.219) | 1.772 (1.662 to 1.869) |
+| sprites | 2,000 | 0.263 (0.253 to 0.268) | 0.260 (0.248 to 0.263) |
+| sprites | 10,000 | 1.232 (1.213 to 1.418) | 1.286 (1.204 to 1.412) |
+| sprites | 50,000 | 7.776 (7.636 to 9.187) | 8.895 (8.470 to 9.251) |
+| particles | 4,096 | 0.051 (0.050 to 0.070) | 0.054 (0.050 to 0.072) |
+| particles | 16,384 | 0.053 (0.050 to 0.058) | 0.051 (0.051 to 0.054) |
+| particles | 65,536 | 0.147 (0.146 to 0.147) | 0.144 (0.143 to 0.151) |
+
+**No frame-time change is claimed.** Every pair of ranges overlaps, and the sprites at 50,000, where the after median is higher, is CPU-bound in the batcher that this change did not touch; a few kilobytes of garbage a frame was never a visible part of a 0.05 to 9 ms frame. The harness reports medians and percentiles, so a mean, which a tail moves, was measured separately with `DOTNETGE_FRAME_SPLIT=1` (which now prints it): over four alternated runs the mean frame was 0.206 to 0.212 ms after and 0.185 to 0.239 ms before at 500 meshes, 0.423 to 0.463 and 0.439 to 0.520 at 2,000, 1.607 to 1.912 and 1.626 to 1.833 at 8,000, and for particles 0.070 to 0.075 and 0.079 to 0.084 at 4,096, 0.052 to 0.057 and 0.055 to 0.074 at 16,384, 0.148 to 0.149 and 0.148 to 0.206 at 65,536: no slower, and the ranges overlap.
+
+**Tails move with the sitting, not the build.** In the first alternated runs the particles scene's p95 and p99 were 0.6 to 0.9 ms after and under 0.2 ms before, which looked like a regression from the fence-wait fix of the pass above. Run again in alternation, both builds had the same 0.55 to 0.87 ms p95 at 16,384 and 65,536 in the middle rounds and neither had it in the first, and the Vulkan Backend showed the same tail (p95 0.44 to 0.86 ms) at 6,000 frames in the same sitting. The cause was not isolated; the evidence is that it is symmetrical between the builds and present on Vulkan, which points at the other benches that were using the GPU at the time and at the wait for it (a CPU that arrives at the fence sooner blocks more often), not at this change. The lane's own runs of the new build, three in a row, had a particles p95 of 0.63, 0.06 and 0.06 ms at 4,096.
+
+**Budgets and the baseline.** `eng/frame-bench.json` D3D12 budgets went from 6 KiB, 10 KiB and 8 KiB + 225 B for each instance to 2 KiB, 3 KiB and 3 KiB (sprites, particles, meshes), each with its reason beside it, and the meshes' per-entity term is gone. The D3D12 rows of `eng/frame-baseline.json` were re-recorded (and only those, with a note in its load text) because the old ones are over the new budgets. Image goldens and Recordings were not re-recorded: nothing the Backend translates changed.
+
+**Not done.** The 1.1 to 2.1 KB left a frame is allocated by the Graphics Service and the RHI's binding state (a frame request, an encoder list, a list of layout entries), on Vulkan as well. Pooling them is a change to the engine layers above the Backend and was left. The Backend's pooled blocks hold their high-water mark of commands (trimmed above 131,072 commands a block); the memory held was not measured. The Direct3D 12 Frame is still translated on the thread that ends it, so a scene with enough commands to make the translation the cost (not these scenes) is a separate matter that this pass did not profile.
 
 ## Noise
 

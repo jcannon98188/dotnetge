@@ -35,6 +35,8 @@ internal abstract class GpuScene : IFrameScene
     private readonly long[] _submitTicks = new long[Split ? SplitWindow : 0];
     private readonly long[] _endTicks = new long[Split ? SplitWindow : 0];
     private int _splitCount;
+    private long _meanTicks;
+    private long _meanFrames;
     private readonly TimeSpan _step = TimeSpan.FromSeconds(1.0 / 60);
     private TimeSpan _time;
 
@@ -60,6 +62,11 @@ internal abstract class GpuScene : IFrameScene
     {
         _time += _step;
         FrameNumber++;
+        if (FrameNumber == AllocationProfile.FirstFrame)
+        {
+            AllocationProfile.Begin();
+        }
+
         var start = Split ? Stopwatch.GetTimestamp() : 0;
         Graphics.BeginRender(new FrameRequest(_time, new SurfaceDescription(Width, Height, 1f, 1)));
         var encoder = Graphics.CreateCommandEncoder("frame bench");
@@ -74,7 +81,13 @@ internal abstract class GpuScene : IFrameScene
             var slot = _splitCount++ % SplitWindow;
             _recordTicks[slot] = recorded - start;
             _submitTicks[slot] = submitted - recorded;
-            _endTicks[slot] = Stopwatch.GetTimestamp() - submitted;
+            var ended = Stopwatch.GetTimestamp();
+            _endTicks[slot] = ended - submitted;
+            if (FrameNumber >= AllocationProfile.FirstFrame)
+            {
+                _meanTicks += ended - start;
+                _meanFrames++;
+            }
         }
     }
 
@@ -85,7 +98,12 @@ internal abstract class GpuScene : IFrameScene
         if (Split && _splitCount > 0)
         {
             var window = Math.Min(_splitCount, SplitWindow);
-            Console.Error.WriteLine($"split {GetType().Name} {Count}: record {MedianMs(_recordTicks, window):F3} ms, submit {MedianMs(_submitTicks, window):F3} ms, end frame {MedianMs(_endTicks, window):F3} ms (medians of the last {window} frames)");
+            Console.Error.WriteLine($"split {GetType().Name} {Count}: record {MedianMs(_recordTicks, window):F3} ms, submit {MedianMs(_submitTicks, window):F3} ms, end frame {MedianMs(_endTicks, window):F3} ms (medians of the last {window} frames); mean frame {(_meanFrames > 0 ? _meanTicks * 1000.0 / Stopwatch.Frequency / _meanFrames : 0):F3} ms over {_meanFrames} frames");
+        }
+
+        if (FrameNumber > AllocationProfile.FirstFrame)
+        {
+            AllocationProfile.End($"{GetType().Name} {Count}", FrameNumber - AllocationProfile.FirstFrame);
         }
 
         Gpu.Device.EndFrame();

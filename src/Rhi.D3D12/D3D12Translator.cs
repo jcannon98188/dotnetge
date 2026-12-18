@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using DotNetGE.Bindings.D3D12;
 using Gfx = DotNetGE.Bindings.D3D12.GraphicsCommandList;
@@ -15,10 +16,12 @@ namespace DotNetGE.Rhi.D3D12;
 /// </summary>
 internal sealed unsafe class D3D12Translator
 {
+    /// <summary>The bind group set at one index of the pass, and the dynamic offsets it was set with. The object and its offsets array are the translator's and are reused by every <c>SetBindGroup</c>.</summary>
     private sealed class BoundGroup
     {
-        public BindGroupRecord Record = null!;
-        public uint[] Offsets = [];
+        public BindGroupRecord? Record;
+        public uint[] Offsets = new uint[4];
+        public int OffsetCount;
         public bool Bound;
     }
 
@@ -27,28 +30,60 @@ internal sealed unsafe class D3D12Translator
 
     private readonly D3D12Backend _owner;
     private readonly D3D12Context _cx;
-    private readonly void* _list;
-    private readonly DescriptorRing _views;
-    private readonly DescriptorRing _samplers;
     private readonly List<ResourceBarrier> _barriers = [];
+    private void* _list;
+    private DescriptorRing _views = null!;
+    private DescriptorRing _samplers = null!;
     private int _viewGeneration = -1;
     private int _samplerGeneration = -1;
 
     private bool _inRender;
     private PipelineEntry? _pipeline;
     private void* _rootSignature;
-    private BoundGroup?[] _groups = new BoundGroup?[8];
+    private CommandBlock _block = null!;
+    private BoundGroup[] _groups = NewGroups(8);
     private (BufferEntry? Buffer, ulong Offset, ulong Size)[] _vertex = new (BufferEntry?, ulong, ulong)[16];
     private (BufferEntry? Buffer, IndexFormat Format, ulong Offset, ulong Size) _index;
 
-    public D3D12Translator(D3D12Backend owner, D3D12Context cx, void* list, DescriptorRing views, DescriptorRing samplers)
+    /// <summary>One translator serves every Frame (its state is cleared by <see cref="Begin"/>), so a Frame allocates none of the lists and arrays it works in.</summary>
+    public D3D12Translator(D3D12Backend owner, D3D12Context cx)
     {
         _owner = owner;
         _cx = cx;
+    }
+
+    private static BoundGroup[] NewGroups(int count)
+    {
+        var groups = new BoundGroup[count];
+        for (var i = 0; i < count; i++)
+        {
+            groups[i] = new BoundGroup();
+        }
+
+        return groups;
+    }
+
+    /// <summary>Starts a Frame's translation into <paramref name="list"/>.</summary>
+    public void Begin(void* list, DescriptorRing views, DescriptorRing samplers)
+    {
         _list = list;
         _views = views;
         _samplers = samplers;
+        _barriers.Clear();
+        ResetPassState();
         SetHeaps();
+    }
+
+    /// <summary>Ends the Frame's translation: nothing the translator holds refers to the Frame's list, rings or resources any more.</summary>
+    public void End()
+    {
+        _list = null;
+        _views = null!;
+        _samplers = null!;
+        _block = null!;
+        _barriers.Clear();
+        ResetPassState();
+        Array.Clear(_vertex);
     }
 
     // ---- states and barriers ----
@@ -94,12 +129,13 @@ internal sealed unsafe class D3D12Translator
             return;
         }
 
-        var array = _barriers.ToArray();
-        _barriers.Clear();
-        fixed (ResourceBarrier* p = array)
+        var barriers = CollectionsMarshal.AsSpan(_barriers);
+        fixed (ResourceBarrier* p = barriers)
         {
-            Gfx.ResourceBarrier(_list, (uint)array.Length, p);
+            Gfx.ResourceBarrier(_list, (uint)barriers.Length, p);
         }
+
+        _barriers.Clear();
     }
 
     private void SetHeaps()
@@ -183,7 +219,8 @@ internal sealed unsafe class D3D12Translator
 
     public void Run(D3D12Encoder encoder)
     {
-        foreach (var command in CollectionsMarshal.AsSpan(encoder.Commands))
+        _block = encoder.Block;
+        foreach (var command in CollectionsMarshal.AsSpan(_block.Commands))
         {
             Translate(in command);
         }
@@ -194,7 +231,13 @@ internal sealed unsafe class D3D12Translator
         _inRender = false;
         _pipeline = null;
         _rootSignature = null;
-        Array.Clear(_groups);
+        foreach (var group in _groups)
+        {
+            group.Record = null;
+            group.OffsetCount = 0;
+            group.Bound = false;
+        }
+
         Array.Clear(_vertex);
         _index = default;
     }
@@ -238,10 +281,21 @@ internal sealed unsafe class D3D12Translator
                 var index = (int)command.U0;
                 if (index >= _groups.Length)
                 {
-                    Array.Resize(ref _groups, index + 1);
+                    var grown = NewGroups(index + 1);
+                    Array.Copy(_groups, grown, _groups.Length);
+                    _groups = grown;
                 }
 
-                _groups[index] = new BoundGroup { Record = command.Group!, Offsets = command.Offsets ?? [] };
+                var group = _groups[index];
+                group.Record = command.Group!;
+                group.Bound = false;
+                group.OffsetCount = (int)command.U2;
+                if (group.Offsets.Length < group.OffsetCount)
+                {
+                    group.Offsets = new uint[group.OffsetCount];
+                }
+
+                CollectionsMarshal.AsSpan(_block.Offsets).Slice((int)command.U1, group.OffsetCount).CopyTo(group.Offsets);
                 break;
             }
 
@@ -308,16 +362,17 @@ internal sealed unsafe class D3D12Translator
 
     private void BeginRender(PassInfo pass)
     {
-        var count = pass.Colors.Length;
-        var rtvs = stackalloc CpuDescriptorHandle[8];
+        var count = pass.ColorCount;
+        var rtvs = stackalloc CpuDescriptorHandle[PassInfo.MaxColors];
         uint width = 0;
         uint height = 0;
         for (var i = 0; i < count; i++)
         {
-            Need(pass.Colors[i], ResourceStates.RenderTarget);
-            rtvs[i] = _owner.AttachmentHandle(pass.Colors[i]);
-            width = pass.Colors[i].Width;
-            height = pass.Colors[i].Height;
+            var color = pass.Colors[i]!;
+            Need(color, ResourceStates.RenderTarget);
+            rtvs[i] = _owner.AttachmentHandle(color);
+            width = color.Width;
+            height = color.Height;
         }
 
         CpuDescriptorHandle dsv = default;
@@ -335,9 +390,9 @@ internal sealed unsafe class D3D12Translator
         {
             if (pass.ColorLoads[i] == LoadOp.Clear)
             {
-                fixed (float* color = pass.ClearColors[i])
+                fixed (Vector4* color = &pass.ClearColors[i])
                 {
-                    Gfx.ClearRenderTargetView(_list, rtvs[i], color, 0, null);
+                    Gfx.ClearRenderTargetView(_list, rtvs[i], (float*)color, 0, null);
                 }
             }
         }
@@ -375,10 +430,7 @@ internal sealed unsafe class D3D12Translator
         // Setting a root signature drops every table bound under the old one.
         foreach (var group in _groups)
         {
-            if (group is not null)
-            {
-                group.Bound = false;
-            }
+            group.Bound = false;
         }
     }
 
@@ -442,7 +494,7 @@ internal sealed unsafe class D3D12Translator
             for (var i = 0; i < count; i++)
             {
                 var group = _groups[i];
-                if (group is null || group.Bound)
+                if (group.Record is null || group.Bound)
                 {
                     continue;
                 }
@@ -460,17 +512,14 @@ internal sealed unsafe class D3D12Translator
             SetHeaps();
             foreach (var group in _groups)
             {
-                if (group is not null)
-                {
-                    group.Bound = false;
-                }
+                group.Bound = false;
             }
         }
     }
 
     private void BindGroup(int index, BoundGroup group, PipelineLayoutEntry layout, bool compute)
     {
-        var record = group.Record;
+        var record = group.Record!;
         foreach (var view in record.Views)
         {
             switch (view.Kind)
@@ -509,7 +558,7 @@ internal sealed unsafe class D3D12Translator
                         continue;
                     }
 
-                    var offset = dynamic < group.Offsets.Length ? group.Offsets[dynamic] : 0;
+                    var offset = dynamic < group.OffsetCount ? group.Offsets[dynamic] : 0;
                     dynamic++;
                     _owner.WriteView(record.Views[slot.Index], new CpuDescriptorHandle { Ptr = cpu.Ptr + (nuint)(slot.Index * _cx.ViewIncrement) }, offset);
                 }
