@@ -121,7 +121,8 @@ public sealed class LauncherPixelsTests
         Assert.AreEqual(0, outside.R + outside.G + outside.B, "outside the window the Service's black clear shows");
         run.AssertNoDiagnostics();
 #else
-        Assert.Inconclusive("The Debug UI is compiled out of a Release build.");
+        // By design (ADR 0012): the Debug UI is a dev tool and a Release build does not contain it, so there is nothing to draw. The Merge Gate runs the Debug configuration, where this test runs; a Release test run skips it, loudly.
+        Assert.Inconclusive("SKIPPED: the Debug UI is compiled out of a Release build (ADR 0012), so its drawing is not tested in this configuration; the Merge Gate runs Debug.");
         _ = kind;
 #endif
     }

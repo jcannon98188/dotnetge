@@ -312,6 +312,12 @@ public static class BuildProgram
             return 1;
         }
 
+        // The fetch above succeeded, so a test that finds a pinned Oracle missing is a failure here, not an inconclusive pass (the tests read this like DOTNETGE_REQUIRE_VULKAN).
+        if (lane == "ci")
+        {
+            Environment.SetEnvironmentVariable("DOTNETGE_REQUIRE_ORACLES", "1");
+        }
+
         if (Proc.Dotnet(repo, output, "build", "DotNetGE.slnx", "--configuration", configuration, "-nologo") != 0)
         {
             return 1;

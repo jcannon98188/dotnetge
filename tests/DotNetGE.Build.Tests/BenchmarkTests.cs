@@ -221,7 +221,14 @@ public sealed class BenchmarkTests
         var cache = Environment.GetEnvironmentVariable("DOTNETGE_ORACLE_CACHE") ?? System.IO.Path.Combine(RepoPaths.Root, "eng", "oracles", ".cache");
         if (!System.IO.File.Exists(System.IO.Path.Combine(cache, "font-lato-regular", "Lato-Regular.ttf")))
         {
-            Assert.Inconclusive("The font 'font-lato-regular' is not fetched; run `oracles fetch font-lato-regular`.");
+            const string Message = "The font 'font-lato-regular' is not fetched; run `oracles fetch font-lato-regular`.";
+            // The ci lane fetches every pinned Oracle first and sets DOTNETGE_REQUIRE_ORACLES=1, so a font that is not there is a failure in CI and not an inconclusive pass.
+            if (Environment.GetEnvironmentVariable("DOTNETGE_REQUIRE_ORACLES") == "1")
+            {
+                Assert.Fail("DOTNETGE_REQUIRE_ORACLES=1 but " + Message);
+            }
+
+            Assert.Inconclusive(Message);
         }
 
         var results = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "dotnetge-text-layout-" + Guid.NewGuid().ToString("N") + ".json");
