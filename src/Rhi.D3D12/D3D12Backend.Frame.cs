@@ -71,7 +71,7 @@ public sealed unsafe partial class D3D12Backend
     private const ulong MinimumChunkSize = 4UL * 1024 * 1024;
     private const ulong RetainedChunkSize = 16UL * 1024 * 1024;
     /// <summary>How many times a fence wait polls (yielding the time slice each time) before it blocks in the kernel.</summary>
-    private const int SpinsBeforeBlocking = 200;
+    private const int DefaultSpinsBeforeBlocking = 200;
 
     private const ulong StagingAlignment = 512;
     private const uint ViewRingSize = 32768;
@@ -105,8 +105,11 @@ public sealed unsafe partial class D3D12Backend
     /// <inheritdoc />
     public ulong CompletedFrameCount => (ulong)Interlocked.Read(ref _completed);
 
-    /// <summary>How many fence waits outlasted the spin and blocked in the kernel until the GPU signalled (a test seam for the pacing fix).</summary>
+    /// <summary>How many fence waits went past the spin to the kernel wait on the fence (a test seam for the pacing fix; a wait the GPU had already finished still counts).</summary>
     internal long FenceBlockedWaits => Interlocked.Read(ref _fenceBlockedWaits);
+
+    /// <summary>How many polls a fence wait makes before it blocks in the kernel (a test seam: a test sets 0 so the wait goes straight to the fence however fast the GPU is, instead of racing the spin).</summary>
+    internal int SpinsBeforeBlocking { get; set; } = DefaultSpinsBeforeBlocking;
 
     internal CpuDescriptorHandle AttachmentHandle(TextureEntry texture) => (texture.IsDepth ? _dsv : _rtv).Handle(texture.AttachmentBlock);
 
