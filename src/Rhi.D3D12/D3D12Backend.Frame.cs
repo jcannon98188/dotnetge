@@ -101,12 +101,16 @@ public sealed unsafe partial class D3D12Backend
     private StagingChunk? _currentChunk;
     private long _completed;
     private long _fenceBlockedWaits;
+    private ManualResetEvent? _fenceEvent;
 
     /// <inheritdoc />
     public ulong CompletedFrameCount => (ulong)Interlocked.Read(ref _completed);
 
-    /// <summary>How many fence waits went past the spin to the kernel wait on the fence (a test seam for the pacing fix; a wait the GPU had already finished still counts).</summary>
+    /// <summary>How many fence waits went past the spin and blocked in the kernel on a fence the GPU had not yet signalled (a test seam for the pacing fix; a wait on a Frame already finished does not count).</summary>
     internal long FenceBlockedWaits => Interlocked.Read(ref _fenceBlockedWaits);
+
+    /// <summary>How long a blocked fence wait lasts before it gives up on the GPU (a test seam: a test shortens it to prove the wait is bounded).</summary>
+    internal TimeSpan FenceWaitTimeout { get; set; } = TimeSpan.FromSeconds(60);
 
     /// <summary>How many polls a fence wait makes before it blocks in the kernel (a test seam: a test sets 0 so the wait goes straight to the fence however fast the GPU is, instead of racing the spin).</summary>
     internal int SpinsBeforeBlocking { get; set; } = DefaultSpinsBeforeBlocking;
@@ -537,16 +541,34 @@ public sealed unsafe partial class D3D12Backend
             Thread.Sleep(0);
         }
 
-        // Past that, block in the kernel until the fence reaches the value: a null event handle makes SetEventOnCompletion wait itself. Polling with Thread.Sleep(1) here overslept by up to a
-        // whole timer tick (15.6 ms at the default Windows resolution), which showed as a p95/p99 tail in every GPU-bound Frame (showcase-demos ticket 11). A hung GPU is ended by the
-        // operating system (a timeout detection and recovery removes the device, which signals the fence with the maximum value and wakes this wait), and IsComplete then reports the loss.
-        _cx.Check(Fence.SetEventOnCompletion(_cx.Fence, value, null), "waiting for a Frame");
+        if (IsComplete(value))
+        {
+            return;
+        }
+
+        // Past that, block in the kernel until the fence reaches the value: the fence signals an event and the wait is on that event. Polling with Thread.Sleep(1) here overslept by up to a
+        // whole timer tick (15.6 ms at the default Windows resolution), which showed as a p95/p99 tail in every GPU-bound Frame (showcase-demos ticket 11). The wait is bounded by
+        // FenceWaitTimeout (a minute, as it was before that change): a GPU that never signals must not hang the process for good. A device that is removed signals the fence with the maximum
+        // value and wakes the wait sooner, and IsComplete then reports the loss.
+        var signalled = _fenceEvent ??= new ManualResetEvent(false);
+        signalled.Reset();
+        _cx.Check(Fence.SetEventOnCompletion(_cx.Fence, value, (void*)signalled.SafeWaitHandle.DangerousGetHandle()), "waiting for a Frame");
         Interlocked.Increment(ref _fenceBlockedWaits);
+        if (!signalled.WaitOne(FenceWaitTimeout))
+        {
+            // The fence still holds a reference to the event, so it is not reused (nor disposed): a late signal must not be mistaken for the answer to a later wait.
+            _fenceEvent = null;
+            throw new InvalidOperationException($"The GPU did not finish a Frame within {FenceWaitTimeout.TotalSeconds:0.###} seconds.");
+        }
+
         if (!IsComplete(value))
         {
             throw new InvalidOperationException("The Direct3D 12 fence woke before the GPU finished a Frame.");
         }
     }
+
+    /// <summary>Waits for a fence value, as a Frame's wait does. A test seam: a value nothing will ever signal exercises the bounded wait without a hung GPU.</summary>
+    internal void WaitFenceValueForTest(ulong value) => WaitFence(value);
 
     /// <summary>A Frame has finished on the GPU: answer its readbacks, recycle its command list, rings and staging memory, and count it complete.</summary>
     private void Retire(FrameRecord frame)
@@ -667,6 +689,8 @@ public sealed unsafe partial class D3D12Backend
         }
 
         _inFlight.Clear();
+        _fenceEvent?.Dispose();
+        _fenceEvent = null;
         foreach (var readback in _frameReadbacks)
         {
             Com.Release(readback.Resource);

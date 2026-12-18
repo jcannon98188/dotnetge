@@ -1,3 +1,4 @@
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace DotNetGE.Rhi.D3D12.Tests;
@@ -42,7 +43,23 @@ public sealed class FencePacingTests
         }
 
         Assert.AreEqual(backend.CompletedFrameCount, device.FrameIndex, "every Frame finished");
+        // FenceBlockedWaits counts only waits that found the fence still unsignalled and then blocked on it in the kernel, so a GPU that had already finished does not count, and a wait that polls
+        // with Thread.Sleep(1) does not count either. With the spin at 0 and a 24 x 32 MB copy per Frame, the first poll after the submit finds the GPU still busy. This pins the mechanism (no timer-tick
+        // sleeps); a wall-clock bound would be flaky, which is why the Case does not measure the latency.
         Assert.IsTrue(backend.FenceBlockedWaits > 0, "a wait for an unfinished Frame blocked on the fence; it polled with sleeps instead");
         Assert.AreEqual(0, device.TakeDiagnostics().Count);
+    }
+
+    [TestMethod]
+    public void A_wait_for_a_fence_value_the_GPU_never_signals_gives_up_with_an_error_instead_of_hanging()
+    {
+        using var backend = D3D12BackendSetup.CreateBackend();
+        backend.SpinsBeforeBlocking = 0;
+        backend.FenceWaitTimeout = TimeSpan.FromMilliseconds(100);
+
+        var error = Assert.ThrowsExactly<InvalidOperationException>(() => backend.WaitFenceValueForTest(1ul << 40));
+
+        StringAssert.Contains(error.Message, "did not finish a Frame");
+        Assert.AreEqual(1, backend.FenceBlockedWaits, "it gave up in the kernel wait, not in a poll");
     }
 }
