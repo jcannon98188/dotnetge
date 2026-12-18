@@ -2,6 +2,7 @@
 [unstable] DotNetGE.EngineShaders.EngineShader.Gui = 6 -> DotNetGE.EngineShaders.EngineShader
 [unstable] DotNetGE.EngineShaders.EngineShader.LitSprite = 1 -> DotNetGE.EngineShaders.EngineShader
 [unstable] DotNetGE.EngineShaders.EngineShader.ParticleDraw = 8 -> DotNetGE.EngineShaders.EngineShader
+[unstable] DotNetGE.EngineShaders.EngineShader.ToneMap = 9 -> DotNetGE.EngineShaders.EngineShader
 [unstable] DotNetGE.EngineShaders.EngineShader.ParticleKernel = 7 -> DotNetGE.EngineShaders.EngineShader
 [unstable] DotNetGE.EngineShaders.EngineShader.Pbr = 2 -> DotNetGE.EngineShaders.EngineShader
 [unstable] DotNetGE.EngineShaders.EngineShader.PbrSkinned = 3 -> DotNetGE.EngineShaders.EngineShader

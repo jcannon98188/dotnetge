@@ -20,6 +20,14 @@ internal static class VulkanMapping
         TextureFormat.R32Float => VkFormat.VK_FORMAT_R32_SFLOAT,
         TextureFormat.Rgba32Float => VkFormat.VK_FORMAT_R32G32B32A32_SFLOAT,
         TextureFormat.Depth24Plus or TextureFormat.Depth32Float => VkFormat.VK_FORMAT_D32_SFLOAT,
+        TextureFormat.Bc1RgbaUnorm => VkFormat.VK_FORMAT_BC1_RGBA_UNORM_BLOCK,
+        TextureFormat.Bc1RgbaUnormSrgb => VkFormat.VK_FORMAT_BC1_RGBA_SRGB_BLOCK,
+        TextureFormat.Bc3RgbaUnorm => VkFormat.VK_FORMAT_BC3_UNORM_BLOCK,
+        TextureFormat.Bc3RgbaUnormSrgb => VkFormat.VK_FORMAT_BC3_SRGB_BLOCK,
+        TextureFormat.Bc4RUnorm => VkFormat.VK_FORMAT_BC4_UNORM_BLOCK,
+        TextureFormat.Bc5RgUnorm => VkFormat.VK_FORMAT_BC5_UNORM_BLOCK,
+        TextureFormat.Bc7RgbaUnorm => VkFormat.VK_FORMAT_BC7_UNORM_BLOCK,
+        TextureFormat.Bc7RgbaUnormSrgb => VkFormat.VK_FORMAT_BC7_SRGB_BLOCK,
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Not a texture format the Vulkan Backend supports."),
     };
 

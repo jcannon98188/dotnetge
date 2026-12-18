@@ -37,7 +37,7 @@ public static class MaskedInstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, s_sun);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 1, ShadowDraws: 1, Instances: 4, ShadowInstances: 4), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 1, ShadowDraws: 1, Instances: 4, ShadowInstances: 4), stats);
         Assert.SequenceEqual(new[] { (4u, 0u) }, ShadowDraws(frame), "the four leaves are one draw over their four objects");
         var pass = ShadowPass(frame);
         Assert.True(HasFragmentStage(stage, pass.Single(c => c.Opcode == Opcode.SetPipeline)), "drawn by the masked pipeline, which samples the Material, in one run");
@@ -53,7 +53,7 @@ public static class MaskedInstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, s_sun);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 4, ShadowDraws: 4, Instances: 4, ShadowInstances: 4), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 4, ShadowDraws: 4, Instances: 4, ShadowInstances: 4), stats);
         Assert.SequenceEqual(new[] { (1u, 0u), (1u, 1u), (1u, 2u), (1u, 3u) }, ShadowDraws(frame), "each leaf by its index in the list");
     }
 
@@ -76,7 +76,7 @@ public static class MaskedInstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, s_sun);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 2, Instances: 4, ShadowInstances: 4), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 2, ShadowDraws: 2, Instances: 4, ShadowInstances: 4), stats);
         Assert.SequenceEqual(new[] { (2u, 0u), (2u, 2u) }, ShadowDraws(frame), "the two plain coppers (no override sorts first), then the two coppers drawn as leaf");
         var pipelines = ShadowPass(frame).Where(c => c.Opcode == Opcode.SetPipeline).ToArray();
         Assert.Equal(2, pipelines.Length);

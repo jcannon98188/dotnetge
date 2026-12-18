@@ -44,8 +44,8 @@ public sealed class VulkanAdapterSource : IAdapterSource
             var infos = new List<AdapterInfo>();
             foreach (var adapter in VulkanAdapter.Enumerate(instance))
             {
-                // The Backend is Baseline-only in V1, so it publishes no optional Feature and an adapter has none to offer.
-                infos.Add(new AdapterInfo(adapter.Name, adapter.Kind, new FeatureSet([]), adapter.Limits));
+                // The one optional Feature the Backend offers is texture-compression-bc (ADR 0040), which an adapter has or has not.
+                infos.Add(new AdapterInfo(adapter.Name, adapter.Kind, new FeatureSet(adapter.TextureCompressionBc ? new[] { Feature.TextureCompressionBc } : []), adapter.Limits));
             }
 
             return infos;

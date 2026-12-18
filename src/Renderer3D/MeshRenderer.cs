@@ -15,7 +15,7 @@ namespace DotNetGE.Renderer3D;
 public readonly record struct MeshRenderTarget(TextureHandle Texture, uint Width, uint Height);
 
 /// <summary>What a <see cref="MeshRenderer"/> recorded for a frame.</summary>
-/// <param name="Passes">The render passes: the shadow pass if there was one, and one per camera that had something to draw or clear.</param>
+/// <param name="Passes">The render passes: the shadow pass if there was one, two per camera that had something to draw (the lit pass into the floating-point target and the tone-mapping resolve), and one per camera that only cleared.</param>
 /// <param name="Draws">The draw calls made for cameras, over all cameras.</param>
 /// <param name="ShadowDraws">The draw calls of the shadow pass.</param>
 /// <param name="Instances">The submesh instances the camera draw calls drew, over all cameras: at least <paramref name="Draws"/>, and more by as much as identical instances were batched into one draw (ADR 0037).</param>
@@ -26,8 +26,11 @@ public readonly record struct MeshRenderStats(int Passes, int Draws, int ShadowD
 /// <summary>
 /// The 3D Renderer (ADR 0010): it draws the mesh instances of a frame through the RHI with a forward metallic-roughness PBR shader. When the frame has a directional light that casts shadows, it
 /// first draws the casters' depth from the light into a shadow map rented from the Graphics Service's <see cref="TransientTexturePool"/>, one map for the frame, fitted to the casters' bounds. For
-/// each camera, in increasing <see cref="Camera.Order"/>, it then records one render pass that clears the target to the camera's colour when the camera clears and covers the whole target
-/// (otherwise it keeps what is there), clears depth, and draws the camera's opaque and alpha-masked draws grouped by material and then its blended draws far to near. All the objects of a frame
+/// each camera, in increasing <see cref="Camera.Order"/>, it then records one render pass that clears a floating-point (<see cref="TextureFormat.Rgba16Float"/>) target and depth and draws the
+/// camera's opaque and alpha-masked draws grouped by material and then its blended draws far to near into it, and a second pass that resolves it to the presentation target (ADR 0039): one triangle
+/// that applies the camera's <see cref="Camera.ExposureStops"/> and a tone-mapping curve to the light, blended over the target, which the pass first clears to the camera's colour when the camera clears
+/// and covers the whole target (otherwise it keeps what is there). A camera that clears and has nothing to draw only clears the target. The floating-point target comes from the pool, like the depth
+/// buffer, and is not made again from frame to frame. All the objects of a frame
 /// go through one storage buffer and each camera's constants through one uniform buffer at its own dynamic offset; materials are bound by bind groups kept between frames. Back faces are culled by
 /// the pipeline's cull mode: a surface that is not double sided is drawn with back-face culling and one that is double sided with none (that variant is made the first time one is drawn). The shadow
 /// map is a depth texture drawn by a depth-only pipeline with a hardware depth bias, which the lit shader reads back; a submesh whose Material is in alpha mask mode is drawn by a masked pipeline instead, whose
@@ -61,6 +64,7 @@ public sealed class MeshRenderer : IDisposable
     private const float ShadowNormalOffsetTexels = 1.5f;
 
     private readonly TransientTexturePool _pool;
+    private readonly ToneMapResolve _toneMap;
     private readonly MeshBatcher _batcher = new();
     private readonly InstanceSlots _slots = new();
     private readonly BindGroupLayoutHandle _frameLayout;
@@ -116,8 +120,9 @@ public sealed class MeshRenderer : IDisposable
     private bool _disposed;
 
     /// <summary>
-    /// Makes a renderer that draws into targets of <paramref name="targetFormat"/>, with the modules of <see cref="PbrShader"/> and <see cref="ShadowShader"/> in whatever format this Device's
-    /// Backend takes. <paramref name="pool"/> is where the depth buffer and the shadow map are rented from; the renderer gives them back before <see cref="Record"/> returns.
+    /// Makes a renderer that draws into targets of <paramref name="targetFormat"/>, with the modules of <see cref="PbrShader"/>, <see cref="ShadowShader"/> and <see cref="ToneMapShader"/> in whatever
+    /// format this Device's Backend takes. <paramref name="pool"/> is where the depth buffer, the floating-point target and the shadow map are rented from; the renderer gives them back before
+    /// <see cref="Record"/> returns.
     /// <paramref name="skinnedPbrShader"/> and <paramref name="skinnedShadowShader"/> are the modules of <see cref="PbrShader.SkinnedWgsl"/> and <see cref="ShadowShader.SkinnedWgsl"/> (ADR 0028): with them
     /// the renderer deforms a mesh whose candidate carries a <see cref="MeshDeformation"/>, making their pipelines the first time one is drawn, and without them such a mesh is drawn in its bind pose.
     /// </summary>
@@ -125,6 +130,7 @@ public sealed class MeshRenderer : IDisposable
         Device device,
         ShaderModuleDescriptor pbrShader,
         ShaderModuleDescriptor shadowShader,
+        ShaderModuleDescriptor toneMapShader,
         TextureFormat targetFormat,
         TransientTexturePool pool,
         uint shadowMapSize = 2048,
@@ -134,6 +140,7 @@ public sealed class MeshRenderer : IDisposable
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(pbrShader);
         ArgumentNullException.ThrowIfNull(shadowShader);
+        ArgumentNullException.ThrowIfNull(toneMapShader);
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentOutOfRangeException.ThrowIfZero(shadowMapSize);
         Device = device;
@@ -147,7 +154,7 @@ public sealed class MeshRenderer : IDisposable
             new BindGroupLayoutEntry(0, ShaderStage.Vertex | ShaderStage.Fragment, BindingKind.UniformBuffer, HasDynamicOffset: true, MinBindingSize: FrameSize),
             new BindGroupLayoutEntry(1, ShaderStage.Vertex, BindingKind.ReadOnlyStorageBuffer),
             new BindGroupLayoutEntry(2, ShaderStage.Fragment, BindingKind.ReadOnlyStorageBuffer),
-            new BindGroupLayoutEntry(3, ShaderStage.Fragment, BindingKind.SampledTexture),
+            new BindGroupLayoutEntry(3, ShaderStage.Fragment, BindingKind.SampledTexture, SampleType: TextureSampleType.UnfilterableFloat),
         ],
             "mesh frame"));
         _materialLayout = device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(
@@ -175,6 +182,7 @@ public sealed class MeshRenderer : IDisposable
         _shadowPipelineLayout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([_shadowLayout], "mesh shadows"));
         _litShader = device.CreateShaderModule(pbrShader);
         _shadowShader = device.CreateShaderModule(shadowShader);
+        _toneMap = new ToneMapResolve(device, toneMapShader, targetFormat);
         _litVertices =
         [
             new VertexBufferLayout(
@@ -336,7 +344,9 @@ public sealed class MeshRenderer : IDisposable
 
         // The camera passes. The depth buffer is rented once and cleared by each pass.
         TextureHandle depth = default;
+        TextureHandle hdr = default;
         var drawn = 0;
+        _toneMap.EnsureCameras(_sortedCameras.Count);
         _passes.Clear();
         _draws.Clear();
         for (var c = 0; c < _sortedCameras.Count; c++)
@@ -370,9 +380,19 @@ public sealed class MeshRenderer : IDisposable
                 continue;
             }
 
+            var clearColor = new Color(camera.ClearColor.X, camera.ClearColor.Y, camera.ClearColor.Z, camera.ClearColor.W);
+            if (count == 0)
+            {
+                // Nothing to draw: the camera only clears, so the presentation target is cleared with no floating-point target in between.
+                encoder.BeginRenderPass(new RenderPassDescriptor([new RenderPassColorAttachment(target.Texture, LoadOp.Clear, StoreOp.Store, clearColor)], null, "meshes clear")).End();
+                passes++;
+                continue;
+            }
+
             if (depth.Value == 0)
             {
                 depth = _pool.Rent(target.Width, target.Height, DepthFormat, TextureUsage.RenderAttachment, "mesh depth");
+                hdr = _pool.Rent(target.Width, target.Height, ToneMapResolve.HdrFormat, TextureUsage.RenderAttachment | TextureUsage.TextureBinding, "mesh hdr");
             }
 
             var data = frame with
@@ -384,13 +404,15 @@ public sealed class MeshRenderer : IDisposable
                 Shadow = new Vector4(ShadowMapSize, ShadowConstantBias, ShadowSlopeBias, shadow ? ShadowNormalOffsetTexels * _shadowTexel : 0),
             };
             WriteFrameSlot(pass.Camera, data);
-            var clearColor = new Color(camera.ClearColor.X, camera.ClearColor.Y, camera.ClearColor.Z, camera.ClearColor.W);
+
+            // The camera's meshes are lit into the floating-point target, which starts as nothing drawn (coverage 0), and resolved over the presentation target below.
             var encoderPass = encoder.BeginRenderPass(new RenderPassDescriptor(
-                [new RenderPassColorAttachment(target.Texture, clears ? LoadOp.Clear : LoadOp.Load, StoreOp.Store, clearColor)],
+                [new RenderPassColorAttachment(hdr, LoadOp.Clear, StoreOp.Store, default)],
                 new RenderPassDepthAttachment(depth, LoadOp.Clear, StoreOp.Discard),
                 "meshes"));
             passes++;
-            if (count > 0)
+
+            // The camera's draws.
             {
                 var frameGroup = FrameGroup(shadow ? shadowMap : _noShadowTexture);
                 ReadOnlySpan<uint> frameOffset = [(uint)(pass.Camera * FrameStride)];
@@ -461,6 +483,16 @@ public sealed class MeshRenderer : IDisposable
             }
 
             encoderPass.End();
+
+            // The resolve: the exposed colour through the tone-mapping curve, over what the presentation target holds (the camera's clear colour when it clears, else an earlier camera's picture).
+            _toneMap.WriteExposure(pass.Camera, camera.ExposureStops);
+            var resolvePass = encoder.BeginRenderPass(new RenderPassDescriptor(
+                [new RenderPassColorAttachment(target.Texture, clears ? LoadOp.Clear : LoadOp.Load, StoreOp.Store, clearColor)],
+                null,
+                "meshes tone map"));
+            passes++;
+            _toneMap.Draw(resolvePass, hdr, pass.Camera);
+            resolvePass.End();
         }
 
         if (shadow)
@@ -471,6 +503,7 @@ public sealed class MeshRenderer : IDisposable
         if (depth.Value != 0)
         {
             _pool.Return(depth);
+            _pool.Return(hdr);
         }
 
         EvictUnusedMaterialGroups();
@@ -541,6 +574,7 @@ public sealed class MeshRenderer : IDisposable
 
         _skins.Clear();
         _skinPipelines?.Destroy(Device);
+        _toneMap.Dispose();
         DestroyIfSet(ref _skinFrameBuffer);
         DestroyIfSet(ref _frameGroup);
         DestroyIfSet(ref _shadowGroup);
@@ -805,7 +839,7 @@ public sealed class MeshRenderer : IDisposable
         Device.CreateRenderPipeline(new RenderPipelineDescriptor(layout, new ProgrammableStage(shader, PbrShader.VertexEntry))
         {
             Fragment = new ProgrammableStage(shader, PbrShader.FragmentEntry),
-            ColorFormats = [TargetFormat],
+            ColorFormats = [ToneMapResolve.HdrFormat],
             DepthFormat = DepthFormat,
             Blend = blend,
             CullMode = cull,

@@ -100,6 +100,34 @@ public static class BindLayoutCases
     }
 
     [Case(RhiCapabilities.ApiSemantics)]
+    public static void A_sampled_texture_binding_declares_a_sample_type_the_bound_texture_must_satisfy()
+    {
+        var device = RhiConformance.NewDevice();
+        var color = Gpu.Texture(device, TextureUsage.TextureBinding);
+        var depth = Gpu.Texture(device, TextureUsage.TextureBinding | TextureUsage.RenderAttachment, TextureFormat.Depth32Float);
+        var floatLayout = Gpu.Layout(device, new BindGroupLayoutEntry(0, ShaderStage.Fragment, BindingKind.SampledTexture));
+        var unfilterableLayout = Gpu.Layout(device, new BindGroupLayoutEntry(0, ShaderStage.Fragment, BindingKind.SampledTexture, SampleType: TextureSampleType.UnfilterableFloat));
+        var depthLayout = Gpu.Layout(device, new BindGroupLayoutEntry(0, ShaderStage.Fragment, BindingKind.SampledTexture, SampleType: TextureSampleType.Depth));
+
+        Assert.True(device.CreateBindGroup(new BindGroupDescriptor(floatLayout, [BindGroupEntry.ForTexture(0, depth)])).IsNull);
+        Assert.True(device.CreateBindGroup(new BindGroupDescriptor(depthLayout, [BindGroupEntry.ForTexture(0, color)])).IsNull);
+        Assert.True(Gpu.Layout(device, new BindGroupLayoutEntry(0, ShaderStage.Fragment, BindingKind.SampledTexture, SampleType: (TextureSampleType)99)).IsNull);
+        Assert.True(Gpu.Layout(device, new BindGroupLayoutEntry(0, ShaderStage.Fragment, BindingKind.Sampler, SampleType: TextureSampleType.Depth)).IsNull);
+
+        RhiConformance.Reported(
+            device,
+            ValidationError.BindGroupLayoutMismatch,
+            ValidationError.BindGroupLayoutMismatch,
+            ValidationError.InvalidBindGroupLayout,
+            ValidationError.InvalidBindGroupLayout);
+        Assert.False(device.CreateBindGroup(new BindGroupDescriptor(floatLayout, [BindGroupEntry.ForTexture(0, color)])).IsNull);
+        Assert.False(device.CreateBindGroup(new BindGroupDescriptor(unfilterableLayout, [BindGroupEntry.ForTexture(0, color)])).IsNull);
+        Assert.False(device.CreateBindGroup(new BindGroupDescriptor(unfilterableLayout, [BindGroupEntry.ForTexture(0, depth)])).IsNull);
+        Assert.False(device.CreateBindGroup(new BindGroupDescriptor(depthLayout, [BindGroupEntry.ForTexture(0, depth)])).IsNull);
+        RhiConformance.Clean(device);
+    }
+
+    [Case(RhiCapabilities.ApiSemantics)]
     public static void Buffer_binding_ranges_are_checked_against_the_buffer_the_limits_and_the_alignment()
     {
         var device = RhiConformance.NewDevice();

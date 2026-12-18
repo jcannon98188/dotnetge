@@ -39,6 +39,14 @@ public enum Format
     B8G8R8A8Unorm = 87,
     B8G8R8A8UnormSrgb = 91,
     R32Typeless = 39,
+    Bc1Unorm = 71,
+    Bc1UnormSrgb = 72,
+    Bc3Unorm = 77,
+    Bc3UnormSrgb = 78,
+    Bc4Unorm = 80,
+    Bc5Unorm = 83,
+    Bc7Unorm = 98,
+    Bc7UnormSrgb = 99,
 }
 
 /// <summary>The kind of memory a heap is in (<c>D3D12_HEAP_TYPE</c>).</summary>

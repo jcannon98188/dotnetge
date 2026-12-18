@@ -75,6 +75,12 @@ public partial struct Camera
     /// <summary>The color the viewport is cleared to when <see cref="CameraFlags.ClearsColor"/> is set, as non-premultiplied red, green, blue and alpha.</summary>
     public Vector4 ClearColor;
 
+    /// <summary>
+    /// The exposure of the 3D Renderer's tone mapping in stops (ADR 0039): the scene's light is scaled by 2 to the power of this value before the tone-mapping curve is applied, so 0 (the default) leaves it as
+    /// the lights made it, 1 doubles it and -1 halves it. The 2D Renderer ignores it.
+    /// </summary>
+    public float ExposureStops;
+
     /// <summary>A perspective camera over the whole target that shows every layer and clears it to black.</summary>
     /// <param name="verticalFov">The full vertical field of view in radians, between 0 and pi.</param>
     /// <param name="nearPlane">The near distance, above 0.</param>

@@ -32,6 +32,7 @@ internal static class Program
         ("Gui", GuiShader.Wgsl),
         ("ParticleKernel", ParticleKernel.Wgsl),
         ("ParticleDraw", ParticleDrawShader.Wgsl),
+        ("ToneMap", ToneMapShader.Wgsl),
     ];
 
     private static int Main(string[] args)
