@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: D3D12 per-draw allocation
-status: open
+status: claimed
+claimed_by: implementer-16
 blocked_by: [11]
 tags: [ready-for-agent, perf]
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-18T04:42:36Z
 ---
 
 ## Question

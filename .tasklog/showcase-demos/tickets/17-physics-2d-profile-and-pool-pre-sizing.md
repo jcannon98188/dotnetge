@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Physics 2D profile and pool pre-sizing
-status: open
+status: claimed
+claimed_by: implementer-17
 blocked_by: [11]
 tags: [ready-for-agent, perf]
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-18T04:42:36Z
 ---
 
 ## Question
