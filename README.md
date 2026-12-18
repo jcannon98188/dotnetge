@@ -114,7 +114,7 @@ tools/      build-time and development tools (baker, Shader Compiler, dev launch
 samples/    Crate Dash (the sample game and release candidate), the 2D and 3D stress demos and PlatformLayer.Stub
 tests/      Case suites, their CoreCLR, NativeAOT and Mono WASM hosts, MSTest projects, goldens, Recordings
 eng/        the build program (eng/Build), the dependency allow-list, Oracle manifest, budgets, API analyzers
-docs/       adr/ (33 architecture decision records), engine/ (this documentation), agents/ (workflow notes)
+docs/       adr/ (46 architecture decision records), engine/ (this documentation), agents/ (workflow notes)
 changes/    Change Fragments
 assets/     the repository icon
 GLOSSARY.md the project's language

@@ -12,6 +12,8 @@ Each Backend says truthfully whether it has the Feature. Vulkan enables `texture
 
 Pipelines are made asynchronously by a browser, so a step recorded before its pipeline is ready is refused with `PipelineNotReady` (ADR 0008) and a Particle burst spawned on that Frame is lost. The Canvas scene waits for the Device to stop reporting it before it spawns, which is the scene's own retry. A Renderer that spawns its first burst on whatever Frame it is given loses it in a browser all the same; making the Particle Renderer wait for its pipelines is left to a later change.
 
+*Superseded on this point:* the later change was made (`Device.IsPipelineReady` and `ParticleRenderer.IsReady`, so the Particle Update System waits for the pipelines; see [Performance](../engine/performance.md)). The Particle Renderer no longer loses that burst, though the wait has been held only by a Case over the null Backend and not run in a browser.
+
 ## Considered Options
 
 - **A sample type derived from the bound texture's format**: no new field, but a layout would then change with what is bound, and WebGPU fixes the sample type in the layout and a pipeline is made against that layout before any texture exists.
