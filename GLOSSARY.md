@@ -654,6 +654,14 @@ _Avoid_: Replay file, demo, capture, Snapshot (a Snapshot is one World state, no
 The test machinery that runs one headless scenario or Recording under several configurations of our own code (serial or parallel scheduling, scalar or SIMD paths, interrupted by a Snapshot restore or Reload) and compares World state every Frame.
 _Avoid_: Determinism test, fuzzer
 
+**Frame Budget**:
+The frame time a stress demo must fit in (one frame of 60 Hz, 16.7 ms); a step of the Ladder holds it when the demo's meter judges that step's frames to fit, the 3D demo by the mean frame interval and the 2D demo by the median of the settled frames (ADR 0044, ADR 0045).
+_Avoid_: Frame cap, performance target (the target is a load, which the budget judges)
+
+**Ladder**:
+The ordered steps of load (instances, or sprites with Particles and physics bodies) that a stress demo climbs, each judged against the Frame Budget, so the demo can report whether its target step held and where the budget first broke.
+_Avoid_: Benchmark, difficulty levels
+
 **Merge Gate**:
 The deterministic set of checks every change must pass before it merges, run only on hosted runners with fixed seeds and no GPU hardware.
 _Avoid_: PR checks, smoke tests
