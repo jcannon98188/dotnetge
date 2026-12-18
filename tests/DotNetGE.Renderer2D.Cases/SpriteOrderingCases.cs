@@ -167,6 +167,36 @@ public static class SpriteOrderingCases
         }
     }
 
+    /// <summary>The hot-path guarantee: once a batcher has sized its storage for a scene (and sorted one that needed the radix passes), building that scene again allocates not one byte.</summary>
+    [Case(Name = "allocation-a-steady-state-build-allocates-nothing")]
+    public static void A_steady_state_build_allocates_nothing()
+    {
+        var rig = Fixtures.ThreePages();
+        var pages = new[] { rig.Get("pages/a"), rig.Get("pages/b"), rig.Get("pages/c") };
+        var rng = new SeededRandom(CaseSeed.Use());
+        var candidates = new SpriteCandidate[5000];
+        for (var i = 0; i < candidates.Length; i++)
+        {
+            candidates[i] = Fixtures.Candidate(pages[rng.NextInt(3)], NextEntity(ref rng, 1), (i % 5) - 2, 0, NextDepth(ref rng), i, rng.NextInt(3));
+        }
+
+        var batcher = new SpriteBatcher();
+        var view = Fixtures.View(Camera.Orthographic(5));
+        for (var i = 0; i < 5; i++)
+        {
+            batcher.Build(view, candidates);
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 50; i++)
+        {
+            batcher.Build(view, candidates);
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(0L, allocated, "Bytes allocated by 50 builds of 5,000 sprites after warm-up.");
+    }
+
     private static List<float> Draw(SpriteBatcher batcher, SpriteCameraView view, Spec[] specs, Func<Spec, SpriteAsset> asset)
     {
         var candidates = new SpriteCandidate[specs.Length];
