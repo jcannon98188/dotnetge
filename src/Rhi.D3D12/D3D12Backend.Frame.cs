@@ -121,19 +121,25 @@ public sealed unsafe partial class D3D12Backend
     {
         _cx.ThrowIfLost();
         var destination = Texture(texture);
-        var rowBytes = (int)(region.Width * destination.BytesPerTexel);
-        if (rowBytes == 0 || region.Height == 0)
+        // A row is a row of texels, or of 4x4 blocks for a BC format; the footprint of a BC copy is whole blocks, so a region that reaches a mip edge short of a block (a 2x2 level) is copied as the one block that holds it.
+        var compressed = TextureFormats.IsCompressed(destination.RhiFormat);
+        var rowBytes = compressed ? (int)TextureFormats.RowBytes(destination.RhiFormat, region.Width) : (int)(region.Width * destination.BytesPerTexel);
+        var rows = compressed ? TextureFormats.BlockRows(destination.RhiFormat, region.Height) : region.Height;
+        if (rowBytes == 0 || rows == 0)
         {
             return;
         }
+
+        var footprintWidth = compressed ? (uint)D3D12Mapping.AlignUp(region.Width, TextureFormats.BlockWidth(destination.RhiFormat)) : region.Width;
+        var footprintHeight = compressed ? (uint)D3D12Mapping.AlignUp(region.Height, TextureFormats.BlockHeight(destination.RhiFormat)) : region.Height;
 
         // The copy wants rows padded to 256 bytes, which the Game's rows need not be.
         var pitch = (uint)D3D12Mapping.AlignUp((ulong)rowBytes, 256);
         lock (_sync)
         {
-            var chunk = Stage((ulong)pitch * region.Height, out var at);
-            var target = new Span<byte>(chunk.Mapped + at, (int)(pitch * region.Height));
-            for (var row = 0; row < region.Height; row++)
+            var chunk = Stage((ulong)pitch * rows, out var at);
+            var target = new Span<byte>(chunk.Mapped + at, (int)(pitch * rows));
+            for (var row = 0; row < rows; row++)
             {
                 data.Slice(row * (int)region.BytesPerRow, rowBytes).CopyTo(target.Slice(row * (int)pitch, rowBytes));
             }
@@ -146,8 +152,8 @@ public sealed unsafe partial class D3D12Backend
                 MipLevel = region.MipLevel,
                 OriginX = region.OriginX,
                 OriginY = region.OriginY,
-                Width = region.Width,
-                Height = region.Height,
+                Width = footprintWidth,
+                Height = footprintHeight,
                 RowPitch = pitch,
             });
         }

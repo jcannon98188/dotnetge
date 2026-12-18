@@ -417,4 +417,14 @@ private static SurfaceTarget Canvas(uint width, uint height, ulong generation) =
         Assert.IsTrue(backend.Capabilities.ExecutesGpuWork);
         CollectionAssert.AreEqual(new[] { "timestamp-query" }, backend.Capabilities.Features.ToArray());
     }
+
+    [TestMethod]
+    public void The_backend_advertises_the_features_the_browser_device_was_created_with_that_the_engine_knows()
+    {
+        // The browser device lists every WebGPU feature it has; the engine's Feature enum is the closed set a Backend may advertise (ADR 0022), so shader-f16 and the 3D-sliced
+        // variant of BC are left out, and a Feature named by both the options and the device is listed once.
+        var executor = new FakeExecutor { Features = ["texture-compression-bc", "texture-compression-bc-sliced-3d", "shader-f16", "timestamp-query"] };
+        var backend = new WebGpuBackend(executor, new WebGpuBackendOptions { Features = ["timestamp-query"] });
+        CollectionAssert.AreEqual(new[] { "timestamp-query", "texture-compression-bc" }, backend.Capabilities.Features.ToArray());
+    }
 }

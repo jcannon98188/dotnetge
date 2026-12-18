@@ -90,7 +90,7 @@ public sealed class Queue
     }
 
     private static ulong MipBytes(TextureDescriptor info, uint mipLevel) =>
-        (ulong)Math.Max(1u, info.Width >> (int)mipLevel) * Math.Max(1u, info.Height >> (int)mipLevel) * TextureFormats.BytesPerTexel(info.Format) * info.DepthOrArrayLayers;
+        TextureFormats.RowBytes(info.Format, Math.Max(1u, info.Width >> (int)mipLevel)) * TextureFormats.BlockRows(info.Format, Math.Max(1u, info.Height >> (int)mipLevel)) * info.DepthOrArrayLayers;
 
     private bool ValidateBufferRead(BufferHandle buffer, ulong offset, ulong size)
     {
@@ -232,14 +232,29 @@ public sealed class Queue
             return false;
         }
 
-        var rowBytes = (ulong)region.Width * TextureFormats.BytesPerTexel(info.Format);
+        if (TextureFormats.IsCompressed(info.Format))
+        {
+            // A BC texel is not addressable: a write covers whole 4x4 blocks, its origin is on a block, and its size is whole blocks unless it runs to the edge of the mip level
+            // (the last, partial block of a level whose size is not a multiple of 4).
+            var blockWidth = TextureFormats.BlockWidth(info.Format);
+            var blockHeight = TextureFormats.BlockHeight(info.Format);
+            if (region.OriginX % blockWidth != 0 || region.OriginY % blockHeight != 0
+                || (region.Width % blockWidth != 0 && region.OriginX + region.Width != mipWidth)
+                || (region.Height % blockHeight != 0 && region.OriginY + region.Height != mipHeight))
+            {
+                _device.Report(ValidationError.TextureRegionInvalid, $"writeTexture: a {info.Format} region must start on a {blockWidth}x{blockHeight} block and cover whole blocks or reach the edge of the mip level; the region {region.Width}x{region.Height} at ({region.OriginX}, {region.OriginY}) does neither.");
+                return false;
+            }
+        }
+
+        var rowBytes = TextureFormats.RowBytes(info.Format, region.Width);
         if (region.BytesPerRow < rowBytes)
         {
             _device.Report(ValidationError.TextureRegionInvalid, $"writeTexture: {region.BytesPerRow} bytes per row cannot hold a row of {region.Width} texels ({rowBytes} bytes).");
             return false;
         }
 
-        var required = (ulong)region.BytesPerRow * (region.Height - 1) + rowBytes;
+        var required = (ulong)region.BytesPerRow * (TextureFormats.BlockRows(info.Format, region.Height) - 1) + rowBytes;
         if ((ulong)length < required)
         {
             _device.Report(ValidationError.TextureRegionInvalid, $"writeTexture: the region needs {required} bytes of data but {length} were given.");

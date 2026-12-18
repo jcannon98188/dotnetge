@@ -23,10 +23,10 @@ internal sealed class SpriteRig
 
     public static AssetRef<SpriteAsset> Sprite(string name) => BakedSprites.Sprite(name);
 
-    public static SpriteRig Load(string atlasText, TextureCompression compression, MemoryFiles files)
+    public static SpriteRig Load(string atlasText, TextureCompression compression, MemoryFiles files, NullBackendOptions? options = null)
     {
         var area = BakedSprites.Bake(atlasText, compression, files);
-        var backend = new NullBackend();
+        var backend = new NullBackend(options);
         var device = DeviceFactory.Create(backend);
         var assets = new AssetService(area);
         assets.RegisterLoader(new SpriteAtlasLoader(device));

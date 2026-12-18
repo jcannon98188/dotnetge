@@ -178,7 +178,7 @@ internal sealed class CanvasScene : IDisposable
         MeshLight[] lights =
         [
             new(MeshLightKind.Ambient, Vector3.Zero, Vector3.Zero, new Vector3(0.25f), 0, false),
-            new(MeshLightKind.Directional, Vector3.Zero, Vector3.Normalize(new Vector3(0.5f, -1, 0.25f)), Vector3.One, 0, false),
+            new(MeshLightKind.Directional, Vector3.Zero, Vector3.Normalize(new Vector3(0.5f, -1, 0.25f)), Vector3.One, 0, true),
         ];
 
         var camera2D = Camera.Orthographic(4);
@@ -202,6 +202,7 @@ internal sealed class CanvasScene : IDisposable
         _debugUi.Append(_guiWorld, scale, _commands);
 
         var encoder = graphics.CreateCommandEncoder("canvas scene");
+        var notReady = _pipelinesNotReady();
         var backbuffer = graphics.Backbuffer;
         var m = _meshes.Record(encoder, new MeshRenderTarget(backbuffer, width, height), [new MeshCameraInput(camera3D, new WorldTransform { Matrix = cameraWorld }, 1)], meshes, lights);
         var s = _sprites.Record(encoder, new SpriteRenderTarget(backbuffer, width, height), [new SpriteCameraInput(camera2D, identity, 2)], sprites);
@@ -210,18 +211,25 @@ internal sealed class CanvasScene : IDisposable
         // Command Encoder would both see the last one's), so it is the same picture from then on. Its first step is of no time at all, which makes the Particles; the pool is not read, only simulated and drawn.
         var particleCamera = new WorldTransform { Matrix = cameraWorld };
         var target = Math.Min(frame, AnimationFrames);
-        if (_particleStep < target)
+        var before = _emitter;
+        var step = _particleStep + 1;
+        var stepped = _particleStep < target;
+        if (stepped)
         {
             // The WebGPU Backend makes pipelines asynchronously and they are ready a Frame or more after the renderer was made (ADR 0008), and a step recorded before the kernel's pipeline is ready is
-            // refused by the encoder and never runs. The burst is spawned by its first step, so that step must not be lost: when the Device reports the pipeline not ready while this step is recorded,
-            // the step is taken back and tried again in the next Frame, which makes the picture the same whenever the pipelines became ready.
-            var before = _emitter;
-            var notReady = _pipelinesNotReady();
-            var step = _particleStep + 1;
+            // refused by the encoder and never runs, and a Frame in which any Renderer used a pipeline that is not ready is lost whole (the encoder is invalid). The burst is spawned by its first step, so that
+            // step must not be lost: when the Device reports a pipeline not ready anywhere in this Frame (the shadow caster's, the mesh's, the kernel's, the draw's), the step is taken back and tried again in
+            // the next Frame, which makes the picture the same whenever the pipelines became ready.
             var dt = step == 0 ? 0.0 : 1.0 / 60.0;
             EmitterPlayback.Advance(_burst, ref _emitter, dt, step + 1);
             var emitterFrame = new ParticleEmitterFrame(_burst, BurstSeed, _emitterFirstBlock, _emitter.SpawnStart, _emitter.SpawnCount, (float)dt, _emitter.Time, step == 0, Matrix4x4.CreateTranslation(0.4f, 2.4f, 0.6f));
             _particles.Simulate(encoder, [emitterFrame]);
+        }
+
+        var p = _particles.Draw(encoder, new ParticleRenderTarget(backbuffer, width, height), [new ParticleCameraInput(camera3D, particleCamera, 1)]);
+        var g = _gui.Record(encoder, new GuiRenderTarget(backbuffer, width, height), _commands.ToArray(), _guiWorld, _spriteAssets);
+        if (stepped)
+        {
             if (_pipelinesNotReady() == notReady)
             {
                 _particleStep = step;
@@ -232,8 +240,6 @@ internal sealed class CanvasScene : IDisposable
             }
         }
 
-        var p = _particles.Draw(encoder, new ParticleRenderTarget(backbuffer, width, height), [new ParticleCameraInput(camera3D, particleCamera, 1)]);
-        var g = _gui.Record(encoder, new GuiRenderTarget(backbuffer, width, height), _commands.ToArray(), _guiWorld, _spriteAssets);
         encoder.Finish();
         var windows = _debugUi.WindowBounds("canvas").Width > 0 ? 1 : 0;
         return new CanvasDraw(m.Passes, s.Passes, g.Quads, p.Draws, windows);
@@ -257,7 +263,9 @@ internal sealed class CanvasScene : IDisposable
             .AddRgba("sprites/split.png", 8, 8, Split())
             .AddRgba("sprites/white.png", 8, 8, Solid(255, 255, 255))
             .AddRgba("sprites/magenta.png", 8, 8, Solid(255, 0, 255));
-        var area = BakedSprites.Bake("{ \"preset\": \"pixel\", \"images\": [\"sprites/\"] }", TextureCompression.None, files);
+        // The atlas is baked as BC7 (ADR 0040), whose block holds two colours: with no padding the 8 by 8 images sit on 4 by 4 block boundaries and every block is one flat colour (the split image's halves
+        // are four columns each), so the blocks decode to the same texels the plain atlas had and the golden is the same on either path. A gutter would put a block across two images and blend them.
+        var area = BakedSprites.Bake("{ \"preset\": \"pixel\", \"padding\": 0, \"images\": [\"sprites/\"] }", TextureCompression.BC, files);
         var assets = new AssetService(area);
         assets.RegisterLoader(new SpriteAtlasLoader(device));
         assets.RegisterLoader(new SpriteLoader());

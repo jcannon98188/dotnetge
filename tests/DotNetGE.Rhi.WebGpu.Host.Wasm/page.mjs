@@ -19,7 +19,8 @@ addEventListener('unhandledrejection', (e) => { fail('unhandled rejection: ' + (
 
 // What the Backend asks of the adapter (ADR 0022 lets a build ask for more than the WebGPU defaults). The RHI Baseline promises 8 color attachments, and
 // WebGPU counts an RGBA8 target as 8 bytes of its per-sample budget, so eight of them need 64 where the default limit is 32.
-const bootManifest = { requiredFeatures: [], optionalFeatures: [], minimumLimits: { maxColorAttachmentBytesPerSample: 64 } };
+// texture-compression-bc is optional: the BC Cases run where the adapter has it and are skipped where it does not (the Backend advertises what the device was created with, ADR 0040).
+const bootManifest = { requiredFeatures: [], optionalFeatures: ['texture-compression-bc'], minimumLimits: { maxColorAttachmentBytesPerSample: 64 } };
 
 try {
   if (!crossOriginIsolated) throw new Error('The page is not cross-origin isolated, so a SharedArrayBuffer is unavailable.');
@@ -37,7 +38,7 @@ try {
     const worker = new Worker('/t/worker.mjs', { type: 'module' });
     worker.onmessage = (e) => { if ('line' in e.data) log(e.data.line); else finish(e.data.done); };
     worker.onerror = (e) => { fail('worker error: ' + e.message); finish(1); };
-    worker.postMessage({ runtimeUrl, args, port: port2, control, ring }, [port2]);
+    worker.postMessage({ runtimeUrl, args, port: port2, control, ring, features: [...device.features] }, [port2]);
   }
 } catch (error) {
   await fail(String(error?.stack ?? error));

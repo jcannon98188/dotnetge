@@ -27,6 +27,9 @@ public sealed partial class BrowserExecutor : IGpuExecutor
     /// <inheritdoc />
     public bool TryWaitIdle() => WaitIdle();
 
+    /// <inheritdoc />
+    public System.Collections.Generic.IReadOnlyList<string> Features => DeviceFeatures().Split(',', StringSplitOptions.RemoveEmptyEntries);
+
     // The JS interop marshals only mutable spans as memory views; the JS side treats these two as read-only.
     private static Span<byte> AsMutable(ReadOnlySpan<byte> bytes) => MemoryMarshal.CreateSpan(ref Unsafe.AsRef(in MemoryMarshal.GetReference(bytes)), bytes.Length);
 
@@ -41,4 +44,7 @@ public sealed partial class BrowserExecutor : IGpuExecutor
 
     [JSImport("waitIdle", "dotnetge-webgpu")]
     private static partial bool WaitIdle();
+
+    [JSImport("features", "dotnetge-webgpu")]
+    private static partial string DeviceFeatures();
 }

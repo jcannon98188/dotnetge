@@ -119,17 +119,6 @@ public static class SpriteAssetCases
         Assert.Equal(1, rig.Backend.Frames.SelectMany(f => f.Of(Opcode.DestroySampler)).Count());
     }
 
-    [Case]
-    public static void An_atlas_baked_for_block_compression_fails_to_load_and_says_the_RHI_cannot_take_it()
-    {
-        var files = TwoImages();
-        var rig = SpriteRig.Load("{ \"images\": [\"sprites/\"] }", TextureCompression.BC, files);
-
-        var status = rig.Assets.GetStatus(AssetId.FromPath(SpriteRig.AtlasPath));
-
-        Assert.Equal(AssetState.Failed, status.State);
-        Assert.True(status.Message.Contains("BC7", StringComparison.Ordinal), status.Message);
-    }
 
     [Case]
     public static void The_baked_texture_reader_reads_what_the_bakers_writer_writes()

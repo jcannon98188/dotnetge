@@ -408,6 +408,26 @@
       "value": 2,
       "reason": "The Vulkan golden's tolerance (crate-dash-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): at most 1 per channel (1 % of texels at 1) on the RTX 2060 SUPER."
     },
+    "bc-textures-channel": {
+      "value": 2,
+      "reason": "Every texel of the scene is a block texel shown as a 4x4 square: the endpoints are exact 8-bit values a decoder returns unchanged, and the interpolated rows (BC1's last row, BC7's last row) are rounded by implementations a step or two apart. Two steps cover that without hiding a swapped endpoint, channel or weight, which moves a texel by tens of steps."
+    },
+    "bc-textures-edge-fraction": {
+      "value": 0.005,
+      "reason": "Every square edge falls on a whole pixel, half a pixel from the nearest sample centre, and a nearest sampler picks one texel per pixel, so adapters must agree on every texel and only the rounding of an interpolated texel may differ. 0.005 of the 1024 texels is 5 texels, against the 32 texels of the two interpolated rows: it rejects a wrong texel, a shifted square or a swapped cell but not one adapter's rounding at a few interpolated texels."
+    },
+    "bc-textures-probe": {
+      "value": 2,
+      "reason": "The interpolated texels are worked out by hand from the block's endpoints and weights (BC1 two thirds and one third; BC7 index 8, weight 34 of 64, which rounds to 127, 112, 137 and 131); the Backends round the interpolation in their own way by a step or two, and two steps cover that without hiding a wrong weight, which moves a texel by tens of steps. The endpoints are probed with no tolerance."
+    },
+    "d3d12-bc-textures-channel": {
+      "value": 2,
+      "reason": "The Vulkan golden's tolerance (bc-textures-channel) for the same scene sampled by the D3D12 Backend, whose decoder rounds the interpolated texels in its own way."
+    },
+    "d3d12-bc-textures-edge-fraction": {
+      "value": 0.005,
+      "reason": "The Vulkan golden's fraction (bc-textures-edge-fraction) for the same scene on the D3D12 Backend: 5 of the 1024 texels may differ by more than the channel tolerance."
+    },
     "d3d12-crate-dash-edge-fraction": {
       "value": 0.002,
       "reason": "The Vulkan golden's fraction (crate-dash-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 1 per channel (1 % of texels at 1) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."

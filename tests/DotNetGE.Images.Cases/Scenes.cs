@@ -196,8 +196,11 @@ internal static class Scenes
     /// <summary>The Debug UI's three panels on a 568 by 304 target: see <see cref="DebugUiScene"/>.</summary>
     public static readonly DebugUiScene DebugUi = new();
 
+    /// <summary>Four hand-built BC blocks (BC1, BC3, BC5 and BC7) sampled as four cells on a 64 by 16 target: see <see cref="BlockTextureScene"/>.</summary>
+    public static readonly BlockTextureScene BlockTextures = new();
+
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, BlockTextures, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

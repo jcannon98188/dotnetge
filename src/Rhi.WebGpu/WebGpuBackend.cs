@@ -53,7 +53,23 @@ public sealed class WebGpuBackend : IBackend, IPresentingBackend
         ArgumentNullException.ThrowIfNull(executor);
         _executor = executor;
         _options = options ?? new WebGpuBackendOptions();
-        Capabilities = new BackendCapabilities(_options.Limits, _options.Features, ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.Wgsl };
+        Capabilities = new BackendCapabilities(_options.Limits, AdvertisedFeatures(_options, executor), ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.Wgsl };
+    }
+
+    // What the options name, then what the executor's device was created with that the engine has a Feature for: a browser device lists every WebGPU feature it has, and the Feature enum is the
+    // closed set a Backend may advertise (ADR 0022).
+    private static List<string> AdvertisedFeatures(WebGpuBackendOptions options, IGpuExecutor executor)
+    {
+        var features = new List<string>(options.Features);
+        foreach (var name in executor.Features)
+        {
+            if (FeatureNames.TryParse(name, out _) && !features.Contains(name))
+            {
+                features.Add(name);
+            }
+        }
+
+        return features;
     }
 
     /// <inheritdoc />
@@ -132,15 +148,16 @@ public sealed class WebGpuBackend : IBackend, IPresentingBackend
     /// <inheritdoc />
     public void CreateBindGroupLayout(BindGroupLayoutHandle handle, BindGroupLayoutDescriptor descriptor)
     {
-        var entries = new ulong[descriptor.Entries.Count * 5];
+        var entries = new ulong[descriptor.Entries.Count * 6];
         for (var i = 0; i < descriptor.Entries.Count; i++)
         {
             var e = descriptor.Entries[i];
-            entries[i * 5] = e.Binding;
-            entries[(i * 5) + 1] = (ulong)e.Visibility;
-            entries[(i * 5) + 2] = (ulong)e.Kind;
-            entries[(i * 5) + 3] = e.HasDynamicOffset ? 1UL : 0UL;
-            entries[(i * 5) + 4] = e.MinBindingSize;
+            entries[i * 6] = e.Binding;
+            entries[(i * 6) + 1] = (ulong)e.Visibility;
+            entries[(i * 6) + 2] = (ulong)e.Kind;
+            entries[(i * 6) + 3] = e.HasDynamicOffset ? 1UL : 0UL;
+            entries[(i * 6) + 4] = e.MinBindingSize;
+            entries[(i * 6) + 5] = (ulong)e.SampleType;
         }
 
         _queue.CreateBindGroupLayout(handle.Value, entries, descriptor.Label);

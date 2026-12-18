@@ -165,15 +165,7 @@ public sealed class SpriteAtlas : ISampledPages
         {
             foreach (var page in _pages)
             {
-                var format = page.IsSrgb ? TextureFormat.Rgba8UnormSrgb : TextureFormat.Rgba8Unorm;
-                var texture = _device.CreateTexture(new TextureDescriptor((uint)page.Width, (uint)page.Height, format, TextureUsage.TextureBinding | TextureUsage.CopyDst, 1, (uint)page.Mips.Count, "sprite atlas page"));
-                textures.Add(texture);
-                for (var level = 0; level < page.Mips.Count; level++)
-                {
-                    var width = Math.Max(1, page.Width >> level);
-                    var height = Math.Max(1, page.Height >> level);
-                    _device.Queue.WriteTexture(texture, new TextureWriteRegion((uint)level, 0, 0, (uint)width, (uint)height, (uint)width * 4), page.Mips[level]);
-                }
+                textures.Add(BakedTextureUpload.Create(_device, page, "sprite atlas page"));
             }
 
             var filter = Filtering == SpriteFiltering.Pixel ? FilterMode.Nearest : FilterMode.Linear;

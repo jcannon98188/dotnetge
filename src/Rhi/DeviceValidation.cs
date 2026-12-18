@@ -90,6 +90,28 @@ public sealed partial class Device
             return false;
         }
 
+        if (TextureFormats.IsCompressed(d.Format))
+        {
+            // The BC formats are an optional Feature in WebGPU and so here (ADR 0040); a BC texture is whole blocks, and a block cannot be rendered to or stored into.
+            if (!System.Linq.Enumerable.Contains(Features, FeatureNames.ToName(Feature.TextureCompressionBc)))
+            {
+                Report(ValidationError.InvalidTextureDescriptor, $"createTexture: the format {d.Format} needs the texture-compression-bc Feature, which the Backend does not advertise.");
+                return false;
+            }
+
+            if (d.Width % TextureFormats.BlockWidth(d.Format) != 0 || d.Height % TextureFormats.BlockHeight(d.Format) != 0)
+            {
+                Report(ValidationError.InvalidTextureDescriptor, $"createTexture: the {d.Format} size {d.Width}x{d.Height} must be a multiple of the 4x4 block.");
+                return false;
+            }
+
+            if ((d.Usage & (TextureUsage.RenderAttachment | TextureUsage.StorageBinding)) != 0)
+            {
+                Report(ValidationError.InvalidTextureDescriptor, $"createTexture: the compressed format {d.Format} cannot be rendered to or stored into; the usage is {d.Usage}.");
+                return false;
+            }
+        }
+
         if (d.DepthOrArrayLayers == 0 || d.DepthOrArrayLayers > limits.MaxTextureArrayLayers)
         {
             Report(ValidationError.InvalidTextureDescriptor, $"createTexture: the layer count {d.DepthOrArrayLayers} must be between 1 and the maxTextureArrayLayers limit {limits.MaxTextureArrayLayers}.");
@@ -188,6 +210,12 @@ public sealed partial class Device
             if (entry.HasDynamicOffset && !IsBufferBinding(entry.Kind))
             {
                 Report(ValidationError.InvalidBindGroupLayout, $"createBindGroupLayout: binding {entry.Binding} is a {entry.Kind}; only buffer bindings take a dynamic offset.");
+                return false;
+            }
+
+            if (!Enum.IsDefined(entry.SampleType) || (entry.SampleType != TextureSampleType.Float && entry.Kind != BindingKind.SampledTexture))
+            {
+                Report(ValidationError.InvalidBindGroupLayout, $"createBindGroupLayout: binding {entry.Binding} is a {entry.Kind} with sample type {entry.SampleType}; only a sampled texture takes a sample type other than Float, and it must be a defined one.");
                 return false;
             }
         }
@@ -319,6 +347,16 @@ public sealed partial class Device
             {
                 Report(ValidationError.TextureUsageMismatch, $"{role} is a {slot.Kind}, so its texture needs usage {needed}, but it has {texture.Usage}.");
                 return false;
+            }
+
+            if (slot.Kind == BindingKind.SampledTexture)
+            {
+                var depth = TextureFormats.IsDepth(texture.Format);
+                if ((slot.SampleType == TextureSampleType.Float && depth) || (slot.SampleType == TextureSampleType.Depth && !depth))
+                {
+                    Report(ValidationError.BindGroupLayoutMismatch, $"{role} has sample type {slot.SampleType}, which a {texture.Format} texture does not satisfy (a depth texture needs UnfilterableFloat or Depth, and Depth needs a depth texture).");
+                    return false;
+                }
             }
 
             return true;

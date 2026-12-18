@@ -83,7 +83,7 @@ public sealed class BrowserRunTests
     public void The_Case_count_of_a_browser_Launcher_comes_from_case_counts_json()
     {
         Assert.AreEqual(4, CasesLane.BrowserExpectedCount(RepoPaths.Root, BrowserLane.Project));
-        Assert.AreEqual(9, CasesLane.BrowserExpectedCount(RepoPaths.Root, BrowserLane.CanvasProject));
+        Assert.AreEqual(11, CasesLane.BrowserExpectedCount(RepoPaths.Root, BrowserLane.CanvasProject));
         Assert.AreEqual(10, CasesLane.BrowserExpectedCount(RepoPaths.Root, CrateDashLane.BrowserProject));
     }
 

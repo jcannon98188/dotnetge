@@ -154,7 +154,7 @@ public sealed class MeshRenderer : IDisposable
             new BindGroupLayoutEntry(0, ShaderStage.Vertex | ShaderStage.Fragment, BindingKind.UniformBuffer, HasDynamicOffset: true, MinBindingSize: FrameSize),
             new BindGroupLayoutEntry(1, ShaderStage.Vertex, BindingKind.ReadOnlyStorageBuffer),
             new BindGroupLayoutEntry(2, ShaderStage.Fragment, BindingKind.ReadOnlyStorageBuffer),
-            new BindGroupLayoutEntry(3, ShaderStage.Fragment, BindingKind.SampledTexture),
+            new BindGroupLayoutEntry(3, ShaderStage.Fragment, BindingKind.SampledTexture, SampleType: TextureSampleType.UnfilterableFloat),
         ],
             "mesh frame"));
         _materialLayout = device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(
