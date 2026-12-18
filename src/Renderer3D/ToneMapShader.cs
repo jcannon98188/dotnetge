@@ -4,7 +4,7 @@ using DotNetGE.Rhi;
 namespace DotNetGE.Renderer3D;
 
 /// <summary>
-/// The 3D Renderer's tone-mapping resolve as WGSL source (ADR 0036). The lit pass draws a camera's meshes into a floating-point target, so a surface may be brighter than 1; this shader reads that
+/// The 3D Renderer's tone-mapping resolve as WGSL source (ADR 0037). The lit pass draws a camera's meshes into a floating-point target, so a surface may be brighter than 1; this shader reads that
 /// target back one texel for one pixel, scales it by the camera's exposure, maps it through a fit of the ACES filmic curve (Narkowicz's, per channel) into 0 to 1 and writes it over the
 /// presentation target with premultiplied-alpha blending. The target's alpha is what the camera drew: the lit pass writes 1 for an opaque surface and a blended surface leaves its own coverage, so
 /// the resolve changes only the texels the camera drew and a texel it left alone keeps what the presentation target held (the camera's clear colour, or an earlier camera's picture). The vertex entry
@@ -21,7 +21,7 @@ public static class ToneMapShader
 
     /// <summary>The WGSL source.</summary>
     public const string Wgsl = """
-        // The 3D Renderer's tone-mapping resolve (ADR 0036). Group 0 is the camera's exposure (the multiplier in x) and the floating-point target its meshes were drawn into.
+        // The 3D Renderer's tone-mapping resolve (ADR 0037). Group 0 is the camera's exposure (the multiplier in x) and the floating-point target its meshes were drawn into.
 
         struct Resolve {
             exposure : vec4<f32>,

@@ -27,7 +27,7 @@ namespace DotNetGE.Images.Cases;
 /// </para>
 /// <para>
 /// Three scenes share it: <c>pbr</c> with a sun that casts no shadow, <c>pbr-shadow</c> with one that does, and <c>pbr-exposure</c>, the first with its camera's exposure raised by a stop. The renderer
-/// draws the lit scene into a floating-point target and tone maps it into the sRGB target (ADR 0036), so what a surface is stored as is the tone-mapped light, worked out by <see cref="ToneMapOracle"/>.
+/// draws the lit scene into a floating-point target and tone maps it into the sRGB target (ADR 0037), so what a surface is stored as is the tone-mapped light, worked out by <see cref="ToneMapOracle"/>.
 /// </para>
 /// </remarks>
 internal sealed class PbrScene : Scene

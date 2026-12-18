@@ -1,0 +1,67 @@
+{
+  "reason": "Thresholds of the frame-time harness (tests/DotNetGE.FrameBench, `build.cmd frame-bench`). Like eng/benchmarks.json it never gates a merge (ADR 0027): a frame time depends on the machine it ran on, so the only things that fail a Case are the ones that do not: a warm frame that allocates more than its budget, a result with no hardware identity, and a baseline that is incomplete. Every number below has its reason beside it, and a number without one is refused when the file is read.",
+  "defaultAllocationBytesPerFrame": 0,
+  "defaultAllocationReason": "A warm frame on the hot path allocates nothing: an allocation per frame is what turns into a collection pause at the worst moment. A scene that is allowed to allocate has a budget below, with the reason, so every allocation the engine makes on its frame path is either zero or written down.",
+  "budgets": [
+    {
+      "scene": "ecs",
+      "backend": "cpu",
+      "bytesPerFrame": 4096,
+      "bytesPerEntity": 2.5,
+      "reason": "Measured 240 bytes for each Entity the scene retires and replaces (one in a hundred each frame, so 2.4 bytes for each Entity), and exactly zero when nothing is replaced. Cause found by reading World: a replacement runs Create, three Adds and a Destroy, each moving the Entity through the archetypes {}, {Position}, {Position, Velocity} where it is alone, and World.RemoveRow returns a chunk's block and drops its Chunk object when the chunk empties, so World.AppendRow allocates a new Chunk object three times for each replacement. Removing it means keeping the empty chunk of an archetype for reuse, a change to the World's memory behaviour that belongs in its own ticket. Measured at 10,000 to 400,000 Entities on 2026-12-17; the budget is 4 KiB of slack plus 2.5 bytes for each Entity."
+    },
+    {
+      "scene": "physics2d",
+      "backend": "cpu",
+      "bytesPerFrame": 4096,
+      "bytesPerEntity": 1000,
+      "reason": "The 2D physics step allocates in lumps, not every frame: after a 500 ms warm-up the full baseline run saw no allocation at 250 and 1,000 bodies, and at 4,000 bodies a mean of 33 to 44 KB (two full runs) for a frame made of a few frames of up to 2.4 MiB (about 640 bytes for each body), which looks like a contact or pair list growing as the pile settles; the shorter warm-up the Cases use saw up to 90 KiB at 250 bodies. The budget is on the largest frame, because that frame is the one that causes a collection, and is 1000 bytes for each body (a margin over the 640 measured on 2026-12-17) plus 4 KiB. The step should reuse its lists; that is a Physics2D ticket."
+    },
+    {
+      "scene": "sprites",
+      "backend": "Vulkan",
+      "bytesPerFrame": 4096,
+      "bytesPerEntity": 0,
+      "reason": "About 2.1 KiB for each frame whatever the sprite count (2,000 to 50,000 measured the same on an RTX 2060 SUPER, 2026-12-17): the Graphics Service's per-frame objects (the frame request, the Command Encoder and its finished buffer) and the renderer's per-pass lists, not anything that grows with the number of sprites. 4 KiB leaves room for a different adapter's extra objects. Pooling them is an engine ticket."
+    },
+    {
+      "scene": "particles",
+      "backend": "Vulkan",
+      "bytesPerFrame": 5120,
+      "bytesPerEntity": 0,
+      "reason": "About 3.3 KiB for each frame whatever the pool size (4,096 to 65,536 Particles measured the same on an RTX 2060 SUPER, 2026-12-17): the Graphics Service's per-frame objects plus the Emitter frame descriptions and the kernel's dispatch records. The budget leaves a quarter of slack for another adapter."
+    },
+    {
+      "scene": "meshes",
+      "backend": "Vulkan",
+      "bytesPerFrame": 4096,
+      "bytesPerEntity": 0,
+      "reason": "About 2.0 KiB for each frame whatever the number of mesh instances (500 to 8,000 measured the same on an RTX 2060 SUPER, 2026-12-17): the Graphics Service's per-frame objects and the renderer's per-pass lists. 4 KiB leaves room for a different adapter."
+    },
+    {
+      "scene": "sprites",
+      "backend": "D3D12",
+      "bytesPerFrame": 6144,
+      "bytesPerEntity": 0,
+      "reason": "About 4.2 KiB for each frame whatever the sprite count (measured on an RTX 2060 SUPER, 2026-12-17), twice the Vulkan Backend's: the Direct3D 12 Backend allocates about 2 KiB a frame more than Vulkan for the same recording (descriptor and barrier bookkeeping in the Backend). 6 KiB leaves room for a different adapter."
+    },
+    {
+      "scene": "particles",
+      "backend": "D3D12",
+      "bytesPerFrame": 10240,
+      "bytesPerEntity": 0,
+      "reason": "About 8.1 KiB for each frame whatever the pool size (measured on an RTX 2060 SUPER, 2026-12-17): the Direct3D 12 Backend's per-frame bookkeeping for the kernel and draw passes, which is about 5 KiB more than Vulkan's for the same two passes. 10 KiB leaves room for a different adapter."
+    },
+    {
+      "scene": "meshes",
+      "backend": "D3D12",
+      "bytesPerFrame": 8192,
+      "bytesPerEntity": 225,
+      "reason": "A real hot-path defect in the engine: the Direct3D 12 Backend allocates about 215 bytes for each mesh draw each frame (110 KB at 500 instances, 430 KB at 2,000, 1.7 MB at 8,000, measured on an RTX 2060 SUPER on 2026-12-17) where the Vulkan Backend allocates nothing that grows with the count, and at 8,000 instances it forces about 100 collections of every generation in 300 frames. The same MeshRenderer records the same draws on both, so the allocation is in the D3D12 Backend's per-draw path. The budget records what it does today (225 bytes for each instance plus 8 KiB) so that it cannot get worse unnoticed; it is to be fixed, not accepted, and the budget goes to Vulkan's when it is."
+    }
+  ],
+  "maxMedianSpreadPercent": 25,
+  "noiseReason": "Measured on a development machine shared with up to four other builds, the spread (max - min over median) of the median frame time across five repeats of the same scene was 34 percent at its median and ran from 0.5 percent to 444 percent over the 24 results of the stored baseline; only 5 of the 24 were inside 25 percent. A full run of the same harness earlier the same day, on a less busy machine, had a median spread of 17 percent with 17 of 24 inside it, so the spread follows the load on the machine more than anything in the scenes. 25 percent is the line past which a result is reported as noisy and not trusted to show a regression; it is the same size as the regression threshold below, so a change that small cannot be told from noise anyway. The nightly run on the dedicated runner should be quieter; tighten this once its history shows how quiet.",
+  "regressionPercent": 25,
+  "regressionReason": "The same as eng/benchmarks.json: the nightly run alerts when the median frame time of a scene is more than 25 percent over the stored baseline of the same machine and is also over the baseline's own spread, which is wide enough that a shared CI machine does not alert every night and narrow enough that a doubled frame time cannot hide."
+}

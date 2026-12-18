@@ -6,7 +6,7 @@ using DotNetGE.Rhi;
 namespace DotNetGE.Renderer3D;
 
 /// <summary>
-/// The tone-mapping resolve of the <see cref="MeshRenderer"/> (ADR 0036): the pipeline that draws one triangle over the presentation target reading the floating-point target a camera's meshes were drawn
+/// The tone-mapping resolve of the <see cref="MeshRenderer"/> (ADR 0037): the pipeline that draws one triangle over the presentation target reading the floating-point target a camera's meshes were drawn
 /// into, and the exposure of each camera of the frame, kept in one uniform buffer at a dynamic offset per camera. The bind group over the buffer and the floating-point target is kept while both are
 /// the same, which they are from frame to frame because the target comes from the transient-texture pool.
 /// </summary>

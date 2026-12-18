@@ -166,7 +166,7 @@ internal sealed class SkinnedScene : Scene
         return ((int)MathF.Floor(x), (int)MathF.Floor(y));
     }
 
-    /// <summary>The colour a surface of linear colour <paramref name="linear"/> lit by ambient light alone of strength 1 is stored as on the sRGB target, once the renderer has tone mapped it (ADR 0036).</summary>
+    /// <summary>The colour a surface of linear colour <paramref name="linear"/> lit by ambient light alone of strength 1 is stored as on the sRGB target, once the renderer has tone mapped it (ADR 0037).</summary>
     public static Rgba Stored(Vector3 linear) => ToneMapOracle.Stored(linear);
 
     /// <summary>The skin the ribbons share: the influences of <see cref="Influences"/> and the two morph targets of <see cref="Delta"/>.</summary>

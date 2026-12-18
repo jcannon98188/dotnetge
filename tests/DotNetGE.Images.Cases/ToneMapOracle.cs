@@ -5,7 +5,7 @@ using DotNetGE.Testing.Cases;
 namespace DotNetGE.Images.Cases;
 
 /// <summary>
-/// What the 3D Renderer's tone-mapping resolve makes of light (ADR 0036), worked out in double precision on the CPU: the exposure scales the light by 2 to the power of its stops, Krzysztof Narkowicz's fit of
+/// What the 3D Renderer's tone-mapping resolve makes of light (ADR 0037), worked out in double precision on the CPU: the exposure scales the light by 2 to the power of its stops, Krzysztof Narkowicz's fit of
 /// the ACES filmic curve maps each channel into 0 to 1, and the sRGB target stores that through the sRGB transfer function. The image Cases use it to say what a surface lit to a known linear colour should
 /// look like, so a probe stands on the curve and not on a golden that could have drifted with it.
 /// </summary>

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The frame-time harness (showcase-demos/01): fixed synthetic scenes (ECS and Command Buffers, sprites, particles, meshes, 2D physics) parameterised by entity count, run on the real GPU, and
+    measured for frame time, allocation and GC. A library so the showcase demos can reuse the scenes; the Cases and the `bench` command live in DotNetGE.FrameBench.Cases and its Host.
+    The GPU scenes compile the engine's WGSL with our Shader Compiler at run time, as the image Cases do, and bake their atlas and model with the Content Build.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <!-- The scenes use the same shared Content Build helpers as the Graphics and image Cases. -->
+  <ItemGroup>
+    <Compile Include="..\DotNetGE.Content.Cases\PngWriter.cs" Link="Shared\PngWriter.cs" />
+    <Compile Include="..\DotNetGE.Content.Cases\MemoryFiles.cs" Link="Shared\MemoryFiles.cs" />
+    <Compile Include="..\DotNetGE.Content.Cases\GltfModels.cs" Link="Shared\GltfModels.cs" />
+    <Compile Include="..\DotNetGE.Graphics.Cases\BakedSprites.cs" Link="Shared\BakedSprites.cs" />
+    <Compile Include="..\DotNetGE.Graphics.Cases\BakedModels.cs" Link="Shared\BakedModels.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
+    <ProjectReference Include="..\..\src\Physics2D\DotNetGE.Physics2D.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
+    <ProjectReference Include="..\..\src\Renderer3D\DotNetGE.Renderer3D.csproj" />
+    <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.Null\DotNetGE.Rhi.Null.csproj" />
+    <ProjectReference Include="..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
+    <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
+    <ProjectReference Include="..\..\tools\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
+  </ItemGroup>
+</Project>

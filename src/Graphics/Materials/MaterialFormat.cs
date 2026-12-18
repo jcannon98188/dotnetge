@@ -35,15 +35,41 @@ internal static class MaterialSlots
     /// <summary>The emitted colour, as sRGB.</summary>
     public const int Emissive = 3;
 
+    /// <summary>Ambient occlusion in the red channel, as linear data (glTF's occlusion texture, often the same image as <see cref="MetallicRoughness"/>).</summary>
+    public const int Occlusion = 4;
+
     /// <summary>How many slots there are.</summary>
-    public const int Count = 4;
+    public const int Count = 5;
+}
+
+/// <summary>How a texture is read outside the range 0 to 1 along one axis (glTF's sampler <c>wrapS</c> and <c>wrapT</c>).</summary>
+internal enum MaterialWrapKind : byte
+{
+    /// <summary>The picture repeats (glTF 10497, and the default).</summary>
+    Repeat = 0,
+
+    /// <summary>The edge texel is held (glTF 33071).</summary>
+    ClampToEdge = 1,
+
+    /// <summary>The picture repeats, every other copy mirrored (glTF 33648).</summary>
+    MirroredRepeat = 2,
 }
 
 /// <summary>The contents of a baked <c>material</c> Asset.</summary>
 internal sealed class MaterialData
 {
     public MaterialData(
-        MaterialAlphaKind alphaMode, bool doubleSided, float alphaCutoff, float[] baseColor, float metallic, float roughness, float[] emissive, float normalScale, ulong[] textures)
+        MaterialAlphaKind alphaMode,
+        bool doubleSided,
+        float alphaCutoff,
+        float[] baseColor,
+        float metallic,
+        float roughness,
+        float[] emissive,
+        float normalScale,
+        ulong[] textures,
+        float occlusionStrength = 1f,
+        MaterialWrapKind[]? wraps = null)
     {
         AlphaMode = alphaMode;
         DoubleSided = doubleSided;
@@ -54,6 +80,8 @@ internal sealed class MaterialData
         Emissive = emissive;
         NormalScale = normalScale;
         Textures = textures;
+        OcclusionStrength = occlusionStrength;
+        Wraps = wraps ?? new MaterialWrapKind[MaterialSlots.Count * 2];
     }
 
     public MaterialAlphaKind AlphaMode { get; }
@@ -76,15 +104,28 @@ internal sealed class MaterialData
 
     /// <summary>The Asset Id of the texture in each of the <see cref="MaterialSlots"/>, or 0 for none.</summary>
     public ulong[] Textures { get; }
+
+    /// <summary>How much the occlusion texture darkens the ambient light: 0 ignores it, 1 applies it fully.</summary>
+    public float OcclusionStrength { get; }
+
+    /// <summary>The wrap modes of each slot's texture, the one across (U) and the one down (V) in turn: slot <c>s</c> is at <c>2 * s</c> and <c>2 * s + 1</c>.</summary>
+    public MaterialWrapKind[] Wraps { get; }
+
+    /// <summary>How the texture of <paramref name="slot"/> is read across the picture.</summary>
+    public MaterialWrapKind WrapU(int slot) => Wraps[slot * 2];
+
+    /// <summary>How the texture of <paramref name="slot"/> is read down the picture.</summary>
+    public MaterialWrapKind WrapV(int slot) => Wraps[(slot * 2) + 1];
 }
 
 /// <summary>
-/// The bytes of a <c>material</c> Asset: <c>DNMT</c>, a u16 version (1), a u8 alpha mode, a u8 flags (bit 0: double sided), the f32 alpha cutoff, the base colour as four f32, the f32 metallic
-/// and roughness factors, the emissive colour as three f32, the f32 normal scale, then the u64 Asset Id of the texture in each of the four slots (0 for none).
+/// The bytes of a <c>material</c> Asset: <c>DNMT</c>, a u16 version (2), a u8 alpha mode, a u8 flags (bit 0: double sided), the f32 alpha cutoff, the base colour as four f32, the f32 metallic
+/// and roughness factors, the emissive colour as three f32, the f32 normal scale, the f32 occlusion strength, the u64 Asset Id of the texture in each of the five slots (0 for none), then for each
+/// slot a u8 wrap byte: the <see cref="MaterialWrapKind"/> across in bits 0 to 1 and down in bits 2 to 3. Version 1 had four slots and no occlusion or wrap; content is baked again to read it.
 /// </summary>
 internal static class MaterialFormat
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     public static byte[] Write(MaterialData material)
     {
@@ -111,9 +152,15 @@ internal static class MaterialFormat
         }
 
         writer.Write(material.NormalScale);
+        writer.Write(material.OcclusionStrength);
         foreach (var texture in material.Textures)
         {
             writer.Write(texture);
+        }
+
+        for (var slot = 0; slot < MaterialSlots.Count; slot++)
+        {
+            writer.Write((byte)((int)material.WrapU(slot) | ((int)material.WrapV(slot) << 2)));
         }
 
         writer.Flush();
@@ -150,13 +197,29 @@ internal static class MaterialFormat
             var roughness = reader.ReadSingle();
             var emissive = new[] { reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle() };
             var normalScale = reader.ReadSingle();
+            var occlusionStrength = reader.ReadSingle();
             var textures = new ulong[MaterialSlots.Count];
             for (var i = 0; i < textures.Length; i++)
             {
                 textures[i] = reader.ReadUInt64();
             }
 
-            return new MaterialData(mode, doubleSided, cutoff, baseColor, metallic, roughness, emissive, normalScale, textures);
+            var wraps = new MaterialWrapKind[MaterialSlots.Count * 2];
+            for (var slot = 0; slot < MaterialSlots.Count; slot++)
+            {
+                var packed = reader.ReadByte();
+                var across = packed & 3;
+                var down = (packed >> 2) & 3;
+                if (across > (int)MaterialWrapKind.MirroredRepeat || down > (int)MaterialWrapKind.MirroredRepeat || (packed >> 4) != 0)
+                {
+                    throw new InvalidDataException("The material names wrap modes " + packed + " for texture slot " + slot + ", which are not defined.");
+                }
+
+                wraps[slot * 2] = (MaterialWrapKind)across;
+                wraps[(slot * 2) + 1] = (MaterialWrapKind)down;
+            }
+
+            return new MaterialData(mode, doubleSided, cutoff, baseColor, metallic, roughness, emissive, normalScale, textures, occlusionStrength, wraps);
         }
         catch (EndOfStreamException)
         {

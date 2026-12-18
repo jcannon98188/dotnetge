@@ -449,3 +449,18 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.GraphicsService.BackbufferHeight.get -> uint
 [unstable] DotNetGE.Graphics.GraphicsService.BackbufferFormat.get -> DotNetGE.Rhi.TextureFormat
 [unstable] DotNetGE.Graphics.GraphicsService.SubmitFinished() -> void
+[unstable] DotNetGE.Graphics.MaterialAsset.BaseColorWrap.get -> DotNetGE.Graphics.TextureWrap
+[unstable] DotNetGE.Graphics.MaterialAsset.EmissiveWrap.get -> DotNetGE.Graphics.TextureWrap
+[unstable] DotNetGE.Graphics.MaterialAsset.MetallicRoughnessWrap.get -> DotNetGE.Graphics.TextureWrap
+[unstable] DotNetGE.Graphics.MaterialAsset.NormalWrap.get -> DotNetGE.Graphics.TextureWrap
+[unstable] DotNetGE.Graphics.MaterialAsset.OcclusionStrength.get -> float
+[unstable] DotNetGE.Graphics.MaterialAsset.OcclusionTexture.get -> DotNetGE.Graphics.TextureAsset?
+[unstable] DotNetGE.Graphics.MaterialAsset.OcclusionWrap.get -> DotNetGE.Graphics.TextureWrap
+[unstable] DotNetGE.Graphics.TextureWrap
+[unstable] DotNetGE.Graphics.TextureWrap.Repeat.get -> DotNetGE.Graphics.TextureWrap
+[unstable] DotNetGE.Graphics.TextureWrap.TextureWrap() -> void
+[unstable] DotNetGE.Graphics.TextureWrap.TextureWrap(DotNetGE.Rhi.AddressMode, DotNetGE.Rhi.AddressMode) -> void
+[unstable] DotNetGE.Graphics.TextureWrap.U.get -> DotNetGE.Rhi.AddressMode
+[unstable] DotNetGE.Graphics.TextureWrap.U.init -> void
+[unstable] DotNetGE.Graphics.TextureWrap.V.get -> DotNetGE.Rhi.AddressMode
+[unstable] DotNetGE.Graphics.TextureWrap.V.init -> void

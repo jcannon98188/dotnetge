@@ -59,7 +59,7 @@ public static class PbrCases
 
     /// <summary>
     /// The sky is the camera's clear colour, blue (0, 0, 255) on an sRGB target, and the resolve does not tone map it. The front of the box, which faces the camera and away from the sun, gets the ambient light
-    /// alone: the stone is (0.8, 0.3, 0.2), the ambient light 0.2, so the surface is (0.16, 0.06, 0.04) in linear light, which the resolve tone maps and the target stores (ADR 0036; the oracle works the curve
+    /// alone: the stone is (0.8, 0.3, 0.2), the ambient light 0.2, so the surface is (0.16, 0.06, 0.04) in linear light, which the resolve tone maps and the target stores (ADR 0037; the oracle works the curve
     /// out). Ground in the sun is much brighter than that.
     /// </summary>
     [Case(ImageCapabilities.Vulkan)]

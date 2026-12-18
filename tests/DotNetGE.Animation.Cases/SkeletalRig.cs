@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using DotNetGE.Assets;
 using DotNetGE.Content.Build;
+using DotNetGE.Content.Cases;
 using DotNetGE.Ecs;
 using DotNetGE.Hosting;
 using DotNetGE.Platform.Headless;
@@ -34,6 +36,8 @@ internal sealed class SkeletalRig : IDisposable
     private long _ticks;
 
     private readonly SampleSkeleton? _sample;
+    private readonly AssetRef<Skeleton> _skeleton = SkeletonRef();
+    private readonly List<AssetRef<AnimationClip>> _baked = [];
 
     public SkeletalRig(SampleSkeleton skeleton, params (string Name, SampleClip Clip)[] clips)
         : this(skeleton.Skeleton, skeleton, clips)
@@ -65,6 +69,12 @@ internal sealed class SkeletalRig : IDisposable
             area.Add(file.Key, file.Value);
         }
 
+        Game = Start(area);
+        Settle();
+    }
+
+    private Game Start(MemoryContentArea area)
+    {
         IReadOnlyList<SystemDescriptor> systems =
         [
             .. TransformSystems.Create(),
@@ -72,10 +82,34 @@ internal sealed class SkeletalRig : IDisposable
                 () => _holder.Game?.Assets,
                 () => _holder.Game!.Services.Get<TimeService>().Delta),
         ];
-        Game = new Game(systems, new GameOptions { ContentArea = area });
-        _holder.Game = Game;
-        Game.Assets!.RegisterLoader(new SkeletonLoader());
-        Game.Assets.RegisterLoader(new AnimationClipLoader());
+        var game = new Game(systems, new GameOptions { ContentArea = area });
+        _holder.Game = game;
+        game.Assets!.RegisterLoader(new SkeletonLoader());
+        game.Assets.RegisterLoader(new AnimationClipLoader());
+        return game;
+    }
+
+    /// <summary>
+    /// A rig over a glTF model baked by the content baker (the glTF importers, with <paramref name="settings"/>): the skeleton called <paramref name="skeleton"/> and the clips called <paramref name="clips"/>,
+    /// mounted and loaded the way a Game would. <see cref="Spawn(AssetRef{AnimationClip})"/> spawns an Entity of that skeleton.
+    /// </summary>
+    public static SkeletalRig Baked(string path, byte[] model, GltfImportSettings? settings, string skeleton, params string[] clips)
+    {
+        var baked = GltfRig.Bake(path, model, new MemoryFiles(), null, settings);
+        var area = new MemoryContentArea();
+        foreach (var file in baked)
+        {
+            area.Add(file.Key, file.Value);
+        }
+
+        return new SkeletalRig(area, GltfRig.SkeletonRef(path, skeleton), [.. clips.Select(c => GltfRig.ClipRef(path, c))]);
+    }
+
+    private SkeletalRig(MemoryContentArea area, AssetRef<Skeleton> skeleton, AssetRef<AnimationClip>[] clips)
+    {
+        _skeleton = skeleton;
+        _baked.AddRange(clips);
+        Game = Start(area);
         Settle();
     }
 
@@ -100,10 +134,15 @@ internal sealed class SkeletalRig : IDisposable
 
     public void Settle()
     {
-        Game.Assets!.Load(SkeletonRef());
+        Game.Assets!.Load(_skeleton);
         foreach (var name in _clips.Keys)
         {
             Game.Assets.Load(ClipRef(name));
+        }
+
+        foreach (var clip in _baked)
+        {
+            Game.Assets.Load(clip);
         }
 
         for (var pumps = 0; pumps < 200; pumps++)
@@ -123,7 +162,16 @@ internal sealed class SkeletalRig : IDisposable
     {
         var entity = World.Create();
         World.Add(entity, LocalTransform.Identity);
-        World.Add(entity, clip is null ? Animator.Create(SkeletonRef()) : Animator.Create(SkeletonRef(), ClipRef(clip)));
+        World.Add(entity, clip is null ? Animator.Create(_skeleton) : Animator.Create(_skeleton, ClipRef(clip)));
+        return entity;
+    }
+
+    /// <summary>Spawns the root Entity of the rig's skeleton at the origin, playing <paramref name="clip"/> in its first slot.</summary>
+    public Entity Spawn(AssetRef<AnimationClip> clip)
+    {
+        var entity = World.Create();
+        World.Add(entity, LocalTransform.Identity);
+        World.Add(entity, Animator.Create(_skeleton, clip));
         return entity;
     }
 
@@ -133,6 +181,12 @@ internal sealed class SkeletalRig : IDisposable
         _ticks += steps * (TimeSpan.TicksPerSecond / 64);
         Game.Frame(new FrameRequest(TimeSpan.FromTicks(_ticks), new SurfaceDescription(640, 360)), InputBatch.Empty);
     }
+
+    /// <summary>Replaces the World with the one <paramref name="snapshot"/> holds (only before the first Frame, as <see cref="Hosting.Game.RestoreWorld"/> says): the rig then runs on from that World with time starting over.</summary>
+    public void Restore(Snapshot snapshot) =>
+        Game.RestoreWorld(
+            snapshot,
+            [LocalTransform.Descriptor, WorldTransform.Descriptor, PreviousWorldTransform.Descriptor, Interpolated.Descriptor, .. DotNetGE.Animation.GeneratedComponents.All]);
 
     public SkeletonPose PoseOf(Entity entity)
     {

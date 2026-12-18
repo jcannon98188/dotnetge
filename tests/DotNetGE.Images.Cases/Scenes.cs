@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using DotNetGE.Ecs;
 using DotNetGE.Graphics;
 using DotNetGE.Hosting;
@@ -140,10 +140,13 @@ internal static class Scenes
     /// <summary>The 3D Renderer's PBR scene with a sun that casts no shadow, on a 160 by 120 target: see <see cref="PbrScene"/>.</summary>
     public static readonly PbrScene Pbr = new("pbr", shadows: false);
 
+    /// <summary>The 3D Renderer's material scene (wrap modes and occlusion textures) on a 240 by 120 target: see <see cref="MaterialScene"/>.</summary>
+    public static readonly MaterialScene PbrMaterials = new();
+
     /// <summary>The same scene with the sun's shadow.</summary>
     public static readonly PbrScene PbrShadow = new("pbr-shadow", shadows: true);
 
-    /// <summary>The scene with no shadow and its camera's exposure raised by one stop (ADR 0036).</summary>
+    /// <summary>The scene with no shadow and its camera's exposure raised by one stop (ADR 0037).</summary>
     public static readonly PbrScene PbrExposed = new("pbr-exposure", shadows: false, exposureStops: 1);
 
     /// <summary>The 3D Renderer's skinned and morphed ribbons seen from the front, on a 160 by 120 target: see <see cref="SkinnedScene"/>.</summary>
@@ -151,6 +154,9 @@ internal static class Scenes
 
     /// <summary>The bent ribbon laid flat in the sun, with its shadow.</summary>
     public static readonly SkinnedScene SkinnedShadow = new("skinned-shadow", shadows: true);
+
+    /// <summary>A skinned and animated glTF model imported, loaded and posed the way a Game does it, drawn three times at three times of its clip: see <see cref="SkinnedGltfScene"/>.</summary>
+    public static readonly SkinnedGltfScene SkinnedGltf = new();
 
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
@@ -179,7 +185,7 @@ internal static class Scenes
     public static readonly DebugUiScene DebugUi = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, Skinned, SkinnedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Skinned, SkinnedShadow, SkinnedGltf, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

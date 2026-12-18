@@ -25,7 +25,7 @@ public readonly record struct MeshRenderStats(int Passes, int Draws, int ShadowD
 /// The 3D Renderer (ADR 0010): it draws the mesh instances of a frame through the RHI with a forward metallic-roughness PBR shader. When the frame has a directional light that casts shadows, it
 /// first draws the casters' depth from the light into a shadow map rented from the Graphics Service's <see cref="TransientTexturePool"/>, one map for the frame, fitted to the casters' bounds. For
 /// each camera, in increasing <see cref="Camera.Order"/>, it then records one render pass that clears a floating-point (<see cref="TextureFormat.Rgba16Float"/>) target and depth and draws the
-/// camera's opaque and alpha-masked draws grouped by material and then its blended draws far to near into it, and a second pass that resolves it to the presentation target (ADR 0036): one triangle
+/// camera's opaque and alpha-masked draws grouped by material and then its blended draws far to near into it, and a second pass that resolves it to the presentation target (ADR 0037): one triangle
 /// that applies the camera's <see cref="Camera.ExposureStops"/> and a tone-mapping curve to the light, blended over the target, which the pass first clears to the camera's colour when the camera clears
 /// and covers the whole target (otherwise it keeps what is there). A camera that clears and has nothing to draw only clears the target. The floating-point target comes from the pool, like the depth
 /// buffer, and is not made again from frame to frame. All the objects of a frame
@@ -43,7 +43,7 @@ public sealed class MeshRenderer : IDisposable
     private const int FrameStride = 256;
     private const int FrameSize = 240;
     private const int LightMatrixSize = 64;
-    private const int MaterialSize = 48;
+    private const int MaterialSize = 64;
     private const int LightBufferSize = MaxPointLights * 32;
     private const int UnusedFramesBeforeEviction = 120;
     private const TextureFormat DepthFormat = TextureFormat.Depth32Float;
@@ -76,7 +76,7 @@ public sealed class MeshRenderer : IDisposable
     private readonly RenderPipelineHandle _shadowPipeline;
     private readonly TextureHandle _whiteTexture;
     private readonly TextureHandle _noShadowTexture;
-    private readonly SamplerHandle _sampler;
+    private readonly Dictionary<TextureWrap, SamplerHandle> _samplers = [];
     private readonly VertexBufferLayout[] _litVertices;
     private readonly VertexBufferLayout[] _shadowVertices;
     private readonly ShaderModuleDescriptor? _skinnedPbrShader;
@@ -155,7 +155,12 @@ public sealed class MeshRenderer : IDisposable
             new BindGroupLayoutEntry(2, ShaderStage.Fragment, BindingKind.SampledTexture),
             new BindGroupLayoutEntry(3, ShaderStage.Fragment, BindingKind.SampledTexture),
             new BindGroupLayoutEntry(4, ShaderStage.Fragment, BindingKind.SampledTexture),
-            new BindGroupLayoutEntry(5, ShaderStage.Fragment, BindingKind.Sampler),
+            new BindGroupLayoutEntry(5, ShaderStage.Fragment, BindingKind.SampledTexture),
+            new BindGroupLayoutEntry(6, ShaderStage.Fragment, BindingKind.Sampler),
+            new BindGroupLayoutEntry(7, ShaderStage.Fragment, BindingKind.Sampler),
+            new BindGroupLayoutEntry(8, ShaderStage.Fragment, BindingKind.Sampler),
+            new BindGroupLayoutEntry(9, ShaderStage.Fragment, BindingKind.Sampler),
+            new BindGroupLayoutEntry(10, ShaderStage.Fragment, BindingKind.Sampler),
         ],
             "mesh material"));
         _shadowLayout = device.CreateBindGroupLayout(new BindGroupLayoutDescriptor(
@@ -184,15 +189,7 @@ public sealed class MeshRenderer : IDisposable
         _opaquePipeline = LitPipeline(_litPipelineLayout, _litShader, BlendMode.Opaque, CullMode.Back, "meshes opaque");
         _blendPipeline = LitPipeline(_litPipelineLayout, _litShader, BlendMode.Alpha, CullMode.Back, "meshes blend");
         _shadowPipeline = ShadowPipeline(_shadowPipelineLayout, _shadowShader, "mesh shadows");
-        _sampler = device.CreateSampler(new SamplerDescriptor
-        {
-            MagFilter = FilterMode.Linear,
-            MinFilter = FilterMode.Linear,
-            MipmapFilter = FilterMode.Linear,
-            AddressModeU = AddressMode.Repeat,
-            AddressModeV = AddressMode.Repeat,
-            Label = "mesh material",
-        });
+        _samplers.Add(TextureWrap.Repeat, CreateSampler(TextureWrap.Repeat));
         _whiteTexture = device.CreateTexture(new TextureDescriptor(1, 1, TextureFormat.Rgba8Unorm, TextureUsage.TextureBinding | TextureUsage.CopyDst, Label: "mesh white"));
         device.Queue.WriteTexture(_whiteTexture, new TextureWriteRegion(0, 0, 0, 1, 1, 4), new byte[] { 255, 255, 255, 255 });
         _noShadowTexture = device.CreateTexture(new TextureDescriptor(1, 1, TextureFormat.R32Float, TextureUsage.TextureBinding | TextureUsage.CopyDst, Label: "mesh no shadow"));
@@ -482,7 +479,12 @@ public sealed class MeshRenderer : IDisposable
         Device.Destroy(_frameLayout);
         Device.Destroy(_materialLayout);
         Device.Destroy(_shadowLayout);
-        Device.Destroy(_sampler);
+        foreach (var sampler in _samplers.Values)
+        {
+            Device.Destroy(sampler);
+        }
+
+        _samplers.Clear();
         Device.Destroy(_whiteTexture);
         Device.Destroy(_noShadowTexture);
     }
@@ -912,11 +914,13 @@ public sealed class MeshRenderer : IDisposable
         flags |= material.DoubleSided ? 16u : 0;
         flags |= material.AlphaMode == MaterialAlphaMode.Mask ? 32u : 0;
         flags |= material.AlphaMode == MaterialAlphaMode.Blend ? 64u : 0;
+        flags |= material.OcclusionTexture is not null ? 128u : 0;
         var data = new MaterialData
         {
             BaseColor = material.BaseColor,
             Emissive = new Vector4(material.Emissive, material.NormalScale),
             Factors = new Vector4(material.Metallic, material.Roughness, material.AlphaCutoff, flags),
+            Occlusion = new Vector4(material.OcclusionStrength, 0, 0, 0),
         };
         var buffer = Device.CreateBuffer(new BufferDescriptor(MaterialSize, BufferUsage.Uniform | BufferUsage.CopyDst, "mesh material"));
         Device.Queue.WriteBuffer(buffer, 0, MemoryMarshal.AsBytes(new ReadOnlySpan<MaterialData>(in data)));
@@ -928,12 +932,39 @@ public sealed class MeshRenderer : IDisposable
                 BindGroupEntry.ForTexture(2, material.MetallicRoughnessTexture?.Texture ?? _whiteTexture),
                 BindGroupEntry.ForTexture(3, material.NormalTexture?.Texture ?? _whiteTexture),
                 BindGroupEntry.ForTexture(4, material.EmissiveTexture?.Texture ?? _whiteTexture),
-                BindGroupEntry.ForSampler(5, _sampler),
+                BindGroupEntry.ForTexture(5, material.OcclusionTexture?.Texture ?? _whiteTexture),
+                BindGroupEntry.ForSampler(6, SamplerFor(material.BaseColorWrap)),
+                BindGroupEntry.ForSampler(7, SamplerFor(material.MetallicRoughnessWrap)),
+                BindGroupEntry.ForSampler(8, SamplerFor(material.NormalWrap)),
+                BindGroupEntry.ForSampler(9, SamplerFor(material.EmissiveWrap)),
+                BindGroupEntry.ForSampler(10, SamplerFor(material.OcclusionWrap)),
             ],
             "mesh material"));
         _materialGroups.Add(material, new CachedMaterial(buffer, group) { LastUsed = _frame });
         return group;
     }
+
+    // One sampler for each pair of wrap modes a material has asked for, made the first time one does: a material names its wrap modes, and a texture is read with them (ADR 0036).
+    private SamplerHandle SamplerFor(TextureWrap wrap)
+    {
+        if (!_samplers.TryGetValue(wrap, out var sampler))
+        {
+            sampler = CreateSampler(wrap);
+            _samplers.Add(wrap, sampler);
+        }
+
+        return sampler;
+    }
+
+    private SamplerHandle CreateSampler(TextureWrap wrap) => Device.CreateSampler(new SamplerDescriptor
+    {
+        MagFilter = FilterMode.Linear,
+        MinFilter = FilterMode.Linear,
+        MipmapFilter = FilterMode.Linear,
+        AddressModeU = wrap.U,
+        AddressModeV = wrap.V,
+        Label = "mesh material",
+    });
 
     private void EvictUnusedSkins()
     {
@@ -1061,6 +1092,7 @@ public sealed class MeshRenderer : IDisposable
         public Vector4 BaseColor;
         public Vector4 Emissive;
         public Vector4 Factors;
+        public Vector4 Occlusion;
     }
 
     /// <summary>A skin's data on the GPU: its storage buffer, the bind group that pairs it with the frame's palette buffer, and the highest joint any influence of weight above 0 names.</summary>

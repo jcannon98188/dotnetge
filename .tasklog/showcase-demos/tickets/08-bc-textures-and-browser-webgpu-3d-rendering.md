@@ -1,10 +1,11 @@
 ---
 kind: ticket
 title: BC textures and browser WebGPU 3D rendering
-status: open
+status: claimed
+claimed_by: implementer-08
 tags: [ready-for-agent, gap]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18T00:32:47Z
 ---
 
 ## Question

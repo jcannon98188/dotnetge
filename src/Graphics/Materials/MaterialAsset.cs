@@ -1,6 +1,7 @@
 using System.IO;
 using System.Numerics;
 using DotNetGE.Assets;
+using DotNetGE.Rhi;
 
 namespace DotNetGE.Graphics;
 
@@ -18,9 +19,20 @@ public enum MaterialAlphaMode : byte
     Blend = 2,
 }
 
+/// <summary>How a material reads one of its textures outside the range 0 to 1: the address mode across (<see cref="U"/>) and down (<see cref="V"/>) the picture (glTF's sampler <c>wrapS</c> and <c>wrapT</c>).</summary>
+/// <param name="U">The address mode across the picture.</param>
+/// <param name="V">The address mode down the picture.</param>
+[UnstableApi]
+public readonly record struct TextureWrap(AddressMode U, AddressMode V)
+{
+    /// <summary>The picture repeats both ways: glTF's default.</summary>
+    public static TextureWrap Repeat => new(AddressMode.Repeat, AddressMode.Repeat);
+}
+
 /// <summary>
 /// A material as an Asset (ADR 0023): the metallic-roughness PBR surface of glTF 2.0. The colour factors are linear; each texture, when there is one, is multiplied by its factor (the normal map
-/// is scaled by <see cref="NormalScale"/>). The model's occlusion texture and its samplers' wrap modes are not used: textures repeat. The textures stay loaded as long as the material is.
+/// is scaled by <see cref="NormalScale"/>, and the occlusion texture's red channel darkens the ambient light by <see cref="OcclusionStrength"/>). Each texture is read with the wrap modes of the
+/// glTF sampler it was named with, so the sampler belongs to the material and not to the texture (ADR 0036). The textures stay loaded as long as the material is.
 /// </summary>
 [UnstableApi]
 public sealed class MaterialAsset
@@ -40,7 +52,10 @@ public sealed class MaterialAsset
         TextureAsset? baseColorTexture,
         TextureAsset? metallicRoughnessTexture,
         TextureAsset? normalTexture,
-        TextureAsset? emissiveTexture)
+        TextureAsset? emissiveTexture,
+        TextureAsset? occlusionTexture = null,
+        float occlusionStrength = 1f,
+        TextureWrap[]? wraps = null)
     {
         AlphaMode = alphaMode;
         DoubleSided = doubleSided;
@@ -54,7 +69,12 @@ public sealed class MaterialAsset
         MetallicRoughnessTexture = metallicRoughnessTexture;
         NormalTexture = normalTexture;
         EmissiveTexture = emissiveTexture;
+        OcclusionTexture = occlusionTexture;
+        OcclusionStrength = occlusionStrength;
+        _wraps = wraps ?? new[] { TextureWrap.Repeat, TextureWrap.Repeat, TextureWrap.Repeat, TextureWrap.Repeat, TextureWrap.Repeat };
     }
+
+    private readonly TextureWrap[] _wraps;
 
     /// <summary>How the alpha is used.</summary>
     public MaterialAlphaMode AlphaMode { get; }
@@ -91,6 +111,27 @@ public sealed class MaterialAsset
 
     /// <summary>The emissive texture (sRGB), or <c>null</c>.</summary>
     public TextureAsset? EmissiveTexture { get; }
+
+    /// <summary>The ambient occlusion texture (linear, red channel), or <c>null</c>.</summary>
+    public TextureAsset? OcclusionTexture { get; }
+
+    /// <summary>How much the occlusion texture darkens the ambient light: 0 ignores it, 1 applies it fully.</summary>
+    public float OcclusionStrength { get; }
+
+    /// <summary>How the base colour texture is read outside the range 0 to 1.</summary>
+    public TextureWrap BaseColorWrap => _wraps[0];
+
+    /// <summary>How the metallic-roughness texture is read outside the range 0 to 1.</summary>
+    public TextureWrap MetallicRoughnessWrap => _wraps[1];
+
+    /// <summary>How the normal texture is read outside the range 0 to 1.</summary>
+    public TextureWrap NormalWrap => _wraps[2];
+
+    /// <summary>How the emissive texture is read outside the range 0 to 1.</summary>
+    public TextureWrap EmissiveWrap => _wraps[3];
+
+    /// <summary>How the occlusion texture is read outside the range 0 to 1.</summary>
+    public TextureWrap OcclusionWrap => _wraps[4];
 }
 
 /// <summary>Loads the <c>material</c> Asset kind (ADR 0023): the factors, and the textures it names as dependencies.</summary>
@@ -105,6 +146,12 @@ public sealed class MaterialLoader : AssetLoader<MaterialAsset>
     {
         var data = MaterialFormat.Read(context.Data.ToArray());
         TextureAsset? Texture(int slot) => data.Textures[slot] == 0 ? null : GetTexture(context, data.Textures[slot]);
+        var wraps = new TextureWrap[MaterialSlots.Count];
+        for (var slot = 0; slot < wraps.Length; slot++)
+        {
+            wraps[slot] = new TextureWrap(Address(data.WrapU(slot)), Address(data.WrapV(slot)));
+        }
+
         return new MaterialAsset(
             (MaterialAlphaMode)data.AlphaMode,
             data.DoubleSided,
@@ -117,8 +164,18 @@ public sealed class MaterialLoader : AssetLoader<MaterialAsset>
             Texture(MaterialSlots.BaseColor),
             Texture(MaterialSlots.MetallicRoughness),
             Texture(MaterialSlots.Normal),
-            Texture(MaterialSlots.Emissive));
+            Texture(MaterialSlots.Emissive),
+            Texture(MaterialSlots.Occlusion),
+            data.OcclusionStrength,
+            wraps);
     }
+
+    private static AddressMode Address(MaterialWrapKind wrap) => wrap switch
+    {
+        MaterialWrapKind.ClampToEdge => AddressMode.ClampToEdge,
+        MaterialWrapKind.MirroredRepeat => AddressMode.MirrorRepeat,
+        _ => AddressMode.Repeat,
+    };
 
     private static TextureAsset GetTexture(AssetDecodeContext context, ulong id)
     {

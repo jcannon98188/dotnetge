@@ -28,6 +28,7 @@ Every lane runs the repo checks first (the `check` lane), so a dependency or REA
 | `hardware` | The Hardware Lane: runs the suites marked `hardware` in `eng/case-counts.json` on a real GPU and fails if a host used a software adapter. |
 | `nightly` | Fresh random seeds on every Case suite on CoreCLR, then the Oracle drift check. Never a merge gate. |
 | `benchmarks` | Wall-clock benchmarks in Release; with `--history` it compares each scene with the median of stored history and fails on a regression. |
+| `frame-bench` | The frame-time harness in Release on the real GPU: median, p95, p99, max, allocation and collections of five fixed scenes at three counts, with the hardware identity, in `artifacts/frame-bench`. Fails when a warm frame allocates over its budget in `eng/frame-bench.json`; with the stored baseline (and `--history`) it alerts on a median over the threshold. `--record` renews `eng/frame-baseline.json`. See [Performance](performance.md). |
 | `ci` | The Merge Gate lane: the tolerance gate (`oracles check-tolerances` against the base), fetch the pinned Oracles, test, cases, the browser lane, the sample game, a dry-run release, then the Platform Layer sample. |
 
 Other commands: `build convert-cases <ndjson>` turns a Case run's NDJSON into TRX or JUnit, and `build oracles fetch|record|drift|check-tolerances` manages Oracles. `--case <name>` reruns one Case, and `--seed <n>` forces a random Case's seed (a failing random Case prints the one-line rerun).
@@ -50,6 +51,7 @@ All of these are enforced by `eng/Build` (`RepoChecks.cs` and its neighbours). T
 | DNGE0407 | The release gates. |
 | DNGE0410, DNGE0411 | The browser size and memory budget. |
 | DNGE0420 to DNGE0423 | The Hardware Lane, nightly and benchmarks lanes. |
+| DNGE0424, DNGE0425 | The frame-bench lane: a failure (allocation over budget, a missing result, a software adapter) and a frame-time regression alert. |
 | DNGE0430 to DNGE0435 | The Crate Dash lane. |
 
 ## Cases, Oracles, goldens and Conformance Suites
@@ -80,7 +82,7 @@ All four are GitHub Actions and call the same build program.
 | --- | --- | --- |
 | `merge-gate.yml` | Every pull request and push | The `ci` lane on hosted Windows, Ubuntu and Ubuntu ARM runners. Deterministic, fixed seeds derived from the commit, no GPU hardware. |
 | `hardware-lane.yml` | Nightly and by hand | `build hardware` on a self-hosted Windows GPU runner. It never gates a merge, and opens a tracked failure when it fails. |
-| `nightly.yml` | Nightly and by hand | `build nightly` (random seeds, Oracle drift) on Ubuntu and Windows, and `build benchmarks` on the GPU runner. Opens a tracked failure when it fails. |
+| `nightly.yml` | Nightly and by hand | `build nightly` (random seeds, Oracle drift) on Ubuntu and Windows, and `build benchmarks` and `build frame-bench` on the GPU runner. Opens a tracked failure when it fails. |
 | `release.yml` | A pushed `v*` tag | Checks the release gates, builds a release candidate on Windows, Ubuntu and Ubuntu ARM, runs `build release --tag`, and publishes from a protected `release` environment with `--publish`. |
 
 The **Merge Gate** is the deterministic subset: it runs only on hosted runners and needs no GPU. The **Hardware Lane** holds what needs a real GPU (the Vulkan result tests, the image tests, the Shader Compiler's D3D12 differential); a release requires it green but a merge does not.

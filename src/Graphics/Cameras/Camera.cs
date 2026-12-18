@@ -76,7 +76,7 @@ public partial struct Camera
     public Vector4 ClearColor;
 
     /// <summary>
-    /// The exposure of the 3D Renderer's tone mapping in stops (ADR 0036): the scene's light is scaled by 2 to the power of this value before the tone-mapping curve is applied, so 0 (the default) leaves it as
+    /// The exposure of the 3D Renderer's tone mapping in stops (ADR 0037): the scene's light is scaled by 2 to the power of this value before the tone-mapping curve is applied, so 0 (the default) leaves it as
     /// the lights made it, 1 doubles it and -1 halves it. The 2D Renderer ignores it.
     /// </summary>
     public float ExposureStops;

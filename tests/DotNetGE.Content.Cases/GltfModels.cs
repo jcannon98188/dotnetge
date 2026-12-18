@@ -6,6 +6,9 @@ using System.Text;
 
 namespace DotNetGE.Content.Cases;
 
+/// <summary>One animation channel for <see cref="GltfBuilder.Animation"/>: the node and path it drives, the sampler's interpolation (<c>LINEAR</c>, <c>STEP</c> or <c>CUBICSPLINE</c>), its key times and its output values (three groups per key for a cubic spline).</summary>
+internal readonly record struct GltfChannel(int Node, string Path, string Interpolation, float[] Times, float[] Values);
+
 /// <summary>
 /// Small glTF 2.0 models written by hand for the importer's Cases and for the renderer's: a builder that lays buffers out and writes the JSON, as a <c>.gltf</c> with its buffer inline
 /// (a base64 data URI) or as a <c>.glb</c>. The Graphics, Renderer3D and image Cases compile this file in too.
@@ -25,6 +28,10 @@ internal sealed class GltfBuilder
     private readonly List<string> _textures = [];
     private readonly List<string> _images = [];
     private readonly List<string> _nodes = [];
+    private readonly List<string> _skins = [];
+    private readonly List<string> _animations = [];
+    private readonly List<string> _scenes = [];
+    private readonly List<string> _samplers = [];
 
     /// <summary>Appends a buffer view and returns its index.</summary>
     public int View(byte[] bytes, int? stride = null)
@@ -100,6 +107,82 @@ internal sealed class GltfBuilder
         return Accessor(View(bytes), UnsignedShort, "VEC2", values.Length / 2, ",\"normalized\":true");
     }
 
+    /// <summary>MAT4 float accessor: the matrices laid end to end, 16 floats each, in glTF's column-major order.</summary>
+    public int Matrices(float[] values)
+    {
+        var bytes = new byte[values.Length * 4];
+        Buffer.BlockCopy(values, 0, bytes, 0, bytes.Length);
+        return Accessor(View(bytes), Float, "MAT4", values.Length / 16);
+    }
+
+    /// <summary>JOINTS_0 stored as unsigned bytes, four per vertex.</summary>
+    public int Joints8(byte[] values) => Accessor(View(values), UnsignedByte, "VEC4", values.Length / 4);
+
+    /// <summary>JOINTS_0 stored as unsigned 16-bit integers, four per vertex.</summary>
+    public int Joints16(ushort[] values)
+    {
+        var bytes = new byte[values.Length * 2];
+        Buffer.BlockCopy(values, 0, bytes, 0, bytes.Length);
+        return Accessor(View(bytes), UnsignedShort, "VEC4", values.Length / 4);
+    }
+
+    /// <summary>Adds a skin whose joints are the nodes <paramref name="joints"/>, with its inverse bind matrices in the MAT4 accessor <paramref name="inverseBind"/> when given.</summary>
+    public int Skin(string? name, int[] joints, int? inverseBind = null, int? skeleton = null)
+    {
+        var text = new StringBuilder("{");
+        if (name is not null)
+        {
+            text.Append($"\"name\":\"{name}\",");
+        }
+
+        text.Append($"\"joints\":[{string.Join(",", joints)}]");
+        if (inverseBind is { } ibm)
+        {
+            text.Append($",\"inverseBindMatrices\":{ibm}");
+        }
+
+        if (skeleton is { } root)
+        {
+            text.Append($",\"skeleton\":{root}");
+        }
+
+        _skins.Add(text.Append('}').ToString());
+        return _skins.Count - 1;
+    }
+
+    /// <summary>Adds an animation: each channel gets its own sampler, with the keys and values written to float accessors.</summary>
+    public int Animation(string? name, params GltfChannel[] channels)
+    {
+        var samplers = new List<string>();
+        var targets = new List<string>();
+        foreach (var channel in channels)
+        {
+            var input = Floats(channel.Times, "SCALAR");
+            var type = channel.Path == "rotation" ? "VEC4" : channel.Path == "weights" ? "SCALAR" : "VEC3";
+            var output = Floats(channel.Values, type);
+            samplers.Add($"{{\"input\":{input},\"output\":{output},\"interpolation\":\"{channel.Interpolation}\"}}");
+            targets.Add($"{{\"sampler\":{samplers.Count - 1},\"target\":{{\"node\":{channel.Node},\"path\":\"{channel.Path}\"}}}}");
+        }
+
+        var label = name is null ? string.Empty : $"\"name\":\"{name}\",";
+        _animations.Add($"{{{label}\"samplers\":[{string.Join(",", samplers)}],\"channels\":[{string.Join(",", targets)}]}}");
+        return _animations.Count - 1;
+    }
+
+    /// <summary>Adds a scene of the root nodes <paramref name="nodes"/>.</summary>
+    public int Scene(params int[] nodes)
+    {
+        _scenes.Add($"{{\"nodes\":[{string.Join(",", nodes)}]}}");
+        return _scenes.Count - 1;
+    }
+
+    /// <summary>Adds a sampler from the JSON of its body, such as <c>"wrapS":33071</c>, and returns its index.</summary>
+    public int Sampler(string body)
+    {
+        _samplers.Add("{" + body + "}");
+        return _samplers.Count - 1;
+    }
+
     /// <summary>Adds an image that is read from <paramref name="uri"/> next to the model.</summary>
     public int ImageFile(string uri)
     {
@@ -115,10 +198,10 @@ internal sealed class GltfBuilder
         return _images.Count - 1;
     }
 
-    /// <summary>Adds a texture of <paramref name="image"/>.</summary>
-    public int Texture(int image)
+    /// <summary>Adds a texture of <paramref name="image"/>, read through the sampler <paramref name="sampler"/> when given.</summary>
+    public int Texture(int image, int? sampler = null)
     {
-        _textures.Add($"{{\"source\":{image}}}");
+        _textures.Add(sampler is { } s ? $"{{\"sampler\":{s},\"source\":{image}}}" : $"{{\"source\":{image}}}");
         return _textures.Count - 1;
     }
 
@@ -144,7 +227,7 @@ internal sealed class GltfBuilder
     }
 
     /// <summary>One triangle-list primitive.</summary>
-    public static string Primitive(int position, int? normal = null, int? uv = null, int? tangent = null, int? indices = null, int? material = null, int? mode = null)
+    public static string Primitive(int position, int? normal = null, int? uv = null, int? tangent = null, int? indices = null, int? material = null, int? mode = null, int? joints = null, int? weights = null)
     {
         var attributes = new StringBuilder($"\"POSITION\":{position}");
         if (normal is { } n)
@@ -160,6 +243,16 @@ internal sealed class GltfBuilder
         if (tangent is { } g)
         {
             attributes.Append($",\"TANGENT\":{g}");
+        }
+
+        if (joints is { } j)
+        {
+            attributes.Append($",\"JOINTS_0\":{j}");
+        }
+
+        if (weights is { } w)
+        {
+            attributes.Append($",\"WEIGHTS_0\":{w}");
         }
 
         var text = new StringBuilder($"{{\"attributes\":{{{attributes}}}");
@@ -194,10 +287,19 @@ internal sealed class GltfBuilder
         Add(parts, "bufferViews", _views);
         Add(parts, "accessors", _accessors);
         Add(parts, "images", _images);
+        Add(parts, "samplers", _samplers);
         Add(parts, "textures", _textures);
         Add(parts, "materials", _materials);
         Add(parts, "meshes", _meshes);
         Add(parts, "nodes", _nodes);
+        Add(parts, "skins", _skins);
+        Add(parts, "animations", _animations);
+        Add(parts, "scenes", _scenes);
+        if (_scenes.Count > 0)
+        {
+            parts.Add("\"scene\":0");
+        }
+
         return "{" + string.Join(",", parts) + "}";
     }
 

@@ -76,6 +76,11 @@ public static class BuildProgram
             "The wall-clock benchmarks (tests/DotNetGE.Benchmarks) in Release; with --history <dir> compares each scene with the median of",
             "the stored history in <dir>/history.ndjson, appends the run, and fails on a regression over eng/benchmarks.json's percentage.",
         ]),
+        new("frame-bench", [
+            "The frame-time harness (tests/DotNetGE.FrameBench) in Release on the real GPU: ECS, Physics 2D, sprites, particles and meshes at three counts, with median, p95,",
+            "p99, max, allocation and collections, the hardware identity and the repeat-run spread, in artifacts/frame-bench. Fails when a warm frame allocates over its budget in",
+            "eng/frame-bench.json; alerts on a median over the stored baseline (eng/frame-baseline.json) or over the last run in --history <dir>. --record renews the baseline.",
+        ]),
         new("ci", [
             "The Merge Gate lane: the tolerance gate (oracles check-tolerances against the base), fetch the pinned Oracles, test, then cases, then the browser lane, then the sample game (crate-dash), then a dry-run release, then the platform-layer sample.",
         ]),
@@ -123,6 +128,7 @@ public static class BuildProgram
         string? runsFile = null;
         string? sha = null;
         string? historyDirectory = null;
+        var recordBaseline = false;
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -156,6 +162,9 @@ public static class BuildProgram
                     break;
                 case "--history" when i + 1 < args.Length:
                     historyDirectory = args[++i];
+                    break;
+                case "--record":
+                    recordBaseline = true;
                     break;
                 case "--configuration" when i + 1 < args.Length:
                     configuration = args[++i];
@@ -248,6 +257,11 @@ public static class BuildProgram
         if (lane == "benchmarks")
         {
             return BenchmarksLane.Run(repo, historyDirectory, output, Environment.GetEnvironmentVariable) == 0 ? 0 : 1;
+        }
+
+        if (lane == "frame-bench")
+        {
+            return FrameBenchLane.Run(repo, historyDirectory, recordBaseline, output, Environment.GetEnvironmentVariable) == 0 ? 0 : 1;
         }
 
         var failures = Check(repo, output);
