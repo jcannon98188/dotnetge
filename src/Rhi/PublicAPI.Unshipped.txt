@@ -70,7 +70,13 @@ DotNetGE.Rhi.BindGroupLayoutDescriptor.Label.get -> string?
 DotNetGE.Rhi.BindGroupLayoutDescriptor.Label.init -> void
 DotNetGE.Rhi.BindGroupLayoutEntry
 DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry() -> void
-DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry(uint, DotNetGE.Rhi.ShaderStage, DotNetGE.Rhi.BindingKind, bool, ulong) -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.BindGroupLayoutEntry(uint, DotNetGE.Rhi.ShaderStage, DotNetGE.Rhi.BindingKind, bool, ulong, DotNetGE.Rhi.TextureSampleType) -> void
+DotNetGE.Rhi.BindGroupLayoutEntry.SampleType.get -> DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.BindGroupLayoutEntry.SampleType.init -> void
+DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.TextureSampleType.Depth = 2 -> DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.TextureSampleType.Float = 0 -> DotNetGE.Rhi.TextureSampleType
+DotNetGE.Rhi.TextureSampleType.UnfilterableFloat = 1 -> DotNetGE.Rhi.TextureSampleType
 DotNetGE.Rhi.BindGroupLayoutEntry.Binding.get -> uint
 DotNetGE.Rhi.BindGroupLayoutEntry.Binding.init -> void
 DotNetGE.Rhi.BindGroupLayoutEntry.HasDynamicOffset.get -> bool
@@ -573,6 +579,14 @@ DotNetGE.Rhi.TextureDescriptor.Usage.init -> void
 DotNetGE.Rhi.TextureDescriptor.Width.get -> uint
 DotNetGE.Rhi.TextureDescriptor.Width.init -> void
 DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc1RgbaUnorm = 13 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc1RgbaUnormSrgb = 14 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc3RgbaUnorm = 15 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc3RgbaUnormSrgb = 16 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc4RUnorm = 17 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc5RgUnorm = 18 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc7RgbaUnorm = 19 -> DotNetGE.Rhi.TextureFormat
+DotNetGE.Rhi.TextureFormat.Bc7RgbaUnormSrgb = 20 -> DotNetGE.Rhi.TextureFormat
 DotNetGE.Rhi.TextureFormat.Bgra8Unorm = 5 -> DotNetGE.Rhi.TextureFormat
 DotNetGE.Rhi.TextureFormat.Bgra8UnormSrgb = 6 -> DotNetGE.Rhi.TextureFormat
 DotNetGE.Rhi.TextureFormat.Depth24Plus = 11 -> DotNetGE.Rhi.TextureFormat
@@ -587,7 +601,14 @@ DotNetGE.Rhi.TextureFormat.Rgba8Unorm = 3 -> DotNetGE.Rhi.TextureFormat
 DotNetGE.Rhi.TextureFormat.Rgba8UnormSrgb = 4 -> DotNetGE.Rhi.TextureFormat
 DotNetGE.Rhi.TextureFormat.Undefined = 0 -> DotNetGE.Rhi.TextureFormat
 DotNetGE.Rhi.TextureFormats
+DotNetGE.Rhi.TextureFormats.BlockHeight(DotNetGE.Rhi.TextureFormat) -> uint
+DotNetGE.Rhi.TextureFormats.BlockRows(DotNetGE.Rhi.TextureFormat, uint) -> uint
+DotNetGE.Rhi.TextureFormats.BlockWidth(DotNetGE.Rhi.TextureFormat) -> uint
+DotNetGE.Rhi.TextureFormats.BlocksAcross(DotNetGE.Rhi.TextureFormat, uint) -> uint
+DotNetGE.Rhi.TextureFormats.BytesPerBlock(DotNetGE.Rhi.TextureFormat) -> uint
 DotNetGE.Rhi.TextureFormats.BytesPerTexel(DotNetGE.Rhi.TextureFormat) -> uint
+DotNetGE.Rhi.TextureFormats.IsCompressed(DotNetGE.Rhi.TextureFormat) -> bool
+DotNetGE.Rhi.TextureFormats.RowBytes(DotNetGE.Rhi.TextureFormat, uint) -> ulong
 DotNetGE.Rhi.TextureFormats.IsDepth(DotNetGE.Rhi.TextureFormat) -> bool
 DotNetGE.Rhi.TextureHandle
 DotNetGE.Rhi.TextureHandle.IsNull.get -> bool

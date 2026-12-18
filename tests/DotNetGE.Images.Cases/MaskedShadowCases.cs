@@ -27,7 +27,7 @@ public static class MaskedShadowCases
 
     /// <summary>
     /// The wall faces away from the sun and gets the ambient light alone: its opaque cells are the colour (0.9, 0.1, 0.1) times the white texel times the ambient 0.2, which is (0.18, 0.02, 0.02) in linear light and
-    /// (118, 39, 39) stored. The cut-out cells are not drawn, so the top right cell shows what is behind the wall: past the far edge of the ground, the camera's clear colour, blue; and the bottom left shows the ground in the
+    /// (141, 26, 26) stored once the renderer tone maps it (ADR 0039, `ToneMapOracle`). The cut-out cells are not drawn, so the top right cell shows what is behind the wall: past the far edge of the ground, the camera's clear colour, blue; and the bottom left shows the ground in the
     /// sun, a bright grey.
     /// </summary>
     [Case(ImageCapabilities.Vulkan)]
@@ -41,7 +41,7 @@ public static class MaskedShadowCases
         foreach (var (column, row) in new[] { (0, 0), (1, 1) })
         {
             var (x, y) = MaskedShadowScene.Project(MaskedShadowScene.Cell(column, row));
-            Probe.NearRgb(pixels, scene, x, y, new Rgba(118, 39, 39, 255), tolerance, $"the opaque cell ({column}, {row}) is the wall's colour in ambient light");
+            Probe.NearRgb(pixels, scene, x, y, ToneMapOracle.Stored(new Vector3(0.18f, 0.02f, 0.02f)), tolerance, $"the opaque cell ({column}, {row}) is the wall's colour in ambient light");
         }
 
         var (skyX, skyY) = MaskedShadowScene.Project(MaskedShadowScene.Cell(1, 0));
@@ -53,7 +53,7 @@ public static class MaskedShadowCases
     /// <summary>
     /// The shadow of a cell of the wall is the cell's centre carried along the sun's direction to the ground: at height h it is 4/7 h to the right and h toward the camera, so the opaque cell at the top left
     /// (centre at height 2.25) casts its shadow on (0.29, 0, 2.25) and the one at the bottom right (height 0.75) on (1.43, 0, 0.75). The ground there is lit by the ambient light alone, 0.2 of grey 0.5, which is 0.1 in
-    /// linear light and (89, 89, 89) stored. The cut-out cells cast none: the ground at the shadow of the top right cell, (2.29, 0, 2.25), and of the bottom left, (-0.57, 0, 0.75), is in the sun, as bright as the ground out in the open. The shadow is thus
+    /// linear light and (99, 99, 99) stored through the tone-mapping curve (ADR 0039, `ToneMapOracle`). The cut-out cells cast none: the ground at the shadow of the top right cell, (2.29, 0, 2.25), and of the bottom left, (-0.57, 0, 0.75), is in the sun, as bright as the ground out in the open. The shadow is thus
     /// the shape of the surface, cell for cell. The same wall with an opaque material has the shadow of all four cells.
     /// </summary>
     [Case(ImageCapabilities.Vulkan)]
@@ -75,7 +75,7 @@ public static class MaskedShadowCases
             var (x, y) = MaskedShadowScene.Project(shadow);
             if (MaskedShadowScene.Opaque(column, row))
             {
-                Probe.NearRgb(masked, Scenes.MaskedShadow, x, y, new Rgba(89, 89, 89, 255), probe, $"the ground in the shadow of the opaque cell ({column}, {row}) gets the ambient light only");
+                Probe.NearRgb(masked, Scenes.MaskedShadow, x, y, ToneMapOracle.StoredGrey(0.1), probe, $"the ground in the shadow of the opaque cell ({column}, {row}) gets the ambient light only");
             }
             else
             {
@@ -83,7 +83,7 @@ public static class MaskedShadowCases
                 Assert.True(
                     Math.Abs(lit.R - open.R) <= same && Math.Abs(lit.G - open.G) <= same && Math.Abs(lit.B - open.B) <= same,
                     $"the ground at the shadow of the cut-out cell ({column}, {row}) is in the sun like the ground in the open ({open}), not {lit}");
-                Probe.NearRgb(opaque, Scenes.MaskedShadowOpaque, x, y, new Rgba(89, 89, 89, 255), probe, $"with an opaque material the cell ({column}, {row}) casts a shadow too");
+                Probe.NearRgb(opaque, Scenes.MaskedShadowOpaque, x, y, ToneMapOracle.StoredGrey(0.1), probe, $"with an opaque material the cell ({column}, {row}) casts a shadow too");
             }
         }
     }
@@ -136,7 +136,7 @@ public static class MaskedShadowCases
                 var (x, y) = MaskedShadowScene.Project(MaskedShadowScene.ShadowOf(scene.CellOf(copy, column, row)));
                 if (MaskedShadowScene.Opaque(column, row))
                 {
-                    Probe.NearRgb(pixels, scene, x, y, new Rgba(89, 89, 89, 255), probe, $"the ground in the shadow of the opaque cell ({column}, {row}) of wall {copy} gets the ambient light only");
+                    Probe.NearRgb(pixels, scene, x, y, ToneMapOracle.StoredGrey(0.1), probe, $"the ground in the shadow of the opaque cell ({column}, {row}) of wall {copy} gets the ambient light only");
                 }
                 else
                 {

@@ -7,8 +7,9 @@ namespace DotNetGE.Rhi.Vulkan;
 /// <summary>A Vulkan physical device the Backend can run on, with the facts the start-up check and device creation need.</summary>
 internal sealed unsafe class VulkanAdapter
 {
-    private VulkanAdapter(VkPhysicalDevice handle, string name, AdapterKind kind, Limits limits, uint queueFamily, bool swapchain, uint vertexStores, uint fragmentStores)
+    private VulkanAdapter(VkPhysicalDevice handle, string name, AdapterKind kind, Limits limits, uint queueFamily, bool swapchain, uint vertexStores, uint fragmentStores, bool textureCompressionBc)
     {
+        TextureCompressionBc = textureCompressionBc;
         Handle = handle;
         Name = name;
         Kind = kind;
@@ -36,6 +37,9 @@ internal sealed unsafe class VulkanAdapter
     public bool VertexStoresAndAtomics { get; }
 
     public bool FragmentStoresAndAtomics { get; }
+
+    /// <summary>True when the adapter samples the BC formats (<c>textureCompressionBC</c>): every desktop GPU and lavapipe, no mobile one. The device is created with it on and the Backend advertises <c>texture-compression-bc</c> (ADR 0040).</summary>
+    public bool TextureCompressionBc { get; }
 
     /// <summary>The adapters of <paramref name="instance"/> the Backend can use: Vulkan 1.3 with dynamic rendering and synchronization2, and a graphics-and-compute queue family.</summary>
     public static List<VulkanAdapter> Enumerate(VulkanInstance instance)
@@ -90,7 +94,7 @@ internal sealed unsafe class VulkanAdapter
 
         var features = features2.features;
         var limits = VulkanLimits.Map(properties2.properties.limits, properties11.maxPerSetDescriptors, properties13.maxBufferSize, features.vertexPipelineStoresAndAtomics != 0, features.fragmentStoresAndAtomics != 0);
-        return new VulkanAdapter(device, VulkanUtil.Utf8(basic.deviceName), kind, limits, queueFamily.Value, HasDeviceExtension(device, "VK_KHR_swapchain"), features.vertexPipelineStoresAndAtomics, features.fragmentStoresAndAtomics);
+        return new VulkanAdapter(device, VulkanUtil.Utf8(basic.deviceName), kind, limits, queueFamily.Value, HasDeviceExtension(device, "VK_KHR_swapchain"), features.vertexPipelineStoresAndAtomics, features.fragmentStoresAndAtomics, features.textureCompressionBC != 0);
     }
 
     private static uint? FindQueueFamily(VkPhysicalDevice device)

@@ -185,7 +185,7 @@ async function run(name, fn) {
 const timeoutAfter = Number(process.env.DOTNETGE_BROWSER_TIMEOUT_MS ?? 600000);
 const timeout = setTimeout(() => { console.error('timed out waiting for the page'); emit({ event: 'error', message: 'timed out waiting for the page' }); failed++; finished(); }, timeoutAfter);
 
-const TOTAL = 9;
+const TOTAL = 11;
 emit({ event: 'run-start', registered: TOTAL });
 
 let cdp;
@@ -237,15 +237,15 @@ const until = async (what, read, accept, ms = 120000) => {
   throw new Error(`timed out waiting for ${what}; the last value was ${JSON.stringify(last)}${consoleErrors.length ? `; console errors: ${brief(consoleErrors)}` : ''}`);
 };
 
-/** What the Game says about itself in the window title, or null before its first Frame: `canvas:frame=N;bb=WxH;scale=S;draw=M/S/G/P/U;errors=E` (3D passes, 2D passes, GUI quads, Particle draws, Debug UI windows). */
+/** What the Game says about itself in the window title, or null before its first Frame: `canvas:frame=N;bb=WxH;scale=S;draw=M/S/G/P/U;errors=E;bc=B` (3D passes, 2D passes, GUI quads, Particle draws, Debug UI windows; whether the Device has texture-compression-bc). */
 const readTitle = async () => {
   // Reading the pixel ratio makes the page bring its style and media queries up to date, which headless Chromium (no display to paint for) otherwise does only when something else asks; a page on a
   // screen does it every refresh. Without it a device pixel ratio change is not noticed until the next click or resize.
   const title = await evaluate('(devicePixelRatio, document.title)');
-  const match = /^canvas:frame=(\d+);bb=(\d+)x(\d+);scale=([\d.]+);draw=(\d+)\/(\d+)\/(\d+)\/(\d+)\/(\d+);errors=(\d+)$/.exec(title ?? '');
+  const match = /^canvas:frame=(\d+);bb=(\d+)x(\d+);scale=([\d.]+);draw=(\d+)\/(\d+)\/(\d+)\/(\d+)\/(\d+);errors=(\d+);bc=([01])$/.exec(title ?? '');
   if (!match) return null;
-  const [, frame, width, height, scale, mesh, sprites, gui, particles, debugUi, errors] = match;
-  return { frame: Number(frame), width: Number(width), height: Number(height), scale: Number(scale), mesh: Number(mesh), sprites: Number(sprites), gui: Number(gui), particles: Number(particles), debugUi: Number(debugUi), errors: Number(errors), title };
+  const [, frame, width, height, scale, mesh, sprites, gui, particles, debugUi, errors, bc] = match;
+  return { frame: Number(frame), width: Number(width), height: Number(height), scale: Number(scale), mesh: Number(mesh), sprites: Number(sprites), gui: Number(gui), particles: Number(particles), debugUi: Number(debugUi), errors: Number(errors), bc: Number(bc), title };
 };
 
 /** The title once the Game has drawn a Frame that satisfies `accept`, and the Frame number has moved on after that (so the Frame is the one in view). */
@@ -315,6 +315,31 @@ if (page) {
       }
       const verdict = compareToGolden(bytes);
       if (!verdict.ok) throw new Error(`the presented frame does not match the golden (${saveCapture(bytes, 'frame')}): ${verdict.reason}`);
+    });
+
+    await run('The_directional_light_casts_a_shadow_of_the_cubes_on_the_ground', async () => {
+      // Worked by hand, not from the golden: the ground is a flat grey-green (100, 114, 100) where the directional light reaches it (the Ground's albedo times the light, here the whole of it), and where
+      // a cube stands between it and the light the ground gets the ambient light alone, a quarter of that colour (about 25, 28, 25). The probes are pixels of the 640x360 frame at the right of each cube,
+      // where the light (travelling to +x, -y, +z) puts the shadow; the lit ones are open ground in front of them. A Backend that cannot sample the shadow map draws all of them lit.
+      const frame = decodePng(await captureCanvas());
+      const at = (x, y) => { const i = ((y * frame.width) + x) * 4; return [frame.data[i], frame.data[i + 1], frame.data[i + 2]]; };
+      for (const [x, y] of [[310, 203], [315, 206], [385, 232], [400, 233]]) {
+        const [r, g, b] = at(x, y);
+        if (Math.max(r, g, b) > 40) throw new Error(`the ground at (${x}, ${y}) is (${r}, ${g}, ${b}), expected the ambient light alone (about 25, 28, 25): the cube casts no shadow`);
+      }
+      for (const [x, y] of [[330, 260], [450, 300], [300, 250]]) {
+        const [r, g, b] = at(x, y);
+        if (Math.min(r, g, b) < 90) throw new Error(`the ground at (${x}, ${y}) is (${r}, ${g}, ${b}), expected it lit (about 100, 114, 100)`);
+      }
+    });
+
+    await run('The_sprite_atlas_is_baked_as_blocks_and_reaches_the_Device_as_blocks_or_decoded_to_match_the_adapter', async () => {
+      // The atlas is baked as BC7, and the Game's own sprites (the golden above, the pixel probes) are the same either way, so what is checked here is that the Device took the branch the adapter
+      // calls for: its Features say texture-compression-bc exactly when the adapter the page can ask for has it (the Launcher declares it Optional, ADR 0040), whichever way the adapter went.
+      const adapterHasBc = await evaluate("(async () => { const adapter = await navigator.gpu.requestAdapter(); return adapter !== null && adapter.features.has('texture-compression-bc'); })()");
+      const title = await untilFrame('a drawn Frame', (t) => t.width > 0 && drewEverything(t));
+      if (title.bc !== (adapterHasBc ? 1 : 0)) throw new Error(`the adapter ${adapterHasBc ? 'has' : 'lacks'} texture-compression-bc but the Device says bc=${title.bc}`);
+      if (title.errors !== 0) throw new Error(`the Backend heard ${title.errors} error(s) from the browser`);
     });
 
     await run('The_golden_comparison_fails_a_frame_that_differs', async () => {

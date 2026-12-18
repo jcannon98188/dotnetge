@@ -41,7 +41,7 @@ public sealed record SamplerDescriptor
 public sealed record ShaderModuleDescriptor(ShaderFormat Format, ReadOnlyMemory<byte> Code, string? Label = null);
 
 /// <summary>One binding of a bind group layout.</summary>
-public readonly record struct BindGroupLayoutEntry(uint Binding, ShaderStage Visibility, BindingKind Kind, bool HasDynamicOffset = false, ulong MinBindingSize = 0);
+public readonly record struct BindGroupLayoutEntry(uint Binding, ShaderStage Visibility, BindingKind Kind, bool HasDynamicOffset = false, ulong MinBindingSize = 0, TextureSampleType SampleType = TextureSampleType.Float);
 
 /// <summary>Describes a bind group layout.</summary>
 public sealed record BindGroupLayoutDescriptor(IReadOnlyList<BindGroupLayoutEntry> Entries, string? Label = null);

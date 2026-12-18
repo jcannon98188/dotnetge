@@ -189,7 +189,7 @@ public static class MeshSystemCases
         stage.Device.EndFrame();
 
         var frame = stage.Models.Backend!.LastFrame;
-        Assert.Equal(2, frame.Of(Opcode.BeginRenderPass).Count, "the sun casts shadows: a shadow pass and the camera's pass");
+        Assert.Equal(3, frame.Of(Opcode.BeginRenderPass).Count, "the sun casts shadows: a shadow pass, the camera's pass and its resolve");
         Assert.Equal(4, frame.Of(Opcode.DrawIndexed).Count, "two meshes, in each pass");
         var objects = frame.Of(Opcode.WriteBuffer).Single(w => w.Bytes("data").Length == 2 * 144).Bytes("data").ToArray();
         var translations = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(objects).ToArray();
@@ -240,8 +240,9 @@ public static class MeshSystemCases
         Assert.Equal(submittedBefore, backend.SubmittedEncoderCount);
         graphics.EndRender();
         Assert.Equal(submittedBefore + 1, backend.SubmittedEncoderCount);
-        var pass = backend.LastFrame.Of(Opcode.BeginRenderPass).Single();
-        Assert.SequenceEqual([backbuffer.Value], pass.U64Array("colorTextures").ToArray());
+        var passes = backend.LastFrame.Of(Opcode.BeginRenderPass);
+        Assert.Equal(2, passes.Count, "the meshes and the resolve");
+        Assert.SequenceEqual([backbuffer.Value], passes[1].U64Array("colorTextures").ToArray(), "the resolve draws into the backbuffer");
         Assert.Equal(1, backend.LastFrame.Of(Opcode.DrawIndexed).Count);
     }
 

@@ -112,15 +112,16 @@ public sealed class NullBackend : IBackend, IAdapterSource
     /// <inheritdoc />
     public void CreateBindGroupLayout(BindGroupLayoutHandle handle, BindGroupLayoutDescriptor descriptor)
     {
-        var entries = new ulong[descriptor.Entries.Count * 5];
+        var entries = new ulong[descriptor.Entries.Count * 6];
         for (var i = 0; i < descriptor.Entries.Count; i++)
         {
             var e = descriptor.Entries[i];
-            entries[i * 5] = e.Binding;
-            entries[(i * 5) + 1] = (ulong)e.Visibility;
-            entries[(i * 5) + 2] = (ulong)e.Kind;
-            entries[(i * 5) + 3] = e.HasDynamicOffset ? 1UL : 0UL;
-            entries[(i * 5) + 4] = e.MinBindingSize;
+            entries[i * 6] = e.Binding;
+            entries[(i * 6) + 1] = (ulong)e.Visibility;
+            entries[(i * 6) + 2] = (ulong)e.Kind;
+            entries[(i * 6) + 3] = e.HasDynamicOffset ? 1UL : 0UL;
+            entries[(i * 6) + 4] = e.MinBindingSize;
+            entries[(i * 6) + 5] = (ulong)e.SampleType;
         }
 
         _queue.Begin(Opcode.CreateBindGroupLayout).U64(handle.Value).U64Array(entries).Utf8(descriptor.Label).End();

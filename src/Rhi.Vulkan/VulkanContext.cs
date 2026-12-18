@@ -99,6 +99,7 @@ internal sealed unsafe class VulkanContext : IDisposable
         features2.features.depthBiasClamp = VK_TRUE;
         features2.features.vertexPipelineStoresAndAtomics = adapter.VertexStoresAndAtomics ? VK_TRUE : 0;
         features2.features.fragmentStoresAndAtomics = adapter.FragmentStoresAndAtomics ? VK_TRUE : 0;
+        features2.features.textureCompressionBC = adapter.TextureCompressionBc ? VK_TRUE : 0;
 
         var deviceInfo = new VkDeviceCreateInfo
         {

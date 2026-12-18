@@ -197,16 +197,4 @@ public static class MeshAssetCases
         Assert.Equal(4, frames.SelectMany(f => f.Of(Opcode.DestroyTexture)).Count());
         Assert.Equal(4, frames.SelectMany(f => f.Of(Opcode.DestroySampler)).Count());
     }
-
-    [Case]
-    public static void A_model_baked_for_block_compression_fails_to_load_and_says_the_RHI_cannot_take_it()
-    {
-        var models = Load(PaintedQuad(out var files), files, TextureCompression.BC);
-
-        var status = models.Assets.GetStatus(AssetId.FromPath(Path, "images/0-color"));
-
-        Assert.Equal(AssetState.Failed, status.State);
-        Assert.True(status.Message.Contains("BC7", StringComparison.Ordinal), status.Message);
-        Assert.Equal(AssetState.Failed, models.Assets.GetStatus(AssetId.FromPath(Path, "materials/Painted")).State);
-    }
 }

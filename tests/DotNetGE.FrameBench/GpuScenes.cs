@@ -306,6 +306,7 @@ internal sealed class MeshScene : GpuScene
             device,
             ShaderCache.Descriptor(device, "pbr", PbrShader.Wgsl, "pbr"),
             ShaderCache.Descriptor(device, "pbr-shadow", ShadowShader.Wgsl, "pbr shadow"),
+            ShaderCache.Descriptor(device, "tone-map", ToneMapShader.Wgsl, "tone map"),
             Format,
             Graphics.TransientTextures,
             1024);

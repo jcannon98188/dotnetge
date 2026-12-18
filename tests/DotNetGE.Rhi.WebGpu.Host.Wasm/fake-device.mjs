@@ -29,7 +29,7 @@ export function createFakeCanvas(device) {
   return canvas;
 }
 
-export function createFakeDevice() {
+export function createFakeDevice(features = []) {
   const log = [];
   const listeners = new Map();
   let loseDevice;
@@ -65,6 +65,7 @@ export function createFakeDevice() {
   const device = {
     log,
     entries,
+    features: new Set(features),
     failPipelinesWithEntry: (entry) => failing.add(entry),
     fire: (type, event) => { for (const listener of listeners.get(type) ?? []) listener(event); },
     loseDevice: (info) => loseDevice(info),
@@ -100,14 +101,16 @@ export function createFakeDevice() {
           destination.data.set(source.data.subarray(sourceOffset, sourceOffset + size), destinationOffset);
           ops.push(['copyBufferToBuffer', sourceOffset, destinationOffset, size]);
         },
-        // Rows are 4-byte texels; each row's bytes are (row * 16 + column) so a test can see which bytes survive the un-padding.
+        // Rows are 4-byte texels; each row's bytes are (row * 16 + column) so a test can see which bytes survive the un-padding. The rows of an image are rowsPerImage (a block-compressed texture has
+        // fewer rows than texels), and a row is 4 bytes a texel of the extent, which is at least as long as the block row the executor keeps.
         copyTextureToBuffer(source, destination, size) {
           const [width, height, layers = 1] = size;
-          for (let row = 0; row < height * layers; row++) {
+          const rowsPerImage = destination.rowsPerImage ?? height;
+          for (let row = 0; row < rowsPerImage * layers; row++) {
             for (let column = 0; column < width * 4; column++) destination.buffer.data[row * destination.bytesPerRow + column] = (row * 16 + column) & 255;
           }
           ops.push(['copyTextureToBuffer', destination.bytesPerRow, width, height]);
-          log.push(['copyTextureToBuffer', destination.bytesPerRow, width, height, layers, source.mipLevel ?? 0]);
+          log.push(['copyTextureToBuffer', destination.bytesPerRow, width, height, layers, source.mipLevel ?? 0, rowsPerImage]);
         },
         finish: () => ({ ops }),
       };
@@ -118,7 +121,7 @@ export function createFakeDevice() {
         target.data.set(data.subarray(dataOffset, dataOffset + count), offset);
         log.push(['writeBuffer', offset, count]);
       },
-      writeTexture(destination, data, layout, size) { log.push(['writeTexture', layout.bytesPerRow, size]); },
+      writeTexture(destination, data, layout, size) { log.push(['writeTexture', destination.mipLevel ?? 0, destination.origin, layout.bytesPerRow, layout.rowsPerImage, size]); },
       submit(commandBuffers) {
         log.push(['submit', commandBuffers.flatMap((c) => c.ops.map((o) => o[0]))]);
         // The same commands with their arguments, for a Case that checks what a draw was given.

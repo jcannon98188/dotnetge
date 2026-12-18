@@ -21,6 +21,14 @@ internal static class D3D12Mapping
         TextureFormat.R32Float => Format.R32Float,
         TextureFormat.Rgba32Float => Format.R32G32B32A32Float,
         TextureFormat.Depth24Plus or TextureFormat.Depth32Float => sampledDepth ? Format.R32Typeless : Format.D32Float,
+        TextureFormat.Bc1RgbaUnorm => Format.Bc1Unorm,
+        TextureFormat.Bc1RgbaUnormSrgb => Format.Bc1UnormSrgb,
+        TextureFormat.Bc3RgbaUnorm => Format.Bc3Unorm,
+        TextureFormat.Bc3RgbaUnormSrgb => Format.Bc3UnormSrgb,
+        TextureFormat.Bc4RUnorm => Format.Bc4Unorm,
+        TextureFormat.Bc5RgUnorm => Format.Bc5Unorm,
+        TextureFormat.Bc7RgbaUnorm => Format.Bc7Unorm,
+        TextureFormat.Bc7RgbaUnormSrgb => Format.Bc7UnormSrgb,
         _ => throw new InvalidOperationException($"The D3D12 Backend has no format for {format}."),
     };
 

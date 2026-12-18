@@ -2,6 +2,7 @@
 [unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.BrowserExecutor() -> void
 [unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.Drain(System.Span<byte>) -> int
 [unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.Execute(System.ReadOnlySpan<byte>, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.Features.get -> System.Collections.Generic.IReadOnlyList<string>
 [unstable] DotNetGE.Rhi.WebGpu.BrowserExecutor.TryWaitIdle() -> bool
 [unstable] DotNetGE.Rhi.WebGpu.CompletionKind
 [unstable] DotNetGE.Rhi.WebGpu.CompletionKind.DeviceLost = 6 -> DotNetGE.Rhi.WebGpu.CompletionKind
@@ -25,6 +26,7 @@
 [unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor
 [unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor.Drain(System.Span<byte>) -> int
 [unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor.Execute(System.ReadOnlySpan<byte>, System.ReadOnlySpan<byte>) -> void
+[unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor.Features.get -> System.Collections.Generic.IReadOnlyList<string>
 [unstable] DotNetGE.Rhi.WebGpu.IGpuExecutor.TryWaitIdle() -> bool
 [unstable] DotNetGE.Rhi.WebGpu.PipelineKind
 [unstable] DotNetGE.Rhi.WebGpu.PipelineKind.Compute = 2 -> DotNetGE.Rhi.WebGpu.PipelineKind

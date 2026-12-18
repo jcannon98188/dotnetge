@@ -45,7 +45,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0, Instances: 5), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 1, ShadowDraws: 0, Instances: 5), stats);
         Assert.SequenceEqual(new[] { (5u, 0u) }, Draws(frame));
         Assert.SequenceEqual(new[] { -5f, -6f, -7f, -8f, -9f }, ObjectZs(frame, 5), "the objects are uploaded in the order of their slots");
     }
@@ -85,7 +85,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 2, ShadowDraws: 0, Instances: 3), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 0, Instances: 3), stats);
         Assert.SequenceEqual(new[] { (1u, 0u), (2u, 2u) }, Draws(frame), "the one before the culled slot, and the two after it");
     }
 
@@ -117,7 +117,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 2, ShadowDraws: 0, Instances: 6), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 0, Instances: 6), stats);
         Assert.SequenceEqual(new[] { (3u, 0u), (3u, 0u) }, Draws(frame), "the copper submesh of three instances, and the steel one of the same three");
     }
 
@@ -129,7 +129,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 3, ShadowDraws: 0, Instances: 3), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 3, ShadowDraws: 0, Instances: 3), stats);
         Assert.SequenceEqual(new[] { (1u, 2u), (1u, 1u), (1u, 0u) }, Draws(frame), "farthest first, each on its own: the order is the blend's, so the draws cannot be merged");
     }
 
@@ -148,7 +148,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 4, ShadowDraws: 0, Instances: 4), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 4, ShadowDraws: 0, Instances: 4), stats);
         Assert.SequenceEqual(new[] { (1u, 0u), (1u, 2u), (1u, 3u), (1u, 1u) }, Draws(frame), "grouped by material as before, in list order within it");
         Assert.SequenceEqual(new[] { -5f, -6f, -7f, -8f }, ObjectZs(frame, 4), "the objects are in the list's order");
     }
@@ -161,7 +161,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 2, Instances: 4, ShadowInstances: 4), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 2, ShadowDraws: 2, Instances: 4, ShadowInstances: 4), stats);
         Assert.SequenceEqual(new[] { (2u, 0u), (2u, 2u) }, Draws(frame).Take(2), "the shadow pass: two coppers, then two steels");
         Assert.SequenceEqual(new[] { (2u, 0u), (2u, 2u) }, Draws(frame, skip: 2));
     }
@@ -179,7 +179,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 1, ShadowDraws: 2, Instances: 3, ShadowInstances: 2), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 1, ShadowDraws: 2, Instances: 3, ShadowInstances: 2), stats);
         Assert.SequenceEqual(new[] { (1u, 0u), (1u, 2u) }, Draws(frame).Take(2), "the shadow pass skips the slot of the one that does not cast");
         Assert.SequenceEqual(new[] { (3u, 0u) }, Draws(frame, skip: 2), "the lit pass draws all three");
     }
@@ -192,7 +192,7 @@ public static class InstancingCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 2, Instances: 10000, ShadowInstances: 10000), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 2, ShadowDraws: 2, Instances: 10000, ShadowInstances: 10000), stats);
         Assert.SequenceEqual(new[] { (5000u, 0u), (5000u, 5000u) }, Draws(frame, skip: 2), "the half of the grid that is copper, then the half that is steel");
     }
 
@@ -205,7 +205,7 @@ public static class InstancingCases
 
         var (_, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 10000, ShadowDraws: 10000, Instances: 10000, ShadowInstances: 10000), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 10000, ShadowDraws: 10000, Instances: 10000, ShadowInstances: 10000), stats);
     }
 
     /// <summary>A grid of columns by rows of unit quads in front of the camera, tenth of a unit apart, alternately copper and steel by column so each mesh is half of the grid.</summary>

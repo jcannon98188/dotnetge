@@ -97,7 +97,8 @@ internal sealed class MaterialScene : Scene
         var pbr = Shaders.Descriptor(device, "pbr", PbrShader.Wgsl, "pbr");
         var shadow = Shaders.Descriptor(device, "pbr-shadow", ShadowShader.Wgsl, "pbr shadow");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 64);
+        var toneMap = Shaders.Descriptor(device, "tone-map", ToneMapShader.Wgsl, "tone map");
+        using var renderer = new MeshRenderer(device, pbr, shadow, toneMap, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 64);
         var target = graphics.Backbuffer;
 
         var meshes = new MeshCandidate[WrapQuads.Length + OcclusionQuads.Length];

@@ -62,7 +62,8 @@ public sealed unsafe partial class D3D12Backend : IBackend, IDisposable
             throw;
         }
 
-        Capabilities = new BackendCapabilities(options.Limits, [], ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.Dxil };
+        // Every Direct3D 12 adapter samples BC1 to BC7 (they are required of feature level 11_0), so texture-compression-bc is always on (ADR 0040).
+        Capabilities = new BackendCapabilities(options.Limits, [FeatureNames.ToName(Feature.TextureCompressionBc)], ExecutesGpuWork: true) { ShaderFormat = ShaderFormat.Dxil };
     }
 
     /// <inheritdoc />

@@ -14,6 +14,9 @@ internal sealed class FakeExecutor : IGpuExecutor
     /// <summary>Every call to <see cref="Execute"/>: the stream and the arena it was given.</summary>
     public List<(byte[] Stream, byte[] Arena)> Calls { get; } = [];
 
+    /// <summary>The Features the fake device was created with, as the browser names them.</summary>
+    public IReadOnlyList<string> Features { get; set; } = [];
+
     /// <summary>Whether <see cref="TryWaitIdle"/> can block, like the conformance host's Worker bridge.</summary>
     public bool CanBlock { get; set; }
 

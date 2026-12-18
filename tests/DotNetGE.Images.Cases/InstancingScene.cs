@@ -99,8 +99,9 @@ internal sealed class InstancingScene : Scene
         var models = BakedModels.Load(device, null, ModelPath, Model(), new MemoryFiles(), TextureCompression.None);
         var pbr = Shaders.Descriptor(device, "pbr", PbrShader.Wgsl, "pbr");
         var shadow = Shaders.Descriptor(device, "pbr-shadow", ShadowShader.Wgsl, "pbr shadow");
+        var toneMap = Shaders.Descriptor(device, "tone-map", ToneMapShader.Wgsl, "tone map");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024)
+        using var renderer = new MeshRenderer(device, pbr, shadow, toneMap, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024)
         {
             InstancingEnabled = instancing,
         };
@@ -131,7 +132,7 @@ internal sealed class InstancingScene : Scene
         var encoder = graphics.CreateCommandEncoder("instancing scene");
         var stats = renderer.Record(encoder, new MeshRenderTarget(target, (uint)Width, (uint)Height), [new MeshCameraInput(Camera(), CameraTransform(), 1)], meshes, lights);
         encoder.Finish();
-        Assert.True(stats.Passes == 2, $"{Name}: the renderer made {stats.Passes} passes but should have made 2");
+        Assert.True(stats.Passes == 3, $"{Name}: the renderer made {stats.Passes} passes but should have made 3: the shadow map, the meshes into the floating-point target and the resolve");
         return (ReadBack(graphics), stats);
     }
 
