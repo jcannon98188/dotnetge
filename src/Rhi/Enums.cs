@@ -92,6 +92,30 @@ public enum TextureFormat : uint
 
     /// <summary>32-bit float depth.</summary>
     Depth32Float = 12,
+
+    /// <summary>BC1 (DXT1): 4x4 blocks of 8 bytes, RGB with one bit of alpha. Needs the <c>texture-compression-bc</c> Feature (ADR 0037).</summary>
+    Bc1RgbaUnorm = 13,
+
+    /// <summary>BC1, sRGB encoded.</summary>
+    Bc1RgbaUnormSrgb = 14,
+
+    /// <summary>BC3 (DXT5): 4x4 blocks of 16 bytes, RGB plus a block-compressed alpha.</summary>
+    Bc3RgbaUnorm = 15,
+
+    /// <summary>BC3, sRGB encoded.</summary>
+    Bc3RgbaUnormSrgb = 16,
+
+    /// <summary>BC4: 4x4 blocks of 8 bytes, one channel (red).</summary>
+    Bc4RUnorm = 17,
+
+    /// <summary>BC5: 4x4 blocks of 16 bytes, two channels (red and green; a tangent-space normal map).</summary>
+    Bc5RgUnorm = 18,
+
+    /// <summary>BC7: 4x4 blocks of 16 bytes, high-quality RGBA.</summary>
+    Bc7RgbaUnorm = 19,
+
+    /// <summary>BC7, sRGB encoded.</summary>
+    Bc7RgbaUnormSrgb = 20,
 }
 
 /// <summary>Facts about <see cref="TextureFormat"/> values.</summary>
@@ -100,7 +124,33 @@ public static class TextureFormats
     /// <summary>True for the depth formats.</summary>
     public static bool IsDepth(TextureFormat format) => format is TextureFormat.Depth24Plus or TextureFormat.Depth32Float;
 
-    /// <summary>The size of one texel in bytes, or 0 for <see cref="TextureFormat.Undefined"/>.</summary>
+    /// <summary>True for the BC (block-compressed) formats, which are stored as 4x4 blocks and need the <c>texture-compression-bc</c> Feature (ADR 0037).</summary>
+    public static bool IsCompressed(TextureFormat format) => format is >= TextureFormat.Bc1RgbaUnorm and <= TextureFormat.Bc7RgbaUnormSrgb;
+
+    /// <summary>The width in texels of one block: 4 for the BC formats, 1 for the rest.</summary>
+    public static uint BlockWidth(TextureFormat format) => IsCompressed(format) ? 4u : 1u;
+
+    /// <summary>The height in texels of one block: 4 for the BC formats, 1 for the rest.</summary>
+    public static uint BlockHeight(TextureFormat format) => IsCompressed(format) ? 4u : 1u;
+
+    /// <summary>The size of one block in bytes: 8 or 16 for a BC format, and the size of a texel for the rest. 0 for <see cref="TextureFormat.Undefined"/>.</summary>
+    public static uint BytesPerBlock(TextureFormat format) => format switch
+    {
+        TextureFormat.Bc1RgbaUnorm or TextureFormat.Bc1RgbaUnormSrgb or TextureFormat.Bc4RUnorm => 8,
+        TextureFormat.Bc3RgbaUnorm or TextureFormat.Bc3RgbaUnormSrgb or TextureFormat.Bc5RgUnorm or TextureFormat.Bc7RgbaUnorm or TextureFormat.Bc7RgbaUnormSrgb => 16,
+        _ => BytesPerTexel(format),
+    };
+
+    /// <summary>The bytes of one row of blocks that covers <paramref name="width"/> texels: the width rounded up to whole blocks, times the block size. For an uncompressed format, the width times the texel size.</summary>
+    public static ulong RowBytes(TextureFormat format, uint width) => (ulong)BlocksAcross(format, width) * BytesPerBlock(format);
+
+    /// <summary>The number of blocks across <paramref name="width"/> texels, rounded up.</summary>
+    public static uint BlocksAcross(TextureFormat format, uint width) => (width + BlockWidth(format) - 1) / BlockWidth(format);
+
+    /// <summary>The number of rows of blocks that cover <paramref name="height"/> texels, rounded up.</summary>
+    public static uint BlockRows(TextureFormat format, uint height) => (height + BlockHeight(format) - 1) / BlockHeight(format);
+
+    /// <summary>The size of one texel in bytes, or 0 for <see cref="TextureFormat.Undefined"/> and for the BC formats (a texel of a compressed format has no size of its own: see <see cref="BytesPerBlock"/>).</summary>
     public static uint BytesPerTexel(TextureFormat format) => format switch
     {
         TextureFormat.R8Unorm => 1,

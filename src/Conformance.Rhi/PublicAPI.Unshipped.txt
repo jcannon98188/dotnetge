@@ -1,6 +1,12 @@
 [unstable] DotNetGE.Conformance.Rhi.BindLayoutCases
 [unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.A_bind_group_must_provide_exactly_what_its_layout_declares() -> void
 [unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.A_pipeline_layout_is_bounded_by_the_bind_group_and_dynamic_buffer_limits() -> void
+[unstable] DotNetGE.Conformance.Rhi.BcTextureCases
+[unstable] DotNetGE.Conformance.Rhi.BcTextureCases.A_BC_texture_is_a_whole_number_of_blocks_and_is_only_sampled_and_copied() -> void
+[unstable] DotNetGE.Conformance.Rhi.BcTextureCases.A_BC_texture_is_accepted_exactly_when_the_Feature_is_advertised() -> void
+[unstable] DotNetGE.Conformance.Rhi.BcTextureCases.A_BC_write_is_in_whole_blocks_unless_it_reaches_the_mip_edge_and_its_rows_are_rows_of_blocks() -> void
+[unstable] DotNetGE.Conformance.Rhi.BcTextureCases.A_BC_write_of_one_block_changes_only_that_block() -> void
+[unstable] DotNetGE.Conformance.Rhi.BcTextureCases.Every_BC_format_round_trips_its_blocks_through_a_write_and_a_readback_at_every_mip() -> void
 [unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.A_sampled_texture_binding_declares_a_sample_type_the_bound_texture_must_satisfy() -> void
 [unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Bound_resources_must_have_the_usage_the_binding_needs() -> void
 [unstable] DotNetGE.Conformance.Rhi.BindLayoutCases.Buffer_binding_ranges_are_checked_against_the_buffer_the_limits_and_the_alignment() -> void
