@@ -83,6 +83,33 @@ public sealed partial class HardwareAndNightlyWorkflowTests
     }
 
     [TestMethod]
+    public void The_nightly_reproduces_the_frame_time_harness_on_the_GPU_runner_whatever_the_benchmarks_found()
+    {
+        var nightly = Workflow("nightly.yml");
+
+        StringAssert.Contains(nightly, "build.cmd frame-bench --history benchmark-history");
+        StringAssert.Contains(nightly, "artifacts/frame-bench");
+        var step = nightly[nightly.IndexOf("Run the frame-time harness", System.StringComparison.Ordinal)..];
+        StringAssert.Contains(step[..step.IndexOf("build.cmd frame-bench", System.StringComparison.Ordinal)], "if: always()", "A benchmark alert must not skip the frame-time run.");
+    }
+
+    [TestMethod]
+    public void The_frame_bench_lane_is_documented_and_its_thresholds_each_have_a_reason()
+    {
+        var docs = File.ReadAllText(Path.Combine(RepoPaths.Root, "docs", "engine", "build-and-test.md"));
+        var config = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "eng", "frame-bench.json"))).RootElement;
+
+        StringAssert.Contains(docs, "`frame-bench`");
+        Assert.IsFalse(string.IsNullOrWhiteSpace(config.GetProperty("reason").GetString()));
+        Assert.IsFalse(string.IsNullOrWhiteSpace(config.GetProperty("noiseReason").GetString()));
+        Assert.IsFalse(string.IsNullOrWhiteSpace(config.GetProperty("regressionReason").GetString()));
+        foreach (var budget in config.GetProperty("budgets").EnumerateArray())
+        {
+            Assert.IsFalse(string.IsNullOrWhiteSpace(budget.GetProperty("reason").GetString()), "a budget without a reason: " + budget.GetProperty("scene"));
+        }
+    }
+
+    [TestMethod]
     public void A_nightly_failure_opens_a_tracked_failure()
     {
         var nightly = Workflow("nightly.yml");

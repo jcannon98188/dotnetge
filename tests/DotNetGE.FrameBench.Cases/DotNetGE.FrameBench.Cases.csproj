@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Cases of the frame-time harness (showcase-demos/01, ADR 0027): the statistics against hand-worked values, the meter against frames that do and do not allocate, the scenes' determinism, the hot-path
+    allocation budget of every scene (a frame that allocates is a failing Case, not a number), and the stored baseline and thresholds. The GPU scenes run on the Vulkan and Direct3D 12 Backends when the machine
+    has an adapter for them. CoreCLR only: the GPU scenes compile WGSL at run time and need a native driver.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DotNetGE.FrameBench\DotNetGE.FrameBench.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

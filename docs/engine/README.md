@@ -12,6 +12,7 @@ These pages describe what the code does today. The [ADRs](../adr) say what was d
 | [Rendering](rendering.md) | The RHI, Backends, the Shader Compiler, the Graphics Service, the Renderers, presenting to a Surface, Surface loss. |
 | [Platform layers](platform-layers.md) | The Platform Layer contract, desktop (SDL3), browser (Shim and Worker Host), headless, and the Launcher. |
 | [Build and test](build-and-test.md) | Build lanes, Cases, Oracles, goldens, Recordings, the Merge Gate, the Hardware Lane, the release pipeline. |
+| [Performance baseline](performance.md) | The frame-time harness, how to reproduce it, the first stored baseline with its hardware, noise, allocation findings and what is unmeasured. |
 | [Writing a game](writing-a-game.md) | A walkthrough built from the sample game, Crate Dash. |
 | [Glossary pointers](glossary-pointers.md) | Where each group of terms is defined and which ADR governs it. |
 

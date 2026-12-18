@@ -103,6 +103,9 @@
     <Project Path="tests/DotNetGE.EngineShaders.Tests/DotNetGE.EngineShaders.Tests.csproj" />
     <Project Path="tests/DotNetGE.Images.Cases/DotNetGE.Images.Cases.csproj" />
     <Project Path="tests/DotNetGE.Images.Cases.Host/DotNetGE.Images.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.FrameBench/DotNetGE.FrameBench.csproj" />
+    <Project Path="tests/DotNetGE.FrameBench.Cases/DotNetGE.FrameBench.Cases.csproj" />
+    <Project Path="tests/DotNetGE.FrameBench.Cases.Host/DotNetGE.FrameBench.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases/DotNetGE.Input.Cases.csproj" />
     <Project Path="tests/DotNetGE.Input.Cases.Host/DotNetGE.Input.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.Net.Cases/DotNetGE.Net.Cases.csproj" />

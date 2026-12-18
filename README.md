@@ -81,6 +81,7 @@ Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](doc
 - `hardware`: the Hardware Lane, for the self-hosted GPU runner.
 - `nightly`: fresh-seed Cases on every suite, then the Oracle drift check. Never a merge gate.
 - `benchmarks`: the wall-clock benchmarks in Release, compared with stored history when `--history` is given.
+- `frame-bench`: the frame-time harness on the real GPU (frame time, allocation and collections of five fixed scenes at three counts, with the hardware identity), judged against `eng/frame-bench.json` and compared with the stored baseline; the nightly run adds `--history`.
 - `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, a dry-run `release`, then the `sample`.
 
 `build oracles fetch|record|drift|check-tolerances` is the Oracle tooling (see `eng/oracles/README.md`). [Build and test](docs/engine/build-and-test.md) explains how the lanes, Cases, goldens and the release pipeline fit together.
@@ -110,6 +111,7 @@ One repository, one solution (`DotNetGE.slnx`), one assembly per package, and a 
   - [Rendering](docs/engine/rendering.md): the RHI, Backends, Shader Compiler, Graphics Service, Renderers, presentation.
   - [Platform layers](docs/engine/platform-layers.md): desktop, browser, headless and the Launcher.
   - [Build and test](docs/engine/build-and-test.md): lanes, Cases, Oracles, goldens, Recordings, the Merge Gate and the release pipeline.
+  - [Performance baseline](docs/engine/performance.md): the frame-time harness, the first stored baseline, its noise and what is not measured.
   - [Writing a game](docs/engine/writing-a-game.md): a walkthrough of Crate Dash.
   - [Glossary pointers](docs/engine/glossary-pointers.md)
 - [GLOSSARY.md](GLOSSARY.md): the project's language. The docs use its terms exactly.

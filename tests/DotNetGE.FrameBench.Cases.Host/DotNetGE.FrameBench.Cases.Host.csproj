@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A thin executable host for the frame-time harness: `dotnet run` runs its Cases on CoreCLR, and `dotnet run` with the argument `bench` measures the scenes and writes the report (`build.cmd frame-bench` does the latter in
+    Release). There is no NativeAOT or Mono WASM host: the scenes need a native GPU driver and the Shader Compiler.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\DotNetGE.FrameBench.Cases\DotNetGE.FrameBench.Cases.csproj" />
+  </ItemGroup>
+</Project>
