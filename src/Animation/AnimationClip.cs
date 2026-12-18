@@ -223,7 +223,8 @@ public sealed class AnimationClip
         return Loops ? time - Math.Floor(time / Duration) * Duration : Math.Min(time, Duration);
     }
 
-    internal Binding BindTo(Skeleton skeleton) => _bindings.GetValue(skeleton, Bind);
+    // TryGetValue first: GetValue(key, Bind) makes a new delegate from the method group on every call, an allocation per Evaluate of every pose even when the binding is cached.
+    internal Binding BindTo(Skeleton skeleton) => _bindings.TryGetValue(skeleton, out var binding) ? binding : _bindings.GetValue(skeleton, Bind);
 
     private Binding Bind(Skeleton skeleton)
     {

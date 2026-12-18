@@ -38,6 +38,9 @@
     <ProjectReference Include="..\..\samples\CrateDash\CrateDash.Game\CrateDash.Game.csproj" />
     <ProjectReference Include="..\..\samples\CrateDash\CrateDash.Presentation\CrateDash.Presentation.csproj" />
     <ProjectReference Include="..\DotNetGE.CrateDash.Cases\DotNetGE.CrateDash.Cases.csproj" />
+    <ProjectReference Include="..\..\samples\Stress3D\Stress3D.Game\Stress3D.Game.csproj" />
+    <ProjectReference Include="..\..\samples\Stress3D\Stress3D.Presentation\Stress3D.Presentation.csproj" />
+    <ProjectReference Include="..\DotNetGE.Stress3D.Cases\DotNetGE.Stress3D.Cases.csproj" />
     <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
     <ProjectReference Include="..\DotNetGE.Particles.Cases\DotNetGE.Particles.Cases.csproj" />
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />

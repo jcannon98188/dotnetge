@@ -122,6 +122,26 @@ public static class PoseCases
     }
 
     [Case]
+    public static void A_pose_evaluated_again_with_a_clip_it_has_seen_allocates_nothing()
+    {
+        var skeleton = SampleSkeleton.Create();
+        var pose = new SkeletonPose(skeleton.Skeleton);
+        var layers = new[] { new PoseLayer(MoveJoint(skeleton, SampleSkeleton.Root, 1, 2, 3).Build(skeleton), 0.25, 1f) };
+
+        // The first Evaluate binds the clip to the skeleton and may allocate; the ones after it have everything cached.
+        pose.Evaluate(layers);
+        pose.Evaluate(layers);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+        {
+            pose.Evaluate(layers);
+        }
+
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(allocated == 0, $"100 warm Evaluates of a skeleton pose allocated {allocated} bytes; a crowd of characters evaluates one pose each every Frame, so it has to be none.");
+    }
+
+    [Case]
     public static void Two_layers_crossfade_by_their_weights_and_a_zero_weight_layer_has_no_effect()
     {
         var skeleton = SampleSkeleton.Create();

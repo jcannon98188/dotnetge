@@ -199,8 +199,14 @@ internal static class Scenes
     /// <summary>Four hand-built BC blocks (BC1, BC3, BC5 and BC7) sampled as four cells on a 64 by 16 target: see <see cref="BlockTextureScene"/>.</summary>
     public static readonly BlockTextureScene BlockTextures = new();
 
+    /// <summary>The 3D stress sample at Frame 120 of its scripted session (level 3 of 8: 2000 instances, 32 characters), on a 480 by 300 target: see <see cref="Stress3DScene"/>.</summary>
+    public static readonly Stress3DScene Stress3DEarly = new("stress-3d-early", 120, "stress 3d early");
+
+    /// <summary>The same at Frame 190 (level 4 of 8: 4000 instances, 64 characters).</summary>
+    public static readonly Stress3DScene Stress3DLate = new("stress-3d-late", 190, "stress 3d late");
+
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, BlockTextures, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, BlockTextures, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, PbrExposed, PbrMaterials, Instancing, Skinned, SkinnedShadow, SkinnedGltf, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash, Stress3DEarly, Stress3DLate];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

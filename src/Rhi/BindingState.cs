@@ -37,27 +37,51 @@ internal sealed class BindingState
             return false;
         }
 
-        var dynamic = new List<BindGroupLayoutEntry>();
-        foreach (var entry in info.Layout.Entries)
+        // Read in place, by index: a group of a few hundred characters is set once per draw, so a list, an enumerator and a sorting delegate made here would be an allocation per draw.
+        var entries = info.Layout.Entries;
+        var dynamicCount = 0;
+        BindGroupLayoutEntry only = default;
+        for (var i = 0; i < entries.Count; i++)
         {
-            if (entry.HasDynamicOffset)
+            if (entries[i].HasDynamicOffset)
             {
-                dynamic.Add(entry);
+                only = entries[i];
+                dynamicCount++;
             }
         }
 
-        if (dynamic.Count != dynamicOffsets.Length)
+        if (dynamicCount != dynamicOffsets.Length)
         {
-            _encoder.Fail(ValidationError.DynamicOffsetCountMismatch, $"setBindGroup: the group's layout has {dynamic.Count} dynamic binding(s) but {dynamicOffsets.Length} offset(s) were given.");
+            _encoder.Fail(ValidationError.DynamicOffsetCountMismatch, $"setBindGroup: the group's layout has {dynamicCount} dynamic binding(s) but {dynamicOffsets.Length} offset(s) were given.");
             return false;
         }
 
-        dynamic.Sort((a, b) => a.Binding.CompareTo(b.Binding));
-        for (var i = 0; i < dynamic.Count; i++)
+        if (dynamicCount == 1)
         {
-            if (!CheckDynamicOffset(info, dynamic[i], dynamicOffsets[i]))
+            if (!CheckDynamicOffset(info, only, dynamicOffsets[0]))
             {
                 return false;
+            }
+        }
+        else if (dynamicCount > 1)
+        {
+            // The offsets go to the dynamic bindings in binding order; more than one is rare, so this case keeps the list and the sort.
+            var dynamic = new List<BindGroupLayoutEntry>(dynamicCount);
+            for (var i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].HasDynamicOffset)
+                {
+                    dynamic.Add(entries[i]);
+                }
+            }
+
+            dynamic.Sort((a, b) => a.Binding.CompareTo(b.Binding));
+            for (var i = 0; i < dynamic.Count; i++)
+            {
+                if (!CheckDynamicOffset(info, dynamic[i], dynamicOffsets[i]))
+                {
+                    return false;
+                }
             }
         }
 
@@ -98,8 +122,10 @@ internal sealed class BindingState
             return false;
         }
 
-        foreach (var entry in group.Descriptor.Entries)
+        var groupEntries = group.Descriptor.Entries;
+        for (var e = 0; e < groupEntries.Count; e++)
         {
+            var entry = groupEntries[e];
             if (entry.Binding != slot.Binding)
             {
                 continue;

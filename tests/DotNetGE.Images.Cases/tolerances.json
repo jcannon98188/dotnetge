@@ -431,6 +431,42 @@
     "d3d12-crate-dash-edge-fraction": {
       "value": 0.002,
       "reason": "The Vulkan golden's fraction (crate-dash-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 1 per channel (1 % of texels at 1) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "stress-3d-probe": {
+      "value": 3,
+      "reason": "The expected texels are the Presenter's linear colors (the sky the camera clears to, the counter's bar and its translucent panel blended with the sky in linear light) taken through the sRGB transfer function by the Cases' own oracle and rounded to 8 bits; three steps cover the Backend's rounding of the blend and of the encode and the hand calculation's own. The probes passed at this value on the golden's adapter, an NVIDIA RTX 2060 SUPER; the margin was not measured."
+    },
+    "stress-3d-early-channel": {
+      "value": 4,
+      "reason": "The picture is two thousand to four thousand shaded, shadowed and tone-mapped instances, so a Backend's rounding of the lighting arithmetic moves many texels by a step or two (the D3D12 Backend on WARP differs from the RTX 2060 SUPER in about a quarter of them by at least one level); four steps are slack over that rounding and still reject a wrong color, a lost light or a lost shadow. The golden was recorded on an NVIDIA GeForce RTX 2060 SUPER; no second Vulkan adapter (lavapipe) has been run on it."
+    },
+    "stress-3d-early-edge-fraction": {
+      "value": 0.015,
+      "reason": "Thin props (pillars, pyramids' tips, foliage blades cut out by alpha) and the edges of shadows fall a fraction of a pixel from the sample centers, so rasterizers disagree on a few edge texels by a large amount (the largest difference between the Vulkan golden and the D3D12 picture is 159 to 199 steps). 1.5 % of the 144000 texels is 2160; the D3D12 run on WARP measured 660 (early) and 1034 (late) beyond four steps, so the fraction leaves about twice the room that run needs and is meant to reject a missing draw, a moved camera or a lost crowd, which change far more texels than that."
+    },
+    "stress-3d-late-channel": {
+      "value": 4,
+      "reason": "The picture is two thousand to four thousand shaded, shadowed and tone-mapped instances, so a Backend's rounding of the lighting arithmetic moves many texels by a step or two (the D3D12 Backend on WARP differs from the RTX 2060 SUPER in about a quarter of them by at least one level); four steps are slack over that rounding and still reject a wrong color, a lost light or a lost shadow. The golden was recorded on an NVIDIA GeForce RTX 2060 SUPER; no second Vulkan adapter (lavapipe) has been run on it."
+    },
+    "stress-3d-late-edge-fraction": {
+      "value": 0.015,
+      "reason": "Thin props (pillars, pyramids' tips, foliage blades cut out by alpha) and the edges of shadows fall a fraction of a pixel from the sample centers, so rasterizers disagree on a few edge texels by a large amount (the largest difference between the Vulkan golden and the D3D12 picture is 159 to 199 steps). 1.5 % of the 144000 texels is 2160; the D3D12 run on WARP measured 660 (early) and 1034 (late) beyond four steps, so the fraction leaves about twice the room that run needs and is meant to reject a missing draw, a moved camera or a lost crowd, which change far more texels than that."
+    },
+    "d3d12-stress-3d-early-channel": {
+      "value": 4,
+      "reason": "The Vulkan golden's tolerance (stress-3d-early-channel) for the same scene drawn by the D3D12 Backend; measured against the golden on WARP, the Basic Render Driver: 0.7 % of texels (early) and 0.9 % (late) differ by more than two steps, 0.5 % and 0.7 % by more than four."
+    },
+    "d3d12-stress-3d-early-edge-fraction": {
+      "value": 0.015,
+      "reason": "The Vulkan golden's fraction (stress-3d-early-edge-fraction) for the same scene on the D3D12 Backend: 660 (early) and 1034 (late) of the 144000 texels measured beyond four steps on WARP, mostly the edges of thin props and shadows."
+    },
+    "d3d12-stress-3d-late-channel": {
+      "value": 4,
+      "reason": "The Vulkan golden's tolerance (stress-3d-late-channel) for the same scene drawn by the D3D12 Backend; measured against the golden on WARP, the Basic Render Driver: 0.7 % of texels (early) and 0.9 % (late) differ by more than two steps, 0.5 % and 0.7 % by more than four."
+    },
+    "d3d12-stress-3d-late-edge-fraction": {
+      "value": 0.015,
+      "reason": "The Vulkan golden's fraction (stress-3d-late-edge-fraction) for the same scene on the D3D12 Backend: 660 (early) and 1034 (late) of the 144000 texels measured beyond four steps on WARP, mostly the edges of thin props and shadows."
     }
   }
 }
