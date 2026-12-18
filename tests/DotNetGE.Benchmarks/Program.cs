@@ -7,10 +7,11 @@ using System.Linq;
 using System.Text.Json;
 using DotNetGE.Benchmarks;
 
-// The benchmark runner (ADR 0027). `--out <file>` writes the medians as JSON for the `benchmarks` lane of eng/Build; `--scene <name>` runs one scene.
-// Each scene is built untimed for every run, run three times to warm up (JIT, caches), then timed 15 times; the number reported is the median.
+// The benchmark runner (ADR 0027). `--out <file>` writes the medians as JSON for the `benchmarks` lane of eng/Build; `--scene <name>` runs one scene; `--runs <n>` sets the timed runs (default 15).
+// Each scene is built untimed for every run, run three times to warm up (JIT, caches), then timed `runs` times; the number reported is the median. The bytes the run allocated on the measuring thread
+// (the counter the frame-time harness uses, GC.GetAllocatedBytesForCurrentThread) are medianed the same way, and a scene that does many of one thing (the text layouts) also reports one's share.
 const int warmups = 3;
-const int timedRuns = 15;
+var timedRuns = 15;
 
 string? outFile = null;
 string? only = null;
@@ -24,8 +25,12 @@ for (var i = 0; i < args.Length; i++)
         case "--scene" when i + 1 < args.Length:
             only = args[++i];
             break;
+        case "--runs" when i + 1 < args.Length && int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out var runs) && runs > 0:
+            timedRuns = runs;
+            i++;
+            break;
         default:
-            Console.Error.WriteLine($"Unknown argument {args[i]}. Usage: [--out <file>] [--scene <name>]");
+            Console.Error.WriteLine($"Unknown argument {args[i]}. Usage: [--out <file>] [--scene <name>] [--runs <n>]");
             return 2;
     }
 }
@@ -37,9 +42,16 @@ if (scenes.Length == 0)
     return 2;
 }
 
-var results = new List<(string Name, double MedianNanoseconds, double MinNanoseconds)>();
+var results = new List<SceneResult>();
 foreach (var scene in scenes)
 {
+    if (scene.Unavailable?.Invoke() is { } reason)
+    {
+        // Not an error on a developer machine: the scene is left out, and the benchmarks lane reports a required scene that did not report.
+        Console.WriteLine($"{scene.Name,-22} skipped: {reason}");
+        continue;
+    }
+
     for (var i = 0; i < warmups; i++)
     {
         using var warm = scene.Prepare();
@@ -47,19 +59,24 @@ foreach (var scene in scenes)
     }
 
     var samples = new double[timedRuns];
+    var allocations = new double[timedRuns];
     for (var i = 0; i < timedRuns; i++)
     {
         using var work = scene.Prepare();
         GC.Collect();
+        var bytes = GC.GetAllocatedBytesForCurrentThread();
         var start = Stopwatch.GetTimestamp();
         work.Run();
         samples[i] = Stopwatch.GetElapsedTime(start).TotalNanoseconds;
+        allocations[i] = GC.GetAllocatedBytesForCurrentThread() - bytes;
     }
 
     Array.Sort(samples);
-    var median = samples[timedRuns / 2];
-    results.Add((scene.Name, median, samples[0]));
-    Console.WriteLine($"{scene.Name,-16} median {median / 1e6,10:0.000} ms   min {samples[0] / 1e6,10:0.000} ms");
+    Array.Sort(allocations);
+    var result = new SceneResult(scene.Name, samples[timedRuns / 2], samples[0], allocations[timedRuns / 2], scene.Operations, scene.Description);
+    results.Add(result);
+    var perOperation = scene.Operations > 1 ? $"   per operation {result.MedianNanoseconds / scene.Operations / 1e3,10:0.000} us {result.AllocatedBytes / scene.Operations,12:0} B" : string.Empty;
+    Console.WriteLine($"{scene.Name,-22} median {result.MedianNanoseconds / 1e6,10:0.000} ms   min {result.MinNanoseconds / 1e6,10:0.000} ms   allocated {result.AllocatedBytes,12:0} B{perOperation}");
 }
 
 if (outFile is not null)
@@ -76,6 +93,11 @@ if (outFile is not null)
                 name = r.Name,
                 medianNanoseconds = Math.Round(r.MedianNanoseconds, 0),
                 minNanoseconds = Math.Round(r.MinNanoseconds, 0),
+                allocatedBytes = Math.Round(r.AllocatedBytes, 0),
+                operations = r.Operations,
+                nanosecondsPerOperation = Math.Round(r.MedianNanoseconds / r.Operations, 1),
+                allocatedBytesPerOperation = Math.Round(r.AllocatedBytes / r.Operations, 1),
+                description = r.Description,
             }),
         },
         new JsonSerializerOptions { WriteIndented = true });
@@ -84,3 +106,5 @@ if (outFile is not null)
 }
 
 return 0;
+
+internal sealed record SceneResult(string Name, double MedianNanoseconds, double MinNanoseconds, double AllocatedBytes, int Operations, string Description);

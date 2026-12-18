@@ -2,5 +2,10 @@
   "regressionPercent": 25,
   "window": 7,
   "minimumRuns": 3,
-  "reason": "ADR 0027: wall-clock time on the one self-hosted machine alerts but never gates. The alert is at 25 percent over the median of the last 7 nightly medians, with at least 3 stored runs before a scene can alert. Each night's number is itself the median of 15 timed runs of one scene; a shared desktop GPU machine moves a few percent from night to night, so 25 percent catches a real slowdown without crying wolf. Tighten it as the history shows the machine's real noise."
+  "reason": "ADR 0027: wall-clock time on the one self-hosted machine alerts but never gates. The alert is at 25 percent over the median of the last 7 nightly medians, with at least 3 stored runs before a scene can alert. Each night's number is itself the median of 15 timed runs of one scene; a shared desktop GPU machine moves a few percent from night to night, so 25 percent catches a real slowdown without crying wolf. Tighten it as the history shows the machine's real noise. The three text layout scenes (text-layout-short, text-layout-paragraph, text-layout-long) use this same time threshold: they are single-threaded CPU work like the other scenes and have no noise source of their own to justify another number.",
+  "allocations": {
+    "regressionPercent": 10,
+    "scenes": ["text-layout-short", "text-layout-paragraph", "text-layout-long"],
+    "reason": "Showcase-demos ticket 09: text layout is fixed work (the same text, font and width every night), so the bytes it allocates do not depend on the machine's load the way its time does, and a run's allocated bytes are the median of 15 runs on one thread. The only movement between nights is the code. 10 percent is tight enough to catch one extra array per line or per glyph in a layout and loose enough to pass a runtime update that changes how a list grows. It is stated for the text layout scenes only; the other scenes report allocation in their JSON but have no threshold until their history shows their own numbers are as stable."
+  }
 }

@@ -21,4 +21,8 @@
     <InternalsVisibleTo Include="DotNetGE.Text.Editing.Cases" />
     <InternalsVisibleTo Include="DotNetGE.Gui.Renderer" />
   </ItemGroup>
+  <!-- The text layout benchmark (showcase-demos/09, ADR 0027) times TextLayoutBuilder itself, which is the same reason the Cases above see it: there is no public layout API yet (ADR 0015), and the benchmark is repo-only and never ships. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DotNetGE.Benchmarks" />
+  </ItemGroup>
 </Project>

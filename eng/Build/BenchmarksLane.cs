@@ -33,10 +33,10 @@ public static class BenchmarksLane
         var run = BenchmarkRun.FromRunnerOutput(File.ReadAllText(results), environment("GITHUB_SHA") ?? Proc.Head(repo), DateTimeOffset.UtcNow);
         foreach (var scene in run.MedianNanoseconds.OrderBy(m => m.Key, StringComparer.Ordinal))
         {
-            output.WriteLine($"  {scene.Key}: {scene.Value:0} ns");
+            output.WriteLine(run.MedianAllocatedBytes.TryGetValue(scene.Key, out var bytes) ? $"  {scene.Key}: {scene.Value:0} ns, {bytes:0} bytes allocated" : $"  {scene.Key}: {scene.Value:0} ns");
         }
 
-        var findings = run.Missing().Select(s => new Diagnostic("DNGE0423", $"The benchmark runner reported no scene named {s}; every scene of the ADR 0027 list must run every night.")).ToList();
+        var findings = run.Missing().Select(s => new Diagnostic("DNGE0423", $"The benchmark runner reported no scene named {s}; every scene of the ADR 0027 list must run every night (the text layout scenes need the font: build.cmd oracles fetch font-lato-regular).")).ToList();
         if (historyDirectory is not null)
         {
             var history = Path.Combine(historyDirectory, BenchmarkHistory.FileName);
