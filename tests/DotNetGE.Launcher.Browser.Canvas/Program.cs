@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.Versioning;
 using DotNetGE.Audio;
 using DotNetGE.Audio.Browser;
@@ -14,13 +15,14 @@ using DotNetGE.Systems;
 // canvas, and the Audio Service over the WebAudio Backend plays a tone through the page's AudioContext. The Requirements are the same as the Smoke Launcher's.
 [assembly: SupportedOSPlatform("browser")]
 [assembly: RequireFeature(Feature.DepthClipControl, Optional = true)]
+[assembly: RequireFeature(Feature.TextureCompressionBc, Optional = true)]
 [assembly: RequireLimit(Limit.MaxBindGroups, 4)]
 
 namespace DotNetGE.Launcher.Browser.Canvas;
 
 /// <summary>
 /// The Game the browser lane publishes with Mono AOT and drives in headless Chromium to see a canvas frame and hear a tone. Its window title is how the driver reads what the Game knows: the Frame, the
-/// backbuffer's size, the display scale it was drawn for, the passes the Renderers made, and the errors the Backend heard from the browser (<c>canvas:frame=N;bb=WxH;scale=S;draw=M/S/G;errors=E</c>).
+/// backbuffer's size, the display scale it was drawn for, the passes the Renderers made, and the errors the Backend heard from the browser (<c>canvas:frame=N;bb=WxH;scale=S;draw=M/S/G;errors=E;bc=B</c>).
 /// </summary>
 internal static class Program
 {
@@ -33,6 +35,8 @@ internal static class Program
         // The Device tells of a pipeline that is used before the Backend made it (ADR 0008); the scene waits on that to spawn its Particles.
         var notReady = 0;
         var device = DeviceFactory.Create(backend, new DeviceOptions { DiagnosticSink = d => { if (d.Error == ValidationError.PipelineNotReady) { notReady++; } } });
+        // The sprite atlas is baked as BC7 blocks (ADR 0037): a browser whose adapter has texture-compression-bc is given the blocks and any other the decoded texels, and the title says which the Device was.
+        var blocks = device.Features.Contains(FeatureNames.ToName(Feature.TextureCompressionBc)) ? 1 : 0;
         var graphics = new GraphicsService(device);
         var scene = CanvasScene.Create(device, graphics, () => notReady);
         var audio = new AudioService(new WebAudioBackend(new BrowserAudioHost()));
@@ -60,7 +64,7 @@ internal static class Program
                 draw = graphics.HasBackbuffer ? scene.Render(graphics, frame) : new CanvasDraw(0, 0, 0);
                 var facts = string.Create(
                     CultureInfo.InvariantCulture,
-                    $"bb={graphics.BackbufferWidth}x{graphics.BackbufferHeight};scale={graphics.Request.Surface.DisplayScale:0.##};draw={draw.MeshPasses}/{draw.SpritePasses}/{draw.GuiQuads}/{draw.ParticleDraws}/{draw.DebugUiWindows};errors={backend.Errors.Count}");
+                    $"bb={graphics.BackbufferWidth}x{graphics.BackbufferHeight};scale={graphics.Request.Surface.DisplayScale:0.##};draw={draw.MeshPasses}/{draw.SpritePasses}/{draw.GuiQuads}/{draw.ParticleDraws}/{draw.DebugUiWindows};errors={backend.Errors.Count};bc={blocks}");
                 if (frame % 30 == 0 || facts != lastFacts)
                 {
                     platform!.SetWindowTitle(string.Create(CultureInfo.InvariantCulture, $"canvas:frame={frame};{facts}"));

@@ -262,7 +262,9 @@ internal sealed class CanvasScene : IDisposable
             .AddRgba("sprites/split.png", 8, 8, Split())
             .AddRgba("sprites/white.png", 8, 8, Solid(255, 255, 255))
             .AddRgba("sprites/magenta.png", 8, 8, Solid(255, 0, 255));
-        var area = BakedSprites.Bake("{ \"preset\": \"pixel\", \"images\": [\"sprites/\"] }", TextureCompression.None, files);
+        // The atlas is baked as BC7 (ADR 0037), whose block holds two colours: with no padding the 8 by 8 images sit on 4 by 4 block boundaries and every block is one flat colour (the split image's halves
+        // are four columns each), so the blocks decode to the same texels the plain atlas had and the golden is the same on either path. A gutter would put a block across two images and blend them.
+        var area = BakedSprites.Bake("{ \"preset\": \"pixel\", \"padding\": 0, \"images\": [\"sprites/\"] }", TextureCompression.BC, files);
         var assets = new AssetService(area);
         assets.RegisterLoader(new SpriteAtlasLoader(device));
         assets.RegisterLoader(new SpriteLoader());

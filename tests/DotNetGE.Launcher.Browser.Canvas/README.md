@@ -9,6 +9,7 @@ What the lane checks, in both Game placements (the Web Worker and the same-threa
 - The directional light's shadow reaches the canvas: four ground pixels at the right of the cubes read the ambient light alone and three open-ground pixels read lit, values worked by hand and independent of the golden, which a Backend that draws the whole ground lit fails.
 - A canvas resize is followed by the backbuffer, and a device pixel ratio change (`Emulation.setDeviceMetricsOverride`) by the backbuffer and the display scale.
 - Audio plays through the Audio Service: the Audio Lock holds the output until a real click (a trusted DevTools mouse event), after which the page's audio engine reports a running context with peak and RMS above silence.
+- The sprite atlas is baked as BC7 (ADR 0037) and the Launcher declares `texture-compression-bc` optional: the title's `bc=` fact must equal whether the adapter the page asks for has the Feature, so a browser that has it is given the blocks and one that lacks it the decoded RGBA8, and the golden frame is the same either way. A Launcher that did not ask for the Feature would say `bc=0` on an adapter that has it.
 - Surface loss and restore (the canvas hidden and shown) is recovered, with the same golden frame after it, and the whole run puts no console error out.
 
 The golden was recorded on SwiftShader, the software adapter the lane runs on. To record it again after an intended change to the picture: `node tests/DotNetGE.Launcher.Browser.Canvas/main.mjs <publish>/wwwroot --update-golden`, then look at it.

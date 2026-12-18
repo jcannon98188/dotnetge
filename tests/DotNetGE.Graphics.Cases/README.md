@@ -10,6 +10,6 @@ The start-up suite: the Requirement check of ADR 0022 against fake adapters on t
 - CI expects exactly the Case count in `eng/case-counts.json` (suite `Graphics.Startup`); changing the suite means changing that file.
 - Adding a project edge means editing `eng/dependencies.json` in the same change.
 
-Also covers the sprite assets (ADR 0023): real atlases baked by the Content Build load as `SpriteAsset`s with the right frames, textures and samplers, and a block-compressed page fails with a message that names the format.
+Also covers the sprite assets (ADR 0023): real atlases baked by the Content Build load as `SpriteAsset`s with the right frames, textures and samplers, and a block-compressed page is uploaded as blocks to a Device with `texture-compression-bc` and decoded to RGBA8, RG8 or R8 for one without it, with every level read back and compared with an independent reference decoder (ADR 0037); a BC6H page fails with a message that names the format.
 
 Allowed references: `DotNetGE.Content.Build`, `DotNetGE.Core`, `DotNetGE.Graphics`, `DotNetGE.Platform.Headless`, `DotNetGE.Rhi`, `DotNetGE.Rhi.Null`, `DotNetGE.Testing.Cases`, `DotNetGE.Testing.Cases.Generators`
