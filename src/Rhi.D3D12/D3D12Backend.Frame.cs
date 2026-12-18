@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
 using DotNetGE.Bindings.D3D12;
 using Dev = DotNetGE.Bindings.D3D12.Device;
@@ -71,6 +70,9 @@ public sealed unsafe partial class D3D12Backend
 {
     private const ulong MinimumChunkSize = 4UL * 1024 * 1024;
     private const ulong RetainedChunkSize = 16UL * 1024 * 1024;
+    /// <summary>How many times a fence wait polls (yielding the time slice each time) before it blocks in the kernel.</summary>
+    private const int SpinsBeforeBlocking = 200;
+
     private const ulong StagingAlignment = 512;
     private const uint ViewRingSize = 32768;
     private const uint SamplerRingSize = 2048;
@@ -86,9 +88,13 @@ public sealed unsafe partial class D3D12Backend
     private readonly Queue<FrameRecord> _inFlight = new();
     private StagingChunk? _currentChunk;
     private long _completed;
+    private long _fenceBlockedWaits;
 
     /// <inheritdoc />
     public ulong CompletedFrameCount => (ulong)Interlocked.Read(ref _completed);
+
+    /// <summary>How many fence waits outlasted the spin and blocked in the kernel until the GPU signalled (a test seam for the pacing fix).</summary>
+    internal long FenceBlockedWaits => Interlocked.Read(ref _fenceBlockedWaits);
 
     internal CpuDescriptorHandle AttachmentHandle(TextureEntry texture) => (texture.IsDepth ? _dsv : _rtv).Handle(texture.AttachmentBlock);
 
@@ -467,15 +473,25 @@ public sealed unsafe partial class D3D12Backend
 
     private void WaitFence(ulong value)
     {
-        var clock = Stopwatch.StartNew();
-        for (var spins = 0; !IsComplete(value); spins++)
+        // A short spin catches a Frame the GPU is about to finish without a kernel wait.
+        for (var spins = 0; spins < SpinsBeforeBlocking; spins++)
         {
-            if (clock.Elapsed > TimeSpan.FromSeconds(60))
+            if (IsComplete(value))
             {
-                throw new InvalidOperationException("The GPU did not finish a Frame within a minute.");
+                return;
             }
 
-            Thread.Sleep(spins < 200 ? 0 : 1);
+            Thread.Sleep(0);
+        }
+
+        // Past that, block in the kernel until the fence reaches the value: a null event handle makes SetEventOnCompletion wait itself. Polling with Thread.Sleep(1) here overslept by up to a
+        // whole timer tick (15.6 ms at the default Windows resolution), which showed as a p95/p99 tail in every GPU-bound Frame (showcase-demos ticket 11). A hung GPU is ended by the
+        // operating system (a timeout detection and recovery removes the device, which signals the fence with the maximum value and wakes this wait), and IsComplete then reports the loss.
+        _cx.Check(Fence.SetEventOnCompletion(_cx.Fence, value, null), "waiting for a Frame");
+        Interlocked.Increment(ref _fenceBlockedWaits);
+        if (!IsComplete(value))
+        {
+            throw new InvalidOperationException("The Direct3D 12 fence woke before the GPU finished a Frame.");
         }
     }
 
