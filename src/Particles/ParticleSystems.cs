@@ -102,7 +102,17 @@ public static class ParticleSystems
             new SystemDescriptor(
                 UpdateSystemName,
                 Phase.Update,
-                (world, commands) => Update(world, commands, renderer.Pool, registry, delta().TotalSeconds, frameCount(), frames, warn),
+                (world, commands) =>
+                {
+                    // Until the renderer's pipelines are ready (a browser makes them asynchronously) nothing advances: a step recorded now would be refused and the burst it spawned lost.
+                    if (!renderer.IsReady)
+                    {
+                        frames.Clear();
+                        return;
+                    }
+
+                    Update(world, commands, renderer.Pool, registry, delta().TotalSeconds, frameCount(), frames, warn);
+                },
                 reads: [WorldTransform.Descriptor],
                 writes: [Emitter.Descriptor],
                 isExclusive: true,

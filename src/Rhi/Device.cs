@@ -256,6 +256,27 @@ public sealed partial class Device
         }
     }
 
+    /// <summary>
+    /// Whether the render pipeline can be used yet. Vulkan and Direct3D 12 make a pipeline before <see cref="CreateRenderPipeline"/> returns; a browser makes it asynchronously, and a pass that draws with a pipeline
+    /// that is not ready is refused (<c>PipelineNotReady</c>). A Renderer that must not lose a step to that asks first. A handle that is not a live pipeline is not ready.
+    /// </summary>
+    public bool IsPipelineReady(RenderPipelineHandle handle)
+    {
+        lock (_gate)
+        {
+            return RenderPipelines.Find(handle.Value, out _) == HandleState.Live && _backend.IsPipelineReady(handle);
+        }
+    }
+
+    /// <summary>Whether the compute pipeline can be used yet; see <see cref="IsPipelineReady(RenderPipelineHandle)"/>.</summary>
+    public bool IsPipelineReady(ComputePipelineHandle handle)
+    {
+        lock (_gate)
+        {
+            return ComputePipelines.Find(handle.Value, out _) == HandleState.Live && _backend.IsPipelineReady(handle);
+        }
+    }
+
     /// <summary>Creates a compute pipeline. It returns at once; see <see cref="CreateRenderPipeline"/>.</summary>
     public ComputePipelineHandle CreateComputePipeline(ComputePipelineDescriptor descriptor)
     {

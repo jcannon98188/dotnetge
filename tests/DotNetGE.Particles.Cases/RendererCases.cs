@@ -26,9 +26,9 @@ public static class RendererCases
 
     private sealed class Stage
     {
-        public Stage()
+        public Stage(NullBackendOptions? options = null)
         {
-            Backend = new NullBackend();
+            Backend = new NullBackend(options);
             Device = DeviceFactory.Create(Backend);
             Renderer = new ParticleRenderer(Device, ParticleKernel.Module(), ParticleDrawShader.Module(), TextureFormat.Rgba8Unorm, PoolBlocks);
             Target = new ParticleRenderTarget(
@@ -285,6 +285,47 @@ public static class RendererCases
         Assert.Equal(1, frame.Of(Opcode.Dispatch).Count, "the Particles are simulated");
         Assert.SequenceEqual([backbuffer.Value], frame.Of(Opcode.BeginRenderPass).Single().U64Array("colorTextures").ToArray());
         Assert.Equal(1, frame.Of(Opcode.Draw).Count);
+        world.Dispose();
+    }
+
+    private static uint SpawnCountOf(World world)
+    {
+        for (var a = 0; a < world.ArchetypeCount; a++)
+        {
+            var archetype = world.GetArchetype(a);
+            if (archetype.Has(Emitter.Descriptor) && archetype.ChunkCount > 0)
+            {
+                return archetype.GetChunk(0).GetColumn<Emitter>()[0].SpawnCount;
+            }
+        }
+
+        throw new InvalidOperationException("no Emitter");
+    }
+
+    [Case]
+    public static void A_burst_before_the_pipelines_are_ready_waits_for_them_instead_of_being_lost()
+    {
+        // A browser makes pipelines asynchronously (the null Backend pretends with a delay of two Frames): a step recorded before they are ready is refused by the RHI, and the burst the Emitter spawned in it was lost.
+        var stage = new Stage(new NullBackendOptions { PipelineReadyDelayFrames = 2 });
+        var (world, registry) = Scene();
+        var systems = ParticleSystems.Create(stage.Renderer, registry, () => TimeSpan.FromSeconds(1.0 / 64), () => 1, () => stage.Target);
+
+        var spawnedWhenSimulated = new List<uint>();
+        var diagnostics = new List<string>();
+        for (var frame = 0; frame < 6; frame++)
+        {
+            RunSystems(systems, world);
+            stage.Device.EndFrame();
+            diagnostics.AddRange(stage.Device.TakeDiagnostics().Select(d => d.Name));
+            if (stage.Backend.LastFrame.Of(Opcode.Dispatch).Count > 0)
+            {
+                spawnedWhenSimulated.Add(SpawnCountOf(world));
+            }
+        }
+
+        Assert.True(diagnostics.Count == 0, "the RHI refused nothing: " + string.Join(", ", diagnostics));
+        Assert.True(spawnedWhenSimulated.Count > 0, "the Particles were simulated once the pipelines were ready");
+        Assert.Equal(10u, spawnedWhenSimulated[0], "the first step that was simulated is the one that carries the burst");
         world.Dispose();
     }
 

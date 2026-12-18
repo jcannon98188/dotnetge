@@ -232,6 +232,7 @@
 [unstable] DotNetGE.Particles.ParticleRenderer.Device.get -> DotNetGE.Rhi.Device
 [unstable] DotNetGE.Particles.ParticleRenderer.Dispose() -> void
 [unstable] DotNetGE.Particles.ParticleRenderer.Draw(DotNetGE.Rhi.CommandEncoder, in DotNetGE.Particles.ParticleRenderTarget, System.ReadOnlySpan<DotNetGE.Particles.ParticleCameraInput>) -> DotNetGE.Particles.ParticleRenderStats
+[unstable] DotNetGE.Particles.ParticleRenderer.IsReady.get -> bool
 [unstable] DotNetGE.Particles.ParticleRenderer.ParticleRenderer(DotNetGE.Rhi.Device, DotNetGE.Rhi.ShaderModuleDescriptor, DotNetGE.Rhi.ShaderModuleDescriptor, DotNetGE.Rhi.TextureFormat, int) -> void
 [unstable] DotNetGE.Particles.ParticleRenderer.Pool.get -> DotNetGE.Particles.ParticlePool
 [unstable] DotNetGE.Particles.ParticleRenderer.SetTexture(DotNetGE.Rhi.TextureHandle, DotNetGE.Rhi.SamplerHandle) -> void

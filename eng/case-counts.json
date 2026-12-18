@@ -126,7 +126,7 @@
       "name": "Particles",
       "host": "tests/DotNetGE.Particles.Cases.Host",
       "wasmHost": "tests/DotNetGE.Particles.Cases.Host.Wasm",
-      "expectedCount": 41
+      "expectedCount": 42
     },
     {
       "name": "Renderer3D",

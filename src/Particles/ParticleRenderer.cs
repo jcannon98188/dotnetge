@@ -99,6 +99,7 @@ public sealed partial class ParticleRenderer : IDisposable
     private BindGroupHandle _textureGroup;
     private int _cameraCapacity;
     private bool _disposed;
+    private bool _readyOnce;
 
     /// <summary>
     /// Makes a renderer that draws into targets of <paramref name="targetFormat"/>, with the modules of <see cref="ParticleKernel"/> and <see cref="ParticleDrawShader"/> in whatever format this Device's
@@ -192,6 +193,38 @@ public sealed partial class ParticleRenderer : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         Device.Destroy(_textureGroup);
         _textureGroup = Device.CreateBindGroup(new BindGroupDescriptor(_textureLayout, [BindGroupEntry.ForTexture(0, texture), BindGroupEntry.ForSampler(1, sampler)], "particle texture"));
+    }
+
+    /// <summary>
+    /// Whether the renderer's pipelines (the simulation's and the draws') can be used yet. A browser makes pipelines asynchronously, and a step recorded before they are ready is refused by the RHI; the burst an
+    /// Emitter spawned in that step would be lost, so a caller that advances Emitters (<see cref="ParticleSystems"/>) waits for this to be true first. Always true on Vulkan and Direct3D 12.
+    /// </summary>
+    public bool IsReady
+    {
+        get
+        {
+            if (_readyOnce)
+            {
+                return true;
+            }
+
+            if (!Device.IsPipelineReady(_simulatePipeline))
+            {
+                return false;
+            }
+
+            foreach (var pipeline in _drawPipelines)
+            {
+                if (pipeline.Value != 0 && !Device.IsPipelineReady(pipeline))
+                {
+                    return false;
+                }
+            }
+
+            // A pipeline that is ready stays ready, so the answer is asked of the Backend no more once it is yes.
+            _readyOnce = true;
+            return true;
+        }
     }
 
     /// <summary>

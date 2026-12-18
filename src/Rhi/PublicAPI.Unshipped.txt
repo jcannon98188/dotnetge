@@ -208,6 +208,8 @@ DotNetGE.Rhi.Device.EndFrame() -> void
 DotNetGE.Rhi.Device.Features.get -> System.Collections.Generic.IReadOnlyList<string>
 DotNetGE.Rhi.Device.FrameIndex.get -> ulong
 DotNetGE.Rhi.Device.FramesInFlight.get -> int
+DotNetGE.Rhi.Device.IsPipelineReady(DotNetGE.Rhi.ComputePipelineHandle) -> bool
+DotNetGE.Rhi.Device.IsPipelineReady(DotNetGE.Rhi.RenderPipelineHandle) -> bool
 DotNetGE.Rhi.Device.Limits.get -> DotNetGE.Rhi.Limits
 DotNetGE.Rhi.Device.Queue.get -> DotNetGE.Rhi.Queue
 DotNetGE.Rhi.Device.ShaderFormat.get -> DotNetGE.Rhi.ShaderFormat

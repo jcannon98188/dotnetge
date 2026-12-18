@@ -346,6 +346,30 @@ public sealed class RecordedStreamTests
     }
 
     [TestMethod]
+    public void The_Device_says_whether_a_pipeline_is_ready_yet_and_a_handle_that_is_not_a_pipeline_is_not()
+    {
+        var (device, _) = NewDevice(new NullBackendOptions { PipelineReadyDelayFrames = 1 });
+        var pipelineLayout = device.CreatePipelineLayout(new PipelineLayoutDescriptor([]));
+        var shader = device.CreateShaderModule(new ShaderModuleDescriptor(ShaderFormat.Wgsl, new byte[] { 1, 2, 3, 4 }));
+        var render = device.CreateRenderPipeline(new RenderPipelineDescriptor(pipelineLayout, new ProgrammableStage(shader, "vs"))
+        {
+            Fragment = new ProgrammableStage(shader, "fs"),
+            ColorFormats = [TextureFormat.Rgba8Unorm],
+        });
+        var compute = device.CreateComputePipeline(new ComputePipelineDescriptor(pipelineLayout, new ProgrammableStage(shader, "cs")));
+
+        Assert.IsFalse(device.IsPipelineReady(render));
+        Assert.IsFalse(device.IsPipelineReady(compute));
+        device.EndFrame();
+        Assert.IsTrue(device.IsPipelineReady(render));
+        Assert.IsTrue(device.IsPipelineReady(compute));
+        Assert.IsFalse(device.IsPipelineReady(default(RenderPipelineHandle)));
+        Assert.IsFalse(device.IsPipelineReady(default(ComputePipelineHandle)));
+        device.Destroy(render);
+        Assert.IsFalse(device.IsPipelineReady(render), "a destroyed pipeline is not ready to be used");
+    }
+
+    [TestMethod]
     public void The_null_backend_advertises_only_the_api_semantics_tag_plus_its_features()
     {
         var plain = new NullBackend();
