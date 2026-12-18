@@ -107,26 +107,8 @@ public readonly record struct MeshDraw(int Candidate, int Submesh, MaterialAsset
 [UnstableApi]
 public sealed class MeshBatcher
 {
-    private static readonly Comparison<Item> CompareItems = static (a, b) =>
-    {
-        var blended = a.Draw.Blended.CompareTo(b.Draw.Blended);
-        if (blended != 0)
-        {
-            return blended;
-        }
-
-        var key = a.Key.CompareTo(b.Key);
-        if (key != 0)
-        {
-            return key;
-        }
-
-        var candidate = a.Draw.Candidate.CompareTo(b.Draw.Candidate);
-        return candidate != 0 ? candidate : a.Draw.Submesh.CompareTo(b.Draw.Submesh);
-    };
-
     private readonly Dictionary<MaterialAsset, int> _materialOrder = new(ReferenceEqualityComparer.Instance);
-    private Item[] _items = new Item[64];
+    private ulong[] _keys = new ulong[64];
     private MeshDraw[] _draws = new MeshDraw[64];
     private int _count;
     private int _opaqueCount;
@@ -143,6 +125,8 @@ public sealed class MeshBatcher
         _count = 0;
         _opaqueCount = 0;
         _materialOrder.Clear();
+        MaterialAsset? lastMaterial = null;
+        var lastOrder = 0;
         for (var i = 0; i < candidates.Length; i++)
         {
             ref readonly var candidate = ref candidates[i];
@@ -179,40 +163,65 @@ public sealed class MeshBatcher
                 }
                 else
                 {
-                    if (!_materialOrder.TryGetValue(material, out var order))
+                    // Draws of one material come one after another more often than not, so the last one's group is remembered.
+                    int order;
+                    if (ReferenceEquals(material, lastMaterial))
                     {
-                        order = _materialOrder.Count;
-                        _materialOrder.Add(material, order);
+                        order = lastOrder;
+                    }
+                    else
+                    {
+                        if (!_materialOrder.TryGetValue(material, out order))
+                        {
+                            order = _materialOrder.Count;
+                            _materialOrder.Add(material, order);
+                        }
+
+                        lastMaterial = material;
+                        lastOrder = order;
                     }
 
                     key = order;
                 }
 
-                if (_count == _items.Length)
+                if (_count == _draws.Length)
                 {
-                    Array.Resize(ref _items, _count * 2);
+                    Array.Resize(ref _draws, _count * 2);
+                    Array.Resize(ref _keys, _count * 2);
                 }
 
-                _items[_count++] = new Item(new MeshDraw(i, s, material, blended), key);
+                // The draws are made in the order of (candidate, submesh), so where a draw was made is the last thing level draws are ordered by.
+                _keys[_count] = SortKey(blended, key, _count);
+                _draws[_count++] = new MeshDraw(i, s, material, blended);
+                if (!blended)
+                {
+                    _opaqueCount++;
+                }
             }
         }
 
-        _items.AsSpan(0, _count).Sort(CompareItems);
-        if (_draws.Length < _count)
-        {
-            _draws = new MeshDraw[_items.Length];
-        }
-
-        for (var i = 0; i < _count; i++)
-        {
-            _draws[i] = _items[i].Draw;
-            if (!_items[i].Draw.Blended)
-            {
-                _opaqueCount++;
-            }
-        }
-
+        Array.Sort(_keys, _draws, 0, _count);
         return _count;
+    }
+
+    /// <summary>
+    /// The order of a draw as one number, so the sort compares plain integers: the blended flag (opaque draws first), then <paramref name="key"/> (the material's group, or the depth) as a float's bits made to sort like the
+    /// float, then <paramref name="made"/>, how many draws were made before this one. A depth of zero is the same either way round (they compare equal), and a depth that is not a number comes before every other.
+    /// </summary>
+    private static ulong SortKey(bool blended, float key, int made)
+    {
+        uint ordered;
+        if (float.IsNaN(key))
+        {
+            ordered = 0;
+        }
+        else
+        {
+            var bits = BitConverter.SingleToUInt32Bits(key == 0f ? 0f : key);
+            ordered = (bits & 0x8000_0000u) != 0 ? ~bits : bits | 0x8000_0000u;
+        }
+
+        return ((blended ? 1UL : 0UL) << 63) | ((ulong)ordered << 31) | (uint)made;
     }
 
     /// <summary>
@@ -276,17 +285,29 @@ public sealed class MeshBatcher
 
     private static bool Visible(in Matrix4x4 cull, in MeshCandidate candidate)
     {
-        Span<Vector3> corners = stackalloc Vector3[8];
-        WorldCorners(candidate, corners);
+        // The box's corners go from the mesh's space to clip space by the one matrix (the world matrix then the camera's), each as the origin plus a choice of the box's extent along each axis: the six products
+        // of an extreme and an axis are made once, and a corner is then three additions.
+        LocalBounds(candidate, out var min, out var max);
+        var toClip = candidate.World * cull;
+        var xRow = new Vector4(toClip.M11, toClip.M12, toClip.M13, toClip.M14);
+        var yRow = new Vector4(toClip.M21, toClip.M22, toClip.M23, toClip.M24);
+        var zRow = new Vector4(toClip.M31, toClip.M32, toClip.M33, toClip.M34);
+        var origin = new Vector4(toClip.M41, toClip.M42, toClip.M43, toClip.M44);
+        var x0 = xRow * min.X;
+        var x1 = xRow * max.X;
+        var y0 = (yRow * min.Y) + origin;
+        var y1 = (yRow * max.Y) + origin;
+        var z0 = zRow * min.Z;
+        var z1 = zRow * max.Z;
         var outsideLeft = 0;
         var outsideRight = 0;
         var outsideBottom = 0;
         var outsideTop = 0;
         var outsideNear = 0;
         var outsideFar = 0;
-        foreach (var corner in corners)
+        for (var corner = 0; corner < 8; corner++)
         {
-            var clip = Vector4.Transform(new Vector4(corner, 1), cull);
+            var clip = ((corner & 1) == 0 ? x0 : x1) + ((corner & 2) == 0 ? y0 : y1) + ((corner & 4) == 0 ? z0 : z1);
             outsideLeft += clip.X < -clip.W ? 1 : 0;
             outsideRight += clip.X > clip.W ? 1 : 0;
             outsideBottom += clip.Y < -clip.W ? 1 : 0;
@@ -298,5 +319,4 @@ public sealed class MeshBatcher
         return outsideLeft < 8 && outsideRight < 8 && outsideBottom < 8 && outsideTop < 8 && outsideNear < 8 && outsideFar < 8;
     }
 
-    private readonly record struct Item(MeshDraw Draw, float Key);
 }
