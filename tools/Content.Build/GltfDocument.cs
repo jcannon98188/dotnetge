@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using DotNetGE.Assets;
+using DotNetGE.Graphics;
 
 namespace DotNetGE.Content.Build;
 
@@ -179,6 +180,8 @@ internal sealed class GltfDocument
         _buffers = new byte[]?[Js.Arr(root, "buffers").Count];
         Meshes = Names("meshes", "name");
         Materials = Names("materials", "name");
+        Skins = Names("skins", "name");
+        Animations = Names("animations", "name");
     }
 
     public string Path => _path;
@@ -189,6 +192,18 @@ internal sealed class GltfDocument
     public IReadOnlyList<string> Meshes { get; }
 
     public IReadOnlyList<string> Materials { get; }
+
+    /// <summary>The sub-asset name of each skin (<c>skeletons/Name</c>).</summary>
+    public IReadOnlyList<string> Skins { get; }
+
+    /// <summary>The sub-asset name of each animation (<c>clips/Name</c>).</summary>
+    public IReadOnlyList<string> Animations { get; }
+
+    public List<object?> NodeList => Js.Arr(_root, "nodes");
+
+    public List<object?> SkinList => Js.Arr(_root, "skins");
+
+    public List<object?> AnimationList => Js.Arr(_root, "animations");
 
     public List<object?> MeshList => Js.Arr(_root, "meshes");
 
@@ -344,6 +359,52 @@ internal sealed class GltfDocument
         }
 
         return Js.Int(textures[texture], "source") ?? throw new GltfException("The texture " + texture + " of '" + _path + "' has no image 'source' (a texture extension such as KHR_texture_basisu is not supported).");
+    }
+
+    /// <summary>
+    /// How a texture is read outside 0 to 1, from the sampler it names (<c>wrapS</c> across the picture, <c>wrapT</c> down it): repeat when it names no sampler or no wrap mode, as glTF defines. The sampler's
+    /// filters are not read, the engine's materials filter linearly.
+    /// </summary>
+    public void WrapOfTexture(int texture, string material, out MaterialWrapKind across, out MaterialWrapKind down)
+    {
+        across = MaterialWrapKind.Repeat;
+        down = MaterialWrapKind.Repeat;
+        var textures = Js.Arr(_root, "textures");
+        if (texture >= textures.Count)
+        {
+            throw new GltfException("The model '" + _path + "' uses texture " + texture + " and has " + textures.Count + ".");
+        }
+
+        var sampler = Js.Int(textures[texture], "sampler");
+        if (sampler is null)
+        {
+            return;
+        }
+
+        var samplers = Js.Arr(_root, "samplers");
+        if (sampler.Value < 0 || sampler.Value >= samplers.Count)
+        {
+            throw new GltfException("The texture " + texture + " of '" + _path + "' uses sampler " + sampler.Value + " and the model has " + samplers.Count + ".");
+        }
+
+        across = WrapMode(Js.Int(samplers[sampler.Value], "wrapS"), "wrapS", sampler.Value, material);
+        down = WrapMode(Js.Int(samplers[sampler.Value], "wrapT"), "wrapT", sampler.Value, material);
+    }
+
+    private MaterialWrapKind WrapMode(int? value, string axis, int sampler, string material)
+    {
+        switch (value)
+        {
+            case null:
+            case 10497:
+                return MaterialWrapKind.Repeat;
+            case 33071:
+                return MaterialWrapKind.ClampToEdge;
+            case 33648:
+                return MaterialWrapKind.MirroredRepeat;
+            default:
+                throw new GltfException("The sampler " + sampler + " of '" + _path + "', which the material '" + material + "' reads through, has " + axis + " " + value.Value + "; it must be 10497 (repeat), 33071 (clamp to edge) or 33648 (mirrored repeat).");
+        }
     }
 
     /// <summary>The bytes of an image, which must be a PNG.</summary>

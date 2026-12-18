@@ -31,7 +31,13 @@ public static class D3D12SceneCases
     public static void The_PBR_scene_with_the_suns_shadow_matches_the_Vulkan_golden() => Matches(Scenes.PbrShadow);
 
     [Case(ImageCapabilities.D3D12)]
+    public static void The_material_scene_with_its_wrap_modes_and_occlusion_matches_the_Vulkan_golden() => Matches(Scenes.PbrMaterials);
+
+    [Case(ImageCapabilities.D3D12)]
     public static void The_skinned_ribbons_match_the_Vulkan_golden() => Matches(Scenes.Skinned);
+
+    [Case(ImageCapabilities.D3D12)]
+    public static void The_posed_glTF_ribbons_match_the_Vulkan_golden() => Matches(Scenes.SkinnedGltf);
 
     [Case(ImageCapabilities.D3D12)]
     public static void The_skinned_ribbon_with_its_shadow_matches_the_Vulkan_golden() => Matches(Scenes.SkinnedShadow);

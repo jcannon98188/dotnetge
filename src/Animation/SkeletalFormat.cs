@@ -210,7 +210,8 @@ public sealed class SkeletonLoader : AssetLoader<Skeleton>
 
 /// <summary>
 /// The baked form of an <see cref="AnimationClip"/> and the Asset kind it is stored under. The bytes are the magic <c>DNGEACL1</c>, the loop flag (u8), the joint track count (i32), per joint track its joint hash
-/// (u64) and its position, rotation and scale tracks (each a presence byte then the track), the morph track count (i32) and per morph track its target hash (u64) and track. A track is its interpolation (u8), its
+/// (u64) and its position, rotation and scale tracks (each a presence byte then the track), the morph track count (i32) and per morph track its target hash (u64) and track, and, only for a clip that has root
+/// motion, a byte 1 and the root position and rotation tracks (each a presence byte then the track). A track is its interpolation (u8), its
 /// components (i32), its key count (i32), its key times (f32 each) and its values (f32 each, three groups per key for a cubic spline), all little-endian.
 /// </summary>
 [UnstableApi]
@@ -244,6 +245,14 @@ public static class AnimationClipFormat
             {
                 writer.Write(morph.Target);
                 WriteTrack(writer, morph.Weights);
+            }
+
+            // Root motion follows the morph tracks, and only a clip that has some writes it, so a clip without is the bytes it always was.
+            if (clip.HasRootMotion)
+            {
+                writer.Write((byte)1);
+                WriteOptional(writer, clip.RootPosition);
+                WriteOptional(writer, clip.RootRotation);
             }
         }
 
@@ -281,7 +290,24 @@ public static class AnimationClipFormat
                 morphs.Add(new MorphTrack(target, ReadTrack(reader, stream)));
             }
 
-            return new AnimationClip(joints, morphs, loops);
+            KeyframeTrack? rootPosition = null;
+            KeyframeTrack? rootRotation = null;
+            if (stream.Position < stream.Length)
+            {
+                if (reader.ReadByte() != 1)
+                {
+                    throw new SkeletalDataException("The baked Animation Clip has something after its morph tracks that is not root motion.");
+                }
+
+                rootPosition = ReadOptional(reader, stream);
+                rootRotation = ReadOptional(reader, stream);
+                if (stream.Position != stream.Length)
+                {
+                    throw new SkeletalDataException("The baked Animation Clip has bytes after its root motion.");
+                }
+            }
+
+            return new AnimationClip(joints, morphs, loops, rootPosition, rootRotation);
         }
         catch (Exception e) when (e is ArgumentException or EndOfStreamException or IOException or OverflowException)
         {

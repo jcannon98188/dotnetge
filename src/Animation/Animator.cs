@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using DotNetGE.Assets;
 using DotNetGE.Ecs;
+using DotNetGE.Transforms;
 
 namespace DotNetGE.Animation;
 
@@ -82,11 +83,32 @@ public partial struct Animator
     /// <summary>The fourth slot.</summary>
     public AnimationSlot Slot3;
 
+    /// <summary>
+    /// The translation the skeleton's root Entity should move this Frame, from the root motion of the playing clips (see <see cref="AnimationClip.RootDelta"/>), after the turn <see cref="RootRotation"/>. The animation
+    /// System writes it every Frame; it is zero when no playing clip has root motion. <see cref="ApplyRootMotion"/> adds it to a Transform.
+    /// </summary>
+    public Vector3 RootPosition;
+
+    /// <summary>The turn the skeleton's root Entity should make this Frame, from the root motion of the playing clips; a zero quaternion counts as no turn. See <see cref="RootPosition"/>.</summary>
+    public Quaternion RootRotation;
+
     /// <summary>An Animator of <paramref name="skeleton"/> with all slots empty.</summary>
     public static Animator Create(AssetRef<Skeleton> skeleton) => new() { Skeleton = skeleton };
 
     /// <summary>An Animator of <paramref name="skeleton"/> playing <paramref name="clip"/> at full weight in its first slot.</summary>
     public static Animator Create(AssetRef<Skeleton> skeleton, AssetRef<AnimationClip> clip) => new() { Skeleton = skeleton, Slot0 = AnimationSlot.Play(clip) };
+
+    /// <summary>
+    /// Moves <paramref name="transform"/> by this Frame's root motion: the Entity turns by <see cref="RootRotation"/> and moves by <see cref="RootPosition"/> in its own space (scaled by its scale, then turned by its rotation).
+    /// The Game decides what moves: call it on the Entity's local Transform, or read <see cref="RootPosition"/> and drive a Body with it instead. The scale is taken as uniform.
+    /// </summary>
+    public readonly void ApplyRootMotion(ref LocalTransform transform)
+    {
+        var rotation = transform.Rotation == default ? Quaternion.Identity : Quaternion.Normalize(transform.Rotation);
+        var scale = transform.Scale == default ? Vector3.One : transform.Scale;
+        transform.Position += Vector3.Transform(RootPosition * scale, rotation);
+        transform.Rotation = RootRotation == default ? rotation : Quaternion.Normalize(Quaternion.Concatenate(RootRotation, rotation));
+    }
 
     /// <summary>The slot at <paramref name="index"/>, 0 to <see cref="SlotCount"/> - 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The index is not a slot.</exception>

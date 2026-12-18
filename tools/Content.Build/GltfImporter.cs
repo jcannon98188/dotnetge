@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using DotNetGE.Assets;
 using DotNetGE.Graphics;
@@ -47,7 +48,7 @@ public sealed class MaterialImporter : IAssetImporter
     public string Kind => "material";
 
     /// <inheritdoc />
-    public int Version => 1;
+    public int Version => 2;
 
     /// <inheritdoc />
     public byte[] Import(ImportContext context)
@@ -86,7 +87,9 @@ public sealed class MaterialImporter : IAssetImporter
             Tuple.Create(MaterialSlots.MetallicRoughness, (object?)pbr, "metallicRoughnessTexture"),
             Tuple.Create(MaterialSlots.Normal, (object?)material, "normalTexture"),
             Tuple.Create(MaterialSlots.Emissive, (object?)material, "emissiveTexture"),
+            Tuple.Create(MaterialSlots.Occlusion, (object?)material, "occlusionTexture"),
         };
+        var wraps = new MaterialWrapKind[MaterialSlots.Count * 2];
         foreach (var slot in slots)
         {
             var texture = document.TextureOf(slot.Item2, slot.Item3, name);
@@ -94,6 +97,7 @@ public sealed class MaterialImporter : IAssetImporter
             {
                 var image = document.ImageOfTexture(texture.Value);
                 textures[slot.Item1] = AssetIdentity.Hash(document.Path, GltfSources.TextureFragment(image, usages[image]));
+                document.WrapOfTexture(texture.Value, name, out wraps[slot.Item1 * 2], out wraps[(slot.Item1 * 2) + 1]);
             }
         }
 
@@ -106,7 +110,9 @@ public sealed class MaterialImporter : IAssetImporter
             (float)(Js.Num(pbr, "roughnessFactor") ?? 1),
             Js.Floats(material, "emissiveFactor", new[] { 0f, 0f, 0f }),
             (float)(Js.Num(Js.Obj(material, "normalTexture"), "scale") ?? 1),
-            textures);
+            textures,
+            (float)(Js.Num(Js.Obj(material, "occlusionTexture"), "strength") ?? 1),
+            wraps);
         return MaterialFormat.Write(data);
     }
 }
@@ -232,7 +238,7 @@ public sealed class ModelImporter : IAssetImporter
     private static float[] Identity() => new float[] { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 
     /// <summary>A node's own transform in the engine's row-vector order. glTF stores a matrix column-major for column vectors, which is the same 16 floats read as rows for row vectors.</summary>
-    private static float[] Local(GltfDocument document, object? node, int index)
+    internal static float[] Local(GltfDocument document, object? node, int index)
     {
         if (node is Dictionary<string, object?> fields && fields.TryGetValue("matrix", out var raw) && raw is not null)
         {
@@ -290,7 +296,7 @@ public sealed class ModelImporter : IAssetImporter
     }
 
     /// <summary>Row-vector product: <paramref name="a"/> applied first, then <paramref name="b"/>.</summary>
-    private static float[] Multiply(float[] a, float[] b)
+    internal static float[] Multiply(float[] a, float[] b)
     {
         var result = new float[16];
         for (var row = 0; row < 4; row++)
@@ -311,19 +317,45 @@ public sealed class ModelImporter : IAssetImporter
     }
 }
 
-/// <summary>Turns a glTF or glb file into the Assets it bakes to: the model, its meshes, its materials and the textures the materials use.</summary>
+/// <summary>What the importer does with the motion of a skeleton's root joint.</summary>
+public enum RootMotionMode
+{
+    /// <summary>The root joint's tracks stay in the clip, so the root joint moves the model's skin and the Entity stays where it is.</summary>
+    Keep,
+
+    /// <summary>The root joint's translation and rotation tracks are taken out of the pose and baked as the clip's root motion, which the Animator exposes each Frame for the game to apply to the Entity (see <c>AnimationClip.RootDelta</c>); the pose holds the root joint where the clip starts.</summary>
+    Extract,
+}
+
+/// <summary>Choices a model's import can be given through <see cref="GltfSources.Expand(string, byte[], ISourceFiles, GltfImportSettings)"/>.</summary>
+public sealed class GltfImportSettings
+{
+    /// <summary>What happens to the motion of the first joint of the model's first skin in each clip. The default keeps it in the pose.</summary>
+    public RootMotionMode RootMotion { get; set; }
+}
+
+/// <summary>Turns a glTF or glb file into the Assets it bakes to: the model, its meshes, its materials, the textures the materials use, and the skeletons, skins and animation clips it holds.</summary>
 public static class GltfSources
 {
     /// <summary>
     /// The sources of a model: a <c>model</c> Asset at <paramref name="modelPath"/> that refers to everything below, a <c>mesh</c> (<c>path#meshes/Name</c>) for each mesh depending on its materials, a
     /// <c>material</c> (<c>path#materials/Name</c>) for each material depending on its textures, and a <c>texture</c> (<c>path#images/N-usage</c>) for each image a material uses, baked as a colour,
-    /// normal or linear-data texture by what the material uses it for. A mesh or material with no name, a name another has or a name that is not a valid path segment is named by its index.
+    /// normal or linear-data texture by what the material uses it for, a <c>skeleton</c> (<c>path#skeletons/Name</c>) for each skin, a <c>clip</c> (<c>path#clips/Name</c>) for each animation, and a <c>skin</c> (<c>path#skins/MeshName</c>) for each mesh a node places with a skin (ADR 0036). A mesh or material with no name, a name another has or a name that is not a valid path segment is named by its index.
     /// Add them all to <see cref="BakeRequest.Sources"/> with a <see cref="ModelImporter"/>, a <see cref="MeshImporter"/>, a <see cref="MaterialImporter"/> and a
     /// <see cref="TextureImporter"/> given <see cref="TextureSettings"/>. The sources end with a digest of the files the model's buffers live in, so changing one changes the build.
     /// </summary>
     /// <exception cref="GltfException">The model is malformed, needs something the importer does not support, or refers to a file that is missing.</exception>
-    public static IReadOnlyList<ContentSource> Expand(string modelPath, byte[] modelBytes, ISourceFiles files)
+    public static IReadOnlyList<ContentSource> Expand(string modelPath, byte[] modelBytes, ISourceFiles files) => Expand(modelPath, modelBytes, files, new GltfImportSettings());
+
+    /// <summary>The sources of a model (see <see cref="Expand(string, byte[], ISourceFiles)"/>) imported with <paramref name="settings"/>. Settings that are not the defaults are part of the clips' sources, so changing one rebuilds them.</summary>
+    /// <exception cref="GltfException">The model is malformed, needs something the importer does not support, or refers to a file that is missing.</exception>
+    public static IReadOnlyList<ContentSource> Expand(string modelPath, byte[] modelBytes, ISourceFiles files, GltfImportSettings settings)
     {
+        if (settings is null)
+        {
+            throw new ArgumentNullException(nameof(settings));
+        }
+
         if (modelPath is null)
         {
             throw new ArgumentNullException(nameof(modelPath));
@@ -342,6 +374,9 @@ public static class GltfSources
         var path = AssetIdentity.Normalize(modelPath);
         var document = GltfDocument.Parse(path, modelBytes, files);
         var wrapped = Wrap(modelBytes, document.ExternalDigest());
+
+        // Clips are the only sources the settings change, and a default setting adds nothing, so a model imported with the defaults bakes the bytes it always did.
+        var clipSource = settings.RootMotion == RootMotionMode.Keep ? wrapped : Wrap(modelBytes, document.ExternalDigest() + "\nrootMotion=extract");
         var usages = ImageUsages(document);
 
         var meshRefs = new List<string>();
@@ -383,12 +418,17 @@ public static class GltfSources
                 document.TextureOf(pbr, "metallicRoughnessTexture", document.Materials[m]),
                 document.TextureOf(material, "normalTexture", document.Materials[m]),
                 document.TextureOf(material, "emissiveTexture", document.Materials[m]),
+                document.TextureOf(material, "occlusionTexture", document.Materials[m]),
             })
             {
                 if (texture is not null)
                 {
-                    var image = document.ImageOfTexture(texture.Value);
-                    textures.Add(Reference(path, TextureFragment(image, usages[image])));
+                    // An image read for two slots (roughness and occlusion of one ORM picture) is one dependency.
+                    var reference = Reference(path, TextureFragment(document.ImageOfTexture(texture.Value), usages[document.ImageOfTexture(texture.Value)]));
+                    if (!textures.Contains(reference))
+                    {
+                        textures.Add(reference);
+                    }
                 }
             }
 
@@ -406,10 +446,37 @@ public static class GltfSources
             textureSources.Add(new ContentSource(path, document.ImageBytes(image), "texture", fragment: fragment));
         }
 
+        // Skins, skeletons and clips: a skin for each mesh a node places with a skin, a skeleton for each glTF skin and a clip for each animation.
+        var rigSources = new List<ContentSource>();
+        for (var m = 0; m < document.Meshes.Count; m++)
+        {
+            if (GltfRigReader.SkinOfMesh(document, m) is not null)
+            {
+                var fragment = GltfRigReader.SkinFragment(document, m);
+                references.Add(Reference(path, fragment));
+                rigSources.Add(new ContentSource(path, wrapped, "skin", fragment: fragment));
+            }
+        }
+
+        for (var s = 0; s < document.Skins.Count; s++)
+        {
+            var fragment = GltfRigReader.SkeletonFragment(document, s);
+            references.Add(Reference(path, fragment));
+            rigSources.Add(new ContentSource(path, wrapped, "skeleton", fragment: fragment));
+        }
+
+        for (var a = 0; a < document.Animations.Count; a++)
+        {
+            var fragment = GltfRigReader.ClipFragment(document, a);
+            references.Add(Reference(path, fragment));
+            rigSources.Add(new ContentSource(path, clipSource, "animation-clip", fragment: fragment));
+        }
+
         var result = new List<ContentSource> { new ContentSource(path, wrapped, "model", dataDependencies: meshRefs, referenceDependencies: references) };
         result.AddRange(meshes);
         result.AddRange(materialSources);
         result.AddRange(textureSources);
+        result.AddRange(rigSources);
         return result;
     }
 
@@ -463,6 +530,7 @@ public static class GltfSources
             Note(document, usages, document.TextureOf(pbr, "metallicRoughnessTexture", name), "linear", name);
             Note(document, usages, document.TextureOf(materials[m], "normalTexture", name), "normal", name);
             Note(document, usages, document.TextureOf(materials[m], "emissiveTexture", name), "color", name);
+            Note(document, usages, document.TextureOf(materials[m], "occlusionTexture", name), "linear", name);
         }
 
         return usages;
@@ -493,6 +561,29 @@ public static class GltfSources
         Array.Copy(model, 0, result, 4, model.Length);
         Array.Copy(tail, 0, result, 4 + model.Length, tail.Length);
         return result;
+    }
+
+    /// <summary>The import settings framed into a source by <see cref="Expand(string, byte[], ISourceFiles, GltfImportSettings)"/>: the lines after the digest.</summary>
+    internal static GltfImportSettings SettingsOf(ImportContext context)
+    {
+        var source = context.Source;
+        var length = source.Length >= 4 ? BitConverter.ToUInt32(source, 0) : 0;
+        var settings = new GltfImportSettings();
+        if (source.Length < 4 || length > source.Length - 4)
+        {
+            return settings;
+        }
+
+        var tail = Encoding.ASCII.GetString(source, 4 + (int)length, source.Length - 4 - (int)length);
+        foreach (var line in tail.Split('\n').Skip(1))
+        {
+            if (line == "rootMotion=extract")
+            {
+                settings.RootMotion = RootMotionMode.Extract;
+            }
+        }
+
+        return settings;
     }
 
     internal static GltfDocument Open(ImportContext context, ISourceFiles? files)

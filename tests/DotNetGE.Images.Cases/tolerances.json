@@ -204,6 +204,18 @@
       "value": 2,
       "reason": "A surface the shadow does not reach is lit by the same shader with the same inputs in both scenes, so it should be the same texel; the shadow's visibility factor of exactly 1 may still pass through a multiplication by 9 ninths that an adapter rounds differently by a step or two."
     },
+    "pbr-materials-channel": {
+      "value": 3,
+      "reason": "The surfaces are lit by white ambient light alone, so a texel is a flat quadrant of an 8-bit image (or a grey factor of it) through the sRGB decode, one multiplication and the sRGB encode: adapters may round a step or two, and the bilinear filter blends a texel a quarter of a texel from a quadrant's edge. Three steps cover that and reject a wrap mode or an occlusion strength that is wrong, which changes a quadrant's colour by more than a hundred steps."
+    },
+    "pbr-materials-edge-fraction": {
+      "value": 0.01,
+      "reason": "Rasterizers may disagree on which texels the seven quads' edges cover, and on the texel along the border of two quadrants, which the filter blends: 0.01 of the 28800 texels is 288 texels, about a third of the roughly 900 texels along those edges and borders, so a rasterizer may disagree on a few of them but not on a quad or a quadrant, each of which is thousands of texels."
+    },
+    "pbr-materials-probe": {
+      "value": 3,
+      "reason": "The expected texels are worked out in double precision from glTF's definitions of the three wrap modes and of the occlusion factor, and stored through the sRGB transfer function, which rounds to a step; the Backend decodes the image's 8-bit sRGB texel, multiplies and encodes again, so adapters may differ by a step or two, and three cover that."
+    },
     "skinned-channel": {
       "value": 3,
       "reason": "The ribbons are lit by ambient light alone, so a texel is the surface's colour through the sRGB encode, but the vertex positions are blended in single precision over the joints' matrices and the rasterizer interpolates the normal; adapters round a texel by a step or two. Three steps cover that and reject a changed blend, a lost morph or a wrong colour."
@@ -223,6 +235,30 @@
     "skinned-probe": {
       "value": 2,
       "reason": "The expected texels are worked out from the CPU's deformed positions and the ambient light times the surface's colour in linear light, stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both."
+    },
+    "skinned-gltf-channel": {
+      "value": 3,
+      "reason": "As skinned-channel: the three ribbons are lit by ambient light alone, so a texel is the surface's colour through the sRGB encode, but the vertex positions are blended in single precision over the joint matrices the pose evaluated from the clip, and adapters round a texel by a step or two. Three steps cover that and reject a changed blend, a pose of the wrong time or a wrong colour."
+    },
+    "skinned-gltf-edge-fraction": {
+      "value": 0.01,
+      "reason": "Rasterizers may disagree on which texels the edges of the three ribbons cover: 0.01 of the 19200 texels is 192 texels, a fraction of the roughly 900 texels along the edges, so a rasterizer may disagree on a few edge texels but not on the shape; a pose of the wrong time moves whole quads, thousands of texels."
+    },
+    "skinned-gltf-probe": {
+      "value": 2,
+      "reason": "As skinned-probe: the expected texels are the ambient light times the surface's colour in linear light, stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both. The probes stay a texel and a half away from every edge, so no rasterization rule decides them."
+    },
+    "skinned-gltf-palette": {
+      "value": 0.00001,
+      "reason": "The clip's key quaternions are stored with eight digits and sampled and blended in single precision, and the matrices are multiplied in single precision, while the Oracle turns the joint by an angle computed in double precision: elements of the matrices (of the order of one) agree to a few units of the last place, 0.00001."
+    },
+    "d3d12-skinned-gltf-channel": {
+      "value": 3,
+      "reason": "The Vulkan golden's scene (skinned-gltf) drawn by the D3D12 Backend, whose float arithmetic and sRGB encode may differ from Vulkan's by a step or two on another adapter. On WARP against the lavapipe golden the picture is identical, texel for texel, so the room is the Vulkan tolerance's (skinned-gltf-channel): a changed blend or a pose of the wrong time moves a quadrant by far more."
+    },
+    "d3d12-skinned-gltf-edge-fraction": {
+      "value": 0.01,
+      "reason": "The Vulkan golden's fraction (skinned-gltf-edge-fraction) for the same scene on the D3D12 Backend: identical on WARP, with the room an adapter that rasterizes the three ribbons' edges differently needs; a pose of the wrong time would change thousands of texels."
     },
     "d3d12-sprites-channel": {
       "value": 2,
@@ -271,6 +307,14 @@
     "d3d12-pbr-shadow-edge-fraction": {
       "value": 0.015,
       "reason": "The Vulkan golden's fraction (pbr-shadow-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 2 per channel everywhere except 3 texels on the cube shadow's edge, which differ by 15, 32 and 46, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-pbr-materials-channel": {
+      "value": 4,
+      "reason": "The Vulkan golden's scene (pbr-materials) drawn by the D3D12 Backend, whose float arithmetic, sRGB decode and texture filter differ from Vulkan's by rounding. Measured on WARP against the lavapipe golden: 1510 of 28800 texels differ at all, by at most 4 channel steps, and 36 (0.13 %) by more than 3, so 4 is the least that passes. A wrap mode or an occlusion strength that is wrong changes a quadrant by more than a hundred steps."
+    },
+    "d3d12-pbr-materials-edge-fraction": {
+      "value": 0.001,
+      "reason": "The share of texels the D3D12 picture may differ from the Vulkan golden by more than the channel tolerance. At 4 steps none does on WARP; a tenth of a percent (29 texels) leaves room for an adapter that rounds a quadrant border differently, and a wrong wrap mode or occlusion strength would change thousands of texels."
     },
     "d3d12-skinned-channel": {
       "value": 3,

@@ -17,7 +17,7 @@ public static class GltfImportCases
 {
     private const string Path = "models/quad.gltf";
 
-    private static BakeRequest Request(string path, byte[] model, MemoryFiles files, TextureCompression? compression = null)
+    internal static BakeRequest Request(string path, byte[] model, MemoryFiles files, TextureCompression? compression = null)
     {
         var request = new BakeRequest { TargetProfile = "win-x64", EngineVersion = "0.1.0", TextureCompression = compression ?? TextureCompression.None };
         foreach (var source in GltfSources.Expand(path, model, files))
@@ -32,7 +32,7 @@ public static class GltfImportCases
         return request;
     }
 
-    private static byte[] BakedAsset(BakeResult baked, string path, string? fragment)
+    internal static byte[] BakedAsset(BakeResult baked, string path, string? fragment)
     {
         var area = Harness.AreaOf(baked);
         var service = new AssetService(area);
@@ -117,7 +117,7 @@ public static class GltfImportCases
         Assert.Equal(MaterialAlphaKind.Opaque, material.AlphaMode);
         Assert.Equal(false, material.DoubleSided);
         Assert.Equal(1f, material.NormalScale);
-        Assert.SequenceEqual(new ulong[] { 0, 0, 0, 0 }, material.Textures);
+        Assert.SequenceEqual(new ulong[] { 0, 0, 0, 0, 0 },material.Textures);
     }
 
     [Case]
@@ -265,6 +265,7 @@ public static class GltfImportCases
                 AssetId.FromPath(Path, "images/2-linear").Value,
                 AssetId.FromPath(Path, "images/1-normal").Value,
                 AssetId.FromPath(Path, "images/3-color").Value,
+                0UL,
             },
             material0.Textures);
         Assert.Equal(0.5f, material0.NormalScale);

@@ -86,6 +86,48 @@ internal static class GltfMeshBuilder
         return new MeshData(total, vertexBytes, wide, indices, bounds, submeshes);
     }
 
+    /// <summary>
+    /// For each vertex <see cref="Build"/> bakes from <paramref name="primitive"/>, the vertex of the file it came from: the same vertex when the primitive has normals, and, when it has none and is flat shaded,
+    /// the vertex each triangle corner names. A skin lays its per-vertex data out the way this says so it stays in step with the mesh next to it.
+    /// </summary>
+    public static int[] VertexSources(GltfDocument document, object? primitive, string meshName)
+    {
+        document.CheckPrimitive(primitive, meshName);
+        var attributes = Js.Obj(primitive, "attributes")!;
+        var count = document.Accessor(Js.Int(attributes, "POSITION")!.Value, 3, "POSITION of the mesh '" + meshName + "'").Count;
+        if (Js.Int(attributes, "NORMAL") is not null)
+        {
+            var identity = new int[count];
+            for (var i = 0; i < identity.Length; i++)
+            {
+                identity[i] = i;
+            }
+
+            return identity;
+        }
+
+        var indexAccessor = Js.Int(primitive, "indices");
+        if (indexAccessor is null)
+        {
+            var sequential = new int[count];
+            for (var i = 0; i < sequential.Length; i++)
+            {
+                sequential[i] = i;
+            }
+
+            return sequential;
+        }
+
+        var indices = GltfDocument.ReadIndices(document.Accessor(indexAccessor.Value, 1, "indices of the mesh '" + meshName + "'"), document.Path);
+        var corners = new int[indices.Length];
+        for (var i = 0; i < corners.Length; i++)
+        {
+            corners[i] = (int)indices[i];
+        }
+
+        return corners;
+    }
+
     private sealed class Primitive
     {
         public int Count;

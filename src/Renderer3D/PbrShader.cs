@@ -45,6 +45,7 @@ public static class PbrShader
             base_color : vec4<f32>,
             emissive : vec4<f32>,
             factors : vec4<f32>,
+            occlusion : vec4<f32>,
         }
 
         @group(0) @binding(0) var<uniform> frame : Frame;
@@ -56,7 +57,12 @@ public static class PbrShader
         @group(1) @binding(2) var metallic_roughness_texture : texture_2d<f32>;
         @group(1) @binding(3) var normal_texture : texture_2d<f32>;
         @group(1) @binding(4) var emissive_texture : texture_2d<f32>;
-        @group(1) @binding(5) var material_sampler : sampler;
+        @group(1) @binding(5) var occlusion_texture : texture_2d<f32>;
+        @group(1) @binding(6) var base_color_sampler : sampler;
+        @group(1) @binding(7) var metallic_roughness_sampler : sampler;
+        @group(1) @binding(8) var normal_sampler : sampler;
+        @group(1) @binding(9) var emissive_sampler : sampler;
+        @group(1) @binding(10) var occlusion_sampler : sampler;
 
         const PI : f32 = 3.14159265358979;
 
@@ -193,10 +199,11 @@ public static class PbrShader
         fn fs(input : FragmentInput) -> @location(0) vec4<f32> {
             // Everything that samples a texture is done first, where the control flow is still uniform.
             let flags = u32(material.factors.w);
-            let base_texel = textureSample(base_color_texture, material_sampler, input.uv);
-            let mr_texel = textureSample(metallic_roughness_texture, material_sampler, input.uv);
-            let normal_texel = textureSample(normal_texture, material_sampler, input.uv);
-            let emissive_texel = textureSample(emissive_texture, material_sampler, input.uv);
+            let base_texel = textureSample(base_color_texture, base_color_sampler, input.uv);
+            let mr_texel = textureSample(metallic_roughness_texture, metallic_roughness_sampler, input.uv);
+            let normal_texel = textureSample(normal_texture, normal_sampler, input.uv);
+            let emissive_texel = textureSample(emissive_texture, emissive_sampler, input.uv);
+            let occlusion_texel = textureSample(occlusion_texture, occlusion_sampler, input.uv);
 
             let inside = input.position.x >= frame.viewport.x && input.position.x < frame.viewport.z
                 && input.position.y >= frame.viewport.y && input.position.y < frame.viewport.w;
@@ -232,7 +239,9 @@ public static class PbrShader
             let diffuse_color = base.xyz * (1.0 - metallic);
             let f0 = mix(vec3<f32>(0.04), base.xyz, metallic);
 
-            var color = emissive + frame.ambient.xyz * diffuse_color;
+            // The occlusion texture's red channel darkens the ambient light only, by the material's strength: 1 + strength * (red - 1).
+            let occlusion = select(1.0, 1.0 + material.occlusion.x * (occlusion_texel.x - 1.0), (flags & 128u) != 0u);
+            var color = emissive + frame.ambient.xyz * diffuse_color * occlusion;
 
             if (frame.sun_dir.w > 0.5) {
                 let l = normalize(frame.sun_dir.xyz);
@@ -257,7 +266,7 @@ public static class PbrShader
             }
 
             var alpha = 1.0;
-            if (material.factors.w >= 64.0) {
+            if ((flags & 64u) != 0u) {
                 alpha = base.w;
             }
 
