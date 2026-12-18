@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Physics 2D performance pass
-status: open
+status: claimed
+claimed_by: implementer-12
 blocked_by: [1]
 tags: [ready-for-agent, perf]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18T02:09:27Z
 ---
 
 ## Question
