@@ -54,7 +54,20 @@ public sealed class Archetype
     /// <summary>Cache of the archetype reached by removing the Component with each world-local index, filled lazily.</summary>
     internal Archetype?[] RemoveEdges = [];
 
+    /// <summary>The Component this archetype was last asked to add, and where that led: a one-entry cache in front of <see cref="AddEdges"/> so a repeated structural change skips the World's Component lookup.</summary>
+    internal ComponentDescriptor? LastAdded;
+
+    internal Archetype? LastAddedTarget;
+
+    /// <summary>The Component this archetype was last asked to remove, and where that led; see <see cref="LastAdded"/>.</summary>
+    internal ComponentDescriptor? LastRemoved;
+
+    internal Archetype? LastRemovedTarget;
+
     internal List<Chunk> Chunks => _chunks;
+
+    /// <summary>The one chunk this archetype emptied last, kept (block zeroed, versions stale) for its next growth to reuse. It is not in <see cref="Chunks"/> and no query, Snapshot or hash sees it.</summary>
+    internal Chunk? SpareChunk;
 
     internal int IndexOf(ulong stableId)
     {

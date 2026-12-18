@@ -335,6 +335,11 @@ public sealed unsafe partial class World : IDisposable
             }
 
             archetype.Chunks.Clear();
+            if (archetype.SpareChunk is { } spare)
+            {
+                NativeMemory.AlignedFree(spare.Base);
+                archetype.SpareChunk = null;
+            }
         }
 
         foreach (var block in _freeBlocks)
@@ -494,9 +499,16 @@ public sealed unsafe partial class World : IDisposable
 
     private Archetype ArchetypeWith(Archetype from, ComponentDescriptor descriptor)
     {
+        if (ReferenceEquals(descriptor, from.LastAdded))
+        {
+            return from.LastAddedTarget!;
+        }
+
         var componentIndex = ComponentIndex(descriptor);
         if (componentIndex < from.AddEdges.Length && from.AddEdges[componentIndex] is { } cached)
         {
+            from.LastAdded = descriptor;
+            from.LastAddedTarget = cached;
             return cached;
         }
 
@@ -525,14 +537,23 @@ public sealed unsafe partial class World : IDisposable
 
         var to = GetOrCreateArchetype(types, indices);
         SetEdge(ref from.AddEdges, componentIndex, to);
+        from.LastAdded = descriptor;
+        from.LastAddedTarget = to;
         return to;
     }
 
     private Archetype ArchetypeWithout(Archetype from, ComponentDescriptor descriptor)
     {
+        if (ReferenceEquals(descriptor, from.LastRemoved))
+        {
+            return from.LastRemovedTarget!;
+        }
+
         var componentIndex = ComponentIndex(descriptor);
         if (componentIndex < from.RemoveEdges.Length && from.RemoveEdges[componentIndex] is { } cached)
         {
+            from.LastRemoved = descriptor;
+            from.LastRemovedTarget = cached;
             return cached;
         }
 
@@ -550,6 +571,8 @@ public sealed unsafe partial class World : IDisposable
 
         var to = GetOrCreateArchetype(types, indices);
         SetEdge(ref from.RemoveEdges, componentIndex, to);
+        from.LastRemoved = descriptor;
+        from.LastRemovedTarget = to;
         return to;
     }
 
@@ -588,7 +611,16 @@ public sealed unsafe partial class World : IDisposable
         var row = archetype.EntityCount;
         if (row == archetype.ChunkCount * archetype.Capacity)
         {
-            archetype.Chunks.Add(new Chunk(archetype, RentBlock(), _structureVersion));
+            if (archetype.SpareChunk is { } spare)
+            {
+                // The chunk this archetype emptied last: its block is all zero and its Chunk object is reusable, so a transient archetype that fills and empties every frame allocates and clears nothing.
+                archetype.SpareChunk = null;
+                archetype.Chunks.Add(spare);
+            }
+            else
+            {
+                archetype.Chunks.Add(new Chunk(archetype, RentBlock(), _structureVersion));
+            }
         }
 
         var chunk = archetype.Chunks[row / archetype.Capacity];
@@ -643,7 +675,14 @@ public sealed unsafe partial class World : IDisposable
         if (lastChunk.Count == 0)
         {
             archetype.Chunks.RemoveAt(archetype.Chunks.Count - 1);
-            ReturnBlock(lastChunk.Base);
+            if (archetype.SpareChunk is null)
+            {
+                archetype.SpareChunk = lastChunk;
+            }
+            else
+            {
+                ReturnBlock(lastChunk.Base);
+            }
         }
     }
 
@@ -674,21 +713,20 @@ public sealed unsafe partial class World : IDisposable
 
     private byte* RentBlock()
     {
-        byte* block;
         if (_freeBlocks.Count > 0)
         {
-            block = (byte*)_freeBlocks[^1];
+            // A returned block is already all zero (RemoveRow zeroes every row it vacates and only a chunk with no rows is returned), so only fresh memory needs clearing.
+            var returned = (byte*)_freeBlocks[^1];
             _freeBlocks.RemoveAt(_freeBlocks.Count - 1);
-        }
-        else
-        {
-            block = (byte*)NativeMemory.AlignedAlloc((nuint)Chunk.Size, BlockAlignment);
+            return returned;
         }
 
+        var block = (byte*)NativeMemory.AlignedAlloc((nuint)Chunk.Size, BlockAlignment);
         new Span<byte>(block, Chunk.Size).Clear();
         return block;
     }
 
+    /// <summary>Takes back the block of a chunk with no rows left; every byte of it must be zero.</summary>
     private void ReturnBlock(byte* block) => _freeBlocks.Add((nint)block);
 
     private struct EntitySlot

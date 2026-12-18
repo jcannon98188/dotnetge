@@ -25,6 +25,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [HDR and tone mapping](tickets/05-hdr-and-tone-mapping.md): Camera lights into a pooled Rgba16Float target and an ACES tone-map resolve with configurable exposure writes the presentation target (ADR 0039); frame baseline predates it.
 - [BC textures and browser WebGPU 3D rendering](tickets/08-bc-textures-and-browser-webgpu-3d-rendering.md): BC1/3/5/7 textures with decode fallback and per-binding sample types make browser 3D rendering work (ADR 0040); no WebGPU image lane for the 3D scenes yet.
 - [Physics 2D performance pass](tickets/12-physics-2d-performance-pass.md): Physics 2D step no longer builds an unused contact list and skips sorting already-sorted lists, bit-exact; speed-up not resolvable above machine noise, allocation lumps are pool growth and remain.
+- [ECS core performance pass](tickets/10-ecs-core-performance-pass.md): ECS structural churn no longer allocates or clears chunks (spare chunk plus zero free list, ADR 0041): the replace-entities scene runs 2 to 2.5 times faster with 0 B per frame; iteration left alone.
 
 ## Not yet specified
 
