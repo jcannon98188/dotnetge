@@ -68,8 +68,10 @@ public sealed class SystemDescriptor
         Name = name;
         Phase = phase;
         Run = run;
-        Reads = Copy(reads) ?? NoComponents;
-        Writes = Copy(writes) ?? NoComponents;
+        ReadColumns = Copy(reads) ?? NoComponents;
+        WriteColumns = Copy(writes) ?? NoComponents;
+        Reads = ReadColumns;
+        Writes = WriteColumns;
         foreach (var written in Writes)
         {
             foreach (var read in Reads)
@@ -139,6 +141,12 @@ public sealed class SystemDescriptor
 
     /// <summary>The Components the System reads and never writes.</summary>
     public IReadOnlyList<ComponentDescriptor> Reads { get; }
+
+    /// <summary><see cref="Reads"/> as the array it is, so the scheduler walks it with an index and no enumerator on its per-frame path.</summary>
+    internal ComponentDescriptor[] ReadColumns { get; }
+
+    /// <summary><see cref="Writes"/> as the array it is, so the scheduler walks it with an index and no enumerator on its per-frame path.</summary>
+    internal ComponentDescriptor[] WriteColumns { get; }
 
     /// <summary>The Components the System may write.</summary>
     public IReadOnlyList<ComponentDescriptor> Writes { get; }

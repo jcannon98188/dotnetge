@@ -122,7 +122,7 @@ public sealed class SystemBatch
     /// </summary>
     private static void BumpWrites(World world, SystemDescriptor system, ulong version, bool reRun)
     {
-        if (!system.IsExclusive && system.Writes.Count == 0)
+        if (!system.IsExclusive && system.WriteColumns.Length == 0)
         {
             return;
         }
@@ -145,9 +145,10 @@ public sealed class SystemBatch
                 continue;
             }
 
-            foreach (var written in system.Writes)
+            var writes = system.WriteColumns;
+            for (var w = 0; w < writes.Length; w++)
             {
-                var typeIndex = archetype.IndexOf(written.StableId);
+                var typeIndex = archetype.IndexOf(writes[w].StableId);
                 for (var c = 0; c < archetype.ChunkCount; c++)
                 {
                     archetype.GetChunk(c).Bump(typeIndex, version);
@@ -158,17 +159,19 @@ public sealed class SystemBatch
 
     private static bool Matches(Archetype archetype, SystemDescriptor system)
     {
-        foreach (var read in system.Reads)
+        var reads = system.ReadColumns;
+        for (var r = 0; r < reads.Length; r++)
         {
-            if (!archetype.Has(read))
+            if (!archetype.Has(reads[r]))
             {
                 return false;
             }
         }
 
-        foreach (var written in system.Writes)
+        var writes = system.WriteColumns;
+        for (var w = 0; w < writes.Length; w++)
         {
-            if (!archetype.Has(written))
+            if (!archetype.Has(writes[w]))
             {
                 return false;
             }

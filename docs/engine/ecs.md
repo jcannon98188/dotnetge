@@ -44,7 +44,7 @@ Rules the generator enforces ([ADR 0002](../adr/0002-unmanaged-components-in-arc
 
 Fields that refer to something else have their own kinds: `Entity`, `TextHandle` and `AssetRef<T>`. Text is never held in a Component, only a `TextHandle` into the World's Text Store; an asset is referred to by `AssetRef<T>`, which carries only the Asset Id. `[Replicated]` marks a Component the Server sends to Clients (see [Net](services.md#net)).
 
-Storage is by **archetype**: every distinct set of Components has an archetype, and its Entities live in 16 KiB **chunks** of raw memory, one column per Component. `World.ArchetypeCount`, `GetArchetype(i)`, `Archetype.ChunkCount`, `GetChunk(c)` and `chunk.Entities` expose this for code that walks the World by hand. The Crate Dash host does so in `FindHero`.
+Storage is by **archetype**: every distinct set of Components has an archetype, and its Entities live in 16 KiB **chunks** of raw memory, one column per Component. `World.ArchetypeCount`, `GetArchetype(i)`, `Archetype.ChunkCount`, `GetChunk(c)` and `chunk.Entities` expose this for code that walks the World by hand. The Crate Dash host does so in `FindHero`. An archetype that empties its last chunk keeps it as a zeroed spare for its next growth ([ADR 0039](../adr/0039-an-archetype-keeps-the-one-chunk-it-emptied-last-as-a-zeroed-spare-and-a-block-on-the-free-list-is-always-all-zero.md)), so Entities that come and go every frame cost no allocation; the spare is not in `ChunkCount` and no query or Snapshot sees it.
 
 ## Systems
 
