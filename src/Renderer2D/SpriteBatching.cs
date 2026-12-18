@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using System.Runtime.InteropServices;
 using DotNetGE.Graphics;
 using DotNetGE.Transforms;
@@ -90,6 +91,8 @@ public readonly record struct SpriteCameraView(Matrix4x4 View, Matrix4x4 ViewPro
 [UnstableApi]
 public sealed class SpriteBatcher
 {
+    private const int QuadMemoSize = 64;
+
     private SpriteInstance[] _instances = new SpriteInstance[64];
     private SpriteInstance[] _staged = new SpriteInstance[64];
     private SpriteSortEntry[] _entries = new SpriteSortEntry[64];
@@ -100,6 +103,7 @@ public sealed class SpriteBatcher
     private readonly List<LayerRef> _layers = [];
     private readonly Dictionary<PageKey, int> _pageIds = new();
     private readonly List<PageKey> _pageTable = [];
+    private readonly QuadMemo[] _quads = new QuadMemo[QuadMemoSize];
     private ISampledPages? _openPages;
     private int _openPage;
     private int _openStart;
@@ -219,9 +223,7 @@ public sealed class SpriteBatcher
         var staged = _staged;
         var entries = _entries;
         var viewProjection = camera.ViewProjection;
-        SpriteAtlas? lastAtlas = null;
-        var lastPage = -1;
-        var lastId = 0;
+        Array.Clear(_quads);
         var kept = 0;
         for (var n = 0; n < sprites.Length; n++)
         {
@@ -232,13 +234,12 @@ public sealed class SpriteBatcher
                 continue;
             }
 
-            var frame = asset.Frame;
-            var rect = QuadRect(frame, sprite.PixelsPerUnit, sprite.Flags);
+            ref var quad = ref Quad(asset, sprite.PixelsPerUnit, sprite.Flags);
 
             // The quad lies in z = 0 of the sprite's own space, so only the rows of the sprite-to-clip matrix that x, y and the translation pick are needed: three row transforms instead of a matrix product.
             var world = sprite.World;
             if (IsOutside(
-                rect,
+                quad.Rect,
                 Vector4.Transform(new Vector4(world.M11, world.M12, world.M13, world.M14), viewProjection),
                 Vector4.Transform(new Vector4(world.M21, world.M22, world.M23, world.M24), viewProjection),
                 Vector4.Transform(new Vector4(world.M41, world.M42, world.M43, world.M44), viewProjection)))
@@ -249,21 +250,14 @@ public sealed class SpriteBatcher
             var viewZ = Vector4.Transform(new Vector4(world.Translation, 1), camera.View).Z;
             ref var instance = ref staged[kept];
             instance.Model = world;
-            instance.Rect = rect;
-            instance.Uv = QuadUv(frame, sprite.Flags);
+            instance.Rect = quad.Rect;
+            instance.Uv = quad.Uv;
             instance.Tint = sprite.Tint;
-            if (!ReferenceEquals(asset.Atlas, lastAtlas) || frame.Page != lastPage)
-            {
-                lastAtlas = asset.Atlas;
-                lastPage = frame.Page;
-                lastId = PageId(lastAtlas, lastPage);
-            }
-
             ref var entry = ref entries[kept];
             entry.Key = SpriteSort.Key(sprite.SortLayer, -viewZ);
             entry.Entity = sprite.Entity;
             entry.Source = kept;
-            entry.PageId = lastId;
+            entry.PageId = quad.PageId;
             kept++;
         }
 
@@ -380,6 +374,37 @@ public sealed class SpriteBatcher
         }
     }
 
+    /// <summary>
+    /// The quad of <paramref name="asset"/> at <paramref name="pixelsPerUnit"/> and <paramref name="flags"/>: its rect, its texture rectangle and the number its page goes by in this build. They are worked out once
+    /// per asset, scale and mirroring (the cache is emptied at the start of each build) instead of once per sprite.
+    /// </summary>
+    private ref QuadMemo Quad(SpriteAsset asset, float pixelsPerUnit, SpriteFlags flags)
+    {
+        ref var memo = ref _quads[System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(asset) & (QuadMemoSize - 1)];
+        if (!ReferenceEquals(memo.Asset, asset) || memo.PixelsPerUnit != pixelsPerUnit || memo.Flags != flags)
+        {
+            var frame = asset.Frame;
+            memo.Asset = asset;
+            memo.PixelsPerUnit = pixelsPerUnit;
+            memo.Flags = flags;
+            memo.Rect = QuadRect(frame, pixelsPerUnit, flags);
+            memo.Uv = QuadUv(frame, flags);
+            memo.PageId = PageId(asset.Atlas, frame.Page);
+        }
+
+        return ref memo;
+    }
+
+    private struct QuadMemo
+    {
+        public SpriteAsset? Asset;
+        public float PixelsPerUnit;
+        public SpriteFlags Flags;
+        public int PageId;
+        public Vector4 Rect;
+        public Vector4 Uv;
+    }
+
     /// <summary>The number the page of a sprite goes by in this build, so the quads of a run are told apart by comparing two integers.</summary>
     private int PageId(ISampledPages pages, int page)
     {
@@ -473,49 +498,28 @@ public sealed class SpriteBatcher
     /// </summary>
     private static bool IsOutside(in Vector4 rect, in Vector4 xRow, in Vector4 yRow, in Vector4 origin)
     {
-        // The four corners go to clip space; the sprite is culled when all of them are beyond the same plane of the view volume (x or y outside -w..w, depth outside 0..w).
-        var outsideAll = 0b111111;
-        for (var corner = 0; corner < 4; corner++)
-        {
-            var x = (corner & 1) == 0 ? rect.X : rect.Z;
-            var y = (corner & 2) == 0 ? rect.Y : rect.W;
-            var clip = (xRow * x) + (yRow * y) + origin;
-            var code = 0;
-            if (clip.X < -clip.W)
-            {
-                code |= 1;
-            }
-
-            if (clip.X > clip.W)
-            {
-                code |= 2;
-            }
-
-            if (clip.Y < -clip.W)
-            {
-                code |= 4;
-            }
-
-            if (clip.Y > clip.W)
-            {
-                code |= 8;
-            }
-
-            if (clip.Z < 0)
-            {
-                code |= 16;
-            }
-
-            if (clip.Z > clip.W)
-            {
-                code |= 32;
-            }
-
-            outsideAll &= code;
-        }
-
-        return outsideAll != 0;
+        // The four corners go to clip space; the sprite is culled when all of them are beyond the same plane of the view volume (x or y outside -w..w, depth outside 0..w). Each corner's six tests are
+        // two vector compares and the bits of the result, so there is no branch per plane; a NaN fails every compare, as it did one by one.
+        var below = Corner(rect.X, rect.Y, xRow, yRow, origin);
+        below &= Corner(rect.Z, rect.Y, xRow, yRow, origin);
+        below &= Corner(rect.X, rect.W, xRow, yRow, origin);
+        below &= Corner(rect.Z, rect.W, xRow, yRow, origin);
+        return below != 0;
     }
+
+    private static int Corner(float x, float y, in Vector4 xRow, in Vector4 yRow, in Vector4 origin)
+    {
+        var clip = ((xRow * x) + (yRow * y) + origin).AsVector128();
+        var w = Vector128.Shuffle(clip, Vector128.Create(3, 3, 3, 3));
+
+        // Lanes x and y are below -w or above w; lane z is below 0 or above w; lane w is not tested.
+        var low = Vector128.ConditionalSelect(ZLane, Vector128<float>.Zero, -w);
+        var lowBits = Vector128.LessThan(clip, low).ExtractMostSignificantBits() & 0b111u;
+        var highBits = Vector128.GreaterThan(clip, w).ExtractMostSignificantBits() & 0b111u;
+        return (int)(lowBits | (highBits << 3));
+    }
+
+    private static Vector128<float> ZLane => Vector128.Create(0, 0, -1, 0).AsSingle();
 
     private void EnsureCapacity(int sprites, int items)
     {
