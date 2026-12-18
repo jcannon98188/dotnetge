@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Stress 3D Game Module (ADR 0029, ADR 0044): the Game every Launcher shares. It is the deterministic half of the 3D stress demo: a crowd of walkers, thousands of props and foliage,
+    and the scale levels a player steps through, all as plain [Component] structs and [System] methods, so a Recording replays it and the generators give it GeneratedComponents and
+    GeneratedSystems. The assembly is named Stress3D so the generated registries live in the namespace of the game's own code. It references no Platform Layer and no Rhi Backend: each
+    Launcher brings its own, and what draws the Game is the Presentation module.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Stress3D</AssemblyName>
+    <RootNamespace>Stress3D</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

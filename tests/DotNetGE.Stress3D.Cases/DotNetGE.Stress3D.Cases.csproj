@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The portable Cases of the 3D stress sample's Game (ADR 0020, ADR 0029, ADR 0044): its levels, its crowd, its steady-state allocations and the replay of its committed Recording corpus
+    (tests/recordings/stress-3d) in the Merge Gate on CoreCLR, NativeAOT and Mono WASM. The corpus is embedded so the same Recordings run on every host.
+    The assembly is named Stress3D.Cases so the generated registries live in the namespace of the Game's own code.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Stress3D.Cases</AssemblyName>
+    <RootNamespace>Stress3D.Cases</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\recordings\stress-3d\*.dnrec" LogicalName="corpus/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Core.Generators\DotNetGE.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases\DotNetGE.Testing.Cases.csproj" />
+    <ProjectReference Include="..\..\src\Testing.Cases.Generators\DotNetGE.Testing.Cases.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\samples\Stress3D\Stress3D.Game\Stress3D.Game.csproj" />
+  </ItemGroup>
+</Project>

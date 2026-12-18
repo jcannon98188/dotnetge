@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    CoreCLR-only tests of the 3D stress sample's recorded session (ADR 0004, ADR 0020, ADR 0044, MSTest). The corpus generator and its drift test use the real recorder, a dev tool that is
+    compiled only where DOTNETGE_RECORDER is defined (every configuration but Release), so they are too. The portable Cases (DotNetGE.Stress3D.Cases) cover the rules and replay the
+    committed corpus on every host.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_RECORDER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <ProjectReference Include="..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
+    <ProjectReference Include="..\DotNetGE.Stress3D.Cases\DotNetGE.Stress3D.Cases.csproj" />
+    <ProjectReference Include="..\..\samples\Stress3D\Stress3D.Game\Stress3D.Game.csproj" />
+  </ItemGroup>
+</Project>
