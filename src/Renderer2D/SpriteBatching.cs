@@ -92,6 +92,8 @@ public sealed class SpriteBatcher
     private SpriteInstance[] _instances = new SpriteInstance[64];
     private Item[] _items = new Item[64];
     private SpriteCandidate[] _kept = new SpriteCandidate[64];
+    private Vector4[] _rects = new Vector4[64];
+    private int _firstBatch;
     private readonly List<SpriteBatch> _batches = [];
     private readonly List<MapState> _maps = [];
     private readonly List<LayerRef> _layers = [];
@@ -166,10 +168,27 @@ public sealed class SpriteBatcher
     /// </summary>
     public int Build(in SpriteCameraView camera, ReadOnlySpan<SpriteCandidate> sprites, ReadOnlySpan<TilemapCandidate> maps)
     {
+        Reset();
+        return BuildAppending(camera, sprites, maps);
+    }
+
+    /// <summary>Forgets everything built, so the next <see cref="BuildAppending"/> starts at the first instance and the first batch.</summary>
+    internal void Reset()
+    {
         _batches.Clear();
+        _count = 0;
+    }
+
+    /// <summary>
+    /// <see cref="Build(in SpriteCameraView, ReadOnlySpan{SpriteCandidate}, ReadOnlySpan{TilemapCandidate})"/> without forgetting the earlier builds: the quads and batches of this camera follow those of the cameras before it
+    /// (a batch never spans two cameras), and <see cref="SpriteBatch.FirstInstance"/> counts from the first quad of all of them. Returns how many quads this camera adds. It saves the renderer copying each camera's quads into its own storage.
+    /// </summary>
+    internal int BuildAppending(in SpriteCameraView camera, ReadOnlySpan<SpriteCandidate> sprites, ReadOnlySpan<TilemapCandidate> maps)
+    {
         _maps.Clear();
         _layers.Clear();
-        _count = 0;
+        var first = _count;
+        _firstBatch = _batches.Count;
         TilesConsidered = 0;
 
         var layerCapacity = 0;
@@ -189,15 +208,23 @@ public sealed class SpriteBatcher
             }
 
             var rect = QuadRect(sprite.Asset.Frame, sprite.PixelsPerUnit, sprite.Flags);
-            var toClip = sprite.World * camera.ViewProjection;
-            if (IsOutside(rect, toClip))
+
+            // The quad lies in z = 0 of the sprite's own space, so only the rows of the sprite-to-clip matrix that x, y and the translation pick are needed: three row transforms instead of a matrix product.
+            var world = sprite.World;
+            var viewProjection = camera.ViewProjection;
+            if (IsOutside(
+                rect,
+                Vector4.Transform(new Vector4(world.M11, world.M12, world.M13, world.M14), viewProjection),
+                Vector4.Transform(new Vector4(world.M21, world.M22, world.M23, world.M24), viewProjection),
+                Vector4.Transform(new Vector4(world.M41, world.M42, world.M43, world.M44), viewProjection)))
             {
                 continue;
             }
 
-            var viewZ = Vector4.Transform(new Vector4(sprite.World.Translation, 1), camera.View).Z;
+            var viewZ = Vector4.Transform(new Vector4(world.Translation, 1), camera.View).Z;
             _items[kept] = new Item(sprite.SortLayer, -viewZ, sprite.Entity, kept);
             _kept[kept] = sprite;
+            _rects[kept] = rect;
             kept++;
         }
 
@@ -224,7 +251,7 @@ public sealed class SpriteBatcher
             }
         }
 
-        Array.Sort(_items, 0, items, ItemComparer.Instance);
+        Array.Sort(_items, 0, items);
 
         for (var i = 0; i < items; i++)
         {
@@ -238,25 +265,23 @@ public sealed class SpriteBatcher
 
             var sprite = _kept[source];
             var frame = sprite.Asset.Frame;
-            Append(
-                new SpriteInstance
-                {
-                    Model = sprite.World,
-                    Rect = QuadRect(frame, sprite.PixelsPerUnit, sprite.Flags),
-                    Uv = QuadUv(frame, sprite.Flags),
-                    Tint = sprite.Tint,
-                },
-                sprite.Asset.Atlas,
-                frame.Page);
+            ref var instance = ref Next(sprite.Asset.Atlas, frame.Page);
+            instance.Model = sprite.World;
+            instance.Rect = _rects[source];
+            instance.Uv = QuadUv(frame, sprite.Flags);
+            instance.Tint = sprite.Tint;
         }
 
         Array.Clear(_kept, 0, kept);
         _maps.Clear();
         _layers.Clear();
-        return _count;
+        return _count - first;
     }
 
-    private void Append(in SpriteInstance instance, ISampledPages pages, int page)
+    private void Append(in SpriteInstance instance, ISampledPages pages, int page) => Next(pages, page) = instance;
+
+    /// <summary>Takes the next quad of the drawing order, counting it into the batch it belongs to, and returns where to write it.</summary>
+    private ref SpriteInstance Next(ISampledPages pages, int page)
     {
         if (_count == _instances.Length)
         {
@@ -264,9 +289,8 @@ public sealed class SpriteBatcher
         }
 
         var index = _count++;
-        _instances[index] = instance;
         var last = _batches.Count - 1;
-        if (last >= 0 && ReferenceEquals(_batches[last].Pages, pages) && _batches[last].Page == page)
+        if (last >= _firstBatch && ReferenceEquals(_batches[last].Pages, pages) && _batches[last].Page == page)
         {
             _batches[last] = _batches[last] with { InstanceCount = _batches[last].InstanceCount + 1 };
         }
@@ -274,6 +298,8 @@ public sealed class SpriteBatcher
         {
             _batches.Add(new SpriteBatch(pages, page, index, 1));
         }
+
+        return ref _instances[index];
     }
 
     private void EmitLayer(in SpriteCameraView camera, in MapState state, int layerIndex)
@@ -334,7 +360,18 @@ public sealed class SpriteBatcher
         }
     }
 
-    private static bool IsOutside(in Vector4 rect, in Matrix4x4 toClip)
+    private static bool IsOutside(in Vector4 rect, in Matrix4x4 toClip) =>
+        IsOutside(
+            rect,
+            new Vector4(toClip.M11, toClip.M12, toClip.M13, toClip.M14),
+            new Vector4(toClip.M21, toClip.M22, toClip.M23, toClip.M24),
+            new Vector4(toClip.M41, toClip.M42, toClip.M43, toClip.M44));
+
+    /// <summary>
+    /// Whether the quad is wholly outside the view volume. <paramref name="xRow"/>, <paramref name="yRow"/> and <paramref name="origin"/> are the rows of the quad-to-clip matrix that a point (x, y, 0, 1) of the quad
+    /// is made of: its clip position is x * xRow + y * yRow + origin.
+    /// </summary>
+    private static bool IsOutside(in Vector4 rect, in Vector4 xRow, in Vector4 yRow, in Vector4 origin)
     {
         // The four corners go to clip space; the sprite is culled when all of them are beyond the same plane of the view volume (x or y outside -w..w, depth outside 0..w).
         var outsideAll = 0b111111;
@@ -342,7 +379,7 @@ public sealed class SpriteBatcher
         {
             var x = (corner & 1) == 0 ? rect.X : rect.Z;
             var y = (corner & 2) == 0 ? rect.Y : rect.W;
-            var clip = Vector4.Transform(new Vector4(x, y, 0, 1), toClip);
+            var clip = (xRow * x) + (yRow * y) + origin;
             var code = 0;
             if (clip.X < -clip.W)
             {
@@ -384,7 +421,9 @@ public sealed class SpriteBatcher
     {
         if (_kept.Length < sprites)
         {
-            _kept = new SpriteCandidate[Math.Max(sprites, _kept.Length * 2)];
+            var length = Math.Max(sprites, _kept.Length * 2);
+            _kept = new SpriteCandidate[length];
+            _rects = new Vector4[length];
         }
 
         if (_items.Length < items)
@@ -465,29 +504,28 @@ public sealed class SpriteBatcher
         }
     }
 
-    private readonly record struct Item(int SortLayer, float Distance, ulong Entity, int Source);
-
-    private sealed class ItemComparer : IComparer<Item>
+    /// <summary>
+    /// One thing to draw in the order it sorts to. It compares itself (rather than through an <see cref="IComparer{T}"/>), which lets the sort call the comparison directly instead of through an interface on every step.
+    /// </summary>
+    private readonly record struct Item(int SortLayer, float Distance, ulong Entity, int Source) : IComparable<Item>
     {
-        public static readonly ItemComparer Instance = new();
-
-        public int Compare(Item a, Item b)
+        public int CompareTo(Item other)
         {
-            var layer = a.SortLayer.CompareTo(b.SortLayer);
+            var layer = SortLayer.CompareTo(other.SortLayer);
             if (layer != 0)
             {
                 return layer;
             }
 
             // Farther first: a larger distance sorts earlier.
-            var distance = b.Distance.CompareTo(a.Distance);
+            var distance = other.Distance.CompareTo(Distance);
             if (distance != 0)
             {
                 return distance;
             }
 
-            var entity = a.Entity.CompareTo(b.Entity);
-            return entity != 0 ? entity : a.Source.CompareTo(b.Source);
+            var entity = Entity.CompareTo(other.Entity);
+            return entity != 0 ? entity : Source.CompareTo(other.Source);
         }
     }
 }

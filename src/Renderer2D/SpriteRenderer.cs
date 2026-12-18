@@ -60,9 +60,7 @@ public sealed class SpriteRenderer : IDisposable
     private readonly Dictionary<ISampledPages, PageGroups> _pageGroups = new();
     private readonly List<SpriteCameraInput> _sortedCameras = [];
     private readonly List<Pass> _passes = [];
-    private readonly List<SpriteBatch> _batches = [];
     private readonly byte[] _cameraBytes = new byte[LitCameraSize];
-    private SpriteInstance[] _instances = new SpriteInstance[256];
     private BufferHandle _cameraBuffer;
     private BufferHandle _instanceBuffer;
     private BindGroupHandle _frameGroup;
@@ -179,31 +177,24 @@ public sealed class SpriteRenderer : IDisposable
 
         CameraOrder.Collect(cameras, _sortedCameras);
 
+        // The batcher keeps every camera's quads and batches one after the other (FirstInstance counts from the first quad of all of them), so they go to the GPU from where it built them.
         _passes.Clear();
-        _batches.Clear();
+        _batcher.Reset();
         var total = 0;
         for (var c = 0; c < _sortedCameras.Count; c++)
         {
             var input = _sortedCameras[c];
             var view = SpriteCameraView.Create(input.Camera, input.World, target.Width, target.Height);
-            var count = _batcher.Build(view, sprites, maps);
-            EnsureInstanceStorage(total + count);
-            _batcher.Instances.CopyTo(_instances.AsSpan(total));
-            var firstBatch = _batches.Count;
-            foreach (var batch in _batcher.Batches)
-            {
-                _batches.Add(batch with { FirstInstance = batch.FirstInstance + total });
-            }
-
-            _passes.Add(new Pass(c, view, firstBatch, _batches.Count - firstBatch));
-            total += count;
+            var firstBatch = _batcher.Batches.Count;
+            total += _batcher.BuildAppending(view, sprites, maps);
+            _passes.Add(new Pass(c, view, firstBatch, _batcher.Batches.Count - firstBatch));
         }
 
         EnsureCameraStorage(_sortedCameras.Count);
         EnsureInstanceBuffer(total);
         if (total > 0)
         {
-            Device.Queue.WriteBuffer(_instanceBuffer, 0, MemoryMarshal.AsBytes(_instances.AsSpan(0, total)));
+            Device.Queue.WriteBuffer(_instanceBuffer, 0, MemoryMarshal.AsBytes(_batcher.Instances));
         }
 
         var lit = lighting is not null;
@@ -250,7 +241,7 @@ public sealed class SpriteRenderer : IDisposable
                 encoderPass.SetBindGroup(0, lit ? _litFrameGroup : _frameGroup, [(uint)(pass.Camera * CameraStride)]);
                 for (var b = 0; b < pass.BatchCount; b++)
                 {
-                    var batch = _batches[pass.FirstBatch + b];
+                    var batch = _batcher.Batches[pass.FirstBatch + b];
                     encoderPass.SetBindGroup(1, PageGroup(batch.Pages, batch.Page));
                     encoderPass.Draw(6, (uint)batch.InstanceCount, 0, (uint)batch.FirstInstance);
                     drawn += batch.InstanceCount;
@@ -356,14 +347,6 @@ public sealed class SpriteRenderer : IDisposable
         {
             _pageGroups[atlas].Destroy(Device);
             _pageGroups.Remove(atlas);
-        }
-    }
-
-    private void EnsureInstanceStorage(int count)
-    {
-        if (_instances.Length < count)
-        {
-            Array.Resize(ref _instances, Math.Max(count, _instances.Length * 2));
         }
     }
 
