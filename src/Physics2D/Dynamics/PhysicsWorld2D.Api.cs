@@ -267,10 +267,16 @@ internal sealed partial class PhysicsWorld2D
     /// <summary>
     /// Advances the world by one b2World_Step with the sub step count of the settings, then rebuilds <see cref="Events"/> and <see cref="Contacts"/>.
     /// </summary>
-    public void Step(float deltaSeconds)
+    public void Step(float deltaSeconds) => Step(deltaSeconds, collectContacts: true);
+
+    /// <summary>
+    /// Advances the world by one b2World_Step and rebuilds <see cref="Events"/>. <see cref="Contacts"/> is rebuilt only when <paramref name="collectContacts"/> is true; otherwise it is
+    /// left empty. The simulation is the same either way: the contact list is read back from the solver state, it never feeds it. The ECS layer reads only the events, so it asks for none.
+    /// </summary>
+    public void Step(float deltaSeconds, bool collectContacts)
     {
         StepInternal(deltaSeconds, _subStepCount);
-        RebuildOutputs();
+        RebuildOutputs(collectContacts);
     }
 
     /// <summary>

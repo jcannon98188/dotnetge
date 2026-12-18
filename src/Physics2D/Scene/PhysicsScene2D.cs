@@ -127,7 +127,8 @@ internal sealed class PhysicsScene2D
             step = 1f / 60f;
         }
 
-        _engine!.Step(step);
+        // Nothing in the ECS layer reads the engine's contact list (queries and events come from the engine itself), so the Scene does not ask for it.
+        _engine!.Step(step, collectContacts: false);
         _lastTick = reRun ? tick : long.MinValue;
         PullState(world, reRun);
         if (!reRun)
@@ -208,10 +209,26 @@ internal sealed class PhysicsScene2D
             }
         }
 
-        _bodyEntities.Sort(EntityOrder);
-        _colliderEntities.Sort(EntityOrder);
-        _jointEntities.Sort(EntityOrder);
-        _settingsEntities.Sort(EntityOrder);
+        SortByEntity(_bodyEntities);
+        SortByEntity(_colliderEntities);
+        SortByEntity(_jointEntities);
+        SortByEntity(_settingsEntities);
+    }
+
+    /// <summary>
+    /// Puts <paramref name="entities"/> in Entity order. Chunks keep Entities in the order they arrived in, which is Entity order for a World that only creates, so the common case is a
+    /// list that is already sorted: one pass finds that out and skips the sort. A list is never ordered any other way than by the unique Entity, so the result is the same either way.
+    /// </summary>
+    private static void SortByEntity(List<Entity> entities)
+    {
+        for (var i = 1; i < entities.Count; i++)
+        {
+            if (EntityOrder(entities[i - 1], entities[i]) > 0)
+            {
+                entities.Sort(EntityOrder);
+                return;
+            }
+        }
     }
 
     private static int EntityOrder(Entity a, Entity b)
