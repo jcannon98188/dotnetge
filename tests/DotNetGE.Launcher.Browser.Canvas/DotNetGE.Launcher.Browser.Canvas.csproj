@@ -10,8 +10,16 @@
     <IsPackable>false</IsPackable>
     <DotNetGEBrowserLauncher>true</DotNetGEBrowserLauncher>
     <TextureCompression>None</TextureCompression>
+    <!-- The Debug UI's source is compiled in below, and Core and Gui.Renderer show internals to assemblies that are not this one: this project's own copy of the shared UnstableApiAttribute is the one used. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <DefineConstants>$(DefineConstants);DOTNETGE_DEBUGUI</DefineConstants>
   </PropertyGroup>
   <Import Project="..\..\src\Platform.Browser\build\DotNetGE.Platform.Browser.props" />
+  <!-- The lane publishes in Release, where DotNetGE.DebugUi is compiled out (DOTNETGE_DEBUGUI is not defined there), and the Game draws the Debug UI: its source is compiled in with the symbol defined, as the Debug UI's own Cases do. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\DebugUi\**\*.cs" Exclude="..\..\src\DebugUi\obj\**;..\..\src\DebugUi\bin\**" LinkBase="DebugUi" />
+    <Compile Include="$(RepoRoot)eng/Api.Analyzers/UnstableApiAttribute.cs" Visible="false" />
+  </ItemGroup>
   <!-- The Game bakes real PNGs and a real glTF model: the helpers that write them and keep an in-memory content folder are the Content and Graphics Cases' own files. -->
   <ItemGroup>
     <Compile Include="..\DotNetGE.Content.Cases\PngWriter.cs" Link="Shared\PngWriter.cs" />
@@ -28,6 +36,7 @@
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
     <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
     <ProjectReference Include="..\..\src\Platform.Browser\DotNetGE.Platform.Browser.csproj" />
     <ProjectReference Include="..\..\src\Platform.Headless\DotNetGE.Platform.Headless.csproj" />
     <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />

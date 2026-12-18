@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: Alpha-masked shadows
-status: open
+status: claimed
+claimed_by: implementer-06
 blocked_by: [3]
 tags: [ready-for-agent, gap]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17T23:55:59Z
 ---
 
 ## Question

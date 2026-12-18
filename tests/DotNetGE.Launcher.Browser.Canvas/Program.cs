@@ -31,9 +31,11 @@ internal static class Program
     private static int Main()
     {
         var backend = new WebGpuBackend(new BrowserExecutor());
-        var device = DeviceFactory.Create(backend);
+        // The Device tells of a pipeline that is used before the Backend made it (ADR 0008); the scene waits on that to spawn its Particles.
+        var notReady = 0;
+        var device = DeviceFactory.Create(backend, new DeviceOptions { DiagnosticSink = d => { if (d.Error == ValidationError.PipelineNotReady) { notReady++; } } });
         var graphics = new GraphicsService(device);
-        var scene = CanvasScene.Create(device, graphics);
+        var scene = CanvasScene.Create(device, graphics, () => notReady);
         var audio = new AudioService(new WebAudioBackend(new BrowserAudioHost()));
         var tone = Tone();
 
@@ -59,7 +61,7 @@ internal static class Program
                 draw = graphics.HasBackbuffer ? scene.Render(graphics, frame) : new CanvasDraw(0, 0, 0);
                 var facts = string.Create(
                     CultureInfo.InvariantCulture,
-                    $"bb={graphics.BackbufferWidth}x{graphics.BackbufferHeight};scale={graphics.Request.Surface.DisplayScale:0.##};draw={draw.MeshPasses}/{draw.SpritePasses}/{draw.GuiQuads};errors={backend.Errors.Count}");
+                    $"bb={graphics.BackbufferWidth}x{graphics.BackbufferHeight};scale={graphics.Request.Surface.DisplayScale:0.##};draw={draw.MeshPasses}/{draw.SpritePasses}/{draw.GuiQuads}/{draw.ParticleDraws}/{draw.DebugUiWindows};errors={backend.Errors.Count}");
                 if (frame % 30 == 0 || facts != lastFacts)
                 {
                     platform!.SetWindowTitle(string.Create(CultureInfo.InvariantCulture, $"canvas:frame={frame};{facts}"));

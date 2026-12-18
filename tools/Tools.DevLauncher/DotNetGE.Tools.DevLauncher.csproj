@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
     <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
     <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
     <ProjectReference Include="..\..\src\Renderer2D\DotNetGE.Renderer2D.csproj" />
     <ProjectReference Include="..\..\src\Renderer3D\DotNetGE.Renderer3D.csproj" />
@@ -35,6 +36,13 @@
     <ProjectReference Include="..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
     <ProjectReference Include="..\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\Shaders.Compiler\DotNetGE.Shaders.Compiler.csproj" />
+  </ItemGroup>
+  <!-- The Debug UI is a dev tool, compiled only where DOTNETGE_DEBUGUI is defined (every configuration but Release, ADR 0012): the launcher draws it over the Game in the same builds. -->
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_DEBUGUI</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Release'">
+    <ProjectReference Include="..\..\src\DebugUi\DotNetGE.DebugUi.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DotNetGE.Tools.DevLauncher.Tests" />

@@ -21,10 +21,22 @@
     <ProjectReference Include="..\..\src\Graphics\DotNetGE.Graphics.csproj" />
     <ProjectReference Include="..\..\src\Gui\DotNetGE.Gui.csproj" />
     <ProjectReference Include="..\..\src\Gui.Renderer\DotNetGE.Gui.Renderer.csproj" />
+    <ProjectReference Include="..\..\src\Particles\DotNetGE.Particles.csproj" />
     <ProjectReference Include="..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
     <ProjectReference Include="..\..\src\Rhi\DotNetGE.Rhi.csproj" />
     <ProjectReference Include="..\..\tools\Content.Build\DotNetGE.Content.Build.csproj" />
     <ProjectReference Include="..\..\tools\Tools.DevLauncher\DotNetGE.Tools.DevLauncher.csproj" />
+  </ItemGroup>
+  <!-- The Debug UI is compiled only where DOTNETGE_DEBUGUI is defined (every configuration but Release, ADR 0012), as it is in the launcher. -->
+  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+    <DefineConstants>$(DefineConstants);DOTNETGE_DEBUGUI</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Release'">
+    <ProjectReference Include="..\..\src\DebugUi\DotNetGE.DebugUi.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tolerances.json" />
+    <None Include="golden\**\*.png" />
   </ItemGroup>
   <Import Project="$(RepoRoot)eng/Sdl3Native.targets" />
 </Project>
