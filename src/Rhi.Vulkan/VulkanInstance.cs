@@ -88,6 +88,7 @@ internal sealed unsafe class VulkanInstance : IDisposable
     public static VulkanInstance Create(string? libraryPath, bool validation)
     {
         VulkanLoader.EnsureLoaded(libraryPath);
+        KeepDriverResident();
 
         var available = InstanceExtensions();
         var enabled = new List<string>();
@@ -163,6 +164,42 @@ internal sealed unsafe class VulkanInstance : IDisposable
 
         VulkanLoader.BindInstance(instance);
         return new VulkanInstance(instance, win32, xlib, wayland, layers.Count > 0);
+    }
+
+    private static readonly object s_residentGate = new();
+    private static bool s_residentMade;
+
+    /// <summary>True once the process's resident <c>VkInstance</c> exists (see <see cref="KeepDriverResident"/>); a test reads it.</summary>
+    internal static bool DriverResident
+    {
+        get
+        {
+            lock (s_residentGate)
+            {
+                return s_residentMade;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Makes one bare <c>VkInstance</c> for the life of the process and never destroys it. On the NVIDIA driver a process that makes and drops many Backends crashes natively
+    /// under CPU load (an access violation inside <c>vkCreateDevice</c>, <c>vkDestroyDevice</c> or <c>vkDestroyInstance</c>, from a jump to an unknown address) when each drop destroys the
+    /// process's last instance. With one instance left alive the same loop did not crash, so the driver's process-wide state stays up across Backends (ADR 0044). The call is cheap and
+    /// idempotent; if it fails, the instance the caller makes next fails the same way and reports it.
+    /// </summary>
+    private static void KeepDriverResident()
+    {
+        lock (s_residentGate)
+        {
+            if (s_residentMade)
+            {
+                return;
+            }
+
+            var info = new VkInstanceCreateInfo { sType = VkStructureType.VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
+            VkInstance resident;
+            s_residentMade = Vk.vkCreateInstance(&info, null, &resident) == VkResult.VK_SUCCESS;
+        }
     }
 
     /// <summary>The physical devices the loader lists.</summary>
