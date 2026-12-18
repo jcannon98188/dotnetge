@@ -85,6 +85,7 @@ public sealed class BrowserRunTests
         Assert.AreEqual(4, CasesLane.BrowserExpectedCount(RepoPaths.Root, BrowserLane.Project));
         Assert.AreEqual(11, CasesLane.BrowserExpectedCount(RepoPaths.Root, BrowserLane.CanvasProject));
         Assert.AreEqual(10, CasesLane.BrowserExpectedCount(RepoPaths.Root, CrateDashLane.BrowserProject));
+        Assert.AreEqual(7, CasesLane.BrowserExpectedCount(RepoPaths.Root, Stress3DLane.BrowserProject));
     }
 
     [TestMethod]

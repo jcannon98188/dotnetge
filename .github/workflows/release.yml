@@ -6,7 +6,7 @@
 # There is no long-lived NuGet API key in this repository's secrets, and only the publish job may request the OIDC token.
 #
 # A tag with a prerelease suffix (vX.Y.Z-rc.N) is a release candidate (ADR 0030): the same gates must be green on its exact commit, then the sample game
-# (samples/CrateDash, ADR 0029) is built for every host by the crate-dash lane, the packages are packed as a dry run, and both become a GitHub prerelease.
+# (samples/CrateDash, ADR 0029) and the 3D stress demo (samples/Stress3D, ADR 0044) are built for every host by the crate-dash and stress-3d lanes, the packages are packed as a dry run, and both become a GitHub prerelease.
 # Nothing is pushed to nuget.org: a prerelease never is. Only a stable tag reaches the publish job.
 # One-time setup on nuget.org (not verifiable from the repo): a trusted-publishing policy for this repository, workflow
 # release.yml, and the repository variable NUGET_USER set to the nuget.org user that owns the packages.
@@ -88,9 +88,11 @@ jobs:
         run: ${{ matrix.command }} oracles fetch
       - name: Build, run and archive the sample game
         run: ${{ matrix.command }} crate-dash --tag "${{ github.ref_name }}" --out "${{ github.workspace }}/candidate"
+      - name: Build, run and archive the 3D stress demo
+        run: ${{ matrix.command }} stress-3d --tag "${{ github.ref_name }}" --out "${{ github.workspace }}/candidate"
       - uses: actions/upload-artifact@v4
         with:
-          name: crate-dash-${{ matrix.name }}
+          name: sample-games-${{ matrix.name }}
           path: candidate/*
           if-no-files-found: error
 
@@ -110,7 +112,7 @@ jobs:
           global-json-file: global.json
       - uses: actions/download-artifact@v4
         with:
-          pattern: crate-dash-*
+          pattern: sample-games-*
           path: candidate
           merge-multiple: true
       # The dry run packs every package at the tag's version, verifies the lot and writes the release notes: exactly what the stable release does before it pushes.

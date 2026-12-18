@@ -66,11 +66,18 @@
     <Project Path="samples/CrateDash/CrateDash.Launcher.Windows/CrateDash.Launcher.Windows.csproj" />
     <Project Path="samples/CrateDash/CrateDash.Launcher.Linux/CrateDash.Launcher.Linux.csproj" />
     <Project Path="samples/CrateDash/CrateDash.Server/CrateDash.Server.csproj" />
+    <Project Path="samples/Stress3D/Stress3D.Game/Stress3D.Game.csproj" />
+    <Project Path="samples/Stress3D/Stress3D.Presentation/Stress3D.Presentation.csproj" />
+    <Project Path="samples/Stress3D/Stress3D.Launcher.Windows/Stress3D.Launcher.Windows.csproj" />
+    <Project Path="samples/Stress3D/Stress3D.Launcher.Linux/Stress3D.Launcher.Linux.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DotNetGE.CrateDash.Cases/DotNetGE.CrateDash.Cases.csproj" />
     <Project Path="tests/DotNetGE.CrateDash.Cases.Host/DotNetGE.CrateDash.Cases.Host.csproj" />
     <Project Path="tests/DotNetGE.CrateDash.Tests/DotNetGE.CrateDash.Tests.csproj" />
+    <Project Path="tests/DotNetGE.Stress3D.Cases/DotNetGE.Stress3D.Cases.csproj" />
+    <Project Path="tests/DotNetGE.Stress3D.Cases.Host/DotNetGE.Stress3D.Cases.Host.csproj" />
+    <Project Path="tests/DotNetGE.Stress3D.Tests/DotNetGE.Stress3D.Tests.csproj" />
     <Project Path="tests/DotNetGE.Build.Tests/DotNetGE.Build.Tests.csproj" />
     <Project Path="tests/DotNetGE.Benchmarks/DotNetGE.Benchmarks.csproj" />
     <Project Path="tests/DotNetGE.Animation.Cases/DotNetGE.Animation.Cases.csproj" />

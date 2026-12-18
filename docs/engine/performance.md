@@ -318,6 +318,54 @@ At 1,000 bodies the median was 1.166 [1.138..1.181] unsized and 1.163 [1.144..1.
 - Pools under churn (bodies created and destroyed every step) and under mass sleeping and waking: the scene never does either, so a pool that grows with them is not seen.
 - Windows arm64, Linux, macOS and the browser, for the reasons in "Not measured" below.
 
+## The 3D stress demo
+
+`samples/Stress3D` (ADR 0044, showcase-demos/14) is a Game that scales a 3D scene up a ladder of twelve levels, 500 to 128,000 lit, shadowed, instanced props and alpha-masked foliage with 8 to 640 skinned, animated characters, BC7 textures and tone mapping, and shows a counter of instances, draw calls and frame time. Its bench (`dotnet run --project samples/Stress3D/Stress3D.Launcher.Windows -c Release -- --backend vulkan|d3d12 --bench --size 1920x1080`) holds each level for 240 Frames after 120 Frames of settling in a real window and reports the Frame interval, not the CPU cost of recording. It is not the scene harness above: it presents, so the swapchain and the display are in every number.
+
+**Target, set before the demo was measured:** 16,000 instances, 192 of them characters (level 5), at 60 Hz. That is twice the 8,000 plain instances the baseline above records at about 1.6 ms of CPU. **Result: met on both Backends**, mean interval 16.67 ms with 1,421 draw calls.
+
+**Taken under load, on one machine.** An Intel Core i9-9900KF and an NVIDIA GeForce RTX 2060 SUPER, driving a 3840 by 2160 desktop at 59 Hz, bench window 1920 by 1080, Release, CoreCLR, with other builds and test runs on the machine the whole time. The figures are that day's, on that machine.
+
+Vulkan (mean, median, 95th percentile and worst Frame interval in ms; allocation per Frame is the median of the window):
+
+| Level | Instances | Characters | Draw calls | Mean | Median | p95 | Max | Alloc/Frame | Budget |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 0 | 500 | 8 | 56 | 16.70 | 6.71 | 51.13 | 52.01 | 6,936 B | held |
+| 1 | 1,000 | 16 | 122 | 16.67 | 4.49 | 51.04 | 55.45 | 7,192 B | held |
+| 2 | 2,000 | 32 | 227 | 16.69 | 6.42 | 51.07 | 55.38 | 7,704 B | held |
+| 3 | 4,000 | 64 | 388 | 16.62 | 14.72 | 31.34 | 38.80 | 9,768 B | held |
+| 4 | 8,000 | 128 | 537 | 16.69 | 16.63 | 29.98 | 34.90 | 11,816 B | held |
+| 5 | 16,000 | 192 | 1,421 | 16.67 | 17.18 | 27.62 | 28.93 | 13,864 B | held (target) |
+| 6 | 24,000 | 224 | 2,366 | 17.79 | 17.36 | 22.01 | 26.04 | 14,888 B | broken |
+| 7 | 32,000 | 256 | 2,810 | 24.52 | 24.33 | 29.46 | 33.76 | 15,912 B | broken |
+| 8 | 48,000 | 320 | 2,973 | 30.88 | 30.26 | 37.73 | 49.24 | 19,000 B | broken |
+| 9 | 64,000 | 384 | 6,071 | 29.71 | 28.55 | 37.19 | 46.72 | 20,008 B | broken |
+| 10 | 96,000 | 512 | 4,478 | 39.69 | 38.35 | 45.28 | 89.20 | 25,144 B | broken |
+| 11 | 128,000 | 640 | 11,514 | 54.50 | 54.35 | 59.21 | 72.08 | 30,336 B | broken |
+
+Direct3D 12:
+
+| Level | Instances | Characters | Draw calls | Mean | Median | p95 | Max | Alloc/Frame | Budget |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 0 | 500 | 8 | 57 | 16.67 | 16.67 | 16.76 | 17.07 | 5,328 B | held |
+| 1 | 1,000 | 16 | 122 | 16.67 | 16.67 | 16.75 | 17.04 | 5,584 B | held |
+| 2 | 2,000 | 32 | 227 | 16.67 | 16.67 | 16.78 | 16.99 | 6,096 B | held |
+| 3 | 4,000 | 64 | 388 | 16.67 | 16.67 | 16.76 | 17.05 | 7,120 B | held |
+| 4 | 8,000 | 128 | 537 | 16.67 | 16.67 | 16.77 | 16.95 | 9,168 B | held |
+| 5 | 16,000 | 192 | 1,421 | 16.67 | 16.67 | 16.76 | 16.86 | 11,216 B | held (target) |
+| 6 | 24,000 | 224 | 2,361 | 16.81 | 16.67 | 19.76 | 22.72 | 12,240 B | held |
+| 7 | 32,000 | 256 | 3,044 | 20.38 | 19.52 | 28.47 | 31.47 | 13,264 B | broken |
+| 8 | 48,000 | 320 | 2,329 | 35.38 | 35.45 | 43.44 | 50.75 | 16,352 B | broken |
+| 9 | 64,000 | 384 | 6,024 | 41.05 | 40.54 | 51.86 | 61.49 | 18,400 B | broken |
+| 10 | 96,000 | 512 | 5,717 | 40.73 | 38.91 | 51.48 | 56.66 | 22,496 B | broken |
+| 11 | 128,000 | 640 | 10,083 | 54.11 | 53.83 | 57.93 | 66.72 | 27,680 B | broken |
+
+**What the numbers say.** The budget first breaks at level 6 on Vulkan (24,000 instances) and at level 7 on Direct3D 12 (32,000 instances). The rule is the mean interval over the window against 16.67 ms plus 1 ms: both swapchains are FIFO and the Backends cannot turn vertical sync off, so a Frame cannot be shorter than the display's, a level that holds shows 16.67 whatever its headroom, and the figures cannot say how much headroom a held level has. The Vulkan median and 95th percentile at the light levels (4 to 7 ms median, 51 ms p95, with the mean at 16.67) are a bursty presentation on this machine's swapchain, not slow Frames, which is why the verdict is the mean and not either. Draw calls are not instances: culling splits a run of one mesh and one material into its visible parts (ADR 0037) and each skinned character is a draw, so 128,000 instances are 10,000 to 11,500 draws, and the draw count does not rise monotonically with the level because the visible part of each run depends on where the camera is.
+
+**Allocation is zero in the Game and in the Presenter and is not zero in the Backends.** Cases hold a warm Frame of the Game's rules and of `StressPresenter` (on the Null Backend) at 0 B. On the real Backends the Frame still allocates the 5 to 30 KB above, growing with the draw count, which is the Backends' own command recording and is not fixed here. Building the demo found and fixed two per-call allocations in the engine (`AnimationClip` binding lookup and `BindingState` validation), both held by Cases, and the bench prints the allocation per Frame so the remainder is visible.
+
+**Not measured.** The GPU's own time (no timestamp queries); any other GPU or CPU; the Linux Launcher in a window; the browser on a real GPU (the browser build was run on SwiftShader, a software rasteriser, and shows only that it draws and steps); the stress goldens on lavapipe.
+
 ## Noise
 
 The harness repeats each result five times on a fresh scene and reports the spread of the five medians, `(max - min) / median`, and of the five p99s. On this baseline the median spread had a median of 34 percent, ran from 0.5 percent (particles on Vulkan at 65,536) to 444 percent (meshes on Vulkan at 500), and only 5 of the 24 results were inside the 25 percent threshold. An earlier full run the same day, with less going on, had a median spread of 17 percent with 17 of 24 inside it. So the spread follows the load of the machine more than the scenes: on a busy shared machine a change smaller than about a third cannot be told from noise, and p99 and max are dominated by whatever else was scheduled. The harness lists a result over the threshold as noisy, and a regression alert needs the change to exceed the earlier run's own spread, so a noisy baseline hides small regressions rather than raising false alarms. The 25 percent threshold is expected to tighten once the nightly runner's history shows how quiet that machine is.

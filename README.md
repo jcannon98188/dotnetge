@@ -64,6 +64,16 @@ dotnet run --project samples/CrateDash/CrateDash.Server -- --self-test
 
 Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](docs/engine/writing-a-game.md) page walks through the code.
 
+Run the 3D stress demo, a crowd of thousands of lit, shadowed, instanced meshes that steps up in scale with a counter showing when the frame budget breaks ([ADR 0044](docs/adr/0044-the-3d-stress-demo-judges-itself-against-a-60-hz-budget-by-the-mean-frame-interval-and-steps-up-a-twelve-level-ladder.md)):
+
+```
+dotnet run --project samples/Stress3D/Stress3D.Launcher.Windows -c Release
+dotnet run --project samples/Stress3D/Stress3D.Launcher.Windows -c Release -- --backend d3d12 --bench
+.\build.cmd stress-3d                   # publish and run everything, archive it
+```
+
+Up and Down step the scale. `--bench` runs the ladder and prints a table, and the ADR records what it measured and on what machine.
+
 ## Build lanes
 
 `build.cmd` and `build.sh` both run `dotnet run --project eng/Build`. Every CI workflow is a thin wrapper over one lane, so any lane reproduces locally with the same command. This list follows the usage text of `eng/Build/BuildProgram.cs`; run `.\build.cmd --help` for the current one.
@@ -77,12 +87,13 @@ Arrow keys or A and D run, Space jumps, Enter restarts. The [Writing a game](doc
 - `release-gates`: fail unless every workflow in `eng/release-gates.json` has a successful run on `--sha`.
 - `sample`: build `samples/PlatformLayer.Stub`, an out-of-tree Platform Layer, from the packed packages only and run the Platform Layer Conformance Suite on it.
 - `crate-dash`: publish and run Crate Dash (desktop Launcher and Server with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
+- `stress-3d`: publish and run the 3D stress demo (desktop Launcher with NativeAOT, browser Launcher with Mono AOT in headless Chromium) and archive every build.
 - `browser`: publish the browser test Launchers with Mono AOT, run them in headless Chromium and check the bundle size and linear memory against `eng/browser-budget.json`.
 - `hardware`: the Hardware Lane, for the self-hosted GPU runner.
 - `nightly`: fresh-seed Cases on every suite, then the Oracle drift check. Never a merge gate.
 - `benchmarks`: the wall-clock benchmarks in Release, compared with stored history when `--history` is given.
 - `frame-bench`: the frame-time harness on the real GPU (frame time, allocation and collections of five fixed scenes at three counts, with the hardware identity), judged against `eng/frame-bench.json` and compared with the stored baseline; the nightly run adds `--history`.
-- `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, a dry-run `release`, then the `sample`.
+- `ci`: the Merge Gate lane: the tolerance gate (`oracles check-tolerances`), fetch the pinned Oracles, `test`, `cases`, `browser`, `crate-dash`, `stress-3d`, a dry-run `release`, then the `sample`.
 
 `build oracles fetch|record|drift|check-tolerances` is the Oracle tooling (see `eng/oracles/README.md`). [Build and test](docs/engine/build-and-test.md) explains how the lanes, Cases, goldens and the release pipeline fit together.
 

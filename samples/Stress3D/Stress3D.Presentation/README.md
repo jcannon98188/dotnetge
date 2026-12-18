@@ -1,0 +1,12 @@
+# Stress3D.Presentation
+
+What puts the 3D stress demo on a screen (showcase-demos ticket 14, ADR 0008, ADR 0022, ADR 0039, ADR 0044), shared by every Launcher that draws it: the same code runs over the Vulkan, Direct3D 12 and WebGPU Backends. The Game assembly stays free of it.
+
+- Role: the presentation half of the sample. `StressArt` makes the demo's art by code so no Launcher carries a content folder (four 64 by 64 textures, the glTF model of the props and the skinned walker with its clip, and the counter's pixel glyphs); `GltfWriter` and `PngWriter` write it in memory. `StressContent` bakes it with the Content Build at start (the textures as BC7 blocks, which a Device without the BC Feature is given decoded, ADR 0040) and mounts it in Asset Services. `StressPresenter` draws a Game's World into a backbuffer: the `MeshRenderer` draws the lit, shadowed, instanced props (alpha-masked foliage included) and the skinned crowd into a floating-point target and resolves it with the tone-mapping pass, then a `SpriteRenderer` draws the counter (level, instances, characters, draw calls, frame time, the verdict and a bar). `StressScreen` is what a Launcher uses: given the Graphics Service it made, it hands the host one Render System (`Stress3D.Present`) that draws the Game every Frame the Service has a backbuffer for, and keeps the `FrameMeter` the counter reads.
+- Usage in a Launcher: make the `GraphicsService` over the Backend's Device, make the `StressScreen`, give its `Systems` to `StressOptions.ExtraSystems`, add the Service to the Game's Services and `Attach` the host.
+- The Presenter allocates nothing of its own in a warm Frame at any level (asserted by a Case on the Null Backend; the remaining per-Frame cost on the real Backends is the engine's command recording, see ADR 0044).
+- Covered by `tests/DotNetGE.Images.Cases` (`Stress3DCases`: fixed Frames against goldens on Vulkan, Direct3D 12 against the Vulkan golden) and, published, by the browser lane of `build stress-3d`. It reaches the Cases through `InternalsVisibleTo`.
+- Ships: no, repo-only.
+- Adding a project edge means editing `eng/dependencies.json` in the same change.
+
+Allowed references: `DotNetGE.Animation`, `DotNetGE.Content.Build`, `DotNetGE.Core`, `DotNetGE.EngineShaders`, `DotNetGE.Graphics`, `DotNetGE.Platform.Headless`, `DotNetGE.Renderer2D`, `DotNetGE.Renderer3D`, `DotNetGE.Rhi`, `Stress3D.Game`

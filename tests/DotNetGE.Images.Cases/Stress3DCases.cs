@@ -101,8 +101,8 @@ public static class Stress3DCases
             Assert.True(stats.Meshes.Draws * LitInstancesPerDraw <= stats.Meshes.Instances, $"{scene.Name}: {stats.Meshes.Draws} lit draw calls for {stats.Meshes.Instances} instances; batching should take {LitInstancesPerDraw} instances to a draw at least");
             Assert.True(stats.Meshes.ShadowDraws > 0 && stats.Meshes.ShadowDraws * ShadowInstancesPerDraw <= stats.Meshes.ShadowInstances, $"{scene.Name}: {stats.Meshes.ShadowDraws} shadow draw calls for {stats.Meshes.ShadowInstances} casters; batching should take {ShadowInstancesPerDraw} casters to a draw at least");
 
-            // The counter: the panel, the 74 glyphs of its seven lines of text (8, 13, 12, 7, 11, 11 and 12; a space has no sprite), eight boxes for the level, and the bar's track, fill and mark.
-            Assert.Equal(1 + 74 + 8 + 3, stats.Sprites);
+            // The counter: the panel, the 75 glyphs of its seven lines of text (9, 13, 12, 7, 11, 11 and 12; a space has no sprite), twelve boxes for the level, and the bar's track, fill and mark.
+            Assert.Equal(1 + 75 + 12 + 3, stats.Sprites);
         }
     }
 

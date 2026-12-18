@@ -9,20 +9,20 @@ namespace Stress3D;
 /// </summary>
 public static class Levels
 {
-    private static readonly int[] s_instances = [500, 1000, 2000, 4000, 8000, 16000, 24000, 32000];
-    private static readonly int[] s_characters = [8, 16, 32, 64, 128, 192, 224, 256];
+    private static readonly int[] s_instances = [500, 1000, 2000, 4000, 8000, 16000, 24000, 32000, 48000, 64000, 96000, 128000];
+    private static readonly int[] s_characters = [8, 16, 32, 64, 128, 192, 224, 256, 320, 384, 512, 640];
 
     /// <summary>How many levels there are.</summary>
-    public const int Count = 8;
+    public const int Count = 12;
 
     /// <summary>The highest level.</summary>
     public const int Highest = Count - 1;
 
     /// <summary>The most mesh instances any level asks for: every prop, every blade of foliage and every character.</summary>
-    public const int MaxInstances = 32000;
+    public const int MaxInstances = 128000;
 
     /// <summary>The most characters any level has.</summary>
-    public const int MaxCharacters = 256;
+    public const int MaxCharacters = 640;
 
     /// <summary>The most props (rigid meshes, foliage among them) any level has.</summary>
     public const int MaxProps = MaxInstances - MaxCharacters;

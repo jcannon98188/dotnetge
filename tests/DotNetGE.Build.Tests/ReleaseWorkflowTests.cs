@@ -66,6 +66,7 @@ public sealed partial class ReleaseWorkflowTests
         var candidate = release[release.IndexOf("\n  candidate-builds:", System.StringComparison.Ordinal)..release.IndexOf("\n  publish:", System.StringComparison.Ordinal)];
         StringAssert.Contains(candidate, "contains(github.ref_name, '-')");
         StringAssert.Contains(candidate, "crate-dash --tag");
+        StringAssert.Contains(candidate, "stress-3d --tag");
         StringAssert.Contains(candidate, "--prerelease");
         StringAssert.Contains(candidate, "--verify-tag");
         Assert.IsFalse(candidate.Contains("--publish", System.StringComparison.Ordinal), "A release candidate is never pushed to nuget.org.");

@@ -16,11 +16,11 @@ public static class GameCases
 {
     /// <summary>The scale levels are the numbers the demo reports its target against: instances and characters.</summary>
     [Case]
-    public static void The_levels_double_from_500_instances_to_32000_and_the_crowd_grows_with_them()
+    public static void The_levels_climb_from_500_instances_to_128000_and_the_crowd_grows_with_them()
     {
-        Assert.Equal(8, Levels.Count);
-        int[] instances = [500, 1000, 2000, 4000, 8000, 16000, 24000, 32000];
-        int[] characters = [8, 16, 32, 64, 128, 192, 224, 256];
+        Assert.Equal(12, Levels.Count);
+        int[] instances = [500, 1000, 2000, 4000, 8000, 16000, 24000, 32000, 48000, 64000, 96000, 128000];
+        int[] characters = [8, 16, 32, 64, 128, 192, 224, 256, 320, 384, 512, 640];
         for (var level = 0; level < Levels.Count; level++)
         {
             Assert.Equal(instances[level], Levels.Instances(level), "instances at level " + level);
@@ -47,7 +47,7 @@ public static class GameCases
         Assert.Equal(Levels.Instances(0), props + walkers, "instances at level 0");
     }
 
-    /// <summary>Stepping up builds what the next level adds, level by level, to the 32000 of the last.</summary>
+    /// <summary>Stepping up builds what the next level adds, level by level, to the 128000 of the last.</summary>
     [Case]
     public static void Stepping_up_builds_each_level_and_stops_at_the_highest()
     {

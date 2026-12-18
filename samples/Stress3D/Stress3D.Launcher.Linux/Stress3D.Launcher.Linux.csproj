@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Linux Launcher of the 3D stress demo (ADR 0029, ADR 0044): the same program as the Windows Launcher (its Program.cs is linked, not copied), published with NativeAOT for the Linux runtime
+    identifier by the sample game lane of eng/Build (`dotnet publish -p:PublishNativeAot=true -r linux-x64`).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Stress3D.Launcher.Linux</AssemblyName>
+    <RootNamespace>Stress3D.Launcher</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot Condition="'$(PublishNativeAot)' == 'true'">true</PublishAot>
+    <!-- The SDL3 library is copied next to the program so it can open its window (eng/Sdl3Native.targets). -->
+    <Sdl3Mode>Copy</Sdl3Mode>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Stress3D.Launcher.Windows\Program.cs" Link="Program.cs" />
+    <ProjectReference Include="..\..\..\src\Core\DotNetGE.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Graphics\DotNetGE.Graphics.csproj" />
+    <ProjectReference Include="..\..\..\src\Platform.Desktop\DotNetGE.Platform.Desktop.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi\DotNetGE.Rhi.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi.D3D12\DotNetGE.Rhi.D3D12.csproj" />
+    <ProjectReference Include="..\..\..\src\Rhi.Vulkan\DotNetGE.Rhi.Vulkan.csproj" />
+    <ProjectReference Include="..\Stress3D.Game\Stress3D.Game.csproj" />
+    <ProjectReference Include="..\Stress3D.Presentation\Stress3D.Presentation.csproj" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)eng/Sdl3Native.targets" />
+</Project>

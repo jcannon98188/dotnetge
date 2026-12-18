@@ -5,6 +5,7 @@ tests/recordings/** text eol=lf
 tests/recordings/game/** -text
 tests/recordings/audio/** -text
 tests/recordings/crate-dash/** -text
+tests/recordings/stress-3d/** -text
 eng/oracles/*.json text eol=lf
 tests/corpus/** text eol=lf
 src/Renderer2D/SpriteShader.cs text eol=lf

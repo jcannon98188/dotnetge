@@ -24,6 +24,7 @@ Every lane runs the repo checks first (the `check` lane), so a dependency or REA
 | `release-gates` | Fails unless every workflow named in `eng/release-gates.json` has a successful run on `--sha`. |
 | `sample` | Builds `samples/PlatformLayer.Stub`, an out-of-tree Platform Layer, from the packed packages only, runs the Platform Layer Conformance Suite on it, and checks that the suite fails each deliberate defect. Needs the feed a release dry run fills. |
 | `crate-dash` | NativeAOT-publishes the sample's desktop Launcher and Server for this OS and runs them, Mono-AOT-publishes the browser Launcher and runs it in headless Chromium within `eng/browser-budget.json`, and archives every build. |
+| `stress-3d` | The same for the 3D stress demo (`samples/Stress3D`): NativeAOT-publishes the desktop Launcher for this OS and runs it on the dummy driver, Mono-AOT-publishes the browser Launcher and runs it in headless Chromium in both Game placements, and archives every build. |
 | `browser` | Publishes the browser test Launchers with Mono AOT, runs them in headless Chromium in both Game placements, and checks bundle size and linear memory against `eng/browser-budget.json`. |
 | `hardware` | The Hardware Lane: runs the suites marked `hardware` in `eng/case-counts.json` on a real GPU and fails if a host used a software adapter. |
 | `nightly` | Fresh random seeds on every Case suite on CoreCLR, then the Oracle drift check. Never a merge gate. |
@@ -53,6 +54,7 @@ All of these are enforced by `eng/Build` (`RepoChecks.cs` and its neighbours). T
 | DNGE0420 to DNGE0423 | The Hardware Lane, nightly and benchmarks lanes. |
 | DNGE0424, DNGE0425 | The frame-bench lane: a failure (allocation over budget, a missing result, a software adapter) and a frame-time regression alert. |
 | DNGE0430 to DNGE0435 | The Crate Dash lane. |
+| DNGE0440 to DNGE0444 | The 3D stress demo lane. |
 
 ## Cases, Oracles, goldens and Conformance Suites
 
