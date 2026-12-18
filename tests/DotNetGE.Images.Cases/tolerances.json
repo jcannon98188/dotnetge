@@ -224,6 +224,14 @@
       "value": 2,
       "reason": "The expected texels are worked out from the CPU's deformed positions and the ambient light times the surface's colour in linear light, stored through the sRGB transfer function, which rounds to a step, and the Backend rounds the encode again; two steps cover both."
     },
+    "masked-shadow-channel": {
+      "value": 3,
+      "reason": "As pbr-shadow-channel: the wall and the ground are lit in single precision with the PBR shader's GGX and Schlick terms and the shadow map is a float depth the shader compares with a bias, and the masked caster adds a texture sample whose alpha is compared with the cutoff; adapters round a lit texel by a step or two. Measured against the golden recorded on Mesa lavapipe: on an NVIDIA RTX 2060 SUPER 27 of 19200 texels differ by more than 3 per channel, by at most 30, all on the edge of the shadow or of the ground."
+    },
+    "masked-shadow-edge-fraction": {
+      "value": 0.005,
+      "reason": "The edges of the wall's cells and of the shadow on the ground, which depend on how the adapter rasterizes the shadow map's triangles, samples the texture's alpha at a cell's edge and rounds the depth it stores; the wall's cell edges and the shadow's outline are a few hundred texels of the 19200 and a lost cut-out (a whole wall's shadow), a masked shadow that samples the wrong texel or a shifted shadow would change thousands."
+    },
     "d3d12-sprites-channel": {
       "value": 2,
       "reason": "The Vulkan golden's tolerance (sprites-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding; measured against the Vulkan golden on an NVIDIA RTX 2060 SUPER (WARP also passes within the same tolerance): 0 per channel on the RTX 2060 SUPER."
@@ -287,6 +295,14 @@
     "d3d12-skinned-shadow-edge-fraction": {
       "value": 0.015,
       "reason": "The Vulkan golden's fraction (skinned-shadow-edge-fraction) for the same scene on the D3D12 Backend; the D3D12 run measured at most 1 per channel (11 % of texels at 1) on the RTX 2060 SUPER, so the fraction leaves the same room for edge texels that the Vulkan run needs and a lost or misplaced draw would still exceed it."
+    },
+    "d3d12-masked-shadow-channel": {
+      "value": 3,
+      "reason": "The Vulkan golden's tolerance (masked-shadow-channel) for the same scene drawn by the D3D12 Backend, whose float arithmetic and rasterizer differ from Vulkan's by rounding. Measured against the Vulkan golden on WARP: 21 of 19200 texels differ by more than 3 per channel, by at most 33, all on the edge of the shadow or of the ground."
+    },
+    "d3d12-masked-shadow-edge-fraction": {
+      "value": 0.005,
+      "reason": "The Vulkan golden's fraction (masked-shadow-edge-fraction) for the same scene on the D3D12 Backend; Measured against the Vulkan golden on WARP: 21 of 19200 texels differ by more than 3 per channel, by at most 33, all on the edge of the shadow or of the ground. The fraction leaves the same room for edge texels that the Vulkan run needs, and a lost or misplaced cut-out would still exceed it."
     },
     "d3d12-tilemap-orthogonal-channel": {
       "value": 2,

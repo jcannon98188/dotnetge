@@ -260,6 +260,29 @@ public static class SkinnedMeshCases
     }
 
     [Case]
+    public static void An_alpha_masked_skinned_caster_has_a_shadow_pipeline_of_its_own_with_the_skin_group_then_the_material_group()
+    {
+        var stage = Stage.Create(Fixtures.SkinnedScene(), skinned: true);
+        var leaf = stage.Models.GetMaterial("Leaf");
+        var sun = new[] { Fixtures.Sun(new Vector3(-1, -1, -1)) };
+        var cameras = new[] { Fixtures.Input(Fixtures.Looking()) };
+        var plain = Skinned(stage.Models, "Copper", 1, Middle.Z, Fixtures.Palette());
+        var masked = Skinned(stage.Models, "Copper", 2, Middle.Z - 1, Fixtures.Palette()) with { MaterialOverride = leaf };
+
+        var (first, stats) = stage.Draw(cameras, [plain, masked], sun);
+        var (second, _) = stage.Draw(cameras, [plain, masked], sun);
+
+        Assert.Equal(2, stats.ShadowDraws);
+        var shadow = first.Of(Opcode.SetPipeline).Take(2).Select(c => c.U64("pipeline")).ToArray();
+        Assert.True(shadow[0] != shadow[1], "the masked skinned caster is not drawn by the opaque skinned shadow pipeline");
+        Assert.Equal(0UL, stage.PipelineCreated(shadow[0]).U64("fragmentModule"), "the opaque skinned caster keeps the depth-only pipeline");
+        Assert.True(stage.PipelineCreated(shadow[1]).U64("fragmentModule") != 0UL, "the masked one has a fragment stage");
+        var shadowGroups = first.Of(Opcode.SetBindGroup).Take(5).Select(c => c.U32("index")).ToArray();
+        Assert.SequenceEqual(new uint[] { 0, 1, 0, 1, 2 }, shadowGroups, "light and skin for the opaque one, then light, skin and material for the masked one");
+        Assert.Equal(0, second.Of(Opcode.CreateRenderPipeline).Count, "the masked skinned pipeline is made once");
+    }
+
+    [Case]
     public static void Plain_and_skinned_draws_in_one_pass_switch_pipelines_and_bind_the_frame_and_material_again_each_time()
     {
         var stage = Stage.Create(Fixtures.SkinnedScene(), skinned: true);

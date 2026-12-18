@@ -149,6 +149,12 @@ internal static class Scenes
     /// <summary>The bent ribbon laid flat in the sun, with its shadow.</summary>
     public static readonly SkinnedScene SkinnedShadow = new("skinned-shadow", shadows: true);
 
+    /// <summary>The 3D Renderer's wall of two opaque and two cut-out cells in a low sun, with the alpha-masked shadow of the opaque cells, on a 160 by 120 target: see <see cref="MaskedShadowScene"/>.</summary>
+    public static readonly MaskedShadowScene MaskedShadow = new("masked-shadow", masked: true);
+
+    /// <summary>The same wall with its material in opaque mode, whose shadow is the whole wall's: a control for the Cases, with no golden.</summary>
+    public static readonly MaskedShadowScene MaskedShadowOpaque = new("masked-shadow-opaque", masked: false);
+
     private const string BitmapText = "Hamburgefonts: quick brown fox jumps over the lazy dog";
 
     /// <summary>Lato text at its exact pixel size from a bitmap atlas, wrapped over several lines, with a coloured span and a larger one (ADR 0015).</summary>
@@ -176,7 +182,7 @@ internal static class Scenes
     public static readonly DebugUiScene DebugUi = new();
 
     /// <summary>Every scene that has a golden.</summary>
-    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, Skinned, SkinnedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
+    public static readonly Scene[] All = [Triangle, ColoredTriangle, TextBitmap, TextMtsdf, Sprites, Gui, DebugUi, Pbr, PbrShadow, Skinned, SkinnedShadow, MaskedShadow, TilemapScene.Orthogonal, TilemapScene.Isometric, TilemapScene.Hexagonal, Lit, CrateDash];
 
     private static TextSpan Span(string text, string part, uint color, float size) => new(text.IndexOf(part, StringComparison.Ordinal), part.Length, color, size, 400, 0);
 }

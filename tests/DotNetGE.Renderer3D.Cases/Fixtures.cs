@@ -13,8 +13,8 @@ internal static class Fixtures
     private const string Path = "models/scene.gltf";
 
     /// <summary>
-    /// A model of five meshes that are each the unit quad (x and y from 0 to 1, facing +Z): "Copper" and "Steel" are opaque with a material of their own name, "Glass" blends with its material,
-    /// "Sheet" is opaque and double sided, and "Pair" has two submeshes, the first copper and the second steel.
+    /// A model of six meshes that are each the unit quad (x and y from 0 to 1, facing +Z): "Copper" and "Steel" are opaque with a material of their own name, "Glass" blends with its material,
+    /// "Sheet" is opaque and double sided, "Leaf" is alpha masked, and "Pair" has two submeshes, the first copper and the second steel.
     /// </summary>
     public static BakedModels Scene() => Scene(null);
 
@@ -65,12 +65,14 @@ internal static class Fixtures
         var steel = b.Material("Steel", "\"pbrMetallicRoughness\":{\"baseColorFactor\":[0.6,0.6,0.7,1],\"metallicFactor\":1,\"roughnessFactor\":0.3}");
         var glass = b.Material("Glass", "\"pbrMetallicRoughness\":{\"baseColorFactor\":[0.2,0.4,0.9,0.5]},\"alphaMode\":\"BLEND\"");
         var sheet = b.Material("Sheet", "\"pbrMetallicRoughness\":{\"baseColorFactor\":[0.8,0.8,0.8,1]},\"doubleSided\":true");
+        var leaf = b.Material("Leaf", "\"pbrMetallicRoughness\":{\"baseColorFactor\":[0.2,0.7,0.2,1]},\"alphaMode\":\"MASK\",\"alphaCutoff\":0.4");
         string Quad(int material) => GltfBuilder.Primitive(position, normal, indices: indices, material: material);
         b.Mesh("Copper", Quad(copper));
         b.Mesh("Steel", Quad(steel));
         b.Mesh("Glass", Quad(glass));
         b.Mesh("Pair", Quad(copper), Quad(steel));
         b.Mesh("Sheet", Quad(sheet));
+        b.Mesh("Leaf", Quad(leaf));
         return BakedModels.Load(Path, b.ToGltf(), new MemoryFiles(), null, configure);
     }
 
