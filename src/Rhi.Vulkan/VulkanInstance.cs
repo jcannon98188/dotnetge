@@ -184,7 +184,7 @@ internal sealed unsafe class VulkanInstance : IDisposable
     /// <summary>
     /// Makes one bare <c>VkInstance</c> for the life of the process and never destroys it. On the NVIDIA driver a process that makes and drops many Backends crashes natively
     /// under CPU load (an access violation inside <c>vkCreateDevice</c>, <c>vkDestroyDevice</c> or <c>vkDestroyInstance</c>, from a jump to an unknown address) when each drop destroys the
-    /// process's last instance. With one instance left alive the same loop did not crash, so the driver's process-wide state stays up across Backends (ADR 0044). The call is cheap and
+    /// process's last instance. With one instance left alive the same loop did not crash, so the driver's process-wide state stays up across Backends (ADR 0046). The call is cheap and
     /// idempotent; if it fails, the instance the caller makes next fails the same way and reports it.
     /// </summary>
     private static void KeepDriverResident()

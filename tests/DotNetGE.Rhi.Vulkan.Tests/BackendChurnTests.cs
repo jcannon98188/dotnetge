@@ -4,7 +4,7 @@ namespace DotNetGE.Rhi.Vulkan.Tests;
 
 /// <summary>
 /// A process that makes and drops many Backends, as this test run does, must not take the NVIDIA driver through the loop that crashed it natively under load: each drop destroyed the
-/// process's last <c>VkInstance</c> (showcase-demos/20, ADR 0044). The driver's fault cannot be provoked on demand, so the first test holds the cause (a resident instance outlives every
+/// process's last <c>VkInstance</c> (showcase-demos/20, ADR 0046). The driver's fault cannot be provoked on demand, so the first test holds the cause (a resident instance outlives every
 /// Backend) and the second runs the loop that crashed.
 /// </summary>
 [TestClass]
