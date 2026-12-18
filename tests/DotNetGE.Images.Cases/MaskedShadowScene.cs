@@ -45,14 +45,28 @@ internal sealed class MaskedShadowScene : Scene
     private static readonly Vector3 s_eye = new(0, 4, 8);
     private static readonly Vector3 s_target = new(0, 0.5f, 0);
 
-    public MaskedShadowScene(string name, bool masked)
+    public MaskedShadowScene(string name, bool masked, int copies = 1)
         : base(name, "(the PBR shader)", TargetWidth, TargetHeight, new Rgba(0, 0, 255, 255))
     {
         Masked = masked;
+        Copies = copies;
     }
 
     /// <summary>True when the wall's material is in alpha mask mode.</summary>
     public bool Masked { get; }
+
+    /// <summary>
+    /// How many instances of the wall mesh the scene draws. One is the wall of the golden. More than one is the wall of the instancing control (ADR 0037): that many identical instances of the one mesh,
+    /// each shrunk to 0.4 and set 2.2 metres from the next along x, which the renderer batches into one instanced draw in the lit pass and in the shadow pass.
+    /// </summary>
+    public int Copies { get; }
+
+    /// <summary>Where instance <paramref name="copy"/> of the wall stands: the identity for the one wall, and for several a 0.4 scale about the wall's lower middle, 2.2 metres from the next.</summary>
+    public Matrix4x4 Place(int copy) =>
+        Copies == 1 ? Matrix4x4.Identity : Matrix4x4.CreateScale(0.4f) * Matrix4x4.CreateTranslation((copy - ((Copies - 1) / 2f)) * 2.2f, 0, 0);
+
+    /// <summary>The centre of cell (<paramref name="column"/>, <paramref name="row"/>) of instance <paramref name="copy"/> of the wall.</summary>
+    public Vector3 CellOf(int copy, int column, int row) => Vector3.Transform(Cell(column, row), Place(copy));
 
     /// <summary>The camera the scene is looked at with.</summary>
     public static Camera Camera()
@@ -89,7 +103,10 @@ internal sealed class MaskedShadowScene : Scene
     public static bool Opaque(int column, int row) => column == row;
 
     /// <inheritdoc />
-    public override byte[] Render(ImageContext context)
+    public override byte[] Render(ImageContext context) => Render(context, instancing: true).Pixels;
+
+    /// <summary>Renders the scene and returns the picture and what the renderer says it drew, with instancing on or off.</summary>
+    public (byte[] Pixels, MeshRenderStats Stats) Render(ImageContext context, bool instancing)
     {
         var device = context.Device;
         var files = new MemoryFiles().AddRgba(TexturePath, 8, 8, Texture());
@@ -97,15 +114,20 @@ internal sealed class MaskedShadowScene : Scene
         var pbr = Shaders.Descriptor(device, "pbr", PbrShader.Wgsl, "pbr");
         var shadow = Shaders.Descriptor(device, "pbr-shadow", ShadowShader.Wgsl, "pbr shadow");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024);
+        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024)
+        {
+            InstancingEnabled = instancing,
+        };
         var target = graphics.Backbuffer;
 
-        MeshCandidate[] meshes =
-        [
-            new(1, Matrix4x4.Identity, models.GetMesh("Ground"), null, 0, MeshInstanceFlags.NoCastShadows),
-            new(2, Matrix4x4.Identity, models.GetMesh("Wall"), null, 0, MeshInstanceFlags.None),
-            new(3, Matrix4x4.Identity, models.GetMesh("Post"), null, 0, MeshInstanceFlags.None),
-        ];
+        var meshes = new MeshCandidate[Copies + 2];
+        meshes[0] = new MeshCandidate(1, Matrix4x4.Identity, models.GetMesh("Ground"), null, 0, MeshInstanceFlags.NoCastShadows);
+        for (var copy = 0; copy < Copies; copy++)
+        {
+            meshes[copy + 1] = new MeshCandidate((ulong)(copy + 2), Place(copy), models.GetMesh("Wall"), null, 0, MeshInstanceFlags.None);
+        }
+
+        meshes[Copies + 1] = new MeshCandidate((ulong)(Copies + 2), Matrix4x4.Identity, models.GetMesh("Post"), null, 0, MeshInstanceFlags.None);
 
         MeshLight[] lights =
         [
@@ -117,7 +139,7 @@ internal sealed class MaskedShadowScene : Scene
         var stats = renderer.Record(encoder, new MeshRenderTarget(target, (uint)Width, (uint)Height), [new MeshCameraInput(Camera(), CameraTransform(), 1)], meshes, lights);
         encoder.Finish();
         Assert.True(stats.Passes == 2, $"{Name}: the renderer made {stats.Passes} passes but should have made 2");
-        return ReadBack(graphics);
+        return (ReadBack(graphics), stats);
     }
 
     /// <summary>The wall's texture: white, with the alpha of <see cref="Opaque"/> in each 4 by 4 cell.</summary>

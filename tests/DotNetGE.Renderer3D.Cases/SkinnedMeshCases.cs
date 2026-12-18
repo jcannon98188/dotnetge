@@ -342,7 +342,7 @@ public static class SkinnedMeshCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 2, ShadowDraws: 0), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 2, ShadowDraws: 0, Instances: 2), stats);
         var draws = frame.Of(Opcode.DrawIndexed).ToArray();
         Assert.Equal(2, draws.Length, "one draw call for each instance");
         Assert.True(draws.All(d => d.U32("instanceCount") == 1), "none of them is instanced");

@@ -84,6 +84,7 @@ public static class ShadowShader
             base_color : vec4<f32>,
             emissive : vec4<f32>,
             factors : vec4<f32>,
+            occlusion : vec4<f32>,
         }
 
         struct MaskedVertexOutput {
@@ -108,13 +109,13 @@ public static class ShadowShader
     private const string PlainMaskedBindings = """
         @group(1) @binding(0) var<uniform> material : MaskedMaterial;
         @group(1) @binding(1) var base_color_texture : texture_2d<f32>;
-        @group(1) @binding(5) var material_sampler : sampler;
+        @group(1) @binding(6) var material_sampler : sampler;
         """;
 
     private const string SkinnedMaskedBindings = """
         @group(2) @binding(0) var<uniform> material : MaskedMaterial;
         @group(2) @binding(1) var base_color_texture : texture_2d<f32>;
-        @group(2) @binding(5) var material_sampler : sampler;
+        @group(2) @binding(6) var material_sampler : sampler;
         """;
 
     private const string PlainMaskedVertex = """

@@ -87,4 +87,65 @@ public static class MaskedShadowCases
             }
         }
     }
+
+    /// <summary>
+    /// Three identical instances of the masked wall (ADR 0037) are one instanced draw in the lit pass and one in the shadow pass (the post is the other draw of each), each reading its own object by the instance
+    /// index and sampling the one Material. With instancing off they are a draw each. The two pictures are the same texel for texel: the batching changed the number of draws and nothing else, in particular not the
+    /// shape of any shadow.
+    /// </summary>
+    [Case(ImageCapabilities.Vulkan)]
+    public static void Batched_instances_of_the_masked_wall_cast_the_same_shadow_as_unbatched_ones_in_one_shadow_draw()
+    {
+        using var context = ImageContext.Open();
+        var scene = Scenes.MaskedShadowInstances;
+        var (batched, batchedStats) = scene.Render(context, instancing: true);
+        var (unbatched, unbatchedStats) = scene.Render(context, instancing: false);
+
+        Assert.Equal(2, batchedStats.ShadowDraws);
+        Assert.Equal(scene.Copies + 1, batchedStats.ShadowInstances);
+        Assert.Equal(3, batchedStats.Draws);
+        Assert.Equal(scene.Copies + 1, unbatchedStats.ShadowDraws);
+        Assert.Equal(scene.Copies + 2, unbatchedStats.Draws);
+
+        var diff = ImageDiff.Compare(scene.Width, scene.Height, batched, unbatched, 0);
+        Assert.True(
+            diff.Differing == 0,
+            $"{scene.Name}: {diff.Differing} of {scene.Width * scene.Height} texels of the unbatched picture differ from the batched one; largest difference {diff.MaxDelta}, first at ({diff.FirstX}, {diff.FirstY}); adapter {context.Adapter.Name}");
+    }
+
+    /// <summary>
+    /// Each of the three batched walls casts the shadow of its own opaque cells and no shadow of its cut-out cells, where the sun carries the cell's centre to the ground: the object an instance reads in the masked
+    /// shadow shader is its own, not a neighbour's, after the renderer moved the instances about to make the run.
+    /// </summary>
+    [Case(ImageCapabilities.Vulkan)]
+    public static void Every_batched_instance_of_the_masked_wall_casts_the_shadow_of_its_own_opaque_cells()
+    {
+        using var context = ImageContext.Open();
+        var scene = Scenes.MaskedShadowInstances;
+        var (pixels, _) = scene.Render(context, instancing: true);
+        var tolerances = ImageTolerances.Load();
+        var probe = tolerances["pbr-probe"];
+        var same = tolerances["pbr-shadow-agreement"];
+        var open = Texel(pixels, scene, new Vector3(-3.5f, 0, 2));
+        Assert.True(open.R > 150 && open.R == open.G && open.G == open.B, $"the ground in the open is lit by the sun, a bright grey, not {open}");
+
+        for (var copy = 0; copy < scene.Copies; copy++)
+        {
+            foreach (var (column, row) in new[] { (0, 0), (1, 1), (1, 0), (0, 1) })
+            {
+                var (x, y) = MaskedShadowScene.Project(MaskedShadowScene.ShadowOf(scene.CellOf(copy, column, row)));
+                if (MaskedShadowScene.Opaque(column, row))
+                {
+                    Probe.NearRgb(pixels, scene, x, y, new Rgba(89, 89, 89, 255), probe, $"the ground in the shadow of the opaque cell ({column}, {row}) of wall {copy} gets the ambient light only");
+                }
+                else
+                {
+                    var lit = Probe.At(pixels, scene, x, y);
+                    Assert.True(
+                        Math.Abs(lit.R - open.R) <= same && Math.Abs(lit.G - open.G) <= same && Math.Abs(lit.B - open.B) <= same,
+                        $"the ground at the shadow of the cut-out cell ({column}, {row}) of wall {copy} is in the sun like the ground in the open ({open}), not {lit}");
+                }
+            }
+        }
+    }
 }
