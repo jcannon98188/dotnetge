@@ -48,8 +48,8 @@ internal sealed class Stage
         // The null Backend consumes WGSL (the Command Stream carries it as given); what the shaders do is the image Cases' business.
         var pool = new TransientTexturePool(models.Device);
         var renderer = skinned
-            ? new MeshRenderer(models.Device, PbrShader.Module(), ShadowShader.Module(), TextureFormat.Rgba8UnormSrgb, pool, ShadowMapSize, PbrShader.SkinnedModule(), ShadowShader.SkinnedModule())
-            : new MeshRenderer(models.Device, PbrShader.Module(), ShadowShader.Module(), TextureFormat.Rgba8UnormSrgb, pool, ShadowMapSize);
+            ? new MeshRenderer(models.Device, PbrShader.Module(), ShadowShader.Module(), ToneMapShader.Module(), TextureFormat.Rgba8UnormSrgb, pool, ShadowMapSize, PbrShader.SkinnedModule(), ShadowShader.SkinnedModule())
+            : new MeshRenderer(models.Device, PbrShader.Module(), ShadowShader.Module(), ToneMapShader.Module(), TextureFormat.Rgba8UnormSrgb, pool, ShadowMapSize);
         var texture = models.Device.CreateTexture(new TextureDescriptor(TargetWidth, TargetHeight, TextureFormat.Rgba8UnormSrgb, TextureUsage.RenderAttachment | TextureUsage.CopySrc, Label: "target"));
         models.Device.EndFrame();
         var stage = new Stage(models, renderer, pool, new MeshRenderTarget(texture, TargetWidth, TargetHeight));
@@ -92,6 +92,21 @@ internal sealed class Stage
     /// <summary>The record that made the render pipeline with this handle, from any frame the Backend ended.</summary>
     public DecodedCommand PipelineCreated(ulong pipeline) =>
         Models.Backend!.Frames.SelectMany(f => f.Of(Opcode.CreateRenderPipeline)).Single(c => c.U64("pipeline") == pipeline);
+
+    /// <summary>True when the pipeline set by <paramref name="setPipeline"/> is the tone-mapping resolve: the one pipeline that draws into the presentation target's format, since the lit pipelines draw into the floating-point target.</summary>
+    public bool IsResolve(DecodedCommand setPipeline) =>
+        PipelineCreated(setPipeline.U64("pipeline")).U32Array("colorFormats").ToArray().SequenceEqual([(uint)TextureFormat.Rgba8UnormSrgb]);
+
+    /// <summary>The pipelines a frame set to draw meshes and shadows, which is every pipeline but the tone-mapping resolve's.</summary>
+    public IReadOnlyList<DecodedCommand> MeshPipelines(RecordedFrame frame) => frame.Of(Opcode.SetPipeline).Where(c => !IsResolve(c)).ToArray();
+
+    /// <summary>The render passes of a frame that draw into the presentation target: each camera's tone-mapping resolve, or its clear when it had nothing to draw.</summary>
+    public IReadOnlyList<DecodedCommand> TargetPasses(RecordedFrame frame) =>
+        frame.Of(Opcode.BeginRenderPass).Where(p => p.U64Array("colorTextures").ToArray().SequenceEqual([Target.Texture.Value])).ToArray();
+
+    /// <summary>The render passes of a frame that draw meshes into a floating-point target: one for each camera that had something to draw.</summary>
+    public IReadOnlyList<DecodedCommand> HdrPasses(RecordedFrame frame) =>
+        frame.Of(Opcode.BeginRenderPass).Where(p => p.U64Array("colorTextures").Length == 1 && p.U64Array("colorTextures")[0] != Target.Texture.Value).ToArray();
 
     private void AssertNoDiagnostics()
     {

@@ -36,6 +36,7 @@ DotNetGE.Graphics.StartupOptions.StartupOptions() -> void
 [unstable] DotNetGE.Graphics.Camera
 [unstable] DotNetGE.Graphics.Camera.Camera() -> void
 [unstable] DotNetGE.Graphics.Camera.ClearColor -> System.Numerics.Vector4
+[unstable] DotNetGE.Graphics.Camera.ExposureStops -> float
 [unstable] DotNetGE.Graphics.Camera.FarPlane -> float
 [unstable] DotNetGE.Graphics.Camera.Flags -> DotNetGE.Graphics.CameraFlags
 [unstable] DotNetGE.Graphics.Camera.LayerMask -> uint

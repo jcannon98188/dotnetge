@@ -31,20 +31,25 @@ public static class MeshRendererCases
     private static float[] Floats(DecodedCommand write) => MemoryMarshal.Cast<byte, float>(write.Bytes("data")).ToArray();
 
     [Case]
-    public static void One_camera_and_one_mesh_is_one_pass_that_clears_color_and_depth_and_draws_the_mesh_with_its_object_index()
+    public static void One_camera_and_one_mesh_is_a_pass_into_a_floating_point_target_that_clears_color_and_depth_and_draws_the_mesh_with_its_object_index_and_a_resolve_into_the_target()
     {
         var stage = Stage.Create(Fixtures.Scene());
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper"));
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 1, ShadowDraws: 0), stats);
         var encoded = Stage.Encoded(frame);
         Assert.SequenceEqual(
-            new[] { "BeginRenderPass", "SetPipeline", "SetBindGroup", "SetVertexBuffer", "SetIndexBuffer", "SetBindGroup", "DrawIndexed", "EndRenderPass" },
+            new[] { "BeginRenderPass", "SetPipeline", "SetBindGroup", "SetVertexBuffer", "SetIndexBuffer", "SetBindGroup", "DrawIndexed", "EndRenderPass", "BeginRenderPass", "SetPipeline", "SetBindGroup", "Draw", "EndRenderPass" },
             encoded.Select(c => c.Name));
-        Assert.SequenceEqual(new[] { stage.Target.Texture.Value }, encoded[0].U64Array("colorTextures").ToArray(), "the pass draws into the target");
-        Assert.SequenceEqual(new[] { LoadOpClear, StoreOpStore }, encoded[0].U32Array("colorOps").ToArray(), "a clearing camera clears and stores");
+        var hdr = encoded[0].U64Array("colorTextures").ToArray();
+        Assert.True(hdr.Length == 1 && hdr[0] != stage.Target.Texture.Value, "the meshes are drawn into a target of their own, not the presentation target");
+        Assert.SequenceEqual(new[] { LoadOpClear, StoreOpStore }, encoded[0].U32Array("colorOps").ToArray(), "the floating-point target is cleared and stored for the resolve to read");
+        Assert.SequenceEqual(new float[] { 0, 0, 0, 0 }, encoded[0].F32Array("clearColors").ToArray(), "it starts as nothing drawn, so what the camera did not draw can be told from what it did");
         Assert.True(encoded[0].U64("depthTexture") != 0, "the pass has a depth buffer");
+        Assert.SequenceEqual(new[] { stage.Target.Texture.Value }, encoded[8].U64Array("colorTextures").ToArray(), "the resolve draws into the presentation target");
+        Assert.SequenceEqual(new[] { LoadOpClear, StoreOpStore }, encoded[8].U32Array("colorOps").ToArray(), "a clearing camera clears the presentation target to its colour in the resolve pass and stores");
+        Assert.Equal(3u, encoded[11].U32("vertexCount"), "one triangle covers the target");
         Assert.SequenceEqual(new uint[] { 0 }, encoded[2].U32Array("dynamicOffsets").ToArray(), "the first camera reads its constants at offset 0");
         Assert.Equal(0u, encoded[2].U32("index"));
         Assert.Equal(1u, encoded[5].U32("index"));
@@ -112,8 +117,8 @@ public static class MeshRendererCases
         var (opaque, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper"));
         var (mixed, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Glass", "Copper"));
 
-        var opaquePipelines = opaque.Of(Opcode.SetPipeline);
-        var mixedPipelines = mixed.Of(Opcode.SetPipeline);
+        var opaquePipelines = stage.MeshPipelines(opaque);
+        var mixedPipelines = stage.MeshPipelines(mixed);
         Assert.Equal(1, opaquePipelines.Count);
         Assert.Equal(2, mixedPipelines.Count);
         Assert.Equal(opaquePipelines[0].U64("pipeline"), mixedPipelines[0].U64("pipeline"), "opaque draws use the opaque pipeline");
@@ -129,9 +134,9 @@ public static class MeshRendererCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper"), [point]);
 
-        Assert.Equal(1, stats.Passes);
+        Assert.Equal(2, stats.Passes, "the camera's meshes and its resolve");
         Assert.Equal(0, stats.ShadowDraws);
-        Assert.Equal(1, frame.Of(Opcode.BeginRenderPass).Count);
+        Assert.Equal(2, frame.Of(Opcode.BeginRenderPass).Count);
         Assert.True(frame.Of(Opcode.CreateTexture).All(t => t.U32("width") != Stage.ShadowMapSize), "no shadow map is made");
     }
 
@@ -143,13 +148,14 @@ public static class MeshRendererCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 3, ShadowDraws: 3), stats);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 3, ShadowDraws: 3), stats);
         var passes = frame.Of(Opcode.BeginRenderPass);
-        Assert.Equal(2, passes.Count);
+        Assert.Equal(3, passes.Count, "the shadow pass, the camera's meshes and its resolve");
         Assert.Equal(0, passes[0].U64Array("colorTextures").Length, "the shadow pass has no colour attachment: the shadow map is a depth texture");
         Assert.Equal(1f, passes[0].F32("depthClear"), "the shadow map starts at the far depth");
         Assert.Equal((uint)StoreOp.Store, passes[0].U32("depthStoreOp"), "the depth is kept for the lit pass to read");
-        Assert.SequenceEqual(new[] { stage.Target.Texture.Value }, passes[1].U64Array("colorTextures").ToArray(), "the second draws into the target");
+        Assert.True(passes[1].U64Array("colorTextures")[0] != stage.Target.Texture.Value, "the second draws the meshes into the floating-point target");
+        Assert.SequenceEqual(new[] { stage.Target.Texture.Value }, passes[2].U64Array("colorTextures").ToArray(), "the third resolves into the target");
         var shadowTexture = frame.Of(Opcode.CreateTexture).Single(t => t.U32("format") == (uint)TextureFormat.Depth32Float && t.U32("width") == Stage.ShadowMapSize);
         Assert.Equal(Stage.ShadowMapSize, shadowTexture.U32("height"));
         Assert.Equal(shadowTexture.U64("texture"), passes[0].U64("depthTexture"), "the first pass draws into the shadow map");
@@ -173,7 +179,7 @@ public static class MeshRendererCases
         Assert.Equal(1, stats.ShadowDraws);
         Assert.Equal(2, stats.Draws);
         Assert.SequenceEqual(new uint[] { 1 }, shadowed.Of(Opcode.DrawIndexed).Take(1).Select(d => d.U32("firstInstance")), "only the steel casts");
-        Assert.Equal(1, none.Passes);
+        Assert.Equal(2, none.Passes);
         Assert.Equal(2, unshadowed.Of(Opcode.DrawIndexed).Count);
     }
 
@@ -185,7 +191,7 @@ public static class MeshRendererCases
 
         var (_, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], [mesh], [Fixtures.Sun(new Vector3(0, -1, 0))]);
 
-        Assert.Equal(1, stats.Passes);
+        Assert.Equal(2, stats.Passes, "the camera's meshes and its resolve, and no shadow pass");
     }
 
     [Case]
@@ -213,10 +219,10 @@ public static class MeshRendererCases
         var (both, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper", "Sheet"));
         var (again, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper", "Sheet"));
 
-        var copper = single.Of(Opcode.SetPipeline).Single().U64("pipeline");
+        var copper = stage.MeshPipelines(single).Single().U64("pipeline");
         Assert.Equal(2u, stage.PipelineCreated(copper).U32("cullMode"), "a surface that is not double sided is drawn with back faces culled");
         Assert.Equal(0u, stage.PipelineCreated(copper).U32("frontFace"), "counterclockwise is the front, as in glTF");
-        var pipelines = both.Of(Opcode.SetPipeline);
+        var pipelines = stage.MeshPipelines(both);
         Assert.Equal(2, pipelines.Count);
         Assert.Equal(copper, pipelines[0].U64("pipeline"));
         Assert.True(pipelines[1].U64("pipeline") != copper, "the double sided sheet has a pipeline of its own");
@@ -225,7 +231,7 @@ public static class MeshRendererCases
     }
 
     [Case]
-    public static void The_shadow_map_and_the_depth_buffer_are_rented_from_the_pool_and_given_back_each_frame()
+    public static void The_shadow_map_the_depth_buffer_and_the_floating_point_target_are_rented_from_the_pool_and_given_back_each_frame()
     {
         var stage = Stage.Create(Fixtures.Scene());
         var cameras = new[] { Fixtures.Input(Fixtures.Looking()) };
@@ -237,9 +243,92 @@ public static class MeshRendererCases
         var (second, _) = stage.Draw(cameras, meshes, sun);
 
         Assert.Equal(0, stage.Pool.RentedCount, "everything rented is returned by the time Record returns");
-        Assert.Equal(2, stage.Pool.Count, "the shadow map, which is its own depth buffer, and the depth buffer of the target");
-        Assert.Equal(2, created);
+        Assert.Equal(3, stage.Pool.Count, "the shadow map, which is its own depth buffer, the depth buffer of the target and the floating-point target");
+        Assert.Equal(3, created);
         Assert.Equal(0, second.Of(Opcode.CreateTexture).Count, "the second frame finds them in the pool");
+        var hdr = first.Of(Opcode.CreateTexture).Single(t => t.U32("format") == (uint)TextureFormat.Rgba16Float);
+        Assert.Equal(Stage.TargetWidth, hdr.U32("width"), "the floating-point target is as large as the presentation target");
+        Assert.Equal(Stage.TargetHeight, hdr.U32("height"));
+        Assert.Equal((uint)(TextureUsage.RenderAttachment | TextureUsage.TextureBinding), hdr.U32("usage"), "it is drawn into, then sampled by the resolve");
+    }
+
+    [Case]
+    public static void The_lit_pipelines_draw_into_the_floating_point_format_and_the_resolve_pipeline_blends_premultiplied_into_the_target_format_with_no_depth()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+
+        var (frame, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], Middle(stage.Models, "Copper", "Glass"));
+
+        foreach (var pipeline in stage.MeshPipelines(frame))
+        {
+            Assert.SequenceEqual(new[] { (uint)TextureFormat.Rgba16Float }, stage.PipelineCreated(pipeline.U64("pipeline")).U32Array("colorFormats").ToArray(), "a lit pipeline draws into the floating-point format, which holds light above 1");
+        }
+
+        var resolve = stage.PipelineCreated(frame.Of(Opcode.SetPipeline).Single(stage.IsResolve).U64("pipeline"));
+        Assert.SequenceEqual(new[] { (uint)TextureFormat.Rgba8UnormSrgb }, resolve.U32Array("colorFormats").ToArray(), "the resolve draws into the format of the presentation target");
+        Assert.Equal((uint)BlendMode.Premultiplied, resolve.U32("blend"), "the resolve leaves what it did not draw as it was, and a partly covered texel blends in over it");
+        Assert.Equal(0u, resolve.U32("depthFormat"), "and has no depth");
+        Assert.True(resolve.U64("fragmentModule") != 0, "it has a fragment stage");
+    }
+
+    [Case]
+    public static void A_cameras_exposure_in_stops_is_written_as_two_to_that_power_into_the_slot_its_resolve_reads_every_frame()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        var dark = Fixtures.Looking();
+        dark.Order = 1;
+        dark.ExposureStops = -2;
+        var plain = Fixtures.Looking();
+        plain.Order = 2;
+        var bright = Fixtures.Looking();
+        bright.Order = 3;
+        bright.ExposureStops = 3;
+        var cameras = new[] { Fixtures.Input(bright, entity: 3), Fixtures.Input(dark, entity: 1), Fixtures.Input(plain, entity: 2) };
+
+        var (frame, _) = stage.Draw(cameras, Middle(stage.Models, "Copper"));
+
+        var exposure = frame.Of(Opcode.WriteBuffer).Where(w => w.Bytes("data").Length == 16).ToArray();
+        Assert.SequenceEqual(new ulong[] { 0, 256, 512 }, exposure.Select(w => w.U64("offset")), "one slot for each camera, in the order they draw");
+        Assert.SequenceEqual(new[] { 0.25f, 1f, 8f }, exposure.Select(w => Floats(w)[0]), "the multiplier is 2 to the power of the stops, and a camera that sets none leaves the light as it was");
+
+        plain.ExposureStops = 1;
+        var (again, _) = stage.Draw([Fixtures.Input(plain)], Middle(stage.Models, "Copper"));
+        Assert.Equal(2f, Floats(again.Of(Opcode.WriteBuffer).Single(w => w.Bytes("data").Length == 16))[0], "a changed exposure is written again each frame");
+    }
+
+    [Case]
+    public static void A_camera_with_an_exposure_that_is_not_a_number_is_resolved_as_if_it_had_none()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        var broken = Fixtures.Looking();
+        broken.ExposureStops = float.NaN;
+
+        var (frame, _) = stage.Draw([Fixtures.Input(broken)], Middle(stage.Models, "Copper"));
+
+        Assert.Equal(1f, Floats(frame.Of(Opcode.WriteBuffer).Single(w => w.Bytes("data").Length == 16))[0]);
+    }
+
+    [Case]
+    public static void The_floating_point_target_the_resolve_group_and_the_exposure_buffer_are_made_once_and_not_again_in_later_frames()
+    {
+        var stage = Stage.Create(Fixtures.Scene());
+        var cameras = new[] { Fixtures.Input(Fixtures.Looking()) };
+        var meshes = Middle(stage.Models, "Copper");
+
+        var (first, _) = stage.Draw(cameras, meshes);
+        var targets = new List<ulong> { stage.HdrPasses(first).Single().U64Array("colorTextures")[0] };
+        var created = 0;
+        for (var i = 0; i < 20; i++)
+        {
+            var (frame, _) = stage.Draw(cameras, meshes);
+            targets.Add(stage.HdrPasses(frame).Single().U64Array("colorTextures")[0]);
+            created += frame.Of(Opcode.CreateTexture).Count + frame.Of(Opcode.CreateBindGroup).Count + frame.Of(Opcode.CreateBuffer).Count;
+        }
+
+        Assert.Equal(1, first.Of(Opcode.CreateTexture).Count(t => t.U32("format") == (uint)TextureFormat.Rgba16Float), "the first frame makes the floating-point target");
+        Assert.Equal(0, created, "and no frame after it makes a texture, bind group or buffer");
+        Assert.Equal(1, targets.Distinct().Count(), "every frame draws into the same texture, the one the pool kept");
+        Assert.Equal(0, stage.Pool.RentedCount);
     }
 
     [Case]
@@ -255,11 +344,10 @@ public static class MeshRendererCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(late, entity: 1), Fixtures.Input(early, entity: 2)], Middle(stage.Models, "Copper"), [Fixtures.Sun(new Vector3(0, -1, 0))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 2, ShadowDraws: 1), stats);
-        var passes = frame.Of(Opcode.BeginRenderPass);
-        Assert.SequenceEqual(new[] { 0.25f, 0.75f }, passes.Skip(1).Select(p => p.F32Array("clearColors")[0]), "the lower order draws first, after the shadow pass");
+        Assert.Equal(new MeshRenderStats(Passes: 5, Draws: 2, ShadowDraws: 1), stats);
+        Assert.SequenceEqual(new[] { 0.25f, 0.75f }, stage.TargetPasses(frame).Select(p => p.F32Array("clearColors")[0]), "the lower order draws first, after the shadow pass");
         var offsets = frame.Of(Opcode.SetBindGroup).Where(c => c.U32("index") == 0).Select(c => c.U32Array("dynamicOffsets")[0]);
-        Assert.SequenceEqual(new uint[] { 512, 0, 256 }, offsets, "the shadow pass reads the slot after the two cameras'");
+        Assert.SequenceEqual(new uint[] { 512, 0, 0, 256, 256 }, offsets, "the shadow pass reads the slot after the two cameras', and each camera's resolve reads its exposure from the slot its constants are in");
         var writes = frame.Of(Opcode.WriteBuffer).Where(w => w.Bytes("data").Length == FrameConstantsSize).Select(w => w.U64("offset"));
         Assert.SequenceEqual(new ulong[] { 512, 0, 256 }, writes);
     }
@@ -275,7 +363,7 @@ public static class MeshRendererCases
 
         var (frame, _) = stage.Draw([Fixtures.Input(a, entity: 9), Fixtures.Input(b, entity: 3)], Middle(stage.Models, "Copper"));
 
-        Assert.SequenceEqual(new[] { 0.25f, 0.5f }, frame.Of(Opcode.BeginRenderPass).Select(p => p.F32Array("clearColors")[0]));
+        Assert.SequenceEqual(new[] { 0.25f, 0.5f }, stage.TargetPasses(frame).Select(p => p.F32Array("clearColors")[0]));
     }
 
     [Case]
@@ -292,9 +380,11 @@ public static class MeshRendererCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(overlay, 1), Fixtures.Input(right, 2), Fixtures.Input(empty, 3)], Middle(stage.Models, "Copper"));
 
-        Assert.Equal(2, stats.Passes);
-        var passes = frame.Of(Opcode.BeginRenderPass);
+        Assert.Equal(4, stats.Passes, "the meshes and the resolve of each of the two cameras that have a viewport");
+        var passes = stage.TargetPasses(frame);
+        Assert.Equal(2, passes.Count);
         Assert.True(passes.All(p => p.U32Array("colorOps")[0] == LoadOpLoad), "neither clears: the RHI has no scissor, so a partial viewport cannot clear its part alone");
+        Assert.True(stage.HdrPasses(frame).All(p => p.U32Array("colorOps")[0] == LoadOpClear), "the floating-point target is cleared whatever the camera does, so the resolve can tell what it drew");
         var constants = frame.Of(Opcode.WriteBuffer).Where(w => w.Bytes("data").Length == FrameConstantsSize).Select(Floats).ToArray();
         Assert.SequenceEqual(new[] { 100f, 0f, 200f, 100f }, constants[1][36..40], "the viewport rectangle in target pixels goes to the shader with the matrix");
     }

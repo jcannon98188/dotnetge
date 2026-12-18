@@ -8,7 +8,7 @@ namespace DotNetGE.Renderer3D;
 /// the SPIR-V or DXIL of this source from its build and gives the module to <see cref="MeshRenderer"/>; on the browser Backend the source itself is the module (<see cref="Module"/>). The vertex
 /// entry point places a mesh's vertex by the model matrix of the object that <c>instance_index</c> names; the fragment entry point lights the surface with glTF's metallic-roughness model
 /// (Cook-Torrance with GGX, Smith-Schlick geometry and Schlick's Fresnel): the ambient light, one directional light with an optional shadow, and up to eight point lights. Colour comes out linear
-/// and the sRGB target encodes it; there is no tone mapping.
+/// and unbounded, into the floating-point target of the <see cref="MeshRenderer"/>, which <see cref="ToneMapShader"/> resolves to the presentation target (ADR 0036): this shader does no tone mapping.
 /// </summary>
 [UnstableApi]
 public static class PbrShader

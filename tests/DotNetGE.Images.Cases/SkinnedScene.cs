@@ -166,14 +166,8 @@ internal sealed class SkinnedScene : Scene
         return ((int)MathF.Floor(x), (int)MathF.Floor(y));
     }
 
-    /// <summary>The colour a surface of linear colour <paramref name="linear"/> lit by ambient light alone of strength 1 is stored as on the sRGB target.</summary>
-    public static Rgba Stored(Vector3 linear) => new(Encode(linear.X), Encode(linear.Y), Encode(linear.Z), 255);
-
-    private static byte Encode(float linear)
-    {
-        var srgb = linear <= 0.0031308f ? 12.92f * linear : (1.055f * MathF.Pow(linear, 1 / 2.4f)) - 0.055f;
-        return (byte)MathF.Round(srgb * 255);
-    }
+    /// <summary>The colour a surface of linear colour <paramref name="linear"/> lit by ambient light alone of strength 1 is stored as on the sRGB target, once the renderer has tone mapped it (ADR 0036).</summary>
+    public static Rgba Stored(Vector3 linear) => ToneMapOracle.Stored(linear);
 
     /// <summary>The skin the ribbons share: the influences of <see cref="Influences"/> and the two morph targets of <see cref="Delta"/>.</summary>
     public static SkinAsset Skin()
@@ -209,7 +203,8 @@ internal sealed class SkinnedScene : Scene
         var skinnedPbr = Shaders.Descriptor(device, "pbr-skinned", PbrShader.SkinnedWgsl, "pbr skinned");
         var skinnedShadow = Shaders.Descriptor(device, "pbr-shadow-skinned", ShadowShader.SkinnedWgsl, "pbr shadow skinned");
         using var graphics = BeginFrame(device, TextureFormat.Rgba8UnormSrgb);
-        using var renderer = new MeshRenderer(device, pbr, shadow, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024, skinnedPbr, skinnedShadow);
+        var toneMap = Shaders.Descriptor(device, "tone-map", ToneMapShader.Wgsl, "tone map");
+        using var renderer = new MeshRenderer(device, pbr, shadow, toneMap, TextureFormat.Rgba8UnormSrgb, graphics.TransientTextures, 1024, skinnedPbr, skinnedShadow);
         var target = graphics.Backbuffer;
 
         MeshCandidate Place(ulong entity, string mesh, Matrix4x4 world, MeshInstanceFlags flags = MeshInstanceFlags.None, MeshDeformation? deformation = null) =>
@@ -237,7 +232,8 @@ internal sealed class SkinnedScene : Scene
         var encoder = graphics.CreateCommandEncoder("skinned scene");
         var stats = renderer.Record(encoder, new MeshRenderTarget(target, (uint)Width, (uint)Height), [new MeshCameraInput(Camera(), CameraTransform(), 1)], meshes.ToArray(), lights);
         encoder.Finish();
-        Assert.True(stats.Passes == (Shadows ? 2 : 1), $"{Name}: the renderer made {stats.Passes} passes but should have made {(Shadows ? 2 : 1)}");
+        var expectedPasses = Shadows ? 3 : 2;
+        Assert.True(stats.Passes == expectedPasses, $"{Name}: the renderer made {stats.Passes} passes but should have made {expectedPasses}: the shadow map, the meshes into the floating-point target and the resolve");
         return ReadBack(graphics);
     }
 

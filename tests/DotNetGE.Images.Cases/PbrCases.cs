@@ -44,9 +44,23 @@ public static class PbrCases
         Goldens.AssertMatches(Scenes.PbrShadow, pixels, context, ImageTolerances.Load());
     }
 
+    [Case(ImageCapabilities.Vulkan)]
+    public static void The_scene_with_the_cameras_exposure_raised_matches_its_golden()
+    {
+        using var context = ImageContext.Open();
+        var pixels = Scenes.PbrExposed.Render(context);
+
+        Goldens.AssertMatches(Scenes.PbrExposed, pixels, context, ImageTolerances.Load());
+    }
+
+    /// <summary>The oracle the probes below stand on, against the curve worked out by hand: no Backend is needed.</summary>
+    [Case]
+    public static void The_tone_mapping_oracle_agrees_with_the_curve_worked_out_by_hand() => ToneMapOracle.AssertHandWorked();
+
     /// <summary>
-    /// The sky is the camera's clear colour, blue (0, 0, 255) on an sRGB target. The front of the box, which faces the camera and away from the sun, gets the ambient light alone: the stone is (0.8, 0.3, 0.2), the ambient
-    /// light 0.2, so the surface is (0.16, 0.06, 0.04) in linear light, which the target stores as (111, 69, 56). Ground in the sun is much brighter than that.
+    /// The sky is the camera's clear colour, blue (0, 0, 255) on an sRGB target, and the resolve does not tone map it. The front of the box, which faces the camera and away from the sun, gets the ambient light
+    /// alone: the stone is (0.8, 0.3, 0.2), the ambient light 0.2, so the surface is (0.16, 0.06, 0.04) in linear light, which the resolve tone maps and the target stores (ADR 0036; the oracle works the curve
+    /// out). Ground in the sun is much brighter than that.
     /// </summary>
     [Case(ImageCapabilities.Vulkan)]
     public static void Surfaces_are_lit_by_the_ambient_light_and_the_sun_as_their_normals_say()
@@ -57,7 +71,7 @@ public static class PbrCases
         var tolerance = ImageTolerances.Load()["pbr-probe"];
 
         Probe.Is(pixels, scene, 4, 4, new Rgba(0, 0, 255, 255), "the sky is the camera's clear colour");
-        Probe.Near(pixels, scene, At(-1, 0.5f, 0.5f).X, At(-1, 0.5f, 0.5f).Y, new Rgba(111, 69, 56, 255), tolerance, "the front of the box faces away from the sun and gets the ambient light only");
+        Probe.Near(pixels, scene, At(-1, 0.5f, 0.5f).X, At(-1, 0.5f, 0.5f).Y, ToneMapOracle.Stored(new Vector3(0.16f, 0.06f, 0.04f)), tolerance, "the front of the box faces away from the sun and gets the ambient light only");
 
         var sunlit = Texel(pixels, scene, new Vector3(3, 0, -1));
         Assert.True(sunlit.R > 150 && sunlit.R < 230 && sunlit.R == sunlit.G && sunlit.G == sunlit.B, $"the ground in the sun is a bright grey, not {sunlit}");
@@ -66,7 +80,7 @@ public static class PbrCases
     }
 
     /// <summary>
-    /// The ground at (-0.25, 0, 0) is in the box's shadow: the sun's light is cut off and the ground is lit by the ambient light alone, 0.2 of grey 0.5, which is 0.1 in linear light and (89, 89, 89) stored.
+    /// The ground at (-0.25, 0, 0) is in the box's shadow: the sun's light is cut off and the ground is lit by the ambient light alone, 0.2 of grey 0.5, which is 0.1 in linear light, tone mapped and stored (the oracle works that out).
     /// Without the shadow the same ground is in the sun, as bright as the ground out in the open. Everything that is not in the shadow is the same picture in both scenes, so the shadow map neither
     /// darkens a surface that faces the light (acne) nor lets the light through where the box is in the way.
     /// </summary>
@@ -81,7 +95,7 @@ public static class PbrCases
         var same = tolerances["pbr-shadow-agreement"];
 
         var inShadow = new Vector3(-0.25f, 0, 0);
-        Probe.NearRgb(shadowed, Scenes.PbrShadow, PbrScene.Project(inShadow).X, PbrScene.Project(inShadow).Y, new Rgba(89, 89, 89, 255), probe, "the ground in the box's shadow gets the ambient light only");
+        Probe.NearRgb(shadowed, Scenes.PbrShadow, PbrScene.Project(inShadow).X, PbrScene.Project(inShadow).Y, ToneMapOracle.StoredGrey(0.1), probe, "the ground in the box's shadow gets the ambient light only");
         Assert.True(Texel(bare, Scenes.Pbr, inShadow).R > 150, "with no shadow that ground is in the sun");
 
         foreach (var (name, point) in new (string, Vector3)[]
@@ -97,6 +111,29 @@ public static class PbrCases
         {
             AssertSame(Texel(bare, Scenes.Pbr, point), Texel(shadowed, Scenes.PbrShadow, point), same, name + " is the same with and without shadows");
         }
+    }
+
+    /// <summary>
+    /// The camera's exposure scales the light before the curve: one stop up doubles the front of the box's linear light (0.32, 0.12, 0.08) before the tone map, and the oracle says what that is stored as. The sky,
+    /// the camera's clear colour, is not light from the scene and stays exactly blue, and the picture is brighter than the one at no stops, which is the picture the first Case of this class holds to its golden.
+    /// </summary>
+    [Case(ImageCapabilities.Vulkan)]
+    public static void The_cameras_exposure_scales_the_light_before_it_is_tone_mapped_and_leaves_the_sky_alone()
+    {
+        using var context = ImageContext.Open();
+        var scene = Scenes.PbrExposed;
+        var pixels = scene.Render(context);
+        var plain = Scenes.Pbr.Render(context);
+        var tolerance = ImageTolerances.Load()["pbr-probe"];
+
+        Probe.Is(pixels, scene, 4, 4, new Rgba(0, 0, 255, 255), "the sky is the camera's clear colour at any exposure");
+        var front = new Vector3(-1, 0.5f, 0.5f);
+        var expected = ToneMapOracle.Stored(new Vector3(0.16f, 0.06f, 0.04f), scene.ExposureStops);
+        Probe.Near(pixels, scene, At(front.X, front.Y, front.Z).X, At(front.X, front.Y, front.Z).Y, expected, tolerance, "the front of the box is one stop brighter before the curve");
+
+        var before = Texel(plain, Scenes.Pbr, front);
+        var after = Texel(pixels, scene, front);
+        Assert.True(after.R > before.R && after.G > before.G && after.B > before.B, $"a stop of exposure brightens the box: {before} became {after}");
     }
 
     /// <summary>

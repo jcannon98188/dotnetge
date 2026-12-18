@@ -121,17 +121,17 @@ public static class SkinnedMeshCases
         var sun = new[] { Fixtures.Sun(new Vector3(-1, -1, -1)) };
 
         stage.Draw(cameras, [plain], sun);
-        Assert.Equal(3, stage.CountSinceStart(Opcode.CreateRenderPipeline), "the opaque, blending and shadow pipelines and no others for a frame with no skinned mesh");
+        Assert.Equal(4, stage.CountSinceStart(Opcode.CreateRenderPipeline), "the opaque, blending, shadow and resolve pipelines and no others for a frame with no skinned mesh");
         var createdAfterPlain = stage.CountSinceStart(Opcode.CreateBindGroupLayout);
 
         var skinned = Skinned(stage.Models, "Copper", 2, Middle.Z, Fixtures.Palette());
         var (first, _) = stage.Draw(cameras, [skinned], sun);
-        Assert.Equal(6, stage.CountSinceStart(Opcode.CreateRenderPipeline), "the skinned opaque, blending and shadow pipelines are added");
+        Assert.Equal(7, stage.CountSinceStart(Opcode.CreateRenderPipeline), "the skinned opaque, blending and shadow pipelines are added");
         Assert.True(stage.CountSinceStart(Opcode.CreateBindGroupLayout) > createdAfterPlain, "with a layout for the skin data");
         Assert.True(first.Of(Opcode.CreateBuffer).Count >= 2, "the palette's buffer and the skin's");
 
         var (second, _) = stage.Draw(cameras, [skinned], sun);
-        Assert.Equal(6, stage.CountSinceStart(Opcode.CreateRenderPipeline));
+        Assert.Equal(7, stage.CountSinceStart(Opcode.CreateRenderPipeline));
         Assert.Equal(0, second.Of(Opcode.CreateBuffer).Count, "the buffers are kept between frames");
         Assert.Equal(0, second.Of(Opcode.CreateBindGroup).Count, "and so are the bind groups");
     }
@@ -145,11 +145,11 @@ public static class SkinnedMeshCases
         var (plain, _) = stage.Draw(cameras, [Fixtures.Candidate(stage.Models, "Copper", 1, Middle.X, Middle.Y, Middle.Z)]);
         var (frame, stats) = stage.Draw(cameras, [Skinned(stage.Models, "Copper", 1, FarZ, Fixtures.Palette())]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 1, Draws: 1, ShadowDraws: 0), stats);
-        var pipeline = frame.Of(Opcode.SetPipeline).Single();
-        Assert.True(pipeline.U64("pipeline") != plain.Of(Opcode.SetPipeline).Single().U64("pipeline"), "a skinned mesh does not use the plain pipeline");
+        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 1, ShadowDraws: 0), stats);
+        var pipeline = stage.MeshPipelines(frame).Single();
+        Assert.True(pipeline.U64("pipeline") != stage.MeshPipelines(plain).Single().U64("pipeline"), "a skinned mesh does not use the plain pipeline");
         var groups = frame.Of(Opcode.SetBindGroup).Select(c => c.U32("index")).ToArray();
-        Assert.SequenceEqual(new uint[] { 0, 1, 2 }, groups, "the frame, the material and the skin");
+        Assert.SequenceEqual(new uint[] { 0, 1, 2, 0 }, groups, "the frame, the material and the skin, then the resolve's exposure");
         Assert.Equal(0u, frame.Of(Opcode.DrawIndexed).Single().U32("firstInstance"), "the object index is the mesh's, as for a plain mesh");
     }
 
@@ -219,7 +219,7 @@ public static class SkinnedMeshCases
 
         var (frame, _) = stage.Draw([Fixtures.Input(Fixtures.Looking())], [Skinned(stage.Models, "Copper", 1, Middle.Z, null, skin: joints)]);
 
-        Assert.Equal(plain.Of(Opcode.SetPipeline).Single().U64("pipeline"), frame.Of(Opcode.SetPipeline).Single().U64("pipeline"));
+        Assert.Equal(stage.MeshPipelines(plain).Single().U64("pipeline"), stage.MeshPipelines(frame).Single().U64("pipeline"));
         Assert.Equal(0, frame.Of(Opcode.SetBindGroup).Count(c => c.U32("index") == 2));
     }
 
@@ -232,8 +232,8 @@ public static class SkinnedMeshCases
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], [Skinned(stage.Models, "Copper", 1, FarZ, Fixtures.Palette())]);
 
         Assert.Equal(1, stats.Draws);
-        Assert.Equal(plain.Of(Opcode.SetPipeline).Single().U64("pipeline"), frame.Of(Opcode.SetPipeline).Single().U64("pipeline"));
-        Assert.Equal(3, stage.CountSinceStart(Opcode.CreateRenderPipeline), "no skinned pipeline was made");
+        Assert.Equal(stage.MeshPipelines(plain).Single().U64("pipeline"), stage.MeshPipelines(frame).Single().U64("pipeline"));
+        Assert.Equal(4, stage.CountSinceStart(Opcode.CreateRenderPipeline), "no skinned pipeline was made: the opaque, blending, shadow and resolve pipelines");
     }
 
     [Case]
@@ -248,8 +248,8 @@ public static class SkinnedMeshCases
 
         var (frame, stats) = stage.Draw([Fixtures.Input(Fixtures.Looking())], meshes, [Fixtures.Sun(new Vector3(-1, -1, -1))]);
 
-        Assert.Equal(new MeshRenderStats(Passes: 2, Draws: 2, ShadowDraws: 2), stats);
-        var pipelines = frame.Of(Opcode.SetPipeline);
+        Assert.Equal(new MeshRenderStats(Passes: 3, Draws: 2, ShadowDraws: 2), stats);
+        var pipelines = stage.MeshPipelines(frame);
         var shadowSkin = frame.Of(Opcode.SetBindGroup).First(c => c.U32("index") == 1 && c.U32Array("dynamicOffsets").Length == 0);
         var litSkin = frame.Of(Opcode.SetBindGroup).Last(c => c.U32("index") == 2);
         Assert.Equal(4, pipelines.Count, "in the shadow pass the plain caster then the skinned one, in the lit pass the same");
@@ -274,8 +274,9 @@ public static class SkinnedMeshCases
 
         Assert.Equal(3, stats.Draws);
         var names = Stage.Encoded(frame).Select(c => c.Name).ToArray();
-        Assert.Equal(3, names.Count(n => n == "SetPipeline"), "plain, skinned, plain");
-        Assert.Equal(3, frame.Of(Opcode.SetBindGroup).Count(c => c.U32("index") == 0), "the frame constants are bound after every pipeline change, since a pipeline with another layout may drop them");
+        Assert.Equal(3, stage.MeshPipelines(frame).Count, "plain, skinned, plain");
+        Assert.Equal(4, names.Count(n => n == "SetPipeline"), "and the resolve's");
+        Assert.Equal(4, frame.Of(Opcode.SetBindGroup).Count(c => c.U32("index") == 0), "the frame constants are bound after every pipeline change, since a pipeline with another layout may drop them");
         Assert.Equal(3, frame.Of(Opcode.SetBindGroup).Count(c => c.U32("index") == 1), "and so is the material");
         Assert.SequenceEqual(new uint[] { 0, 1, 2 }, frame.Of(Opcode.DrawIndexed).Select(d => d.U32("firstInstance")));
     }

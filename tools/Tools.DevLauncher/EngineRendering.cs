@@ -128,6 +128,7 @@ internal sealed class EngineRendering : IDisposable
                 device,
                 EngineShaderModules.Get(EngineShader.Pbr, device),
                 EngineShaderModules.Get(EngineShader.Shadow, device),
+                EngineShaderModules.Get(EngineShader.ToneMap, device),
                 format,
                 graphics.TransientTextures,
                 skinnedPbrShader: EngineShaderModules.Get(EngineShader.PbrSkinned, device),
