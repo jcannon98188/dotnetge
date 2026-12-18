@@ -1,11 +1,12 @@
 ---
 kind: ticket
 title: 2D stress demo
-status: open
+status: claimed
+claimed_by: implementer-13
 blocked_by: [1, 2, 10, 11, 16, 17, 18]
 tags: [ready-for-agent, demo]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18T07:45:25Z
 ---
 
 ## Question
