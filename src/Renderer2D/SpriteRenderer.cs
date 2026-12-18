@@ -138,8 +138,16 @@ public sealed class SpriteRenderer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Whether the renderer times the parts of a frame into <see cref="BatchTicks"/> and <see cref="UploadTicks"/>. Off by default, and the clock is then not read: a measurement hook of the
+    /// frame-time harness (showcase-demos/18), which nothing in a Game uses.
+    /// </summary>
+    internal bool MeasureParts { get => _batcher.MeasureParts; set => _batcher.MeasureParts = value; }
+
+    /// <summary>The ticks the last upload took, when <see cref="MeasureParts"/> is on; zero otherwise.</summary>
     internal long UploadTicks { get; private set; }
 
+    /// <summary>The ticks the batcher spent in the cull, the sort and the emit, when <see cref="MeasureParts"/> is on; zero otherwise.</summary>
     internal (long Cull, long Sort, long Emit) BatchTicks => _batcher.Ticks;
 
     /// <summary>The Device the renderer draws with.</summary>
@@ -198,13 +206,16 @@ public sealed class SpriteRenderer : IDisposable
 
         EnsureCameraStorage(_sortedCameras.Count);
         EnsureInstanceBuffer(total);
-        var u0 = Stopwatch.GetTimestamp();
+        var u0 = MeasureParts ? Stopwatch.GetTimestamp() : 0;
         if (total > 0)
         {
             Device.Queue.WriteBuffer(_instanceBuffer, 0, MemoryMarshal.AsBytes(_batcher.Instances));
         }
 
-        UploadTicks = Stopwatch.GetTimestamp() - u0;
+        if (MeasureParts)
+        {
+            UploadTicks = Stopwatch.GetTimestamp() - u0;
+        }
 
         var lit = lighting is not null;
         if (lighting is not null)

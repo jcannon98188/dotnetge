@@ -253,6 +253,7 @@ internal sealed class SpriteScene : GpuScene
 
         var t1 = Split ? Stopwatch.GetTimestamp() : 0;
         var gather = t1 - tg;
+        _renderer.MeasureParts = Split;
         var stats = _renderer.Record(encoder, new SpriteRenderTarget(Graphics.Backbuffer, Width, Height), _cameras, _sprites);
         Processed = stats.Sprites;
         if (Split)

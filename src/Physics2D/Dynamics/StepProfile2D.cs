@@ -84,8 +84,10 @@ internal enum StepPhase2D
 
 /// <summary>
 /// An opt-in stopwatch for the phases of a Physics Scene step (showcase-demos/17): the time and the bytes allocated in each <see cref="StepPhase2D"/>, added up over the steps run while it is on.
-/// It is off by default and then costs one static field read at each phase boundary. It is process wide and not thread safe, so it is meant for one scene stepped on one thread, which is what the
-/// frame-time harness does when DOTNETGE_FRAME_SPLIT is set. It never changes what a step computes.
+/// It is off by default and then costs one static field read and one branch (never taken) at each phase boundary: <see cref="Start"/>, <see cref="Lap"/> and <see cref="BeginStep"/> test
+/// <see cref="Enabled"/> first and do nothing else, and the work that reads the clock is in a method of its own that the disabled path never reaches. It is a measurement hook of the frame-time
+/// harness, which is why its state is static and internal, not a setting of a Physics Scene: it is process wide and not thread safe, so it is meant for one scene stepped on one thread, which is what the
+/// harness does when DOTNETGE_FRAME_SPLIT is set, and nothing in a Game turns it on. It never changes what a step computes.
 /// </summary>
 internal static class StepProfile2D
 {

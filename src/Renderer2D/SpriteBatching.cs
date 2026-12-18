@@ -112,6 +112,13 @@ public sealed class SpriteBatcher
     private long _sortTicks;
     private long _emitTicks;
 
+    /// <summary>
+    /// Whether a build times its cull, sort and emit parts into <see cref="Ticks"/>. It is off, and the clock is then not read at all: it is a measurement hook of the frame-time harness
+    /// (showcase-demos/18) and nothing in a Game turns it on.
+    /// </summary>
+    internal bool MeasureParts { get; set; }
+
+    /// <summary>The ticks the last builds spent in the cull, the sort and the emit, when <see cref="MeasureParts"/> is on; zero otherwise.</summary>
     internal (long Cull, long Sort, long Emit) Ticks => (_cullTicks, _sortTicks, _emitTicks);
 
     /// <summary>The quads of the last <see cref="Build(in SpriteCameraView, ReadOnlySpan{SpriteCandidate}, ReadOnlySpan{TilemapCandidate})"/> in drawing order.</summary>
@@ -217,7 +224,8 @@ public sealed class SpriteBatcher
         EnsureCapacity(sprites.Length, sprites.Length + layerCapacity);
 
         // Cull: a sprite that is shown makes its quad (staged in the order they are found, which is the order of the sprites) and one sort entry.
-        var t0 = Stopwatch.GetTimestamp();
+        var measure = MeasureParts;
+        var t0 = measure ? Stopwatch.GetTimestamp() : 0;
         var staged = _staged;
         var entries = _entries;
         var viewProjection = camera.ViewProjection;
@@ -286,9 +294,9 @@ public sealed class SpriteBatcher
             }
         }
 
-        var t1 = Stopwatch.GetTimestamp();
+        var t1 = measure ? Stopwatch.GetTimestamp() : 0;
         var sorted = SpriteSort.Sort(entries, _scratch, items, ref _histograms);
-        var t2 = Stopwatch.GetTimestamp();
+        var t2 = measure ? Stopwatch.GetTimestamp() : 0;
 
         // Emit: the staged quads in drawing order, batched by the page they sample; a tile layer emits its own cells where it falls.
         EnsureInstances(_count + kept);
@@ -316,10 +324,14 @@ public sealed class SpriteBatcher
         }
 
         CloseRun();
-        var t3 = Stopwatch.GetTimestamp();
-        _cullTicks += t1 - t0;
-        _sortTicks += t2 - t1;
-        _emitTicks += t3 - t2;
+        if (measure)
+        {
+            var t3 = Stopwatch.GetTimestamp();
+            _cullTicks += t1 - t0;
+            _sortTicks += t2 - t1;
+            _emitTicks += t3 - t2;
+        }
+
         _maps.Clear();
         _layers.Clear();
         return _count - first;
