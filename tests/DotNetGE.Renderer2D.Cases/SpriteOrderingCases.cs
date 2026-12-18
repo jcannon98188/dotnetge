@@ -167,6 +167,27 @@ public static class SpriteOrderingCases
         }
     }
 
+    [Case]
+    public static void A_sprite_whose_depth_is_not_a_number_draws_after_the_others_of_its_layer()
+    {
+        var rig = Fixtures.OnePage();
+        var a = rig.Get("sprites/a");
+        var batcher = new SpriteBatcher();
+
+        // As float.CompareTo orders them a NaN is the smallest distance, so it is the nearest and the last drawn; two of them tie and keep their Entity order. A higher sort layer still draws after it.
+        var count = batcher.Build(Fixtures.View(Camera.Orthographic(5)),
+        [
+            Fixtures.Candidate(a, 1, 0, 0, float.NaN, 1),
+            Fixtures.Candidate(a, 2, 0, 0, 0, 2),
+            Fixtures.Candidate(a, 3, 0, 0, float.NaN, 3, sortLayer: 1),
+            Fixtures.Candidate(a, 4, 0, 0, -5, 4),
+            Fixtures.Candidate(a, 0, 0, 0, float.NaN, 5),
+        ]);
+
+        Assert.Equal(5, count);
+        Assert.SequenceEqual(new[] { 4f, 2f, 5f, 1f, 3f }, Fixtures.Marks(batcher));
+    }
+
     /// <summary>The hot-path guarantee: once a batcher has sized its storage for a scene (and sorted one that needed the radix passes), building that scene again allocates not one byte.</summary>
     [Case(Name = "allocation-a-steady-state-build-allocates-nothing")]
     public static void A_steady_state_build_allocates_nothing()
