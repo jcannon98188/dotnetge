@@ -196,6 +196,8 @@ Every row's ranges separate, and the frame takes 47 to 55 percent less time (2.1
 
 **Allocation.** The sprite scene's allocation is 1,992.5 B a frame on Vulkan before and after (the steady-state build itself allocates nothing, which a new Case holds by measuring a build with `GC.GetAllocatedBytesForCurrentThread` after a warm-up); the budget for Vulkan sprites in `eng/frame-bench.json` was tightened from 4,096 to 3,072 B. The Direct3D 12 sprite row (4,240.5 B a frame, from the Direct3D 12 Backend itself) was not touched, because that Backend is another ticket's (showcase-demos/16).
 
+**Baseline.** The sprites rows of `eng/frame-baseline.json` were re-recorded as their own commit (Vulkan 0.133 / 0.571 / 3.483 ms and Direct3D 12 0.138 / 0.547 / 3.713 ms at 2,000 / 10,000 / 50,000, taken under load, with median spreads of 8.8 to 54 percent; the Vulkan row at 10,000 is over the 25 percent threshold). The first run's Direct3D 12 row at 10,000 had two disturbed repeats (a spread of 142 percent), so that row is from a second run (a spread of 12 percent). The other scenes, the commit and the rest of the load note are untouched.
+
 **Not attempted.**
 - A 96-byte instance: `SpriteInstance` is 112 B and the shaders ship precompiled for it, so a smaller instance changes the Vulkan, Direct3D 12 and WebGPU shaders and the Command Stream together; the saving would be in emit and upload, about 14 percent of the bytes.
 - 12-bit radix digits, to save a pass at 50,000: not tried; the sort is 0.47 ms of 3.4.
