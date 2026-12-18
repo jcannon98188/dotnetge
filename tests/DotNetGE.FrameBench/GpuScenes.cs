@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using DotNetGE.Assets;
 using DotNetGE.Content.Build;
@@ -25,6 +26,15 @@ internal abstract class GpuScene : IFrameScene
     public const int Height = 720;
     public const TextureFormat Format = TextureFormat.Rgba8UnormSrgb;
 
+    // DOTNETGE_FRAME_SPLIT=1 splits a frame's time into what the CPU spends recording (the scene's own update, the renderers and the encoder), handing the encoders to the Queue, and ending the Frame (which on a
+    // Backend that translates at the end of the Frame includes the translation, and the wait for the GPU when it is behind). It prints the medians of the last SplitWindow frames to the error stream when the scene
+    // is disposed, so the CPU side and the GPU's pacing can be told apart without a timestamp query. The timers allocate nothing.
+    private const int SplitWindow = 300;
+    private static readonly bool Split = Environment.GetEnvironmentVariable("DOTNETGE_FRAME_SPLIT") == "1";
+    private readonly long[] _recordTicks = new long[Split ? SplitWindow : 0];
+    private readonly long[] _submitTicks = new long[Split ? SplitWindow : 0];
+    private readonly long[] _endTicks = new long[Split ? SplitWindow : 0];
+    private int _splitCount;
     private readonly TimeSpan _step = TimeSpan.FromSeconds(1.0 / 60);
     private TimeSpan _time;
 
@@ -50,18 +60,34 @@ internal abstract class GpuScene : IFrameScene
     {
         _time += _step;
         FrameNumber++;
+        var start = Split ? Stopwatch.GetTimestamp() : 0;
         Graphics.BeginRender(new FrameRequest(_time, new SurfaceDescription(Width, Height, 1f, 1)));
         var encoder = Graphics.CreateCommandEncoder("frame bench");
         Record(encoder);
         encoder.Finish();
+        var recorded = Split ? Stopwatch.GetTimestamp() : 0;
         Graphics.SubmitFinished();
+        var submitted = Split ? Stopwatch.GetTimestamp() : 0;
         Graphics.EndRender();
+        if (Split)
+        {
+            var slot = _splitCount++ % SplitWindow;
+            _recordTicks[slot] = recorded - start;
+            _submitTicks[slot] = submitted - recorded;
+            _endTicks[slot] = Stopwatch.GetTimestamp() - submitted;
+        }
     }
 
     public abstract ulong StateHash();
 
     public virtual void Dispose()
     {
+        if (Split && _splitCount > 0)
+        {
+            var window = Math.Min(_splitCount, SplitWindow);
+            Console.Error.WriteLine($"split {GetType().Name} {Count}: record {MedianMs(_recordTicks, window):F3} ms, submit {MedianMs(_submitTicks, window):F3} ms, end frame {MedianMs(_endTicks, window):F3} ms (medians of the last {window} frames)");
+        }
+
         Gpu.Device.EndFrame();
         Graphics.Dispose();
         Gpu.Device.EndFrame();
@@ -71,6 +97,13 @@ internal abstract class GpuScene : IFrameScene
     protected abstract void Record(CommandEncoder encoder);
 
     protected static ulong Mix(ulong hash, double value) => (hash * 1_099_511_628_211UL) ^ (ulong)BitConverter.DoubleToInt64Bits(value);
+
+    private static double MedianMs(long[] ticks, int window)
+    {
+        var sorted = ticks.AsSpan(0, window).ToArray();
+        Array.Sort(sorted);
+        return sorted[window / 2] * 1000.0 / Stopwatch.Frequency;
+    }
 }
 
 /// <summary>
