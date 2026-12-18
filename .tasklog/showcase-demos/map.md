@@ -28,6 +28,7 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [ECS core performance pass](tickets/10-ecs-core-performance-pass.md): ECS structural churn no longer allocates or clears chunks (spare chunk plus zero free list, ADR 0041): the replace-entities scene runs 2 to 2.5 times faster with 0 B per frame; iteration left alone.
 - [Renderer performance pass](tickets/11-renderer-performance-pass.md): Renderer pass: batchers 13% (2D) and 14-19% (3D) faster, D3D12 fence-wait tail gone (p99 23 ms to 0.18 ms); WebGPU replay cost unmeasured
 - [Physics 2D profile and pool pre-sizing](tickets/17-physics-2d-profile-and-pool-pre-sizing.md): Physics 2D: per-phase profile recorded; pools pre-sized so a step allocates 0 B at 250/1,000/4,000 bodies; no measurable speed-up, Box2D comparison unmeasured
+- [D3D12 per-draw allocation](tickets/16-d3d12-per-draw-allocation.md): D3D12 Backend per-Frame allocation cut by about 3.9x (meshes 7.5 KB to 1.9 KB, below Vulkan); pooled command storage (ADR 0042); no frame-time change claimed
 
 ## Not yet specified
 

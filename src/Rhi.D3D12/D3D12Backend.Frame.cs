@@ -16,12 +16,12 @@ internal sealed unsafe class StagingChunk
     public ulong Used;
 }
 
-/// <summary>A Queue write, staged, waiting for its Frame's head to copy it.</summary>
-internal sealed class QueueWrite
+/// <summary>A Queue write, staged, waiting for its Frame's head to copy it. A struct, so a Frame's writes are the entries of one list and not an object each.</summary>
+internal struct QueueWrite
 {
     public BufferEntry? Buffer;
     public TextureEntry? Texture;
-    public StagingChunk Chunk = null!;
+    public StagingChunk Chunk;
     public ulong SourceOffset;
     public ulong DestinationOffset;
     public ulong Size;
@@ -83,6 +83,18 @@ public sealed unsafe partial class D3D12Backend
     private readonly List<StagingChunk> _freeChunks = [];
     private readonly List<StagingChunk> _allChunks = [];
     private readonly List<D3D12Encoder> _submitted = [];
+
+    // What a Frame's translation works in, kept from one Frame to the next: copies of the Queue's writes and the encoders, taken under the lock so recording threads are not held while the Frame is translated,
+    // the one translator, the Frame records and the command blocks encoders record into. All but the blocks are used by the thread that ends the Frame only.
+    private readonly List<QueueWrite> _headWrites = [];
+    private readonly List<D3D12Encoder> _headEncoders = [];
+    private readonly Stack<FrameRecord> _freeRecords = new();
+    private readonly Stack<CommandBlock> _freeBlocks = new();
+    private D3D12Translator? _translator;
+
+    /// <summary>The number of commands a command block may keep room for between Frames (about 13 MB); a block that grew past it for one enormous Frame is trimmed when it is returned.</summary>
+    private const int RetainedCommandsPerBlock = 1 << 17;
+
     private readonly Stack<FrameSlot> _freeSlots = new();
     private readonly List<FrameSlot> _allSlots = [];
     private readonly Queue<FrameRecord> _inFlight = new();
@@ -299,6 +311,29 @@ public sealed unsafe partial class D3D12Backend
         return new D3D12Encoder(this);
     }
 
+    /// <summary>A command block for an encoder to record into: one a finished Frame handed back, or a new one the first time.</summary>
+    internal CommandBlock RentCommandBlock()
+    {
+        lock (_freeBlocks)
+        {
+            return _freeBlocks.TryPop(out var block) ? block : new CommandBlock();
+        }
+    }
+
+    private void ReturnCommandBlock(D3D12Encoder encoder)
+    {
+        if (encoder.Detach() is not { } block)
+        {
+            return;
+        }
+
+        block.Reset(RetainedCommandsPerBlock);
+        lock (_freeBlocks)
+        {
+            _freeBlocks.Push(block);
+        }
+    }
+
     /// <inheritdoc />
     public void Submit(ReadOnlySpan<IBackendEncoder> encoders)
     {
@@ -341,15 +376,17 @@ public sealed unsafe partial class D3D12Backend
 
     private void SubmitFrame(ulong frameIndex)
     {
-        var frame = new FrameRecord { Index = frameIndex };
-        List<QueueWrite> writes;
-        List<D3D12Encoder> encoders;
+        var frame = _freeRecords.TryPop(out var recycled) ? recycled : new FrameRecord();
+        frame.Index = frameIndex;
+        frame.FenceValue = 0;
+        var writes = _headWrites;
+        var encoders = _headEncoders;
         lock (_sync)
         {
             frame.Readbacks.AddRange(_frameReadbacks);
             frame.Chunks.AddRange(_frameChunks);
-            writes = [.. _queueWrites];
-            encoders = [.. _submitted];
+            writes.AddRange(_queueWrites);
+            encoders.AddRange(_submitted);
             _frameReadbacks.Clear();
             _frameChunks.Clear();
             _queueWrites.Clear();
@@ -361,9 +398,10 @@ public sealed unsafe partial class D3D12Backend
         var backbuffer = TakeBackbuffer();
         frame.Slot = TakeSlot();
         var slot = frame.Slot;
+        var translator = _translator ??= new D3D12Translator(this, _cx);
         try
         {
-            var translator = new D3D12Translator(this, _cx, slot.List, slot.Views, slot.Samplers);
+            translator.Begin(slot.List, slot.Views, slot.Samplers);
             translator.Head(writes);
             foreach (var encoder in encoders)
             {
@@ -377,6 +415,18 @@ public sealed unsafe partial class D3D12Backend
         {
             Discard(frame);
             throw;
+        }
+        finally
+        {
+            // What was recorded has been translated (or the Frame is lost): the blocks go back for the next Frame to record into.
+            translator.End();
+            foreach (var encoder in encoders)
+            {
+                ReturnCommandBlock(encoder);
+            }
+
+            writes.Clear();
+            encoders.Clear();
         }
 
         var injected = _cx.Faults.TakeSubmit();
@@ -521,6 +571,12 @@ public sealed unsafe partial class D3D12Backend
         }
 
         Interlocked.Exchange(ref _completed, (long)frame.Index + 1);
+
+        // The record and its lists are reused by the next Frame.
+        frame.Readbacks.Clear();
+        frame.Chunks.Clear();
+        frame.Slot = null!;
+        _freeRecords.Push(frame);
     }
 
     private void Complete(PendingReadback readback)
