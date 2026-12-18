@@ -235,21 +235,28 @@ public static class GameCases
 
             var reached = world.GetResource<Stage>();
             Assert.Equal(level, reached.Level, "level reached: tick " + reached.Tick + ", changes " + reached.Changes + ", props " + reached.PropsBuilt + ", wanted " + world.GetResource<StressInput>().Wanted);
-            var worst = 0L;
-            var worstFrame = 0;
-            for (var i = 0; i < 200; i++)
+            // Steady state is found by running: a runtime's own compiler (the tiered JIT on CoreCLR, the interpreter's and the AOT's one-off work on Mono) allocates on the thread that triggers it, now and
+            // then, for a while after a method first runs, and when that stops depends on the machine and its load. A rule that allocated every Fixed Update, or every few, would never string together a run of nothing.
+            const int Steady = 100;
+            var run = 0;
+            var last = 0L;
+            for (var i = 0; i < 20000 && run < Steady; i++)
             {
                 var before = GC.GetAllocatedBytesForCurrentThread();
                 schedule.Run(Phase.FixedUpdate, world, executor);
                 var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-                if (allocated > worst)
+                if (allocated == 0)
                 {
-                    worst = allocated;
-                    worstFrame = i;
+                    run++;
+                }
+                else
+                {
+                    run = 0;
+                    last = allocated;
                 }
             }
 
-            Assert.Equal(0L, worst, "bytes the worst of 200 Frames allocated at level " + level + " (" + Levels.Instances(level) + " instances; frame " + worstFrame + ")");
+            Assert.Equal(0L, run >= Steady ? 0L : last, "bytes the last Fixed Update that allocated took at level " + level + " (" + Levels.Instances(level) + " instances), with no run of " + Steady + " Fixed Updates that allocated nothing");
         }
     }
 
