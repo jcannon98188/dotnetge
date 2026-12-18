@@ -22,6 +22,8 @@ Two sample projects that show off the engine: a 2D stress demo (very many sprite
 - [Text layout benchmark](tickets/09-text-layout-benchmark.md): Text layout benchmark with three scenes reporting time and allocation per layout, nightly time and allocation thresholds; left-to-right Latin only.
 - [3D instancing](tickets/04-3d-instancing.md): Identical mesh instances draw as one instanced draw per run in lit and shadow passes with no new RHI surface; golden, draw-count and batched-equals-unbatched checks (ADR 0037).
 - [Alpha-masked shadows](tickets/06-alpha-masked-shadows.md): Alpha-masked Materials cast cut-out shadows through a lazily made masked shadow pipeline, working with instancing and skinning (ADR 0038); browser WebGPU not verified.
+- [HDR and tone mapping](tickets/05-hdr-and-tone-mapping.md): Camera lights into a pooled Rgba16Float target and an ACES tone-map resolve with configurable exposure writes the presentation target (ADR 0039); frame baseline predates it.
+- [BC textures and browser WebGPU 3D rendering](tickets/08-bc-textures-and-browser-webgpu-3d-rendering.md): BC1/3/5/7 textures with decode fallback and per-binding sample types make browser 3D rendering work (ADR 0040); no WebGPU image lane for the 3D scenes yet.
 
 ## Not yet specified
 
